@@ -3,49 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ABDAXModular - Vista Previa Rack 3U</title>
+    <title>ABDAXModular - Rack 3U</title>
     <link rel="stylesheet" href="/src/rack-kit/styles/index.css">
     <link rel="stylesheet" href="/src/preview/preview.css">
 </head>
 <body>
-    <header class="preview-toolbar">
-        <div class="preview-brand">
-            <span class="preview-brand__title">ABDAXModular · Rack 3U Preview</span>
-            <span id="patch-status" class="preview-brand__sub">Cargando specs y patch de referencia...</span>
-        </div>
-        <div class="preview-controls">
-            <div class="preview-field">
-                <button id="audio-toggle-btn" class="preview-toggle" type="button" aria-pressed="false">Activar Audio</button>
-                <button id="panic-btn" class="preview-action" type="button" aria-label="Silenciar notas (Escape)">Panic</button>
-                <span id="audio-status" class="preview-audio-status">Audio: OFF</span>
-            </div>
-            <div class="preview-field">
-                <button id="add-module" class="preview-action" type="button" aria-label="Añadir modulo">+ Modulo</button>
-            </div>
-            <div class="preview-field">
-                <button id="undo-btn" class="preview-action" type="button" aria-label="Deshacer (Ctrl+Z)" disabled>Deshacer</button>
-                <button id="redo-btn" class="preview-action" type="button" aria-label="Rehacer (Ctrl+Y)" disabled>Rehacer</button>
-            </div>
-            <div class="preview-field">
-                <button id="ab-btn" class="preview-action" type="button" aria-pressed="false" aria-label="Comparar A/B">A / B</button>
-                <button id="ab-copy-btn" class="preview-action" type="button" aria-label="Copiar A en B" disabled>A -> B</button>
-            </div>
-            <label class="preview-field">
-                <span>Mueble</span>
-                <select id="cabinet-skin" class="preview-select">
-                    <option value="moog">Moog (Nogal)</option>
-                    <option value="doepfer">Doepfer (Aluminio)</option>
-                    <option value="industrial">Industrial (Grafito)</option>
-                </select>
-            </label>
-            <button id="toggle-normalled" class="preview-toggle" type="button" aria-pressed="true">
-                Normalled: Visibles
-            </button>
-            <button id="toggle-cables" class="preview-toggle" type="button" aria-pressed="true">
-                Cables [H]
-            </button>
-        </div>
-    </header>
+    <header id="abdm-navbar-host"></header>
+    <input id="patch-file-input" type="file" accept=".abdmod,.json" hidden>
     <main class="preview-stage">
         <div id="rack-mount" class="preview-rack-wrap"></div>
     </main>

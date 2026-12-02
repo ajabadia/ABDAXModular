@@ -1,7 +1,6 @@
 @echo off
 REM ============================================================
 REM start.bat - Servidor de desarrollo local para ABDAXModular WebUI
-REM Resuelve modulos ESM y bare imports (@abdsynths/shared, etc.)
 REM Puerto: 5315
 REM ============================================================
 
@@ -19,10 +18,11 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 set "VITE_CONFIG="
-if exist "WebUI\vite.config.ts" set "VITE_CONFIG=WebUI/vite.config.ts"
+if exist "vite.config.mjs" set "VITE_CONFIG=vite.config.mjs"
+if not defined VITE_CONFIG if exist "WebUI\vite.config.ts" set "VITE_CONFIG=WebUI/vite.config.ts"
 if not defined VITE_CONFIG if exist "WebUI\vite.config.js" set "VITE_CONFIG=WebUI/vite.config.js"
 
-if defined VITE_CONFIG (
+if defined VITE_CONFIG if exist "node_modules\.bin\vite.cmd" (
     echo ============================================================
     echo  Iniciando Vite Dev Server en Puerto 5315
     echo  URL de Acceso: http://localhost:5315
@@ -55,6 +55,5 @@ if exist "scripts\dev_preview_server.mjs" if exist "WebUI\index.html" (
 
 echo.
 echo Registro regenerado correctamente.
-echo Aviso: WebUI/vite.config.ts e index.html aun no estan creados.
 pause
 exit /b 0

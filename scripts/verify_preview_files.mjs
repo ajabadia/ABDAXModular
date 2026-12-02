@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const preview = path.join(root, 'WebUI', 'src', 'preview');
+const uiDir = path.join(root, 'WebUI', 'src', 'ui');
 const webui = path.join(root, 'WebUI');
 
 const mjs = [
@@ -16,6 +17,10 @@ const mjs = [
   'wasmSync.mjs',
   'audioController.mjs',
   'rackState.mjs',
+];
+const uiMjs = [
+  'abdmMenus.mjs',
+  'abdmNavbar.mjs',
 ];
 const css = [
   'preview.css',
@@ -52,6 +57,11 @@ const checkNonCss = (p) => {
 };
 
 for (const n of mjs) checkNonCss(path.join(preview, n));
+for (const n of uiMjs) {
+  const full = path.join(uiDir, n);
+  execSync('node --check ' + full, { encoding: 'utf8', stdio: 'pipe' });
+  checkNonCss(full);
+}
 for (const n of css) checkNonCss(path.join(preview, n));
 
 const indexHtml = path.join(webui, 'index.html');

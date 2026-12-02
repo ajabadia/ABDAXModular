@@ -1,0 +1,22 @@
+{
+  "name": "abdaxmodular",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Virtual modular synthesizer (JUCE 9.0.3 + WebView2 + WASM) in ABDSynths",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "generate:registry": "node scripts/generate_registry.mjs",
+    "verify:preview": "node scripts/verify_preview_files.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "@abdsynths/midi-keyb": "workspace:*",
+    "@abdsynths/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

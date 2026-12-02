@@ -95,6 +95,19 @@ echo [ERROR] Fallo en la compilacion del modulo WebAssembly.
 goto error_exit
 
 :step_plugin
+if exist "node_modules\.bin\vite.cmd" goto step_vite_build
+goto step_plugin_cfg
+
+:step_vite_build
+echo [4/6] Empaquetando bundle WebUI (Vite -> WebUI/dist/)...
+call pnpm build
+if errorlevel 1 goto error_vite_build
+goto step_plugin_cfg
+:error_vite_build
+echo [ERROR] Fallo en vite build de WebUI.
+goto error_exit
+
+:step_plugin_cfg
 echo [4/5] Configurando CMake nativo (JUCE 9.0.3 + WebView2)...
 "%CMAKE_EXE%" -S . -B build-plugin -DABDM_BUILD_PLUGIN=ON -DBUILD_TESTING=OFF
 if errorlevel 1 goto error_plugin_cfg

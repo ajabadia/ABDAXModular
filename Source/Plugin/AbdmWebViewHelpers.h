@@ -18,6 +18,21 @@
 
 namespace abd::axmod::plugin::webview {
 
+inline bool isDevServerReachable(const juce::URL& url)
+{
+    const auto opts = juce::URL::InputStreamOptions(juce::URL::ParameterHandling::inAddress)
+                          .withHttpRequestCmd("HEAD")
+                          .withConnectionTimeoutMs(150)
+                          .withNumRedirectsToFollow(0);
+    auto stream = url.createInputStream(opts);
+    if (stream == nullptr) return false;
+    if (auto* webStream = dynamic_cast<juce::WebInputStream*>(stream.get()))
+    {
+        return webStream->getStatusCode() == 200;
+    }
+    return true;
+}
+
 inline juce::String resolveInitialUrl()
 {
     const auto envUrl = juce::SystemStats::getEnvironmentVariable("ABDAXMODULAR_DEV_URL", "").trim();
@@ -25,13 +40,21 @@ inline juce::String resolveInitialUrl()
     {
         return envUrl;
     }
+#if JUCE_DEBUG
+    const juce::URL viteUrl("http://localhost:5315");
+    if (isDevServerReachable(viteUrl))
+    {
+        return "http://localhost:5315";
+    }
+#endif
     return {};
 }
 
 inline juce::File locateProjectRoot()
 {
     const auto exeDir = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
-    if (exeDir.getChildFile("WebUI").getChildFile("index.html").existsAsFile())
+    if (exeDir.getChildFile("WebUI").getChildFile("dist").getChildFile("index.html").existsAsFile()
+        || exeDir.getChildFile("WebUI").getChildFile("index.html").existsAsFile())
     {
         return exeDir;
     }
@@ -69,6 +92,17 @@ inline const abd::webview2::BinaryAssetsCatalog& embeddedWebUiCatalog()
 inline std::optional<juce::WebBrowserComponent::Resource> resolveDiskResource(const juce::String& decodedPath,
                                                                             const juce::File& root)
 {
+    const juce::File webUiDir = root.getChildFile("WebUI");
+    const juce::File distDir = webUiDir.getChildFile("dist");
+    if (distDir.getChildFile("index.html").existsAsFile())
+    {
+        if (auto distRes = abd::webview2::resolveLocalDiskAsset(decodedPath, distDir))
+        {
+            if (decodedPath.endsWithIgnoreCase(".abdmod")) distRes->mimeType = "application/json";
+            return distRes;
+        }
+    }
+
     if (decodedPath.startsWith("specs/"))
     {
         const juce::File target = root.getChildFile(decodedPath);
@@ -78,10 +112,7 @@ inline std::optional<juce::WebBrowserComponent::Resource> resolveDiskResource(co
             if (target.loadFileAsData(mb))
             {
                 std::vector<std::byte> bytes(mb.getSize());
-                if (mb.getSize() > 0)
-                {
-                    std::memcpy(bytes.data(), mb.getData(), mb.getSize());
-                }
+                if (mb.getSize() > 0) std::memcpy(bytes.data(), mb.getData(), mb.getSize());
                 const juce::String mime = decodedPath.endsWithIgnoreCase(".abdmod")
                     ? juce::String("application/json")
                     : abd::webview2::getMimeTypeForFilename(decodedPath);
@@ -91,7 +122,6 @@ inline std::optional<juce::WebBrowserComponent::Resource> resolveDiskResource(co
         return std::nullopt;
     }
 
-    const juce::File webUiDir = root.getChildFile("WebUI");
     if (auto publicRes = abd::webview2::resolveLocalDiskAsset(decodedPath, webUiDir.getChildFile("public")))
     {
         return publicRes;
@@ -115,15 +145,6 @@ inline std::optional<juce::WebBrowserComponent::Resource> abdmResourceProvider(c
         return std::nullopt;
     }
 
-    const juce::File root = locateProjectRoot();
-
-#if JUCE_DEBUG
-    if (auto diskRes = resolveDiskResource(decodedPath, root))
-    {
-        return diskRes;
-    }
-#endif
-
 #if defined(ABDM_EMBEDDED_WEBUI) && ABDM_EMBEDDED_WEBUI
     if (auto embedded = abd::webview2::resolveEmbeddedAsset(decodedPath, embeddedWebUiCatalog()))
     {
@@ -135,7 +156,7 @@ inline std::optional<juce::WebBrowserComponent::Resource> abdmResourceProvider(c
     }
 #endif
 
-    if (auto diskFallback = resolveDiskResource(decodedPath, root))
+    if (auto diskFallback = resolveDiskResource(decodedPath, locateProjectRoot()))
     {
         return diskFallback;
     }

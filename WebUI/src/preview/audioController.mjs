@@ -156,5 +156,13 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     queueMicrotask(() => { startOrResume(); });
   }
 
-  return { syncRack, setParam, panic, isRunning: () => state === 'running', isNative: () => nativeMode };
+  const setDiagnostic440 = (enabled) => {
+    if (nativeMode && typeof bridge.setDiagnostic440 === 'function') {
+      bridge.setDiagnostic440(Boolean(enabled));
+      return true;
+    }
+    return false;
+  };
+
+  return { syncRack, setParam, panic, setDiagnostic440, isRunning: () => state === 'running', isNative: () => nativeMode };
 }

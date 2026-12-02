@@ -27,8 +27,8 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
 **Definition of Done:** `ABDAXModular` suena en tiempo real tanto en **VST3/Standalone (JUCE 9.0.3 + `WebView2`)** como en el **navegador vía `start.bat` (WASM + `AudioWorklet` + WebMIDI)** usando el mismo grafo C++20, con el shell estándar `ABDShared` (`SynthNavBar`, `AboutDialog`, teclado `@abdsynths/midi-keyb`, `OverlayFocus`), paleta para añadir/borrar módulos, Undo/Redo, guardado `.abdmod` y exportación `.axp` / `.pd`.
 
 - [ ] **1.1 Infraestructura Dual (`CMake` Nativo + `Wasm` + Workspace `pnpm` + i18n):**
-  - [x] `DspSources.cmake` + `CMakeLists.txt` completo (`ABDAXModular_Core`, `ABDAXModular_Tests`, `ABDAXModular_Benchmarks`, y target nativo `ABDAXModular` **VST3 + Standalone** con **JUCE 9.0.3** + `WebView2` estático + `ABDAXModular_WebUI` `BinaryData`).
-  - [ ] Alta de `WebUI/` en el workspace `pnpm` + Vite consumiendo `@abdsynths/shared` y `@abdsynths/midi-keyb`, integrando i18n en 2 capas (`@abdsynths/shared/i18n` + diccionarios base `WebUI/src/i18n/locales/{en,es}.mjs` ya creados y testeados).
+  - [x] `DspSources.cmake` + `CMakeLists.txt` completo (`ABDAXModular_Core`, `ABDAXModular_Tests`, `ABDAXModular_Benchmarks`, y target nativo `ABDAXModular` **VST3 + Standalone** con **JUCE 9.0.3** + `WebView2` estático + `ABDAXModular_WebUI` `BinaryData` desde `WebUI/dist`).
+  - [x] Alta de `ABDModular` en `pnpm-workspace.yaml` + `package.json` + `vite.config.mjs` consumiendo `@abdsynths/shared` y `@abdsynths/midi-keyb` (falta completar i18n en 2 capas con `@abdsynths/shared/i18n`).
   - [x] Objetivo `Wasm/CMakeLists.txt` + `Wasm/build_wasm.bat` (`emsdk`) compilando `WebUI/src/wasm/abdm_dsp.{js,wasm}` + `WebUI/src/wasm/abdmWorklet.js` + `WebUI/src/bridge/BridgeWasm.mjs`.
 - [ ] **1.2 Motor de Grafo Modular C++20 (RCU Lock-Free, Macros VST3, Resiliencia `ABDMCx0x`):**
   - [x] Compilador topológico RCU con destrucción diferida fuera del hilo de audio (`GraphEngine` / `CompiledGraph` / `ModularSession`), FIFOs `trivially_copyable`, `ScopedNoDenormals`, rampas anti-click, **DC-blocker pasa-altos 5 Hz** + `MasterSafetyLimiter` (`AbdmWasmBridge` C ABI).
@@ -37,15 +37,16 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
   - [x] Suites `ABDAXModular_Tests` (8/8 casos incluyendo render real `classic_mono_bass` y C ABI end-to-end) y `ABDAXModular_Benchmarks` (`0 allocs`, `2.17% CPU` a 48 kHz; `2/2` en CTest).
 - [ ] **1.3 Puente Unificado (`BridgeNative` + `BridgeWasm`), Shell `ABDShared` y Teclado:**
   - [x] Puentes duales operativos en vivo: `BridgeWasm.mjs` (`AudioWorklet` + `WebMIDI`) y `BridgeNative.mjs` (`window.__JUCE__` `abdmEvent` / `onNativeTelemetry` + detección automática en `audioController.mjs`, telemetría `vu_scope` y QWERTY).
-  - [ ] Integración de `SynthNavBar` (canal MIDI `1..16`, `HardwareMidiPicker`, `Dark/Light`, **Diagnóstico 440 Hz**, Panic `Esc`), `AboutDialog` (`F1`) + `AutoUpdater`, y todas las modales bajo `WebFrame v2` (`Escape` LIFO, `removeAttribute('data-theme')`, aislamiento CSS `:not([class*="abd-"]):not([class*="nav-"])`) + `OverlayFocus`.
+  - [x] Integración de `SynthNavBar` colapsable (`Archivo`/`Edición`/`Rack`/`Ayuda` + marca a la derecha + `AboutDialog` `F1` + Diagnóstico 440 Hz + Panic `Esc` + Abrir/Guardar `.abdmod` + Exportar `.axp`/`.pd`); pendiente `HardwareMidiPicker`, `AutoUpdater` y `OverlayFocus` sobre modales.
   - [ ] Dock inferior plegable `@abdsynths/midi-keyb` (teclado + Pitch/Mod wheels + Octava + Live Transpose + QWERTY) alimentando el bus MIDI del rack.
 - [ ] **1.4 Hardware del Rack, Paleta de Módulos, Cables e Historial:**
   - [x] Caja hardware única definitiva (`oak_wood.webp`, guías 3-slice, `power_bus.webp`, tornillos Phillips) + reflow responsive 3U + cables SVG interactivos + `vu_scope` recibiendo onda y dBFS reales desde C++/WASM.
-  - [x] `HistoryManager` (**Undo / Redo** con *coalescing* en knobs, captura de cables al borrar módulo y **A/B Compare**) + paleta `<dialog>` (`WebFrame v2`) `modulePalette.mjs` + borrado de módulos (pendiente Init Patches y *Drag & Drop* de `.abdmod`).
+  - [x] `HistoryManager` (**Undo / Redo** con *coalescing* en knobs, captura de cables al borrar módulo y **A/B Compare**) + paleta `<dialog>` (`WebFrame v2`) `modulePalette.mjs` + borrado de módulos + *Drag & Drop* e Init Patch de `.abdmod`.
+  - [x] Protección de interacción UI (`user-select: none` global + excepción en `input`/`textarea`/Monaco) y auditar/bloquear menú contextual nativo del navegador fuera de campos editables para que no interfiera con knobs ni cables.
 - [ ] **1.5 Cajón Oculto Monaco, Directorio de Trabajo, `.abdmod` y Exportación `.axp` / `.pd`:**
   - [ ] **Directorio de trabajo configurable (`workingDirectory`)** en `SettingsModal` (`Ctrl+,` + selector nativo `Explorar...` en JUCE, patrón `ABDMCx0x`): estructura `Patches/` (`.abdmod`), `Banks/` (`.abdmodbank`), `Modules/` (`.module.json` de usuario), `Exports/` (`.axp`/`.pd`) y `MidiLearn/`.
   - [ ] Cajón oculto lazy-load con Monaco Editor + validación JSON Schema para auditar `.module.json`, `.abdmod` y código `.axp` / `.pd` generado.
-  - [ ] Conectar en UI carga/guardado `.abdmod` y descarga `.axp` / `.pd` (motor puro `WebUI/src/io/patchSerializer.mjs` ya listo y testeado) + validación abriendo `.axp` en `Ksoloti.exe`.
+  - [x] Carga/guardado `.abdmod` completo y descarga `.axp` / `.pd` integrados en `SynthNavBar` y Drag & Drop (`WebUI/src/io/patchSerializer.mjs`); pendiente validación abriendo `.axp` en `Ksoloti.exe`.
 
 ---
 
@@ -67,8 +68,9 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
 - [ ] **Catálogo de Módulos — Oleada 2 (Utilidades Eurorack) + inicio Oleada 3 (Clásicos `ABDShared`):**
   - [ ] **Oleada 2:** `noise_sh` (Ruido + S&H), `attenuverter` (+ multiple), `slew_glide` (`PortamentoGlide.h`), `quantizer` (`MusicalScaleTransposer.h`) y `env_follower` (`DspEnvelopeFollower.h`).
   - [ ] **Oleada 3 (parte A, envueltos sin copiar DSP):** `minmg_vco`, `juno_vcf`, `tb303_vcf`, `ms20_vcf`, `env_analog` y `lfo_analog`.
-- [ ] **Bancos `.abdmodbank` y polifonía activa:**
+- [ ] **Bancos `.abdmodbank`, importación Ksoloti y polifonía activa:**
   - [ ] Gestor de bancos modulares propio **`.abdmodbank`** (categorías, búsqueda, favoritos, tags, SHA-256 e indicador Axoloti).
+  - [ ] **Lectura e importación de archivos Ksoloti / Axoloti (`.axp`, `.axs` y `.axo`):** parser XML de patches `.axp` y subpatches `.axs` para importarlos como `.abdmod` (mapeando objetos conocidos al catálogo ABD y avisando los no soportados) + lector/analizador de metadatos de objetos `.axo` (`inlets`, `outlets`, `params`, `attribs`).
   - [ ] Activación del selector de voces (`1..16` canales) en `midi_cv` y visualización de cables polifónicos.
 
 ---
