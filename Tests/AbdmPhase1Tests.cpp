@@ -382,7 +382,7 @@ void testWasmCAbiEndToEnd()
     abdm_init_engine(48000.0);
     abdm_note_on(36, 0.9f);
     std::vector<float> outL(128, 0.0f), outR(128, 0.0f), scope(128, 0.0f);
-    for (int i = 0; i < 40; ++i)
+    for (int i = 0; i < 96; ++i)
     {
         abdm_process_audio(nullptr, nullptr, outL.data(), outR.data(), 128);
     }

@@ -96,6 +96,7 @@ void abdm_init_engine(double sampleRate) noexcept
     auto& st = state();
     st.sampleRate = (sampleRate > 1000.0) ? sampleRate : 48000.0;
     st.liveInstances.clear();
+    st.lastPeakRms.store(0.0f, std::memory_order_relaxed);
     st.engine.prepare(st.sampleRate, 512);
     loadDefaultClassicMonoBass();
 }
@@ -223,8 +224,10 @@ void abdm_process_audio(const float* inL,
         const float mono = 0.5f * (outL[i] + outR[i]);
         sumSq += static_cast<double>(mono) * static_cast<double>(mono);
     }
-    st.lastPeakRms.store(static_cast<float>(std::sqrt(sumSq / static_cast<double>(numSamples))),
-                         std::memory_order_relaxed);
+    const float blockRms = static_cast<float>(std::sqrt(sumSq / static_cast<double>(numSamples)));
+    const float prevRms = st.lastPeakRms.load(std::memory_order_relaxed);
+    const float nextRms = (blockRms > prevRms) ? blockRms : (prevRms * 0.92f + blockRms * 0.08f);
+    st.lastPeakRms.store(nextRms, std::memory_order_relaxed);
 }
 
 int abdm_read_scope(float* dst, int maxSamples) noexcept

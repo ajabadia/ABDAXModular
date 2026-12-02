@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"D:/desarrollos/ABDSynths/ABDModular/Wasm/build_wasm/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

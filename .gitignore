@@ -1,6 +1,8 @@
 # Artefactos de compilación C++ / CMake / JUCE
 build/
 build-*/
+build_*/
+Wasm/build_wasm/
 cmake-build-*/
 out/
 *.VC.db
