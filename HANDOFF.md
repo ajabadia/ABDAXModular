@@ -2,11 +2,26 @@
 
 > **Última actualización:** 2026-12-02
 > **Repositorio:** `https://github.com/ajabadia/ABDAXModular.git` (rama `main`)
-> **Fase actual:** Fase 0 COMPLETADA (modo diseño y documentación, sin programar aún)
+> **Fase actual:** Fase 1 en progreso — **Hitos A, B y C completados y verificados (`a7d2db4`)**; Encargo 7 WebUI-WASM en curso
 
 ---
 
-## Qué se ha cerrado en Fase 0
+## Qué se ha completado en Fase 1 (Hitos A, B y C)
+
+- [x] **Hito A + B (`DspSources.cmake`, `CMakeLists.txt`, `Source/DSP/`):**
+  - Núcleo `JUCE-free` (`Source/DSP/Core/`: `PortBus`, `IModuleDsp`, `CompiledGraph`, `GraphEngine` con swap RCU lock-free, `AbdmWasmBridge` C ABI).
+  - Los **11 adaptadores DSP de Oleada 1** (`Source/DSP/Modules/`) sobre `ABDShared/Code/` (`OscPolyBlep`, `DspMoogLadder`, `ADSREnvelope`, `LFO`, `LinearSmoother`, `MasterSafetyLimiter`).
+  - **CTest `2/2` en verde** (`ABDAXModular_Tests`: `8/8` pruebas incluyendo render real de `classic_mono_bass` y C ABI end-to-end; `ABDAXModular_Benchmarks`: **`0 allocs`** y **`2.17% CPU`** a 48 kHz).
+- [x] **Hito C (WASM + `AudioWorklet` + `WebMIDI`):**
+  - `Wasm/CMakeLists.txt` + `Wasm/build_wasm.bat` compilando con `emsdk` a `WebUI/src/wasm/abdm_dsp.{js,wasm}`.
+  - `WebUI/src/wasm/abdmWorklet.js` (`MessagePort`, `Float32Array` transferibles, telemetría `rms` + `scope`) y `WebUI/src/bridge/BridgeWasm.mjs` + MIME `.wasm` en `scripts/dev_preview_server.mjs`.
+- [x] **Avances en `WebUI/` preview (`7498cc9` + trabajo local Encargo 6):**
+  - Generador SSOT en **11 módulos** (`ModuleSpecs.gen.h` y `moduleCatalog.gen.ts`).
+  - Hardware `3U` con texturas `.webp` (`oak_wood`, `power_bus`, guías 3-slice), `rackReflow.mjs`, cables SVG interactivos, `HistoryManager` (`Undo/Redo` + `A/B Compare`), `i18n` (`en`/`es`) y paleta de módulos (`modulePalette.mjs` en local).
+
+---
+
+## Qué quedó cerrado en Fase 0 (resumen)
 
 - [x] Nombre definitivo del producto, targets CMake y repositorio: **`ABDAXModular`** (`ajabadia/ABDAXModular`).
 - [x] Inicializado repositorio Git local (`main`), remoto `origin`, `.gitattributes` y `.gitignore`.
@@ -34,14 +49,17 @@
 
 ---
 
-## Siguiente paso cuando se decida abrir la fase de código (Fase 1 · Paso 1.1)
+## Siguientes pasos exactos
 
-### Qué se puede delegar a un LLM ligero / local (bajo riesgo, 100% determinista)
-- **Bloque A (Recomendado primero — Cero dependencias npm/C++):** Esquema `specs/schema/module.schema.json`, los 9 manifiestos `specs/modules/*.module.json` (verificando nombres reales de objetos en `C:/Users/ajaba/ksoloti/1.1.0/axoloti-factory/objects`), validador y generador en Node puro (`scripts/generate_registry.mjs` → `Source/Generated/ModuleSpecs.gen.h` + `WebUI/src/generated/moduleCatalog.gen.ts`) y suite `node --test`.
-- **Bloque B (Puro string/XML, sin JUCE):** Funciones puras de exportación `AxpExporter` / `PdExporter` en prototipo o tests de formato contra `docs/02-formato-axoloti.md` y `docs/09-formatos-y-manifiestos.md`.
-- **Bloque C (Extracción mecánica UI):** Adaptación de hojas de tokens CSS de skins (`moog.css`, `doepfer.css`, `industrial.css`) respetando `0` literales fuera de tokens y `< 200` líneas por fichero (`docs/10`).
+### En paralelo (LLM secundario — Encargo 7 en `WebUI/` y `scripts/`)
+- Conectar `BridgeWasm.mjs` a la preview viva (`wasmSync.mjs`, `audioController.mjs`, teclado QWERTY, WebMIDI, `vu_scope` en tiempo real y sincronización de knobs/cables/Undo/Redo).
+- Refactorizar `WebUI/src/preview/app.mjs` por debajo de `200` líneas reutilizando `autoFaceplate.mjs` y arreglar el test de `scripts/module_palette.test.mjs`.
 
-### Qué reservar para el modelo principal (alto acoplamiento / tiempo real)
-1. `CMakeLists.txt` (`ABDAXModular`) contra **JUCE 9.0.3** (`D:/desarrollos/juce`) + `../ABDShared/Code` + `WebView2`.
-2. Motor C++20 en tiempo real: grafo modular lock-free (`1..16` canales polifónicos), cores DSP sobre `ABDShared` e `ISoundEngine`.
-3. Puente bidireccional C++ ↔ `WebView2` (`ABDShared::WebView2Bridge` + `SpscRingBuffer` de `Scope`) e integración de `PatchCableManager`.
+### Hito D (modelo principal — `Source/Plugin/` y `CMakeLists.txt`)
+1. Añadir el target nativo **`ABDAXModular`** (**VST3 + Standalone**) en `CMakeLists.txt` enlazando **JUCE 9.0.3** (`D:/desarrollos/juce`) + `DspSources.cmake` + `WebView2` estático (`JUCE_USE_WIN_WEBVIEW2=ON`).
+2. `Source/Plugin/PluginProcessor.h/.cpp`: envolver `GraphEngine` (`ISoundEngine`), banco fijo de **16 Macros en `APVTS`** (`macro_1..16`, `master_level`, `pitch_bend`, `mod_wheel`) e idempotencia `.abdmod` en `getStateInformation` / `setStateInformation`.
+3. `Source/Plugin/PluginEditor.h/.cpp`: `WebBrowserComponent` (`Backend::webview2`) + `ABDShared::WebView2Bridge` (`NativeFunction`, `stateSnapshot`, `paramEcho`, `ScopeTap`).
+
+### Hito E (Integración final de Fase 1)
+1. Alta de `WebUI/` en `pnpm-workspace.yaml`, `SynthNavBar` + `AboutDialog` + `AutoUpdater`, teclado `@abdsynths/midi-keyb` y `workingDirectory` configurable (`SettingsModal`, patrón `ABDMCx0x`).
+2. Cajón oculto Monaco (lazy-load) y exportadores `.axp` / `.pd` finales desde C++.

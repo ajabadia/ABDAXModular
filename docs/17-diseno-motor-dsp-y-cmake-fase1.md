@@ -128,8 +128,8 @@ Verificado directamente en `D:\desarrollos\ABDSynths\ABDShared\Code\CMakeLists.t
 
 ## 17.5 Secuencia Incremental de Implementación (Fase 1.1 → 1.2)
 
-1. **Hito A (`Scaffold CMake + Primer Test Verde`):** `DspSources.cmake`, `CMakeLists.txt` (solo `ABDAXModular_Tests` en el primer paso si JUCE aún no hace falta), `PortBus.h`, `IModuleDsp.h`, `CompiledGraph` y `GraphEngine` con RCU swap.
-2. **Hito B (`Los 11 adaptadores de Oleada 1`):** envolver los 11 módulos sobre `ABDShared/Code/` y verificar con `AbdmPhase1Tests` que [classic_mono_bass.abdmod](../specs/fixtures/classic_mono_bass.abdmod) genera audio real (frecuencias/envolventes esperadas, DC-blocker activo, `0` clips y `0 allocs` en benchmark).
-3. **Hito C (`Target WASM`):** `Wasm/CMakeLists.txt` + `build_wasm.bat` + `abdmWorklet.js` + `BridgeWasm.ts` → **el rack ya suena en directo al abrir `start.bat`**.
-4. **Hito D (`Plugin VST3 + Standalone JUCE 9.0.3`):** `Source/Plugin/` (`PluginProcessor` con 16 Macros `APVTS` + `PluginEditor` con `WebView2` y `ABDShared::WebView2Bridge`).
-5. **Hito E (`Shell WebUI + Monaco + Exportadores C++`):** alta en `pnpm-workspace.yaml`, `SynthNavBar`, `@abdsynths/midi-keyb`, `HistoryManager`, cajón Monaco y paridad total de `.axp`/`.pd`.
+1. **Hito A (`Scaffold CMake + Primer Test Verde`) `[COMPLETADO]`:** `DspSources.cmake`, `CMakeLists.txt` (targets headless + `ABDAXModular_Tests`), `PortBus.h`, `IModuleDsp.h`, `CompiledGraph` y `GraphEngine` con RCU swap.
+2. **Hito B (`Los 11 adaptadores de Oleada 1`) `[COMPLETADO — CTest 2/2, 0 allocs, 2.17% CPU]`:** los 11 módulos sobre `ABDShared/Code/` verificados con `AbdmPhase1Tests` (`classic_mono_bass.abdmod`, DC-blocker activo, `0` clips) y `AbdmBenchmarks` (`0 allocs`, `2.17% CPU` a 48 kHz).
+3. **Hito C (`Target WASM`) `[COMPLETADO — abdm_dsp.wasm + abdmWorklet.js + BridgeWasm.mjs; integración UI en Encargo 7]`:** `Wasm/CMakeLists.txt` + `build_wasm.bat` + `abdmWorklet.js` + `BridgeWasm.mjs` → el motor suena vía WASM al conectar con la preview en `start.bat`.
+4. **Hito D (`Plugin VST3 + Standalone JUCE 9.0.3`) `[SIGUIENTE]`:** `Source/Plugin/` (`PluginProcessor` con 16 Macros `APVTS` + `PluginEditor` con `WebView2` y `ABDShared::WebView2Bridge`).
+5. **Hito E (`Shell WebUI + Monaco + Exportadores C++`) `[PENDIENTE]`:** alta en `pnpm-workspace.yaml`, `SynthNavBar`, `@abdsynths/midi-keyb`, `HistoryManager`, cajón Monaco y paridad total de `.axp`/`.pd`.

@@ -3,7 +3,7 @@
 > Sintetizador modular virtual de la suite **ABDSynths** (**JUCE 9.0.3** + **`WebView2`** + **`ABDShared`**), con estética Eurorack/Moog/Doepfer en filas `3U` dinámicas, cables polifónicos estilo VCV, edición de carátulas in-situ, cajón oculto de auditoría Monaco y exportación inteligente a **Axoloti/Ksoloti (`.axp`)** y **Pure Data (`.pd`)**.
 
 - **Repositorio oficial:** [github.com/ajabadia/ABDAXModular](https://github.com/ajabadia/ABDAXModular.git)
-- **Estado:** **Fase 0 cerrada (Visión, Auditoría y Diseño Fino aprobados — 2026-12-02).** Listo para iniciar el código de Fase 1.
+- **Estado:** **Fase 1 en curso (Hitos A, B y C completados — 2026-12-02).** Motor C++20 `JUCE-free`, los 11 módulos de Oleada 1, tests CTest (`2/2`, `0 allocs`, `2.17% CPU`) y compilación WASM + `AudioWorklet` operativos; pendiente conexión UI WebUI-WASM (Encargo 7) y Hito D (Plugin JUCE 9.0.3 VST3/Standalone + `WebView2`).
 
 ---
 

@@ -7,7 +7,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ### Added
-- **Fase 0 — Cimientos documentales, auditoría y especificación de formatos (2026-12-02):**
+- **Fase 1 — Hitos A, B y C: Motor DSP C++20 `JUCE-free`, 11 módulos y WASM (2026-12-02, commits `480650e`, `a7d2db4`):**
+  - Infraestructura CMake dual (`DspSources.cmake`, `CMakeLists.txt` headless MSVC `/W4 /WX`, `Wasm/CMakeLists.txt`, `Wasm/build_wasm.bat`) ignorando carpetas de build (`build_*/`, `Wasm/build_wasm/`).
+  - Núcleo modular en `Source/DSP/Core/` (`PortBus`, `IModuleDsp`, `CompiledGraph`, `GraphEngine` con RCU lock-free, `AbdmWasmBridge` con C ABI plana).
+  - Los **11 adaptadores DSP de Oleada 1** en `Source/DSP/Modules/` (`OscFilterModules.cpp`, `ModEnvModules.cpp`, `IoUtilityModules.cpp`, `Wave1Modules.h`) sobre `ABDShared/Code/` (`OscPolyBlep`, `DspMoogLadder`, `ADSREnvelope`, `LFO`, `LinearSmoother`, `MasterSafetyLimiter`).
+  - Suites CTest verificadas `2/2` (`ABDAXModular_Tests` con 8 pruebas incluyendo render real de `classic_mono_bass` y C ABI end-to-end; `ABDAXModular_Benchmarks` con `0 allocs` y `2.17% CPU` a 48 kHz).
+  - Compilación Emscripten a `WebUI/src/wasm/abdm_dsp.{js,wasm}` + `WebUI/src/wasm/abdmWorklet.js` + `WebUI/src/bridge/BridgeWasm.mjs` y soporte MIME `.wasm` en `scripts/dev_preview_server.mjs`.
+- **Fase 0 (cierre y prototipo visual interactivo — commit `7498cc9`):**
+  - Generador SSOT ampliado a los **11 módulos de Oleada 1** (`audio_in.module.json`, `clock_sync.module.json`; `kModules=11`, `kParams=41`, `kPorts=41`, `kTelemetry=13`).
+  - Hardware visual `3U` con texturas `.webp` (`oak_wood`, `power_bus`, `rail_{left,center,right}`, `bg_tile512`), reflow responsive (`rackReflow.mjs`), librería de cables SVG interactivos (`WebUI/src/rack-kit/cables/`), `HistoryManager` (Undo/Redo + A/B Compare) e i18n base (`WebUI/src/i18n/locales/{en,es}.mjs`).
+  - Documentación de arquitectura ampliada (`docs/15-shell-performance-y-wasm.md`, `docs/16-estandares-vst3-wasm-y-edicion-rack.md`, `docs/17-diseno-motor-dsp-y-cmake-fase1.md`).
+- **Fase 0 — Cimientos documentales, auditoría y especificación de formatos (2026-12-02, commit `3a5b204`):**
   - Bautizo oficial del proyecto como **`ABDAXModular`** e inicialización del repositorio Git apuntando a `https://github.com/ajabadia/ABDAXModular.git` con reglas `.gitattributes` (`eol=lf`) y `.gitignore`.
   - Verificación de hardware Axoloti Core rev1.2 y toolchain Ksoloti 1.1.0 (`docs/01-hardware-y-ksoloti.md`) y formato `.axp`/`.axo` (`docs/02-formato-axoloti.md`).
   - Postmortem (`docs/03`), stack C++20 + **JUCE 9.0.3** + **`WebView2`** + `ABDShared` (`docs/07`) y auditoría cuantitativa de `ABDOmegaUnified` con rescate selectivo + Monaco oculto (`docs/08`).
