@@ -56,6 +56,8 @@ Ambos objetivos consumen **exactamente la misma lista de fuentes C++20 `JUCE-fre
    - Modo alternativo opcional sobre el mismo grafo de cables para auditar o editar patches densos (> 30 cables) mediante matriz `Output x Input` sin oclusiones visuales.
 4. **A/B Compare, Panic (`Esc`) y Plantillas (*Init Patches*):**
    - Dos snapshots en memoria (`A` / `B` + `Copy A->B`), silenciador inmediato `Panic` (`Esc`) y apertura inicial con `Classic Mono Bass` sonando desde el primer instante.
+5. **Directorio de trabajo configurable (`workingDirectory`, patrón `ABDMCx0x`):**
+   - Configurable desde `SettingsModal` (`Ctrl+,` + botón nativo `Explorar...` en JUCE vía `McxSettingsModalView.ts` / `FileChooser`), organizando de forma limpia: `Patches/` (`.abdmod`), `Banks/` (`.abdmodbank`), `Modules/` (`.module.json` locales), `Exports/` (`.axp` / `.pd`) y `MidiLearn/`.
 
 ---
 

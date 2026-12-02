@@ -1,0 +1,90 @@
+#pragma once
+
+#include "Core/IModuleDsp.h"
+#include "Core/PortBus.h"
+
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+namespace abd::axmod::dsp {
+
+struct GraphNodeSpec
+{
+    std::uint32_t instanceKey{0};
+    spec::ModuleId moduleId{spec::ModuleId::vco};
+    std::uint16_t numInputs{0};
+    std::uint16_t numOutputs{0};
+    std::shared_ptr<IModuleDsp> module;
+};
+
+struct GraphWireSpec
+{
+    std::uint32_t fromInstanceKey{0};
+    std::uint16_t fromPortIndex{0};
+    std::uint32_t toInstanceKey{0};
+    std::uint16_t toPortIndex{0};
+    bool normalled{false};
+};
+
+struct WireOp
+{
+    std::uint32_t srcOutBus{0};
+    std::uint32_t dstInBus{0};
+    bool isFeedback{false};
+};
+
+class CompiledGraph
+{
+public:
+    static std::unique_ptr<CompiledGraph> build(
+        const std::vector<GraphNodeSpec>& nodes,
+        const std::vector<GraphWireSpec>& wires,
+        std::uint32_t audioInKey = 0,
+        std::uint32_t audioOutKey = 0);
+
+    void prepare(double sampleRate, std::uint32_t maxSubBlock) noexcept;
+    void reset() noexcept;
+
+    bool setParam(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept;
+
+    void processSubBlock(const ProcessContext& ctx,
+                         const float* extInL,
+                         const float* extInR,
+                         float* outL,
+                         float* outR) noexcept;
+
+    [[nodiscard]] std::size_t nodeCount() const noexcept { return nodes_.size(); }
+    [[nodiscard]] std::size_t wireCount() const noexcept { return totalWires_; }
+    [[nodiscard]] std::size_t feedbackWireCount() const noexcept { return feedbackWires_; }
+    [[nodiscard]] const std::vector<std::uint32_t>& executionOrderKeys() const noexcept { return execKeys_; }
+
+private:
+    struct NodeSlot
+    {
+        std::uint32_t instanceKey{0};
+        std::shared_ptr<IModuleDsp> module;
+        std::uint32_t inOffset{0};
+        std::uint16_t numInputs{0};
+        std::uint16_t allocInputs{0};
+        std::uint32_t outOffset{0};
+        std::uint16_t numOutputs{0};
+        std::uint16_t allocOutputs{0};
+        std::uint32_t wireStart{0};
+        std::uint32_t wireEnd{0};
+        bool isAudioIn{false};
+        bool isAudioOut{false};
+    };
+
+    std::vector<NodeSlot> nodes_;
+    std::vector<std::uint32_t> execKeys_;
+    std::vector<WireOp> wires_;
+    std::vector<PortBus> inBuses_;
+    std::vector<PortBus> outBuses_;
+    std::vector<PortBus> prevOutBuses_;
+    std::size_t totalWires_{0};
+    std::size_t feedbackWires_{0};
+    int audioOutSlot_{-1};
+};
+
+} // namespace abd::axmod::dsp

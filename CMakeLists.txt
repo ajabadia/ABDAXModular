@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 3.22)
+
+if(POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
+
+project(ABDAXModular VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+include(CTest)
+include("${CMAKE_CURRENT_SOURCE_DIR}/DspSources.cmake")
+
+add_library(ABDAXModular_SharedDsp STATIC ${ABDM_SHARED_DSP_SOURCES})
+target_include_directories(ABDAXModular_SharedDsp SYSTEM PUBLIC ${ABDM_SHARED_INCLUDE_DIRS})
+if(MSVC)
+    target_compile_options(ABDAXModular_SharedDsp PRIVATE /W3 /permissive- /Zc:__cplusplus /Zc:inline)
+endif()
+
+add_library(ABDAXModular_Core STATIC ${ABDM_CORE_DSP_SOURCES})
+target_include_directories(ABDAXModular_Core PUBLIC ${ABDM_CORE_INCLUDE_DIRS})
+target_include_directories(ABDAXModular_Core SYSTEM PUBLIC ${ABDM_SHARED_INCLUDE_DIRS})
+target_link_libraries(ABDAXModular_Core PUBLIC ABDAXModular_SharedDsp)
+
+if(MSVC)
+    target_compile_options(ABDAXModular_Core PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /Zc:inline)
+else()
+    target_compile_options(ABDAXModular_Core PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(ABDAXModular_Tests Tests/AbdmPhase1Tests.cpp)
+    target_link_libraries(ABDAXModular_Tests PRIVATE ABDAXModular_Core)
+    if(MSVC)
+        target_compile_options(ABDAXModular_Tests PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /Zc:inline)
+    else()
+        target_compile_options(ABDAXModular_Tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME ABDAXModular_Core_Tests COMMAND ABDAXModular_Tests)
+
+    add_executable(ABDAXModular_Benchmarks Tests/AbdmBenchmarks.cpp)
+    target_link_libraries(ABDAXModular_Benchmarks PRIVATE ABDAXModular_Core)
+    if(MSVC)
+        target_compile_options(ABDAXModular_Benchmarks PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /Zc:inline)
+    else()
+        target_compile_options(ABDAXModular_Benchmarks PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME ABDAXModular_ZeroAlloc_Benchmark COMMAND ABDAXModular_Benchmarks)
+endif()

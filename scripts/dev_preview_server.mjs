@@ -19,6 +19,7 @@ const MIME_TYPES = {
     '.ttf': 'font/ttf',
     '.svg': 'image/svg+xml',
     '.webp': 'image/webp',
+    '.wasm': 'application/wasm',
 };
 
 const parsePort = (argv) => {

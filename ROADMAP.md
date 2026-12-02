@@ -43,7 +43,8 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
   - [ ] Consolidar la caja hardware única definitiva (laterales y fondo de roble `oak_wood.webp`, guías 3-slice, `power_bus.webp`, tornillos M3) y asegurar `Auto-Faceplate` con `ScopeTap` en vivo en `vu_scope`.
   - [ ] Paleta / Drawer **"Añadir módulo"** (referencia UX `ABDOmegaUnified/ModuleBrowser.ts`) por familias con insignia Axoloti/Pd, plantillas de arranque (*Init Patches* cargando `Classic Mono Bass`), borrado seguro de módulos y *Drag & Drop* de `.abdmod`.
   - [ ] `HistoryManager` (**Undo / Redo** con *coalescing* en knobs y captura de cables al borrar un módulo para restaurarlo recableado) + **A/B Compare** (`Slot A/B`, `Copy A->B`).
-- [ ] **1.5 Cajón Oculto Monaco, Guardado `.abdmod` y Exportación `.axp` / `.pd`:**
+- [ ] **1.5 Cajón Oculto Monaco, Directorio de Trabajo, `.abdmod` y Exportación `.axp` / `.pd`:**
+  - [ ] **Directorio de trabajo configurable (`workingDirectory`)** en `SettingsModal` (`Ctrl+,` + selector nativo `Explorar...` en JUCE, patrón `ABDMCx0x`): estructura `Patches/` (`.abdmod`), `Banks/` (`.abdmodbank`), `Modules/` (`.module.json` de usuario), `Exports/` (`.axp`/`.pd`) y `MidiLearn/`.
   - [ ] Cajón oculto lazy-load con Monaco Editor + validación JSON Schema para auditar `.module.json`, `.abdmod` y código `.axp` / `.pd` generado.
   - [ ] Guardado/carga `.abdmod` completo y exportación validada abriendo `.axp` en `Ksoloti.exe`.
 

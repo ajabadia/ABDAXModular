@@ -1,0 +1,4 @@
+D:/desarrollos/ABDSynths/ABDModular/Wasm/build_wasm/CMakeFiles/abdm_shared_dsp.dir
+D:/desarrollos/ABDSynths/ABDModular/Wasm/build_wasm/CMakeFiles/abdm_dsp.dir
+D:/desarrollos/ABDSynths/ABDModular/Wasm/build_wasm/CMakeFiles/edit_cache.dir
+D:/desarrollos/ABDSynths/ABDModular/Wasm/build_wasm/CMakeFiles/rebuild_cache.dir
