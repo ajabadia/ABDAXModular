@@ -1,195 +1,103 @@
-@font-face {
-    font-family: 'Microgramma';
-    src: url('/fonts/microgrammanormal.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'SevenSegment';
-    src: url('/fonts/SevenSegment.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
+@font-face { font-family: 'Microgramma'; src: url('/fonts/microgrammanormal.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'SevenSegment'; src: url('/fonts/SevenSegment.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(circle at 50% 0%, var(--cab-rail-bg), var(--cab-bg) 72%);
-    color: var(--mod-ink);
-    font-family: var(--mod-font-label);
-}
-
-.preview-toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 20px;
-    padding: 12px 24px;
-    background: color-mix(in srgb, var(--cab-bg) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--cab-cheek-border);
-}
-
+body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0%, var(--cab-rail-bg), var(--cab-bg) 72%); color: var(--mod-ink); font-family: var(--mod-font-label); }
+.preview-toolbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 12px 24px; background: color-mix(in srgb, var(--cab-bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--cab-cheek-border); }
 .preview-brand { display: flex; flex-direction: column; gap: 2px; }
 .preview-brand__title { font-family: var(--mod-font-heading); font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; }
 .preview-brand__sub { font-size: 11px; color: var(--mod-ink-muted); }
-
 .preview-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-.preview-field {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--mod-ink-muted);
-}
-
-.preview-select,
-.preview-toggle {
-    appearance: none;
-    padding: 6px 11px;
-    border-radius: var(--radius-sm, 4px);
-    border: 1px solid var(--cab-cheek-border);
-    background: var(--cab-cheek-bg);
-    color: var(--mod-ink);
-    font-family: var(--mod-font-label);
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-}
-
-.preview-toggle[aria-pressed="true"] {
-    border-color: var(--sig-audio);
-    background: color-mix(in srgb, var(--sig-audio) 18%, var(--cab-cheek-bg));
-}
-
-.preview-stage {
-    padding: 24px;
-    overflow-x: auto;
-}
-
-.preview-rack-wrap {
-    position: relative;
-    width: max-content;
-    margin-inline: auto;
-}
-
-.preview-cable-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-    pointer-events: none;
-    overflow: visible;
-    transition: opacity 0.15s ease;
-}
-
+.preview-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mod-ink-muted); }
+.preview-select, .preview-toggle { appearance: none; padding: 6px 11px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; letter-spacing: 0.05em; cursor: pointer; }
+.preview-toggle[aria-pressed="true"] { border-color: var(--sig-audio); background: color-mix(in srgb, var(--sig-audio) 18%, var(--cab-cheek-bg)); }
+.preview-stage { --rack-row-height: 416px; padding: 24px; overflow-x: auto; }
+.preview-rack-wrap { position: relative; width: max-content; margin-inline: auto; }
+.preview-cable-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; overflow: visible; transition: opacity 0.15s ease; }
 .preview-rack-wrap[data-cables-hidden="true"] .preview-cable-svg { opacity: 0; }
-
-.cable-path {
-    fill: none;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    opacity: 0.88;
-    filter: drop-shadow(0 3px 3px var(--mod-shadow-color));
-}
-
-.cable-path--normalled {
-    stroke-dasharray: 6 5;
-    opacity: 0.68;
-}
-
-.cable-plug {
-    stroke: var(--mod-jack-well);
-    stroke-width: 1.5;
-}
-
+.cable-path { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: 0.88; filter: drop-shadow(0 3px 3px var(--mod-shadow-color)); }
+.cable-path--normalled { stroke-dasharray: 6 5; opacity: 0.68; }
+.cable-plug { stroke: var(--mod-jack-well); stroke-width: 1.5; }
 .module-chassis { overflow: hidden; }
 .mod-header { align-items: center; gap: 4px; }
-.mod-header__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
-.mod-header__meta { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-
-.preview-skin-btn {
-    padding: 1px 4px;
-    border: 1px solid var(--mod-section-border);
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--mod-panel-bg) 80%, transparent);
-    color: var(--mod-ink-muted);
-    font-family: var(--mod-font-label);
-    font-size: 7px;
-    text-transform: uppercase;
-    cursor: pointer;
-}
-
-.module-chassis[data-lock-custom-skin="true"] .preview-skin-btn {
-    border-color: var(--mod-accent);
-    color: var(--mod-accent);
-}
-
+.mod-header__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+.mod-header__hp { flex: 0 0 auto; }
 .preview-stage .mod-controls-grid { gap: 7px 6px; padding-block: 6px; }
 .preview-stage .mod-knob { width: 34px; height: 34px; border-width: 2.5px; touch-action: none; }
 .preview-stage .mod-knob__marker::before { inset-block-start: 4px; height: 7px; }
 .preview-stage .mod-jacks-bay { gap: 6px 4px; padding-top: 6px; }
 .preview-stage .mod-jack { width: 23px; height: 23px; }
 .preview-stage .mod-port-label { margin-top: 2px; font-size: 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.preview-ctrl {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    min-width: 0;
-    user-select: none;
-}
-
-.preview-ctrl__label,
-.preview-ctrl__value {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 7.5px;
-    line-height: 1.1;
-    text-align: center;
-}
-
+.preview-ctrl { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; user-select: none; }
+.preview-ctrl__label, .preview-ctrl__value { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 7.5px; line-height: 1.1; text-align: center; }
 .preview-ctrl__label { color: var(--mod-ink-muted); text-transform: uppercase; }
 .preview-ctrl__value { color: var(--mod-ink); opacity: 0.9; }
-
-.preview-port {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-}
-
-.preview-scope {
-    grid-column: 1 / -1;
-    padding: 6px;
-    border: 1px solid var(--mod-section-border);
-    border-radius: 3px;
-    background: var(--mod-jack-well);
-}
-
+.preview-port { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.preview-scope { grid-column: 1 / -1; padding: 6px; border: 1px solid var(--mod-section-border); border-radius: 3px; background: var(--mod-jack-well); }
 .preview-scope__svg { display: block; width: 100%; height: 52px; }
 .preview-scope__wave { fill: none; stroke: var(--sig-audio); stroke-width: 1.75; }
-.preview-scope__readout {
-    margin-top: 4px;
-    text-align: right;
-    font-family: 'SevenSegment', var(--mod-font-label);
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: var(--sig-audio);
+.preview-scope__readout { margin-top: 4px; text-align: right; font-family: 'SevenSegment', var(--mod-font-label); font-size: 13px; letter-spacing: 0.08em; color: var(--sig-audio); }
+
+/* Laterales de madera de roble (24 px) con sombreado interior */
+.rack-rows { padding-inline: 24px; }
+.rack-cabinet .rack-cheeks::before, .rack-cabinet .rack-cheeks::after {
+    width: 24px;
+    background-color: var(--cab-cheek-bg);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--mod-shadow-color) 40%, transparent), transparent 35%, color-mix(in srgb, var(--mod-shadow-color) 45%, transparent)), url('/assets/rack/oak_wood.webp');
+    background-size: 100% 100%, cover;
+    background-position: center;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mod-ink) 14%, transparent), inset 0 8px 16px var(--mod-shadow-color);
 }
+
+/* Fondo de madera de roble hundida y power bus detras de los modulos */
+.rack-row-3u {
+    overflow: visible;
+    padding-block: 1px;
+    background-color: var(--cab-bg);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--cab-bg) 52%, transparent) 0%, color-mix(in srgb, var(--cab-bg) 24%, transparent) 50%, color-mix(in srgb, var(--cab-bg) 52%, transparent) 100%), url('/assets/rack/oak_wood.webp');
+    background-size: 100% 100%, cover;
+    background-position: 0 0, center center;
+    box-shadow: inset 0 12px 24px var(--mod-shadow-color), inset 0 -12px 24px var(--mod-shadow-color), inset 12px 0 20px var(--mod-shadow-color), inset -12px 0 20px var(--mod-shadow-color);
+}
+
+.rack-power-bus {
+    position: absolute;
+    top: 50%;
+    inset-inline: 28px;
+    height: 96px;
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+    background-image: url('/assets/rack/power_bus.webp');
+    background-size: auto 96px;
+    background-repeat: repeat-x;
+    background-position: left center;
+    opacity: 0.9;
+    filter: drop-shadow(0 8px 16px var(--mod-shadow-color));
+}
+
+/* Guias metalicas 3-slice por fila 3U */
+.rack-row-3u .rack-rail-top, .rack-row-3u .rack-rail-bottom {
+    z-index: 5; pointer-events: none;
+    background-color: transparent;
+    background-image: url('/assets/rack/rail_left.webp'), url('/assets/rack/rail_right.webp'), url('/assets/rack/rail_center.webp');
+    background-position: left top, right top, left top;
+    background-repeat: no-repeat, no-repeat, repeat-x;
+    background-size: 11px 16px, 11px 16px, 16px 16px;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mod-ink) 22%, transparent);
+    filter: drop-shadow(0 3px 5px var(--mod-shadow-color));
+}
+.rack-row-3u .rack-rail-bottom { background-position: left bottom, right bottom, left bottom; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mod-ink) 18%, transparent); filter: drop-shadow(0 -3px 5px var(--mod-shadow-color)); }
+
+/* Tornillos Phillips M3 metalicos con cruz rotada por esquina */
+.mod-screw { position: absolute; width: var(--rack-screw-size); height: var(--rack-screw-size); border-radius: 50%; background-color: color-mix(in srgb, var(--mod-ink) 38%, var(--mod-screw-bg)); background-image: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--mod-ink) 65%, var(--mod-screw-bg)), color-mix(in srgb, var(--mod-ink) 22%, var(--mod-screw-bg)) 72%); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--mod-ink) 38%, transparent), 0 1px 3px var(--mod-shadow-color); z-index: 10; }
+.mod-screw::before, .mod-screw::after { content: ''; position: absolute; background-color: var(--mod-screw-slot); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.mod-screw::before { width: 60%; height: 2px; }
+.mod-screw::after { width: 2px; height: 60%; }
+.mod-screw--tl { top: 5px; left: 5px; transform: rotate(15deg); }
+.mod-screw--tr { top: 5px; right: 5px; transform: rotate(45deg); }
+.mod-screw--bl { bottom: 5px; left: 5px; transform: rotate(75deg); }
+.mod-screw--br { bottom: 5px; right: 5px; transform: rotate(105deg); }
+
+/* Sombras 3D entre modulos y resaltado de jack al cablear */
+.module-chassis { position: relative; z-index: 10; padding-bottom: 20px; margin-right: -1px; box-shadow: 0 calc(var(--mod-elev-height) * 3px) calc(var(--mod-elev-height) * 8px) var(--mod-shadow-color), 0 1px 3px color-mix(in srgb, var(--mod-shadow-color) 60%, transparent); }
+.mod-jack.target-highlight { filter: drop-shadow(0 0 6px var(--sig-cv)); transform: scale(1.1); }

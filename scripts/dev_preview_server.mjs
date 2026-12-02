@@ -7,6 +7,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEBUI_DIR = path.join(ROOT, 'WebUI');
 const SPECS_DIR = path.join(ROOT, 'specs');
 const FONTS_DIR = path.join(WEBUI_DIR, 'public', 'fonts');
+const ASSETS_DIR = path.join(WEBUI_DIR, 'public', 'assets');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -17,6 +18,7 @@ const MIME_TYPES = {
     '.abdmod': 'application/json; charset=utf-8',
     '.ttf': 'font/ttf',
     '.svg': 'image/svg+xml',
+    '.webp': 'image/webp',
 };
 
 const parsePort = (argv) => {
@@ -37,9 +39,15 @@ const resolveSafePath = (urlPath) => {
     } else if (clean.startsWith('/fonts/')) {
         baseDir = FONTS_DIR;
         clean = clean.slice('/fonts/'.length);
+    } else if (clean.startsWith('/assets/')) {
+        baseDir = ASSETS_DIR;
+        clean = clean.slice('/assets/'.length);
     } else {
         clean = clean === '/' ? 'index.html' : clean.replace(/^\/+/, '');
     }
+
+    // Proteccion contra path traversal: rechaza '..' y rutas absolutas
+    if (clean.includes('..') || path.isAbsolute(clean)) return null;
 
     const candidate = path.resolve(baseDir, clean);
     const prefix = baseDir.endsWith(path.sep) ? baseDir : `${baseDir}${path.sep}`;

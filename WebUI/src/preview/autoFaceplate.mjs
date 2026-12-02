@@ -1,5 +1,3 @@
-const SKINS = ['inherit', 'moog', 'doepfer', 'industrial'];
-const SKIN_TAGS = { inherit: 'INH', moog: 'MOOG', doepfer: 'DOEP', industrial: 'IND' };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const el = (tag, cls, attrs = {}) => {
@@ -103,7 +101,7 @@ const buildKnobControl = (paramId, def, initialVal, onParamChange) => {
     return ctrl;
 };
 
-export function renderModuleChassis({ spec, instance, onParamChange, onSkinUpdated }) {
+export function renderModuleChassis({ spec, instance, onParamChange }) {
     const hp = spec.metadata.rack.hp;
     const skin = instance.skin ?? spec.metadata.defaultSkin ?? 'inherit';
     const chassis = el('section', 'module-chassis', {
@@ -122,35 +120,9 @@ export function renderModuleChassis({ spec, instance, onParamChange, onSkinUpdat
     const title = el('span', 'mod-header__name', { title: spec.metadata.name });
     title.textContent = spec.metadata.name.replace(/^ABD\s+/, '');
 
-    const meta = el('span', 'mod-header__meta');
-    const skinBtn = el('button', 'preview-skin-btn', {
-        type: 'button',
-        title: 'Clic: cambiar skin del modulo | Shift+Clic: bloquear caratura artesanal',
-    });
-    const refreshSkinBtn = () => {
-        const cur = chassis.getAttribute('data-skin') || 'inherit';
-        const locked = chassis.getAttribute('data-lock-custom-skin') === 'true';
-        skinBtn.textContent = `${SKIN_TAGS[cur] ?? cur}${locked ? '*' : ''}`;
-    };
-    refreshSkinBtn();
-    skinBtn.addEventListener('click', (e) => {
-        if (e.shiftKey) {
-            const locked = chassis.getAttribute('data-lock-custom-skin') === 'true';
-            if (locked) chassis.removeAttribute('data-lock-custom-skin');
-            else chassis.setAttribute('data-lock-custom-skin', 'true');
-        } else {
-            const cur = chassis.getAttribute('data-skin') || 'inherit';
-            const next = SKINS[(SKINS.indexOf(cur) + 1) % SKINS.length];
-            chassis.setAttribute('data-skin', next);
-        }
-        refreshSkinBtn();
-        onSkinUpdated?.();
-    });
-
     const hpTag = el('span', 'mod-header__hp');
     hpTag.textContent = `${hp}HP`;
-    meta.append(skinBtn, hpTag);
-    header.append(title, meta);
+    header.append(title, hpTag);
 
     const paramCols = hp <= 6 ? 1 : 2;
     const controls = el('div', 'mod-controls-grid', { style: `--mod-columns: ${paramCols};` });
@@ -166,6 +138,7 @@ export function renderModuleChassis({ spec, instance, onParamChange, onSkinUpdat
         const active = instance.activeJacks?.has(`${instance.instanceId}.${port.id}`);
         const jack = el('div', 'mod-jack', {
             'data-jack-id': `${instance.instanceId}.${port.id}`,
+            'data-jack-direction': port.direction,
             'data-port-type': port.type,
             title: `${port.label} (${port.direction.toUpperCase()} · ${port.type})`,
             style: `--jack-signal-color: var(--sig-${port.type}); --jack-activity: ${active ? '0.92' : '0.25'};`,

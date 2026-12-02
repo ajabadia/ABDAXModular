@@ -4,55 +4,54 @@ Documento de inventario técnico y pipeline de compilación de **`ABDAXModular`*
 
 ---
 
-## 14.1 Mapeo 1-a-1 de los 9 Módulos Fundadores (Fase 1) a `ABDShared/Code/`
+## 14.1 Política de Versionado y Origen de Módulos
 
-Cada módulo de Fase 1 se construye como un adaptador ligero (`PortBus` `1..16` ch + `.module.json`) sobre bloques C++20 ya probados y libres de JUCE en `ABDShared/Code/`:
-
-| Módulo (`specs/modules/`) | Cabeceras reales en `ABDShared/Code/` | Rol dentro del adaptador |
-|---|---|---|
-| `midi_cv` | `SynthCore/VoiceAllocator.h`, `SynthCore/PortamentoGlide.h`, `SynthCore/VelocitySensitivityCurves.h` | Convierte eventos MIDI en `v_oct`, `gate`, `trig`, `vel` y `mod` en `1..16` canales (bloqueado a `1` voz en Fase 1) |
-| `vco` | `SynthCore/OscPolyBlep.h`, `SynthCore/PolyBLEP.h`, `SynthCore/LinearSmoother.h`, `DspCore/DspMath.h` | Oscilador PolyBLEP + sub-oscilador; conversión `V/Oct` vía `fastExp2` sin `libm` |
-| `vcf` | `DspCore/MoogLadderVCF.h` (`LP24`), `DspCore/MultiModeFilter.h` (`LP12`/`BP`/`HP`), `SynthCore/LinearSmoother.h` | Filtro resonante con suavizado anti-zipper en `cutoff` y modulación CV bipolar |
-| `vca` | `SynthCore/LinearSmoother.h`, `DspCore/DspMath.h` | Ganancia lineal/exponencial libre de clicks controlada por knob y entrada `cv` |
-| `adsr` | `SynthCore/ADSREnvelope.h` (y opción analógica con `SynthCore/EnvelopeAnalog.h`) | Genera envolvente unipolar `[0..1]` e invertida (`inv_out`) desde `gate` y `retrig` |
-| `lfo` | `SynthCore/LFO.h` | Modulación multimodo con `bipolar`, `reset`, `rate_cv` y telemetría `rate_led` |
-| `mixer` | `SynthCore/LinearSmoother.h` | Sumador de 4 entradas con filtro DC-blocker en modo `Audio` y bypass puro en modo `CV` |
-| `vu_scope` | `ABDShared/Code/Scope` (`ScopeTap` SPSC lock-free) | Tap passthrough (`in -> thru`) con RMS/clip reales y captura de onda para `@abdsynths/scope` |
-| `audio_out` | `SynthCore/LinearSmoother.h`, `DspCore/DspMath.h`, `SynthCore/DiagnosticSignalProbe.h` | Reduce buses polifónicos a estéreo L/R con `masterSoftClip` (`tanh` con bypass) y sonda 440 Hz |
+- **Versionado SemVer en `.module.json` y `.abdmod` (`metadata.version` + `moduleVersion` por instancia):**
+  - **`PATCH` (`1.0.x`):** mejoras de DSP o carátula manteniendo idénticos puertos, tipos y rangos (100% compatible).
+  - **`MINOR` (`1.x.0`):** añade parámetros nuevos con `default` seguro o puertos opcionales (los `.abdmod` previos cargan sin romperse).
+  - **`MAJOR` (`2.0.0`):** renombra o elimina un puerto `id` o altera semántica/rango incompatible; exige migrador explícito al cargar `.abdmod` antiguos.
+- **Regla de origen (`Envolver` vs `Incubar y promover`):**
+  - **Envolver (`ABDShared/Code`):** si el algoritmo ya existe en `ABDShared/Code/`, se incluye por cabecera (`#include`) tras un adaptador `PortBus` ligero (~50 líneas); prohibido copiar o bifurcar su código.
+  - **Incubar y promover:** cualquier algoritmo musical nuevo (`SampleAndHold`, `SlewLimiter`, `MorphOsc3340`, `Wavefolder`, etc.) nace `JUCE-free` y sin `PortBus` en `Source/DSP/Primitives/` para promoverlo después a `ABDShared/Code/`.
 
 ---
 
-## 14.2 Hoja de Ruta del Catálogo Ampliado (Fases 2–3) y Bloque Semimodular
+## 14.2 Orden de Importación en 5 Oleadas (Verificado sobre `ABDShared/Code/`)
 
-Al auditar `ABDShared/Code/` aparece una ventaja enorme: **decenas de bloques icónicos de la suite ya tienen el 100% del DSP terminado y testado**. Solo requieren su `.module.json` y un adaptador `PortBus` de ~50 líneas.
+### Oleada 1 — Núcleo de Fase 1 (11 módulos: 9 fundadores + 2 de sistema)
+Cada módulo de Fase 1 se construye como adaptador ligero (`PortBus` `1..16` ch + `.module.json`) sobre cabeceras reales de `ABDShared/Code/`:
 
-### A. Módulos listos para envolver sobre DSP existente en `ABDShared/Code/`
+| Sub-grupo | Módulo (`specs/modules/`) | Cabeceras reales en `ABDShared/Code/` | Rol dentro del adaptador |
+|---|---|---|---|
+| **E/S y Reloj** | `midi_cv` | `SynthCore/VoiceAllocator.h`, `SynthCore/PortamentoGlide.h`, `SynthCore/VelocitySensitivityCurves.h` | Convierte MIDI en `v_oct`, `gate`, `trig`, `vel` y `mod` (`1..16` ch, 1 voz activa en Fase 1) |
+| | `audio_out` | `DspEffects/MasterSafetyLimiter.h`, `SynthCore/LinearSmoother.h`, `SynthCore/DiagnosticSignalProbe.h` | Suma a estéreo L/R con DC-blocker 5 Hz, `masterSoftClip` (`0` clips) y sonda 440 Hz |
+| | `audio_in` | `SynthCore/LinearSmoother.h` | Expone audio externo del DAW o `getUserMedia` en navegador (`out_l`, `out_r`) |
+| | `clock_sync` | `DspCore/DspMath.h` | Genera `clk`, `rst`, `run` y `bpm_cv` desde `AudioPlayHead` o transporte interno |
+| **Cadena base** | `vco` | `SynthCore/OscPolyBlep.h`, `SynthCore/PolyBLEP.h`, `SynthCore/LinearSmoother.h`, `DspCore/DspMath.h` | Oscilador PolyBLEP + sub-oscilador; conversión `V/Oct` vía `fastExp2` sin `libm` |
+| | `mixer` | `SynthCore/LinearSmoother.h` | Sumador 4:1 con DC-blocker en modo `Audio` y bypass puro en modo `CV` |
+| | `vcf` | `DspCore/MoogLadderVCF.h` (`LP24`), `DspCore/MultiModeFilter.h` (`LP12`/`BP`/`HP`), `SynthCore/LinearSmoother.h` | Filtro resonante con suavizado anti-zipper en `cutoff` y modulación CV bipolar |
+| | `adsr` | `SynthCore/ADSREnvelope.h` | Envolvente unipolar `[0..1]` e invertida (`inv_out`) desde `gate` y `retrig` |
+| | `vca` | `SynthCore/LinearSmoother.h`, `DspCore/DspMath.h` | Ganancia lineal/exponencial libre de clicks controlada por knob y entrada `cv` |
+| **Mod / Scope** | `lfo` | `SynthCore/LFO.h` | Modulación multimodo con `bipolar`, `reset`, `rate_cv` y telemetría `rate_led` |
+| | `vu_scope` | `ABDShared/Code/Scope` (`ScopeTap` SPSC lock-free) | Tap passthrough (`in -> thru`) con RMS/clip reales y captura de onda |
 
-| Familia | Módulo previsto | Cabecera real ya disponible en `ABDShared/Code/` |
-|---|---|---|
-| **Osciladores** | `minmg_vco` | `SynthCore/OscVcoMinMg.h` |
-| | `prophet_vco` | `DspCore/DspProphetOscillator.h` |
-| | `sid_osc` | `DspCore/DspSid.h` |
-| **Filtros** | `juno_vcf` | `DspCore/JunoVCF_ZDF.h` + `DspCore/DspJunoHPF.h` |
-| | `ms20_vcf` | `DspCore/KorgMS20VCF.h` |
-| | `tb303_vcf` | `DspCore/DspTb303DiodeLadder.h` |
-| | `prophet_vcf` | `DspCore/DspProphetVCF.h` |
-| **Efectos** | `juno_chorus` | `DspEffects/JunoBBD.h` |
-| | `phaser4` | `DspEffects/Phaser4.h` |
-| | `ring_mod` | `DspEffects/RingMod.h` |
-| | `multi_echo` | `DspEffects/MultiHeadEcho.h` |
-| | `reverb_fdn` | `DspEffects/DspFdnReverb.h` |
-| **Secuencia y Utilidad** | `step_seq` | `SynthCore/ControlSequencer.h` |
-| | `arp` | `SynthCore/GrooveArpeggiator.h` |
-| | `quantizer` | `SynthCore/MusicalScaleTransposer.h` |
-| | `env_follower` | `DspCore/DspEnvelopeFollower.h` |
+---
 
-### B. Primitivos DSP nuevos (incubar sin JUCE y promover a `ABDShared/Code/`)
+### Oleadas 2–5 — Expansión Progresiva (Fases 2 y 3)
 
-Siguiendo `docs/11` §11.1, todo algoritmo musical nuevo se escribe como clase C++ pura (cero JUCE, cero `PortBus`) para que sirva tanto en `ABDAXModular` como en futuros sintetizadores fijos o semimodulares de la suite:
-
-- **Bloque Semimodular (ej. clon Behringer Neutron):** `MorphOsc3340` (morphing continuo de forma de onda), `SvfMoffatt12dB` (filtro Moffatt 12 dB), `SampleAndHold`, `SlewLimiter`, `AnalogOverdrive`, `BbdDelayMn3207`, `AttenuverterSum`.
-- **Bloque West-Coast / Eurorack avanzado:** `Wavefolder` y `LowPassGate` (modelado de vactrol).
+- **Oleada 2 — Utilidades Eurorack imprescindibles (Fase 2, `4–6 HP`):**
+  - `noise_sh` (Ruido Blanco/Rosa + *Sample & Hold*, incubar y promover), `attenuverter` (atenuador/inversor/offset + *multiple*, incubar), `slew_glide` (`SynthCore/PortamentoGlide.h`), `quantizer` (`SynthCore/MusicalScaleTransposer.h`), `env_follower` (`DspCore/DspEnvelopeFollower.h`).
+- **Oleada 3 — "Sabores" Clásicos de `ABDShared/Code/` (Fase 2/3):**
+  - **Osciladores:** `minmg_vco` (`OscVcoMinMg.h`), `prophet_vco` (`DspProphetOscillator.h`), `cz_osc` (`DspCz1.h`), `sid_osc` (`DspSid.h`).
+  - **Filtros:** `juno_vcf` (`JunoVCF_ZDF.h` + `DspJunoHPF.h`), `ms20_vcf` (`KorgMS20VCF.h`), `tb303_vcf` (`DspTb303DiodeLadder.h`), `prophet_vcf` (`DspProphetVCF.h`), `emax_vcf` (`DspEmaxHChipFilter.h`).
+  - **Modulación analógica:** `env_analog` (`EnvelopeAnalog.h` / `Envelope5Stage.h`), `lfo_analog` (`LfoAnalog.h`), `drift_hub` (`DriftEngine.h`).
+- **Oleada 4 — FX Modulares con CV desde `ABDShared/Code/DspEffects/` (Fase 3):**
+  - **Modulación:** `juno_chorus` (`JunoBBD.h`), `solina_ensemble` (`DspSolinaEnsemble.h`), `phaser4` (`Phaser4.h`), `ring_mod` (`RingMod.h`), `freq_shifter` (`DspFrequencyShifter.h`).
+  - **Tiempo / Granular:** `space_echo` (`DspRe201Wdf.h`), `multi_echo` (`MultiHeadEcho.h`), `nimbus_granular` (`DspNimbus.h` / `DspGranularDelay.h`), `shimmer_delay` (`DspShimmerDelay.h`), `reverb_fdn` (`DspFdnReverb.h`).
+  - **Dinámica / Color / Voz:** `fair_comp` (`DspFairComp.h`), `wave_shaper` (`DspWaveShaper.h` / `DspOversamplingDistortion.h`), `vocoder` (`DspVocoder.h`), `resonator` (`DspResonator.h`).
+- **Oleada 5 — Bloque Semimodular (clon Neutron) y West-Coast (Fase 3, primitivos nuevos incubados `JUCE-free`):**
+  - **Semimodular:** `MorphOsc3340` (morphing continuo), `SvfMoffatt12dB`, `BbdDelayMn3207`, `AnalogOverdrive`, `AttenuverterSum` + patches con `normalled: true`.
+  - **West-Coast:** `Wavefolder` y `LowPassGate` (vactrol).
 
 ---
 

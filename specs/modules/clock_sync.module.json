@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0",
+  "id": "clock_sync",
+  "metadata": {
+    "name": "ABD Clock Sync",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Sincronizacion de reloj compartida; exportacion bloqueada por disponibilidad de objeto portable",
+    "tags": ["clock", "sync", "transport"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "bpm": { "label": "BPM", "min": 30, "max": 240, "default": 120, "step": 1, "units": "BPM" },
+    "div": {
+      "label": "Division",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "choices": [
+        { "label": "1/1", "value": 0 },
+        { "label": "1/2", "value": 1 },
+        { "label": "1/4", "value": 2 },
+        { "label": "1/8", "value": 3 },
+        { "label": "1/16", "value": 4 },
+        { "label": "1/32", "value": 5 }
+      ]
+    },
+    "sync_host": {
+      "label": "Sync Host",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "choices": [
+        { "label": "Int", "value": 0 },
+        { "label": "Host", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "clk", "label": "CLK", "direction": "out", "type": "trig" },
+    { "id": "rst", "label": "RST", "direction": "out", "type": "trig" },
+    { "id": "run", "label": "RUN", "direction": "out", "type": "gate" },
+    { "id": "bpm_cv", "label": "BPM CV", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [
+    { "id": "clk_led", "kind": "led" },
+    { "id": "run_led", "kind": "led" }
+  ],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": {
+      "object": "metro"
+    }
+  }
+}

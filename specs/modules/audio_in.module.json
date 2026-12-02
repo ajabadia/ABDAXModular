@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "id": "audio_in",
+  "metadata": {
+    "name": "ABD Audio In",
+    "family": "io",
+    "version": "1.0.0",
+    "description": "Entrada de audio estereo de linea con ganancia y monitorizacion de nivel",
+    "tags": ["input", "audio", "interface"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "gain": { "label": "Gain", "min": 0, "max": 2, "default": 1.0, "units": "" },
+    "monitor": {
+      "label": "Monitor",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Off", "value": 0 },
+        { "label": "On", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [
+    { "id": "clip_l", "kind": "led" },
+    { "id": "clip_r", "kind": "led" }
+  ],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "audio/in stereo",
+      "portMap": {
+        "out_l": "left",
+        "out_r": "right"
+      }
+    },
+    "puredata": {
+      "object": "adc~"
+    }
+  }
+}

@@ -4,63 +4,78 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
 
 ---
 
-## Fase 0: Investigación, Auditoría y Especificación de Formatos (COMPLETADA)
+## Fase 0: Investigación, Especificación, SSOT y Prototipo Visual (COMPLETADA)
 
 - [x] Verificación de hardware Axoloti Core rev1.2 (8 MB SDRAM) y toolchain Ksoloti 1.1.0 (`docs/01`).
 - [x] Medición del contrato de ficheros `.axp` y `.axo` sobre 3.168 objetos reales (`docs/02`).
-- [x] Postmortem de `ABDOmegaUnified` (`docs/03`) y auditoría cuantitativa de 106.506 líneas aislando ~8.000 líneas limpias para rescate (`docs/08`).
-- [x] Definición de stack C++20 + **JUCE 9.0.3** (`D:/desarrollos/juce`) + **`WebView2`** + `ABDShared` + `ISoundEngine` (`docs/07`).
-- [x] Cierre de visión (`docs/05`) y de la especificación de formatos (`docs/09`):
-  - **`.module.json`** como evolución limpia en JSON de `omega-schema-v7` / `.acemm` (`ui` opcional, `telemetry` y `export`).
-  - **`.abdmod`** (patch modular individual) y **`.abdmodbank`** (banco modular propio, sin colisionar con `.abdbank` de `ABDNeuModMakr` / `ABDAudioLab` ni con bancos SysEx fijos).
-  - Polifonía por cables estilo VCV (`1..16` canales; 1 voz activa en Fase 1).
-  - Mueble Eurorack de **`N` filas `3U` homogéneas dinámicas** (eliminada la fila `1U`).
-  - **1 cable máximo por entrada**, *fan-out* libre en salidas + módulo `mixer`.
-  - **Solo exportación a fichero** (`.axp` / `.pd`), sin priorizar conexión directa al hardware.
-  - Repositorio Git independiente inicializado (`ajabadia/ABDAXModular`).
+- [x] Postmortem de `ABDOmegaUnified` (`docs/03`) y auditoría cuantitativa de 106.506 líneas aislando código limpio para rescate (`docs/08`).
+- [x] Definición de stack C++20 (`JUCE-free` en `Source/DSP/`) + **JUCE 9.0.3** (`D:/desarrollos/juce`) + **`WebView2`** + `ABDShared` + `ISoundEngine` + compilación dual **WASM / AudioWorklet** (`docs/07`, `docs/15`).
+- [x] Cierre de visión y formatos (`docs/05`, `docs/09`–`docs/15`):
+  - **`.module.json`** (evolución de `omega-schema-v7`/`.acemm`), **`.abdmod`** (con soporte `normalled: true`) y **`.abdmodbank`**.
+  - Polifonía por cables estilo VCV (`1..16` canales; 1 voz activa en Fase 1), **1 cable máximo por entrada**, *fan-out* libre en salidas + `mixer`.
+  - Mueble Eurorack de **`N` filas `3U` homogéneas responsive** (eliminada la fila `1U`) sobre caja fija única de roble + guías 3-slice + `power_bus`.
+- [x] Primeros bloques mecánicos operativos y testeados (44/44 tests en verde):
+  - [x] Registro único SSOT (`specs/schema/module.schema.json`, 9 manifiestos fundadores y `scripts/generate_registry.mjs`).
+  - [x] Base CSS `WebUI/src/rack-kit/` (`<200 L`, `0` colores literales, `0 !important`) y skins `moog`, `doepfer`, `industrial`.
+  - [x] Exportadores a fichero `.axp` (Ksoloti 1.1.0) y `.pd` (`scripts/export_patch.mjs`) con bypass automático de `vu_scope`.
+  - [x] Vista previa visual en `start.bat` con reflow responsive, librería de cables SVG interactivos y texturas `.webp`.
 
 ---
 
-## Fase 1: Rack Base `3U`, Auto-Faceplate (Moog/Doepfer), Cables y Exportación a Fichero (PENDIENTE)
+## Fase 1: Motor C++20 Dual (VST3 + WASM Navegador), Shell `ABDShared` y Patching Vivo (PENDIENTE)
 
-**Definition of Done:** Ejecutable Standalone y plugin VST3 `ABDAXModular` en JUCE 9.0.3 con UI 100% `WebView2`, mueble de filas `3U` dinámicas donde se instancian y cablean los 9 módulos fundadores (`midi_cv`, `vco`, `vcf`, `vca`, `adsr`, `lfo`, `mixer`, `vu_scope`, `audio_out`) definidos en `.module.json`, skins Moog/Doepfer conmutables, cajón oculto Monaco operativo, guardado `.abdmod` y exportación a fichero `.axp` y `.pd`.
+**Definition of Done:** `ABDAXModular` suena en tiempo real tanto en **VST3/Standalone (JUCE 9.0.3 + `WebView2`)** como en el **navegador vía `start.bat` (WASM + `AudioWorklet` + WebMIDI)** usando el mismo grafo C++20, con el shell estándar `ABDShared` (`SynthNavBar`, `AboutDialog`, teclado `@abdsynths/midi-keyb`, `OverlayFocus`), paleta para añadir/borrar módulos, Undo/Redo, guardado `.abdmod` y exportación `.axp` / `.pd`.
 
-- [ ] **1.1 Infraestructura, `DspSources.cmake` y Registro Único (`.module.json`):**
-  - [ ] `CMakeLists.txt` (`ABDAXModular`) + `DspSources.cmake` enlazando `JUCE 9.0.3` (`D:/desarrollos/juce`) + `../ABDShared/Code` (`DspCore`, `SynthCore`, `DspEffects`, `Scope`, `AutoUpdater`, `HardwareMidiDetect`, `WebView2Bridge`) con `JUCE_USE_WIN_WEBVIEW2=1`.
-  - [ ] `specs/schema/module.schema.json`, los 9 manifiestos `*.module.json` fundadores y `scripts/generate_registry.mjs`.
-  - [ ] Alta en el workspace `pnpm` consumiendo `@abdsynths/shared`.
-- [ ] **1.2 Motor de Grafo Modular C++20 (RCU Lock-Free, Buses `1..16` ch, `0 allocs`):**
-  - [ ] Compilador topológico RCU con destrucción diferida fuera del hilo de audio, FIFOs `trivially_copyable`, `ScopedNoDenormals`, rampas anti-click, `masterSoftClip` y envoltorio `ISoundEngine`.
-  - [ ] Implementación de los 9 adaptadores de módulos fundadores sobre primitivos de `ABDShared`: `midi_cv`, `vco`, `vcf`, `vca`, `adsr`, `lfo`, `mixer`, `vu_scope`, `audio_out`.
-  - [ ] Suites `ABDAXModular_Tests` (render determinista, bloques variables `0..4096`, `44.1..192 kHz`) y `ABDAXModular_Benchmarks` (`0 allocs` con reemplazo de `operator new`).
-- [ ] **1.3 Puente JUCE 9 + `WebView2` + Servicios Estándar `ABDShared`:**
-  - [ ] Contenedor `WebView2` (`ABDShared::WebView2Bridge`), `SynthNavBar` (canal MIDI `1..16`, `HardwareMidiPicker`, polaridad `Dark/Light`, inyector **Diagnóstico 440 Hz**, `AboutDialog` + `AutoUpdater`), `WebFrame v2` (`OverlayFocus`), `MidiKeyboard` y `FitStage`.
-- [ ] **1.4 Rescate Skeuomórfico + Mueble `3U` Dinámico (`rack-kit/` compatible con `UnitKit`):**
-  - [ ] Extracción limpia de primitivas skeuomórficas de `ABDOmega` / `omega-ui-core` (tornillos M3, sombras físicas, jacks con LED, fuente `Microgramma`) bajo las 4 reglas de `ABDShared/UnitKit` (`< 200` L/fichero, `0` colores literales fuera de tokens, `0` `window.__JUCE__`, `0` emojis) y apoyadas en `drag-core.js` y `bg_tile512.webp`.
-  - [ ] Jerarquía de skins `cabinetSkin` + `moduleSkin` (mezcla Eurorack por módulo + modo *"Uniformar al mueble"*) con temas **`moog`**, **`doepfer`** e **`industrial`**.
-  - [ ] Integración de `PatchCableManager` (aplicando regla de 1 cable por entrada) y `ModMatrix v2` / `PatchbayMatrix`.
-- [ ] **1.5 Cajón Oculto de Auditoría (Monaco Lazy-Load):**
-  - [ ] Panel plegable bajo demanda con Monaco Editor y validación JSON Schema en vivo para inspeccionar `.abdmod`, `.module.json`, diagnósticos y previsualización `.axp` / `.pd`.
-- [ ] **1.6 Guardado `.abdmod` y Exportadores a Fichero (`.axp` / `.pd`):**
-  - [ ] Serialización `.abdmod` en C++ y semáforo de portabilidad hardware en la barra del rack.
-  - [ ] `AxpExporter` y `PdExporter` con bypass automático de `vu_scope`, validado abriendo el `.axp` en `Ksoloti.exe`.
-
----
-
-## Fase 2: Editor de Carátulas/Manifiestos en JSON Nativo, Bancos `.abdmodbank` y Polifonía Activa (PLANIFICADO)
-
-- [ ] **Adaptar/modificar el editor de carátulas y manifiestos para que lea, valide y genere directamente JSON canónico (`.module.json`)** contra `module.schema.json` (sin YAML ni conversores intermedios), integrado sobre el mismo DOM `3U` en `WebView2`.
-- [ ] Gestor de bancos modulares con formato propio **`.abdmodbank`** (categorías, búsqueda, favoritos, tags, SHA-256 e indicador de compatibilidad Axoloti, sin colisionar con `.abdbank`).
-- [ ] Activación del selector de voces (`1..16` canales) en `midi_cv` y visualización de cables polifónicos.
-- [ ] MIDI Learn y soporte de controladores hardware externos de la suite.
+- [ ] **1.1 Infraestructura Dual (`CMake` Nativo + `Wasm` + Workspace `pnpm` + i18n):**
+  - [ ] `CMakeLists.txt` (`ABDAXModular`) + `DspSources.cmake` compartida entre Nativo (`JUCE 9.0.3` + `../ABDShared/Code`, `JUCE_USE_WIN_WEBVIEW2=1`) y `Wasm`.
+  - [ ] Alta de `WebUI/` en el workspace `pnpm` + Vite consumiendo `@abdsynths/shared` y `@abdsynths/midi-keyb`, con i18n en 2 capas (`@abdsynths/shared/i18n` + `locales/{en,es}.ts` preservando acrónimos técnicos sin traducir).
+  - [ ] Objetivo `Wasm/CMakeLists.txt` + `build_wasm.bat` (`emsdk`, `-O3 -std=c++20 -s ALLOW_MEMORY_GROWTH=1 -s MALLOC=emmalloc`) compilando `abdm_dsp.wasm` + `abdmWorklet.js`.
+- [ ] **1.2 Motor de Grafo Modular C++20 (RCU Lock-Free, Macros VST3, Resiliencia `ABDMCx0x`):**
+  - [ ] Compilador topológico RCU con destrucción diferida fuera del hilo de audio, FIFOs `trivially_copyable`, `ScopedNoDenormals`, rampas anti-click, **DC-blocker pasa-altos 5 Hz** + `masterSoftClip` e `ISoundEngine`.
+  - [ ] Automatización VST3 mediante banco fijo de **16 Macros en `APVTS`** (`macro_1..16`, `master_level`, `pitch_bend`, `mod_wheel`) + serialización completa `.abdmod` idempotente en `getStateInformation` / `setStateInformation`.
+  - [ ] Implementación de la **Oleada 1 (11 módulos nucleares)** bajo versionado SemVer (`1.0.0`, compatibilidad `.abdmod` declarada en `docs/14`): `midi_cv`, `audio_out`, **`audio_in`**, **`clock_sync`**, `vco`, `mixer`, `vcf`, `adsr`, `vca`, `lfo` y `vu_scope`.
+  - [ ] Suites `ABDAXModular_Tests` (invarianza `44.1..192 kHz`, bloques `32..4096`, inmunidad `NaN/Inf`, `<0 dBFS` con `0` clips, idempotencia DAW) y `ABDAXModular_Benchmarks` (`0 allocs` con reemplazo de `operator new`).
+- [ ] **1.3 Puente Unificado (`BridgeNative` + `BridgeWasm`), Shell `ABDShared` y Teclado:**
+  - [ ] Interfaz `ModularHostBridge`: detecta `window.__JUCE__` (nativo) o arranca `BridgeWasm` vía `MessagePort` + `Float32Array` transferibles (sin exigir `SharedArrayBuffer`/COOP/COEP) + **WebMIDI** + `getUserMedia`.
+  - [ ] Integración de `SynthNavBar` (canal MIDI `1..16`, `HardwareMidiPicker`, `Dark/Light`, **Diagnóstico 440 Hz**, Panic `Esc`), `AboutDialog` (`F1`) + `AutoUpdater`, y todas las modales bajo `WebFrame v2` (`Escape` LIFO, `removeAttribute('data-theme')`, aislamiento CSS `:not([class*="abd-"]):not([class*="nav-"])`) + `OverlayFocus`.
+  - [ ] Dock inferior plegable `@abdsynths/midi-keyb` (teclado + Pitch/Mod wheels + Octava + Live Transpose + QWERTY) alimentando el bus MIDI del rack.
+- [ ] **1.4 Hardware del Rack, Paleta de Módulos, Cables e Historial:**
+  - [ ] Consolidar la caja hardware única definitiva (laterales y fondo de roble `oak_wood.webp`, guías 3-slice, `power_bus.webp`, tornillos M3) y asegurar `Auto-Faceplate` con `ScopeTap` en vivo en `vu_scope`.
+  - [ ] Paleta / Drawer **"Añadir módulo"** (referencia UX `ABDOmegaUnified/ModuleBrowser.ts`) por familias con insignia Axoloti/Pd, plantillas de arranque (*Init Patches* cargando `Classic Mono Bass`), borrado seguro de módulos y *Drag & Drop* de `.abdmod`.
+  - [ ] `HistoryManager` (**Undo / Redo** con *coalescing* en knobs y captura de cables al borrar un módulo para restaurarlo recableado) + **A/B Compare** (`Slot A/B`, `Copy A->B`).
+- [ ] **1.5 Cajón Oculto Monaco, Guardado `.abdmod` y Exportación `.axp` / `.pd`:**
+  - [ ] Cajón oculto lazy-load con Monaco Editor + validación JSON Schema para auditar `.module.json`, `.abdmod` y código `.axp` / `.pd` generado.
+  - [ ] Guardado/carga `.abdmod` completo y exportación validada abriendo `.axp` en `Ksoloti.exe`.
 
 ---
 
-## Fase 3: Catálogo Ampliado ABD, Promoción a `ABDShared` (Semimodulares) y Objetos `.axo` Propios (PLANIFICADO)
+## Fase 2: Superficies Externas de Interpretación (`ABDMCx0x`), Editor JSON Nativo, Pin y Bancos (PLANIFICADO)
 
-- [ ] **Promoción a `ABDShared` para habilitar Semimodulares futuros (ej. Neutron / MS-20 / 2600):**
-  - [ ] Promover primitivos DSP nuevos a `ABDShared/Code/{DspCore,SynthCore,DspEffects}`.
-  - [ ] Promover `PatchCableManager` + `PortSocket` (`ABDShared/Components/PatchCables/`) y el núcleo de ruteo con soporte de conexiones normalizadas (`normalled: true`) a `ABDShared/Code/`, más `UnitRackShell`.
-- [ ] Nuevos módulos con firma ABD (Chorus BBD `JUNiO`, filtros `IR3109` / `80017A`, secuenciador por pasos, efectos `DspEffects`) y skins temáticas adicionales de la suite (`juno`, `ms2000`, `cz101`, `deepmind`).
+- [ ] **Superficies externas de interpretación (`ABDShared` / patrón `ABDMCx0x`):**
+  - [ ] Integración de modales *modeless* sobre el bus MIDI unificado: **16 Pads** (`Pads`), **ChordMemory** y **Arpeggiator** encadenados antes de `midi_cv`.
+  - [ ] Integración de **`PianoRoll` / Secuenciador** con transporte (`Play / Stop / Rec / BPM`) y grabación de notas/velocidad sobre el rack.
+  - [ ] Integración de **`PerformanceDeck`** (10 knobs macro + Joystick XY enlazados directamente a las 16 Macros VST3 del host DAW) y **MIDI Learn** universal persistido en `.abdmod`.
+- [ ] **Administración de carátulas, Pin de módulos, PatchbayMatrix y Editor JSON nativo:**
+  - [ ] Adaptar el editor de carátulas/manifiestos para que lea, valide y genere directamente JSON canónico (`.module.json`) contra `module.schema.json` sobre el mismo DOM `3U` (sin YAML).
+  - [ ] Utilidad dedicada de administración de skins/carátulas (para reasignar o uniformar faceplates de forma global o por módulo cuando sea necesario, sin recargar la barra principal).
+  - [ ] Fijación (*pin*) de módulos en una fila/posición concreta dentro del reflow responsive del rack `3U`.
+  - [ ] Vista matricial opcional **`PatchbayMatrix`** (rescate limpio desde `ABDOmegaUnified`) para auditar y editar patches densos (> 30 cables) sin cables superpuestos.
+- [ ] **Catálogo de Módulos — Oleada 2 (Utilidades Eurorack) + inicio Oleada 3 (Clásicos `ABDShared`):**
+  - [ ] **Oleada 2:** `noise_sh` (Ruido + S&H), `attenuverter` (+ multiple), `slew_glide` (`PortamentoGlide.h`), `quantizer` (`MusicalScaleTransposer.h`) y `env_follower` (`DspEnvelopeFollower.h`).
+  - [ ] **Oleada 3 (parte A, envueltos sin copiar DSP):** `minmg_vco`, `juno_vcf`, `tb303_vcf`, `ms20_vcf`, `env_analog` y `lfo_analog`.
+- [ ] **Bancos `.abdmodbank` y polifonía activa:**
+  - [ ] Gestor de bancos modulares propio **`.abdmodbank`** (categorías, búsqueda, favoritos, tags, SHA-256 e indicador Axoloti).
+  - [ ] Activación del selector de voces (`1..16` canales) en `midi_cv` y visualización de cables polifónicos.
+
+---
+
+## Fase 3: Catálogo Ampliado ABD (Oleadas 3B, 4 y 5), Promoción a `ABDShared` y Objetos `.axo` (PLANIFICADO)
+
+- [ ] **Oleada 3B y Oleada 4 — Clásicos restantes y FX Modulares con CV (`ABDShared/Code/DspEffects/`):**
+  - [ ] Resto de clásicos: `prophet_vco`, `cz_osc`, `sid_osc`, `prophet_vcf`, `emax_vcf`, `drift_hub`.
+  - [ ] FX con CV: `juno_chorus`, `solina_ensemble`, `phaser4`, `ring_mod`, `freq_shifter`, `space_echo`, `multi_echo`, `nimbus_granular`, `shimmer_delay`, `reverb_fdn`, `fair_comp`, `wave_shaper`, `vocoder`, `resonator` + skins temáticas (`juno`, `ms2000`, `cz101`, `deepmind`).
+- [ ] **Oleada 5 y Promoción a `ABDShared` (Semimodulares Neutron / MS-20 / West-Coast):**
+  - [ ] Incubar sin JUCE y promover a `ABDShared/Code/`: `SampleAndHold`, `MorphOsc3340`, `SvfMoffatt12dB`, `BbdDelayMn3207`, `AnalogOverdrive`, `Wavefolder` y `LowPassGate`.
+  - [ ] Promover `PatchCableManager` + `PortSocket` (`ABDShared/Components/PatchCables/`), el núcleo de ruteo con `normalled: true` y `UnitRackShell`.
 - [ ] Objetos `.axo` propios en C para módulos ABD clave y validación con `pluginval`.
 - [ ] *(Opcional, baja prioridad)* Explorar conexión/subida directa al hardware Axoloti si sobra tiempo.

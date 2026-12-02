@@ -1,13 +1,14 @@
 import { renderModuleChassis } from './autoFaceplate.mjs';
-import { renderCables } from './cableOverlay.mjs';
+import { reflowRows } from './rackReflow.mjs';
+import { PatchCableManager } from '../rack-kit/cables/patchCableManager.mjs';
 
-const MODULE_IDS = ['midi_cv', 'vco', 'vcf', 'vca', 'adsr', 'lfo', 'mixer', 'vu_scope', 'audio_out'];
+const MODULE_IDS = ['midi_cv', 'vco', 'vcf', 'vca', 'adsr', 'lfo', 'mixer', 'vu_scope', 'audio_out', 'audio_in', 'clock_sync'];
 
-const createEl = (tag, cls, attrs = {}) => {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-    return node;
+const el = (tag, cls, attrs = {}) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
 };
 
 const fetchJson = async (url) => {
@@ -16,38 +17,11 @@ const fetchJson = async (url) => {
     return res.json();
 };
 
-const createRow = (modules, specsById, rowWidthHp, activeJacks, onSkinUpdated) => {
-    const row = createEl('div', 'rack-row-3u');
-    row.append(createEl('div', 'rack-rail-top', { 'aria-hidden': 'true' }));
-    let usedHp = 0;
-
-    for (const inst of modules) {
-        const spec = specsById.get(inst.moduleId);
-        if (!spec) continue;
-        usedHp += spec.metadata.rack.hp;
-        row.append(renderModuleChassis({
-            spec,
-            instance: { ...inst, activeJacks },
-            onSkinUpdated,
-        }));
-    }
-
-    const freeHp = rowWidthHp - usedHp;
-    if (freeHp > 0) {
-        row.append(createEl('div', 'rack-blank-panel', {
-            style: `--blank-hp: ${freeHp};`,
-            title: `Panel ciego (${freeHp} HP)`,
-        }));
-    }
-    row.append(createEl('div', 'rack-rail-bottom', { 'aria-hidden': 'true' }));
-    return row;
-};
-
 async function init() {
     const statusEl = document.getElementById('patch-status');
+    const stageEl = document.querySelector('.preview-stage');
     const mountEl = document.getElementById('rack-mount');
     const skinSelect = document.getElementById('cabinet-skin');
-    const uniformBtn = document.getElementById('toggle-uniform');
     const normalledBtn = document.getElementById('toggle-normalled');
     const cablesBtn = document.getElementById('toggle-cables');
 
@@ -60,82 +34,118 @@ async function init() {
     const activeJacks = new Set();
     const portTypesByJackId = new Map();
 
-    for (const inst of patch.rack.modules) {
-        const spec = specsById.get(inst.moduleId);
-        if (!spec) continue;
-        for (const port of spec.ports) {
-            portTypesByJackId.set(`${inst.instanceId}.${port.id}`, port.type);
-        }
-    }
-    for (const c of patch.cables) {
-        activeJacks.add(`${c.from.instance}.${c.from.port}`);
-        activeJacks.add(`${c.to.instance}.${c.to.port}`);
-    }
+    const state = { cabinetSkin: patch.engine?.rackSkin || 'moog', showNormalled: true };
 
-    const state = {
-        cabinetSkin: patch.engine?.rackSkin || 'moog',
-        uniform: false,
-        showNormalled: true,
-        cablesHidden: false,
-    };
-
-    const cabinet = createEl('div', 'rack-cabinet', {
-        'data-cabinet-skin': state.cabinetSkin,
-        'data-force-cabinet-skin': 'false',
-    });
-    const rowsWrap = createEl('div', 'rack-rows');
+    const cabinet = el('div', 'rack-cabinet', { 'data-cabinet-skin': state.cabinetSkin, 'data-force-cabinet-skin': 'false' });
+    const rowsWrap = el('div', 'rack-rows');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'preview-cable-svg');
 
-    const redrawCables = () => {
-        renderCables(svg, mountEl, patch.cables, portTypesByJackId, { showNormalled: state.showNormalled });
+    const refreshJackLeds = () => {
+        activeJacks.clear();
+        for (const c of cableManager.cables.values()) {
+            if (c.normalled && !cableManager.showNormalled) continue;
+            activeJacks.add(c.fromId);
+            activeJacks.add(c.toId);
+        }
+        for (const jack of mountEl.querySelectorAll('[data-jack-id]')) {
+            const on = activeJacks.has(jack.getAttribute('data-jack-id'));
+            jack.style.setProperty('--jack-activity', on ? '0.92' : '0.25');
+        }
     };
 
-    const demoRow1 = [
-        { instanceId: 'demo_lfo', moduleId: 'lfo', skin: 'doepfer', params: {} },
-        { instanceId: 'demo_vco_ind', moduleId: 'vco', skin: 'industrial', params: {} },
-        { instanceId: 'demo_vcf_lock', moduleId: 'vcf', skin: 'moog', lockCustomSkin: true, params: {} },
-    ];
-
-    const rowWidthHp = patch.rack.rowWidthHp || 84;
-    rowsWrap.append(
-        createRow(patch.rack.modules, specsById, rowWidthHp, activeJacks, redrawCables),
-        createRow(demoRow1, specsById, rowWidthHp, activeJacks, redrawCables),
-    );
-    cabinet.append(createEl('div', 'rack-cheeks', { 'aria-hidden': 'true' }), rowsWrap);
-    mountEl.append(cabinet, svg);
-
+    const redrawCables = () => cableManager.render(svg, mountEl);
     const syncToolbar = () => {
         skinSelect.value = state.cabinetSkin;
         cabinet.setAttribute('data-cabinet-skin', state.cabinetSkin);
-        cabinet.setAttribute('data-force-cabinet-skin', String(state.uniform));
-        uniformBtn.setAttribute('aria-pressed', String(state.uniform));
-        uniformBtn.textContent = state.uniform ? 'Modo: Uniformado' : 'Modo: Mixto';
         normalledBtn.setAttribute('aria-pressed', String(state.showNormalled));
         normalledBtn.textContent = state.showNormalled ? 'Normalled: Visibles' : 'Normalled: Ocultos';
-        cablesBtn.setAttribute('aria-pressed', String(!state.cablesHidden));
-        mountEl.setAttribute('data-cables-hidden', String(state.cablesHidden));
+        cablesBtn.setAttribute('aria-pressed', String(!cableManager.cablesHidden));
+        mountEl.setAttribute('data-cables-hidden', String(cableManager.cablesHidden));
+        refreshJackLeds();
         requestAnimationFrame(redrawCables);
     };
 
-    skinSelect.addEventListener('change', () => { state.cabinetSkin = skinSelect.value; syncToolbar(); });
-    uniformBtn.addEventListener('click', () => { state.uniform = !state.uniform; syncToolbar(); });
-    normalledBtn.addEventListener('click', () => { state.showNormalled = !state.showNormalled; syncToolbar(); });
-    cablesBtn.addEventListener('click', () => { state.cablesHidden = !state.cablesHidden; syncToolbar(); });
-    window.addEventListener('keydown', (e) => {
-        if (e.key.toLowerCase() === 'h' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-            state.cablesHidden = !state.cablesHidden;
-            syncToolbar();
-        }
-    });
-    window.addEventListener('resize', redrawCables);
-    new ResizeObserver(redrawCables).observe(mountEl);
+    const cableManager = new PatchCableManager({ svg, rackWrap: mountEl, onStateChange: syncToolbar });
 
-    statusEl.textContent = `${patch.metadata.name} · 2 filas 3U (${rowWidthHp} HP) · 9 modulos fundadores`;
+    const allModules = [
+        ...patch.rack.modules.map((inst) => ({
+            instanceId: inst.instanceId, moduleId: inst.moduleId,
+            skin: inst.skin ?? 'inherit', lockCustomSkin: inst.lockCustomSkin ?? false,
+            params: inst.params ?? {}, hp: specsById.get(inst.moduleId)?.metadata.rack.hp ?? 8,
+            pinned: inst.pinned ?? false,
+        })),
+        ...([
+            ['demo_lfo', 'lfo', 'doepfer', false],
+            ['demo_vco_ind', 'vco', 'industrial', false],
+            ['demo_vcf_lock', 'vcf', 'moog', true],
+        ].map(([iid, mid, skin, lock]) => ({
+            instanceId: iid, moduleId: mid, skin, lockCustomSkin: lock,
+            params: {}, hp: specsById.get(mid)?.metadata.rack.hp ?? 8, pinned: false,
+        }))),
+    ];
+
+    for (const inst of allModules) {
+        const spec = specsById.get(inst.moduleId);
+        if (!spec) continue;
+        for (const port of spec.ports) portTypesByJackId.set(`${inst.instanceId}.${port.id}`, port.type);
+    }
+    cableManager.loadInitialState(patch.cables, portTypesByJackId);
+
+    const buildRows = (availPx) => {
+        const rowHp = Math.max(24, Math.floor(availPx / 15));
+        const currentRows = reflowRows(allModules, rowHp * 15, 380, 16);
+        rowsWrap.replaceChildren();
+        for (const rd of currentRows) {
+            const row = el('div', 'rack-row-3u');
+            row.style.minWidth = `${rowHp * 15}px`;
+            row.append(el('div', 'rack-rail-top', { 'aria-hidden': 'true' }));
+            row.append(el('div', 'rack-power-bus', { 'aria-hidden': 'true' }));
+            for (const inst of rd.instances) {
+                const spec = specsById.get(inst.moduleId);
+                if (!spec) continue;
+                row.append(renderModuleChassis({
+                    spec,
+                    instance: { ...inst, activeJacks,
+                        skin: inst.skin !== 'inherit' ? inst.skin : undefined,
+                        lockCustomSkin: inst.lockCustomSkin },
+                }));
+            }
+            row.append(el('div', 'rack-rail-bottom', { 'aria-hidden': 'true' }));
+            rowsWrap.append(row);
+        }
+        cableManager.jackRegistry.refresh(mountEl);
+        refreshJackLeds();
+        requestAnimationFrame(redrawCables);
+    };
+
+    cabinet.append(el('div', 'rack-cheeks', { 'aria-hidden': 'true' }), rowsWrap);
+    mountEl.append(cabinet, svg);
+    cableManager.attach();
+
+    skinSelect.addEventListener('change', () => { state.cabinetSkin = skinSelect.value; syncToolbar(); });
+    normalledBtn.addEventListener('click', () => {
+        state.showNormalled = !state.showNormalled;
+        cableManager.setShowNormalled(state.showNormalled);
+    });
+    cablesBtn.addEventListener('click', () => cableManager.toggleCables());
+
+    let rafId = 0;
+    const measureAvail = () => Math.max(360, stageEl.clientWidth - 96);
+    const onResize = () => {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => buildRows(measureAvail()));
+    };
+    window.addEventListener('resize', onResize);
+    new ResizeObserver(onResize).observe(stageEl);
+    buildRows(measureAvail());
+
+    statusEl.textContent = `${patch.metadata.name} · reflow responsive 3U · ${allModules.length} modulos`;
     syncToolbar();
 }
 
 init().catch((err) => {
-    const statusEl = document.getElementById('patch-status');
-    if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+    const se = document.getElementById('patch-status');
+    if (se) se.textContent = `Error: ${err.message}`;
 });
+

@@ -8,7 +8,7 @@ import { FAMILIES, PORT_DIRECTIONS, PORT_TYPES, PROFILES, SKINS, TELEMETRY_KINDS
 import { validateModuleSpec } from './lib/validateModuleSpec.mjs';
 import { REPO_ROOT, SPEC_DIR, CPP_OUTPUT, TS_OUTPUT, loadSpecs, buildOutputs, validateSpecs } from './generate_registry.mjs';
 
-const FOUNDERS = ['adsr', 'audio_out', 'lfo', 'midi_cv', 'mixer', 'vca', 'vcf', 'vco', 'vu_scope'];
+const FOUNDERS = ['adsr', 'audio_in', 'audio_out', 'clock_sync', 'lfo', 'midi_cv', 'mixer', 'vca', 'vcf', 'vco', 'vu_scope'];
 const SPECS = loadSpecs();
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'specs', 'schema', 'module.schema.json'), 'utf8'));
 
@@ -23,7 +23,7 @@ function walk(directory) {
   });
 }
 
-test('los 9 manifiestos fundadores validan sin errores', () => {
+test('los 11 manifiestos de Oleada 1 validan sin errores', () => {
   assert.deepEqual(SPECS.map((spec) => spec.id).sort(), FOUNDERS);
   assert.deepEqual(validateSpecs(SPECS), []);
   for (const spec of SPECS) assert.deepEqual(validateModuleSpec(spec), [], spec.id);

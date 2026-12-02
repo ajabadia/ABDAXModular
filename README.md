@@ -63,6 +63,9 @@ El intento anterior (`ABDOmegaUnified`) demostró que las primitivas gráficas y
 | [`docs/12-motor-grafo-y-audio.md`](docs/12-motor-grafo-y-audio.md) | **Motor de grafo C++20**: estándar eléctrico, sub-bloques de 16 muestras, buses `1..16` ch, feedback, RCU e `ISoundEngine` |
 | [`docs/13-protocolo-bridge-webview2.md`](docs/13-protocolo-bridge-webview2.md) | **Protocolo Bridge `WebView2`**: *intents*, `stateSnapshot`, `paramEcho`, telemetría `ScopeTap` y cajón Monaco con aislamiento QWERTY |
 | [`docs/14-catalogo-modulos-y-build-juce9.md`](docs/14-catalogo-modulos-y-build-juce9.md) | **Catálogo DSP y Build JUCE 9**: mapeo a `ABDShared/Code`, catálogo Fases 2–3/Neutron, `DspSources.cmake` y Vite embebido |
+| [`docs/15-shell-performance-y-wasm.md`](docs/15-shell-performance-y-wasm.md) | **Shell, Interpretación y Dual Nativo/WASM**: `SynthNavBar`, `@abdsynths/midi-keyb`, Pads/Seq/PerformanceDeck (`ABDMCx0x`), `audio_in`/`clock_sync` y `AudioWorklet` WASM |
+| [`docs/16-estandares-vst3-wasm-y-edicion-rack.md`](docs/16-estandares-vst3-wasm-y-edicion-rack.md) | **Estándares VST3, ABI WASM y Auditoría Suite**: 16 Macros `APVTS`, ABI C plana (`MessagePort`), `HistoryManager`, `PatchbayMatrix`, i18n 2 capas y resiliencia `ABDMCx0x` |
+| [`docs/17-diseno-motor-dsp-y-cmake-fase1.md`](docs/17-diseno-motor-dsp-y-cmake-fase1.md) | **Diseño Motor DSP Fase 1.1 + 1.2**: `PortBus` 16 ch, grafo RCU, mapeo exacto a `ABDShared/Code/`, `DspSources.cmake`, targets JUCE 9 / WASM / Benchmarks |
 
 ---
 
@@ -76,12 +79,14 @@ El intento anterior (`ABDOmegaUnified`) demostró que las primitivas gráficas y
 | D4 | **Mueble Eurorack de `N` filas `3U` homogéneas dinámicas (sin `1U`)** | Elimina la complejidad y fallos de geometría `1U` vs `3U` (`RackRouter`/`forceUpper`) de Omega |
 | D5 | **Cables polifónicos estilo VCV (`1..16` canales)** | Fase 1 opera a 1 voz, pero el ABI y los buses ya soportan polifonía sin redibujar el patch |
 | D6 | **1 cable por entrada** (*fan-out* libre en salidas) + módulo `mixer` | Comportamiento idéntico a Eurorack real y mapeo 1:1 limpio a redes `<net>` de `.axp` |
-| D7 | **Skins por mueble y por módulo (`moog`, `doepfer`, `industrial`)** | Herencia por defecto con libertad Eurorack para mezclar skins por módulo + botón de uniformado global (`docs/10`) |
+| D7 | **Caja hardware única fija + carátulas por módulo (`moog`, `doepfer`, `industrial`)** | Mueble único fijo (roble + guías 3-slice + `power_bus`); cada módulo conserva su faceplate nativo y la administración global va a Fase 2 (`docs/10`, `docs/15`) |
 | D8 | **Incubar `rack-kit/` bajo normas `UnitKit` (`<200 L`, `0 hex`, `0 __JUCE__`)** | Usa hoy `SynthNavBar`, `WebFrame v2` y `drag-core` de `ABDShared`, y permite promover `UnitRackShell` a `ABDShared` en Fase 2/3 sin romper nada hoy |
 | D9 | **Monaco Editor conservado en modo oculto (*Audit Drawer*, lazy-load)** | Auditoría en vivo con JSON Schema de `.module.json`, `.abdmod` y salidas `.axp`/`.pd` |
 | D10 | Formatos propios **`.abdmod`** y **`.abdmodbank`** + exportación a `.axp` / `.pd` | Evita pisar `.abdbank` (`ABDNeuModMakr` / `ABDAudioLab` / SysEx fijos) y mantiene exportación limpia a fichero |
 | D11 | **Separación Primitivo DSP (`ABDShared`) vs. Adaptador Eurorack (`ABDAXModular`)** | Los algoritmos musicales nuevos son clases puras promovibles a `ABDShared/Code`; la fontanería de jacks/HP/Axoloti se queda aquí (`docs/11`) |
 | D12 | **Cumplimiento íntegro de `CALIDAD_Y_ESTANDARES_VST3.md` desde Día 1** | Grafo RCU sin liberación en audio, FIFOs `trivially_copyable`, benchmark `0 allocs` (`operator new`), `DspSources.cmake`, `AutoUpdater` y 440 Hz |
+| D13 | **Superficies externas de interpretación + compilación dual Nativo/WASM** | Teclado `@abdsynths/midi-keyb`, Pads, Arp, Chords, PianoRoll y `PerformanceDeck` fuera del rack sobre bus MIDI; mismo motor `JUCE-free` para VST3 y WASM + WebMIDI (`docs/15`) |
+| D14 | **Automatización VST3 por 16 Macros fijas + i18n 2 capas + resiliencia `ABDMCx0x`** | Evita parámetros VST3 dinámicos prohibidos por el estándar; aplica `I18N_MULTI_LANGUAGE_STANDARD`, `WebFrame v2`, DC-blocker 5 Hz y tests de invarianza SR/buffer (`docs/16`) |
 
 ---
 
