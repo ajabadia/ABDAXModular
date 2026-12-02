@@ -10,6 +10,8 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0
 .preview-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mod-ink-muted); }
 .preview-select, .preview-toggle { appearance: none; padding: 6px 11px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; letter-spacing: 0.05em; cursor: pointer; }
 .preview-toggle[aria-pressed="true"] { border-color: var(--sig-audio); background: color-mix(in srgb, var(--sig-audio) 18%, var(--cab-cheek-bg)); }
+.preview-action { appearance: none; padding: 6px 11px; border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; letter-spacing: 0.05em; cursor: pointer; border-radius: var(--radius-sm, 4px); }
+.preview-action[aria-pressed="true"] { border-color: var(--sig-cv); }
 .preview-stage { --rack-row-height: 416px; padding: 24px; overflow-x: auto; }
 .preview-rack-wrap { position: relative; width: max-content; margin-inline: auto; }
 .preview-cable-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; overflow: visible; transition: opacity 0.15s ease; }
@@ -18,7 +20,7 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0
 .cable-path--normalled { stroke-dasharray: 6 5; opacity: 0.68; }
 .cable-plug { stroke: var(--mod-jack-well); stroke-width: 1.5; }
 .module-chassis { overflow: hidden; }
-.mod-header { align-items: center; gap: 4px; }
+.mod-header { align-items: center; gap: 4px; position: relative; }
 .mod-header__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
 .mod-header__hp { flex: 0 0 auto; }
 .preview-stage .mod-controls-grid { gap: 7px 6px; padding-block: 6px; }
@@ -101,3 +103,31 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0
 /* Sombras 3D entre modulos y resaltado de jack al cablear */
 .module-chassis { position: relative; z-index: 10; padding-bottom: 20px; margin-right: -1px; box-shadow: 0 calc(var(--mod-elev-height) * 3px) calc(var(--mod-elev-height) * 8px) var(--mod-shadow-color), 0 1px 3px color-mix(in srgb, var(--mod-shadow-color) 60%, transparent); }
 .mod-jack.target-highlight { filter: drop-shadow(0 0 6px var(--sig-cv)); transform: scale(1.1); }
+
+/* Paleta de modulos (mini-modal) */
+.mp-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--cab-bg) 60%, transparent); backdrop-filter: blur(6px); }
+.mp-overlay { position: absolute; inset: 0; }
+.mp-panel { width: min(520px, 100%); background: var(--cab-bg); border: 1px solid var(--cab-cheek-border); box-shadow: 0 16px 32px var(--mod-shadow-color); border-radius: var(--radius-sm, 4px); overflow: hidden; }
+.mp-header { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--cab-cheek-border); background: color-mix(in srgb, var(--cab-cheek-bg) 60%, transparent); }
+.mp-title { font-family: var(--mod-font-heading); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.mp-close { border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-size: 16px; line-height: 1; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+.mp-search { margin: 10px; width: calc(100% - 20px); padding: 7px 10px; border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 12px; border-radius: var(--radius-sm, 4px); }
+.mp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+.mp-chip { border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; padding: 5px 10px; border-radius: var(--radius-sm, 4px); cursor: pointer; }
+.mp-chip[data-active] { border-color: var(--sig-cv); }
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 12px 12px; }
+.mp-card { border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: var(--cab-bg); padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.mp-card__portrait-badge { align-self: flex-start; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 6px; border: 1px solid var(--cab-cheek-border); border-radius: 3px; background: color-mix(in srgb, var(--cab-cheek-bg) 70%, transparent); }
+.mp-card__portrait-badge.portable { border-color: var(--sig-audio); }
+.mp-card__portrait-badge.visual_thru { border-color: var(--sig-cv); }
+.mp-card__portrait-badge.desktop_only { border-color: var(--cab-cheek-border); }
+.mp-card__name { font-size: 12px; font-weight: 600; }
+.mp-card__hp { font-family: 'SevenSegment', var(--mod-font-label); font-size: 11px; }
+.mp-card__desc { font-size: 10px; color: var(--mod-ink-muted); line-height: 1.25; }
+.mp-empty { grid-column: 1 / -1; padding: 12px; text-align: center; color: var(--mod-ink-muted); font-size: 11px; }
+
+/* Boton de eliminacion dentro del chasis y estado de audio */
+.mod-header__remove { flex: 0 0 auto; border: 1px solid var(--cab-cheek-border); background: color-mix(in srgb, var(--cab-bg) 72%, transparent); color: var(--mod-ink-muted); border-radius: 3px; width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; line-height: 1; padding: 0; }
+.mod-header__remove:hover { color: var(--mod-ink); border-color: var(--sig-audio); }
+.preview-audio-status { font-family: 'SevenSegment', var(--mod-font-label); font-size: 11px; color: var(--mod-ink-muted); padding: 4px 8px; border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: var(--cab-bg); white-space: nowrap; }
+#audio-toggle-btn[aria-pressed="true"] { border-color: var(--sig-cv); background: color-mix(in srgb, var(--sig-cv) 20%, var(--cab-cheek-bg)); color: var(--mod-ink); }

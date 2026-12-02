@@ -4,6 +4,7 @@
 set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Core/CompiledGraph.cpp
     Source/DSP/Core/GraphEngine.cpp
+    Source/DSP/Core/ModularSession.cpp
     Source/DSP/Core/AbdmWasmBridge.cpp
     Source/DSP/Modules/OscFilterModules.cpp
     Source/DSP/Modules/ModEnvModules.cpp

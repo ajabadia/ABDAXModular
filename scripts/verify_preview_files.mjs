@@ -1,0 +1,65 @@
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const preview = path.join(root, 'WebUI', 'src', 'preview');
+const webui = path.join(root, 'WebUI');
+
+const mjs = [
+  'modulePalette.mjs',
+  'app.mjs',
+  'historyManager.mjs',
+  'autoFaceplate.mjs',
+  'rackReflow.mjs',
+  'wasmSync.mjs',
+  'audioController.mjs',
+  'rackState.mjs',
+];
+const css = [
+  'preview.css',
+];
+
+const EMOJI = /[\u{1F000}-\u{1FAFF}]/u;
+const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba\(|\bhsla\(/u;
+
+let fail = false;
+const log = (msg) => console.log(msg);
+
+for (const n of mjs) {
+  const p = path.join(preview, n);
+  log('--check ' + n);
+  try {
+    execSync('node --check ' + p, { encoding: 'utf8', stdio: 'pipe' });
+    log('ok');
+  } catch (err) {
+    fail = true;
+    console.error('FALLO ' + n + ': ' + (err.stdout || err.stderr || err.message));
+  }
+}
+
+const checkNonCss = (p) => {
+  const buf = fs.readFileSync(p);
+  const text = buf.toString('utf8');
+  if (buf[0] === 0xef) { fail = true; console.error('BOM ' + p); }
+  if (text.includes('\r')) { fail = true; console.error('CRLF ' + p); }
+  if (EMOJI.test(text)) { fail = true; console.error('emoji ' + p); }
+  const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+  if (lines >= 200 && (p.endsWith('.mjs') || p.endsWith('.css') || p.endsWith('.html'))) { fail = true; console.error('lineas ' + lines + ' ' + p); }
+  if (p.endsWith('.mjs') && COLOR.test(text)) { fail = true; console.error('color ' + p); }
+  log('calidad ' + path.relative(root, p) + ': ' + lines + ' lineas');
+};
+
+for (const n of mjs) checkNonCss(path.join(preview, n));
+for (const n of css) checkNonCss(path.join(preview, n));
+
+const indexHtml = path.join(webui, 'index.html');
+if (fs.existsSync(indexHtml)) {
+  checkNonCss(indexHtml);
+} else {
+  log('index.html: ausente (no se audita)');
+}
+
+log('--check: ' + (fail ? 'FALLO' : 'ok'));
+process.exit(fail ? 1 : 0);

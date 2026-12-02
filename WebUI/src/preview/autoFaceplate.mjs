@@ -49,7 +49,7 @@ const buildScopeWidget = () => {
     path.setAttribute('d', 'M 2 22 C 16 4, 28 4, 42 22 S 68 40, 82 22 S 106 4, 118 22');
     svg.append(path);
     const readout = el('div', 'preview-scope__readout');
-    readout.textContent = '-06.4 dB';
+    readout.textContent = '-inf dB';
     box.append(svg, readout);
     return box;
 };
@@ -77,6 +77,7 @@ const buildKnobControl = (paramId, def, initialVal, onParamChange) => {
         e.preventDefault();
         knob.setPointerCapture(e.pointerId);
         drag = { y: e.clientY, norm: toNorm(def, current) };
+        onParamChange?.(paramId, current, { phase: 'start' });
     });
     knob.addEventListener('pointermove', (e) => {
         if (!drag) return;
@@ -86,22 +87,27 @@ const buildKnobControl = (paramId, def, initialVal, onParamChange) => {
         if (nextVal !== current) {
             current = nextVal;
             syncUi();
-            onParamChange?.(paramId, current);
+            onParamChange?.(paramId, current, { phase: 'change' });
         }
     });
-    knob.addEventListener('pointerup', () => { drag = null; });
-    knob.addEventListener('pointercancel', () => { drag = null; });
+    const endDrag = () => {
+        if (!drag) return;
+        drag = null;
+        onParamChange?.(paramId, current, { phase: 'end' });
+    };
+    knob.addEventListener('pointerup', endDrag);
+    knob.addEventListener('pointercancel', endDrag);
     knob.addEventListener('dblclick', () => {
         current = def.default;
         syncUi();
-        onParamChange?.(paramId, current);
+        onParamChange?.(paramId, current, { phase: 'reset' });
     });
 
     ctrl.append(knob, label, readout);
     return ctrl;
 };
 
-export function renderModuleChassis({ spec, instance, onParamChange }) {
+export function renderModuleChassis({ spec, instance, onParamChange, onRemove }) {
     const hp = spec.metadata.rack.hp;
     const skin = instance.skin ?? spec.metadata.defaultSkin ?? 'inherit';
     const chassis = el('section', 'module-chassis', {
@@ -119,10 +125,23 @@ export function renderModuleChassis({ spec, instance, onParamChange }) {
     const header = el('header', 'mod-header');
     const title = el('span', 'mod-header__name', { title: spec.metadata.name });
     title.textContent = spec.metadata.name.replace(/^ABD\s+/, '');
-
     const hpTag = el('span', 'mod-header__hp');
     hpTag.textContent = `${hp}HP`;
     header.append(title, hpTag);
+
+    if (typeof onRemove === 'function') {
+        const rmBtn = el('button', 'mod-header__remove', {
+            type: 'button',
+            title: 'Quitar modulo',
+            'aria-label': 'Quitar modulo',
+        });
+        rmBtn.textContent = 'x';
+        rmBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            onRemove(instance);
+        });
+        header.append(rmBtn);
+    }
 
     const paramCols = hp <= 6 ? 1 : 2;
     const controls = el('div', 'mod-controls-grid', { style: `--mod-columns: ${paramCols};` });

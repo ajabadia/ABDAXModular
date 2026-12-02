@@ -14,6 +14,22 @@
             <span id="patch-status" class="preview-brand__sub">Cargando specs y patch de referencia...</span>
         </div>
         <div class="preview-controls">
+            <div class="preview-field">
+                <button id="audio-toggle-btn" class="preview-toggle" type="button" aria-pressed="false">Activar Audio</button>
+                <button id="panic-btn" class="preview-action" type="button" aria-label="Silenciar notas (Escape)">Panic</button>
+                <span id="audio-status" class="preview-audio-status">Audio: OFF</span>
+            </div>
+            <div class="preview-field">
+                <button id="add-module" class="preview-action" type="button" aria-label="Añadir modulo">+ Modulo</button>
+            </div>
+            <div class="preview-field">
+                <button id="undo-btn" class="preview-action" type="button" aria-label="Deshacer (Ctrl+Z)" disabled>Deshacer</button>
+                <button id="redo-btn" class="preview-action" type="button" aria-label="Rehacer (Ctrl+Y)" disabled>Rehacer</button>
+            </div>
+            <div class="preview-field">
+                <button id="ab-btn" class="preview-action" type="button" aria-pressed="false" aria-label="Comparar A/B">A / B</button>
+                <button id="ab-copy-btn" class="preview-action" type="button" aria-label="Copiar A en B" disabled>A -> B</button>
+            </div>
             <label class="preview-field">
                 <span>Mueble</span>
                 <select id="cabinet-skin" class="preview-select">
