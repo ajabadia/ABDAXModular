@@ -1,19 +1,10 @@
 import { BridgeWasm } from '../bridge/BridgeWasm.mjs';
+import { BridgeNative, isNativeHostAvailable } from '../bridge/BridgeNative.mjs';
 import { buildSyncGraphPayload, createInstanceKeyRegistry, getParamEnumId } from './wasmSync.mjs';
 
 const QWERTY_OFFSETS = {
-  KeyQ: 0,
-  Digit2: 1,
-  KeyW: 2,
-  Digit3: 3,
-  KeyE: 4,
-  KeyR: 5,
-  Digit5: 6,
-  KeyT: 7,
-  Digit6: 8,
-  KeyY: 9,
-  Digit7: 10,
-  KeyU: 11,
+  KeyQ: 0, Digit2: 1, KeyW: 2, Digit3: 3, KeyE: 4, KeyR: 5,
+  Digit5: 6, KeyT: 7, Digit6: 8, KeyY: 9, Digit7: 10, KeyU: 11,
 };
 
 const isTextTarget = (el) => {
@@ -24,7 +15,8 @@ const isTextTarget = (el) => {
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, getRackState }) {
-  const bridge = new BridgeWasm();
+  const nativeMode = isNativeHostAvailable();
+  const bridge = nativeMode ? new BridgeNative() : new BridgeWasm();
   const keyRegistry = createInstanceKeyRegistry();
   const activeKeys = new Map();
   let state = 'idle';
@@ -36,20 +28,20 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     if (toggleBtn) {
       const on = state === 'running';
       toggleBtn.setAttribute('aria-pressed', String(on));
-      toggleBtn.textContent = on ? 'Audio: ON' : 'Activar Audio';
+      toggleBtn.textContent = nativeMode ? (on ? 'Motor: NATIVO' : 'Conectar Nativo') : (on ? 'Audio: ON' : 'Activar Audio');
     }
     if (!statusEl) return;
-    if (textOverride) {
-      statusEl.textContent = textOverride;
-      return;
-    }
+    if (textOverride) { statusEl.textContent = textOverride; return; }
     if (state === 'running') {
-      const midiTag = midiCount > 0 ? `MIDI:${midiCount}` : `Oct C${octave}`;
-      statusEl.textContent = `Audio: ON (${midiTag})`;
-    } else if (state === 'error') {
-      statusEl.textContent = 'Audio: ERROR';
+      if (nativeMode) {
+        const srKhz = ((bridge.hostInfo?.sampleRate || 48000) / 1000).toFixed(1).replace(/\.0$/, '');
+        statusEl.textContent = `Nativo ${srKhz}k | Oct C${octave}`;
+      } else {
+        const midiTag = midiCount > 0 ? `MIDI:${midiCount}` : `Oct C${octave}`;
+        statusEl.textContent = `Audio: ON (${midiTag})`;
+      }
     } else {
-      statusEl.textContent = 'Audio: OFF';
+      statusEl.textContent = state === 'error' ? 'Audio: ERROR' : 'Audio: OFF';
     }
   };
 
@@ -57,7 +49,6 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     if (!mountEl) return;
     const waves = mountEl.querySelectorAll('.preview-scope__wave');
     const readouts = mountEl.querySelectorAll('.preview-scope__readout');
-
     let d = '';
     if (scope && scope.length > 1) {
       const n = scope.length;
@@ -69,7 +60,6 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
       }
       d = parts.join(' ');
     }
-
     const dbText = rms < 1e-4 ? '-inf dB' : `${(20 * Math.log10(rms)).toFixed(1)} dB`;
     for (const w of waves) if (d) w.setAttribute('d', d);
     for (const r of readouts) r.textContent = dbText;
@@ -78,23 +68,20 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
   const syncRack = () => {
     if (state !== 'running' || !bridge.ready) return;
     const rack = getRackState();
-    const payload = buildSyncGraphPayload({
+    bridge.syncGraph(buildSyncGraphPayload({
       modules: rack.modules,
       cables: rack.cables,
       specsById: rack.specsById,
       keyRegistry,
       includeNormalled: true,
-    });
-    bridge.syncGraph(payload);
+    }));
   };
 
   const setParam = (instanceId, moduleId, paramId, value) => {
     if (state !== 'running' || !bridge.ready) return;
     const instanceKey = keyRegistry.getOrAssign(instanceId);
     const enumId = getParamEnumId(moduleId, paramId);
-    if (instanceKey > 0 && enumId > 0) {
-      bridge.setParam(instanceKey, enumId, Number(value));
-    }
+    if (instanceKey > 0 && enumId > 0) bridge.setParam(instanceKey, enumId, Number(value));
   };
 
   const panic = () => {
@@ -104,7 +91,8 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
 
   const startOrResume = async () => {
     try {
-      if (bridge.ctx && bridge.ready) {
+      if (nativeMode && state === 'running') { syncRack(); updateStatus(); return; }
+      if (!nativeMode && bridge.ctx && bridge.ready) {
         if (bridge.ctx.state === 'running') {
           await bridge.ctx.suspend();
           panic();
@@ -120,7 +108,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
       }
 
       if (toggleBtn) toggleBtn.disabled = true;
-      updateStatus('Audio: Iniciando...');
+      updateStatus(nativeMode ? 'Conectando Nativo...' : 'Audio: Iniciando...');
       await bridge.start('/src/wasm/abdm_dsp.wasm', '/src/wasm/abdmWorklet.js');
       await bridge.resume();
       if (!unsubscribeTelemetry) unsubscribeTelemetry = bridge.onTelemetry(renderScope);
@@ -145,16 +133,8 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || isTextTarget(document.activeElement)) return;
     if (e.code === 'Escape') { panic(); return; }
-    if (e.code === 'BracketLeft' || e.code === 'Comma') {
-      octave = Math.max(1, octave - 1);
-      updateStatus();
-      return;
-    }
-    if (e.code === 'BracketRight' || e.code === 'Period') {
-      octave = Math.min(6, octave + 1);
-      updateStatus();
-      return;
-    }
+    if (e.code === 'BracketLeft' || e.code === 'Comma') { octave = Math.max(1, octave - 1); updateStatus(); return; }
+    if (e.code === 'BracketRight' || e.code === 'Period') { octave = Math.min(6, octave + 1); updateStatus(); return; }
     if (e.repeat || !Object.hasOwn(QWERTY_OFFSETS, e.code)) return;
     if (state !== 'running' || !bridge.ready) return;
     const note = 12 * (octave + 1) + QWERTY_OFFSETS[e.code];
@@ -171,11 +151,10 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
 
   window.addEventListener('blur', panic);
   updateStatus();
+  if (nativeMode) {
+    bridge.onHostInfo(() => { syncRack(); updateStatus(); });
+    queueMicrotask(() => { startOrResume(); });
+  }
 
-  return {
-    syncRack,
-    setParam,
-    panic,
-    isRunning: () => state === 'running',
-  };
+  return { syncRack, setParam, panic, isRunning: () => state === 'running', isNative: () => nativeMode };
 }

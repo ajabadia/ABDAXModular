@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadCatalog, readPatch } from './export/resolveExportGraph.mjs';
+import {
+  exportPatchText,
+  parseAndValidateAbdmod,
+  serializeAbdmod,
+  stringifyAbdmod,
+} from '../WebUI/src/io/patchSerializer.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const catalog = loadCatalog(path.join(root, 'specs', 'modules'));
+const fixture = readPatch(path.join(root, 'specs', 'fixtures', 'classic_mono_bass.abdmod'));
+
+test('round-trip serializeAbdmod -> stringifyAbdmod -> parseAndValidateAbdmod sobre classic_mono_bass', () => {
+  const serialized = serializeAbdmod({
+    metadata: fixture.metadata,
+    engine: fixture.engine,
+    modules: fixture.rack.modules,
+    cables: fixture.cables,
+    rowWidthHp: fixture.rack.rowWidthHp,
+  });
+  const text = stringifyAbdmod(serialized);
+  assert.ok(text.endsWith('\n'));
+
+  const res = parseAndValidateAbdmod(text, catalog);
+  assert.equal(res.ok, true, `Errores inesperados: ${res.errors?.join('; ')}`);
+  assert.equal(res.patch.format, 'abdmod');
+  assert.equal(res.patch.schemaVersion, 1);
+  assert.equal(res.patch.metadata.name, fixture.metadata.name);
+  assert.equal(res.patch.rack.modules.length, fixture.rack.modules.length);
+  assert.equal(res.patch.cables.length, fixture.cables.length);
+  assert.equal(res.patch.cables[2].normalled, true);
+});
+
+test('parseAndValidateAbdmod rechaza limpiamente JSON invalido, format erroneo, moduleId desconocido y duplicados', () => {
+  const badJson = parseAndValidateAbdmod('{no-es-json', catalog);
+  assert.equal(badJson.ok, false);
+  assert.ok(badJson.errors.length > 0);
+
+  const badFmt = parseAndValidateAbdmod({ ...fixture, format: 'otro' }, catalog);
+  assert.equal(badFmt.ok, false);
+  assert.ok(badFmt.errors.some((e) => e.includes('format')));
+
+  const badMod = parseAndValidateAbdmod({
+    format: 'abdmod',
+    schemaVersion: 1,
+    rack: { modules: [{ instanceId: 'x1', moduleId: 'inexistente' }] },
+    cables: [],
+  }, catalog);
+  assert.equal(badMod.ok, false);
+  assert.ok(badMod.errors.some((e) => e.includes('moduleId')));
+
+  const dupInst = parseAndValidateAbdmod({
+    format: 'abdmod',
+    schemaVersion: 1,
+    rack: {
+      modules: [
+        { instanceId: 'dup', moduleId: 'vco' },
+        { instanceId: 'dup', moduleId: 'vcf' },
+      ],
+    },
+    cables: [],
+  }, catalog);
+  assert.equal(dupInst.ok, false);
+  assert.ok(dupInst.errors.some((e) => e.includes('duplicado')));
+});
+
+test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync', () => {
+  const axp = exportPatchText({ patch: fixture, catalog, format: 'axp' });
+  assert.equal(axp.ok, true);
+  assert.equal(axp.filename, 'classic-mono-bass.axp');
+  assert.match(axp.text, /^<patch-1\.0 /);
+
+  const pd = exportPatchText({ patch: fixture, catalog, format: 'pd' });
+  assert.equal(pd.ok, true);
+  assert.equal(pd.filename, 'classic-mono-bass.pd');
+  assert.match(pd.text, /^#N canvas 0 0 800 500 12;/m);
+
+  const desktopPatch = serializeAbdmod({
+    metadata: { name: 'Clock Test' },
+    modules: [
+      { instanceId: 'clk1', moduleId: 'clock_sync' },
+      { instanceId: 'vco1', moduleId: 'vco' },
+    ],
+    cables: [],
+  });
+  const blocked = exportPatchText({ patch: desktopPatch, catalog, format: 'axp' });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.status, 'desktop_only');
+  assert.equal(blocked.filename, 'clock-test.axp');
+  assert.ok(blocked.warnings.some((w) => w.includes('desktop_only')));
+});
+
+test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:*', () => {
+  const dir = path.join(root, 'WebUI', 'src', 'io');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort();
+  assert.deepEqual(files, ['emitAxp.mjs', 'emitPd.mjs', 'patchSerializer.mjs', 'resolveExport.mjs']);
+
+  const emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  const nodeRe = /\bnode:(fs|path|process|os|child_process)\b|\bprocess\.|\bwindow\.__JUCE__/u;
+
+  for (const name of files) {
+    const buf = fs.readFileSync(path.join(dir, name));
+    assert.equal(buf[0] === 0xef, false, `BOM en ${name}`);
+    const text = buf.toString('utf8');
+    assert.equal(text.includes('\r'), false, `CRLF en ${name}`);
+    const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+    assert.ok(lines < 200, `${name} supera 200 lineas: ${lines}`);
+    assert.equal(emojiRe.test(text), false, `Emoji en ${name}`);
+    assert.equal(nodeRe.test(text), false, `Dependencia Node o __JUCE__ en ${name}`);
+  }
+});

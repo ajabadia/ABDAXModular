@@ -104,19 +104,20 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0
 .module-chassis { position: relative; z-index: 10; padding-bottom: 20px; margin-right: -1px; box-shadow: 0 calc(var(--mod-elev-height) * 3px) calc(var(--mod-elev-height) * 8px) var(--mod-shadow-color), 0 1px 3px color-mix(in srgb, var(--mod-shadow-color) 60%, transparent); }
 .mod-jack.target-highlight { filter: drop-shadow(0 0 6px var(--sig-cv)); transform: scale(1.1); }
 
-/* Paleta de modulos (mini-modal) */
-.mp-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--cab-bg) 60%, transparent); backdrop-filter: blur(6px); }
-.mp-overlay { position: absolute; inset: 0; }
-.mp-panel { width: min(520px, 100%); background: var(--cab-bg); border: 1px solid var(--cab-cheek-border); box-shadow: 0 16px 32px var(--mod-shadow-color); border-radius: var(--radius-sm, 4px); overflow: hidden; }
-.mp-header { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--cab-cheek-border); background: color-mix(in srgb, var(--cab-cheek-bg) 60%, transparent); }
+/* Paleta de modulos (<dialog> WebFrame v2) */
+.mp-dialog { padding: 0; border: none; background: transparent; color: var(--mod-ink); width: min(560px, 92vw); max-width: 92vw; margin: auto; overflow: visible; }
+.mp-dialog::backdrop { background: color-mix(in srgb, var(--cab-bg) 68%, transparent); backdrop-filter: blur(6px); }
+.mp-panel { position: relative; width: 100%; background: var(--cab-bg); border: 1px solid var(--cab-cheek-border); box-shadow: 0 16px 32px var(--mod-shadow-color); border-radius: var(--radius-sm, 4px); overflow: hidden; }
+.mp-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--cab-cheek-border); background: color-mix(in srgb, var(--cab-cheek-bg) 60%, transparent); }
 .mp-title { font-family: var(--mod-font-heading); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.mp-close { border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-size: 16px; line-height: 1; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+.mp-close { border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-size: 13px; line-height: 1; border-radius: 3px; padding: 3px 8px; cursor: pointer; }
 .mp-search { margin: 10px; width: calc(100% - 20px); padding: 7px 10px; border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 12px; border-radius: var(--radius-sm, 4px); }
 .mp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
 .mp-chip { border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; padding: 5px 10px; border-radius: var(--radius-sm, 4px); cursor: pointer; }
-.mp-chip[data-active] { border-color: var(--sig-cv); }
-.mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 12px 12px; }
-.mp-card { border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: var(--cab-bg); padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.mp-chip[data-active] { border-color: var(--sig-cv); background: color-mix(in srgb, var(--sig-cv) 18%, var(--cab-cheek-bg)); }
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 12px 12px; max-height: 55vh; overflow-y: auto; }
+.mp-card { border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: var(--cab-bg); color: var(--mod-ink); font-family: inherit; text-align: left; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.mp-card:hover { border-color: var(--sig-audio); }
 .mp-card__portrait-badge { align-self: flex-start; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 6px; border: 1px solid var(--cab-cheek-border); border-radius: 3px; background: color-mix(in srgb, var(--cab-cheek-bg) 70%, transparent); }
 .mp-card__portrait-badge.portable { border-color: var(--sig-audio); }
 .mp-card__portrait-badge.visual_thru { border-color: var(--sig-cv); }
