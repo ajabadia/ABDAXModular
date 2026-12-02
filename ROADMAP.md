@@ -27,30 +27,34 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
 **Definition of Done:** `ABDAXModular` suena en tiempo real tanto en **VST3/Standalone (JUCE 9.0.3 + `WebView2`)** como en el **navegador vía `start.bat` (WASM + `AudioWorklet` + WebMIDI)** usando el mismo grafo C++20, con el shell estándar `ABDShared` (`SynthNavBar`, `AboutDialog`, teclado `@abdsynths/midi-keyb`, `OverlayFocus`), paleta para añadir/borrar módulos, Undo/Redo, guardado `.abdmod` y exportación `.axp` / `.pd`.
 
 - [ ] **1.1 Infraestructura Dual (`CMake` Nativo + `Wasm` + Workspace `pnpm` + i18n):**
-  - [x] `DspSources.cmake` + `CMakeLists.txt` headless (`ABDAXModular_Core`, `ABDAXModular_Tests`, `ABDAXModular_Benchmarks`); pendiente target nativo `ABDAXModular` (**JUCE 9.0.3** + `../ABDShared/Code`, `JUCE_USE_WIN_WEBVIEW2=1`, Hito D).
+  - [x] `DspSources.cmake` + `CMakeLists.txt` completo (`ABDAXModular_Core`, `ABDAXModular_Tests`, `ABDAXModular_Benchmarks`, y target nativo `ABDAXModular` **VST3 + Standalone** con **JUCE 9.0.3** + `WebView2` estático + `ABDAXModular_WebUI` `BinaryData`).
   - [ ] Alta de `WebUI/` en el workspace `pnpm` + Vite consumiendo `@abdsynths/shared` y `@abdsynths/midi-keyb`, integrando i18n en 2 capas (`@abdsynths/shared/i18n` + diccionarios base `WebUI/src/i18n/locales/{en,es}.mjs` ya creados y testeados).
   - [x] Objetivo `Wasm/CMakeLists.txt` + `Wasm/build_wasm.bat` (`emsdk`) compilando `WebUI/src/wasm/abdm_dsp.{js,wasm}` + `WebUI/src/wasm/abdmWorklet.js` + `WebUI/src/bridge/BridgeWasm.mjs`.
 - [ ] **1.2 Motor de Grafo Modular C++20 (RCU Lock-Free, Macros VST3, Resiliencia `ABDMCx0x`):**
-  - [x] Compilador topológico RCU con destrucción diferida fuera del hilo de audio (`GraphEngine` / `CompiledGraph`), FIFOs `trivially_copyable`, `ScopedNoDenormals`, rampas anti-click, **DC-blocker pasa-altos 5 Hz** + `MasterSafetyLimiter` (`AbdmWasmBridge` C ABI).
-  - [ ] Automatización VST3 mediante banco fijo de **16 Macros en `APVTS`** (`macro_1..16`, `master_level`, `pitch_bend`, `mod_wheel`) + serialización completa `.abdmod` idempotente en `getStateInformation` / `setStateInformation` (Hito D).
+  - [x] Compilador topológico RCU con destrucción diferida fuera del hilo de audio (`GraphEngine` / `CompiledGraph` / `ModularSession`), FIFOs `trivially_copyable`, `ScopedNoDenormals`, rampas anti-click, **DC-blocker pasa-altos 5 Hz** + `MasterSafetyLimiter` (`AbdmWasmBridge` C ABI).
+  - [x] Esqueleto `APVTS` de **16 Macros fijas** (`macro_1..16`, `master_level`, `pitch_bend`, `mod_wheel`, `diagnostic_440`) + serialización `.abdmod` en `getStateInformation` / `setStateInformation` (pendiente enlazar asignación dinámica UI <-> Macros VST3).
   - [x] Implementación de la **Oleada 1 (11 módulos nucleares)** (`Source/DSP/Modules/{OscFilterModules,ModEnvModules,IoUtilityModules}.cpp`) sobre `ABDShared/Code/`: `midi_cv`, `audio_out`, `audio_in`, `clock_sync`, `vco`, `mixer`, `vcf`, `adsr`, `vca`, `lfo` y `vu_scope`.
   - [x] Suites `ABDAXModular_Tests` (8/8 casos incluyendo render real `classic_mono_bass` y C ABI end-to-end) y `ABDAXModular_Benchmarks` (`0 allocs`, `2.17% CPU` a 48 kHz; `2/2` en CTest).
 - [ ] **1.3 Puente Unificado (`BridgeNative` + `BridgeWasm`), Shell `ABDShared` y Teclado:**
-  - [ ] Interfaz `ModularHostBridge`: `BridgeWasm.mjs` + `abdmWorklet.js` listos (conexión live con `WebUI/src/preview/` en curso en Encargo 7); pendiente `BridgeNative` (`window.__JUCE__`) en Hito D.
+  - [x] Puentes duales operativos en vivo: `BridgeWasm.mjs` (`AudioWorklet` + `WebMIDI`) y `BridgeNative.mjs` (`window.__JUCE__` `abdmEvent` / `onNativeTelemetry` + detección automática en `audioController.mjs`, telemetría `vu_scope` y QWERTY).
   - [ ] Integración de `SynthNavBar` (canal MIDI `1..16`, `HardwareMidiPicker`, `Dark/Light`, **Diagnóstico 440 Hz**, Panic `Esc`), `AboutDialog` (`F1`) + `AutoUpdater`, y todas las modales bajo `WebFrame v2` (`Escape` LIFO, `removeAttribute('data-theme')`, aislamiento CSS `:not([class*="abd-"]):not([class*="nav-"])`) + `OverlayFocus`.
   - [ ] Dock inferior plegable `@abdsynths/midi-keyb` (teclado + Pitch/Mod wheels + Octava + Live Transpose + QWERTY) alimentando el bus MIDI del rack.
 - [ ] **1.4 Hardware del Rack, Paleta de Módulos, Cables e Historial:**
-  - [x] Caja hardware única definitiva (`oak_wood.webp`, guías 3-slice, `power_bus.webp`, tornillos Phillips) + reflow responsive 3U + cables SVG interactivos (pendiente conectar `ScopeTap` en vivo en `vu_scope`).
-  - [x] `HistoryManager` (**Undo / Redo** con *coalescing* en knobs, captura de cables al borrar módulo y **A/B Compare**) y base de `modulePalette.mjs` (pendiente Init Patches y *Drag & Drop* de `.abdmod`).
+  - [x] Caja hardware única definitiva (`oak_wood.webp`, guías 3-slice, `power_bus.webp`, tornillos Phillips) + reflow responsive 3U + cables SVG interactivos + `vu_scope` recibiendo onda y dBFS reales desde C++/WASM.
+  - [x] `HistoryManager` (**Undo / Redo** con *coalescing* en knobs, captura de cables al borrar módulo y **A/B Compare**) + paleta `<dialog>` (`WebFrame v2`) `modulePalette.mjs` + borrado de módulos (pendiente Init Patches y *Drag & Drop* de `.abdmod`).
 - [ ] **1.5 Cajón Oculto Monaco, Directorio de Trabajo, `.abdmod` y Exportación `.axp` / `.pd`:**
   - [ ] **Directorio de trabajo configurable (`workingDirectory`)** en `SettingsModal` (`Ctrl+,` + selector nativo `Explorar...` en JUCE, patrón `ABDMCx0x`): estructura `Patches/` (`.abdmod`), `Banks/` (`.abdmodbank`), `Modules/` (`.module.json` de usuario), `Exports/` (`.axp`/`.pd`) y `MidiLearn/`.
   - [ ] Cajón oculto lazy-load con Monaco Editor + validación JSON Schema para auditar `.module.json`, `.abdmod` y código `.axp` / `.pd` generado.
-  - [ ] Guardado/carga `.abdmod` completo y exportación validada abriendo `.axp` en `Ksoloti.exe`.
+  - [ ] Conectar en UI carga/guardado `.abdmod` y descarga `.axp` / `.pd` (motor puro `WebUI/src/io/patchSerializer.mjs` ya listo y testeado) + validación abriendo `.axp` en `Ksoloti.exe`.
 
 ---
 
-## Fase 2: Superficies Externas de Interpretación (`ABDMCx0x`), Editor JSON Nativo, Pin y Bancos (PLANIFICADO)
+## Fase 2: Superficies Externas de Interpretación (`ABDMCx0x`), Ruteo Multipuerto, Editor JSON Nativo, Pin y Bancos (PLANIFICADO)
 
+- [ ] **Estudio y arquitectura de ruteo multipuerto MIDI y Audio (puertos físicos, buses y superficies):**
+  - [ ] **Asignación de puertos MIDI IN / OUT:** definir cómo asignar múltiples puertos MIDI físicos (ej. varios teclados/controladores) o buses/canales (`1..16`) hacia módulos `midi_cv` específicos y futuras salidas MIDI (`midi_out`), evitando que `ModularSession` dependa solo de un `primaryMidi_` fijo.
+  - [ ] **Enrutamiento y suma de superficies integradas (`ABDShared`):** definir a qué destino MIDI del rack se suma cada superficie externa al integrarla (**Keyboard `@abdsynths/midi-keyb`**, **16 Pads**, **PianoRoll / Secuenciador**, **ChordMemory**, **Arpeggiator**): bus MIDI maestro vs. módulo foco/seleccionado vs. selector de destino/canal por superficie y si hay mezcla o prioridad entre ellas.
+  - [ ] **Asignación de puertos de Audio IN / OUT multipuerto:** estudiar el mapeo de pares/canales de entrada y salida de audio (más allá del estéreo 1/2 en Standalone y buses auxiliares/sidechain/stems en VST3) para instancias múltiples o seleccionables de `audio_in` y `audio_out`.
 - [ ] **Superficies externas de interpretación (`ABDShared` / patrón `ABDMCx0x`):**
   - [ ] Integración de modales *modeless* sobre el bus MIDI unificado: **16 Pads** (`Pads`), **ChordMemory** y **Arpeggiator** encadenados antes de `midi_cv`.
   - [ ] Integración de **`PianoRoll` / Secuenciador** con transporte (`Play / Stop / Rec / BPM`) y grabación de notas/velocidad sobre el rack.
