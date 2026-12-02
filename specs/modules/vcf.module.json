@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "id": "vcf",
+  "metadata": {
+    "name": "ABD VCF (Ladder)",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro resonante multimodo con saturacion de entrada y seguimiento de teclado",
+    "tags": ["filter", "ladder", "tpt"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        { "label": "LP24", "value": 0 },
+        { "label": "LP12", "value": 1 },
+        { "label": "BP", "value": 2 },
+        { "label": "HP", "value": 3 }
+      ]
+    },
+    "cutoff": { "label": "Cutoff", "min": 20, "max": 20000, "default": 800, "exponent": 3, "units": "Hz" },
+    "resonance": { "label": "Reso", "min": 0, "max": 1, "default": 0.2, "units": "" },
+    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0, "units": "" },
+    "keytrack": { "label": "Keytrack", "min": 0, "max": 1, "default": 0, "units": "" },
+    "cv_amount": { "label": "CV Amt", "min": -1, "max": 1, "default": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv", "label": "CUTOFF", "direction": "in", "type": "cv" },
+    { "id": "res_cv", "label": "RESO", "direction": "in", "type": "cv" },
+    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "filter/vcf",
+      "portMap": {
+        "in": "in",
+        "cutoff_cv": "frequency",
+        "res_cv": "reso",
+        "out": "out"
+      }
+    },
+    "puredata": {
+      "object": "vcf~"
+    }
+  }
+}

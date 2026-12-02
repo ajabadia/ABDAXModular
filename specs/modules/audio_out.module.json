@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "id": "audio_out",
+  "metadata": {
+    "name": "ABD Audio Out",
+    "family": "io",
+    "version": "1.0.0",
+    "description": "Salida maestra estereo con nivel, panorama y limitador suave de proteccion",
+    "tags": ["output", "master", "limiter"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "level": { "label": "Level", "min": 0, "max": 1, "default": 0.8, "units": "" },
+    "pan": { "label": "Pan", "min": -1, "max": 1, "default": 0, "units": "" },
+    "limiter": {
+      "label": "Limiter",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "choices": [
+        { "label": "Off", "value": 0 },
+        { "label": "On", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" }
+  ],
+  "telemetry": [
+    { "id": "rms_l", "kind": "scalar" },
+    { "id": "rms_r", "kind": "scalar" },
+    { "id": "clip", "kind": "led" }
+  ],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "audio/out stereo",
+      "portMap": {
+        "in_l": "left",
+        "in_r": "right"
+      }
+    },
+    "puredata": {
+      "object": "dac~"
+    }
+  }
+}

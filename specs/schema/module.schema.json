@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://abdsynths.local/abdxmod/module.schema.json",
+  "title": "ABDAXModular module manifest (.module.json)",
+  "description": "Contrato canonico de specs/modules/<id>.module.json (docs/09-formatos-y-manifiestos.md, 9.2). Sin bloque ui, el Auto-Faceplate pinta el panel en memoria.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "metadata", "params", "ports", "export"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "metadata": { "$ref": "#/definitions/metadata" },
+    "params": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/definitions/param" }
+    },
+    "ports": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/port" }
+    },
+    "telemetry": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/telemetry" }
+    },
+    "export": { "$ref": "#/definitions/export" },
+    "ui": { "$ref": "#/definitions/ui" }
+  },
+  "definitions": {
+    "pos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "multipleOf": 5 },
+        "y": { "type": "integer", "minimum": 0, "multipleOf": 5 }
+      }
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w", "h"],
+      "properties": {
+        "w": { "type": "integer", "minimum": 5, "multipleOf": 5 },
+        "h": { "type": "integer", "minimum": 5, "multipleOf": 5 }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "family", "version", "rack"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "family": {
+          "enum": ["osc", "filter", "env", "lfo", "vca", "fx", "utility", "io", "sequencer", "telemetry"]
+        },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "description": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "defaultSkin": { "$ref": "#/definitions/skin" },
+        "rack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hp"],
+          "properties": {
+            "hp": { "type": "integer", "minimum": 2 }
+          }
+        }
+      }
+    },
+    "skin": {
+      "enum": ["inherit", "moog", "doepfer", "industrial"]
+    },
+    "param": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "min", "max", "default"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "default": { "type": "number" },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "exponent": { "type": "number", "exclusiveMinimum": 0 },
+        "units": { "type": "string" },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "value": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "direction", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "label": { "type": "string", "minLength": 1 },
+        "direction": { "enum": ["in", "out"] },
+        "type": { "enum": ["audio", "cv", "gate", "trig"] }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "kind": { "enum": ["scalar", "led", "scope_tap"] }
+      }
+    },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile"],
+      "properties": {
+        "profile": { "enum": ["portable", "visual_thru", "visual_tap", "desktop_only"] },
+        "bypassBridge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fromIn", "toOut"],
+          "properties": {
+            "fromIn": { "type": "string", "minLength": 1 },
+            "toOut": { "type": "string", "minLength": 1 }
+          }
+        },
+        "axoloti": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["object"],
+          "properties": {
+            "object": { "type": "string", "minLength": 1 },
+            "paramMap": { "$ref": "#/definitions/stringMap" },
+            "portMap": { "$ref": "#/definitions/stringMap" }
+          }
+        },
+        "puredata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["object"],
+          "properties": {
+            "object": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "profile": { "const": "visual_thru" } }, "required": ["profile"] },
+          "then": { "required": ["bypassBridge"] }
+        }
+      ]
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skin": { "$ref": "#/definitions/skin" },
+        "lockCustomSkin": { "type": "boolean" },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gridSnap": { "const": 5 },
+            "containers": {
+              "type": "array",
+              "items": { "$ref": "#/definitions/container" }
+            }
+          }
+        },
+        "controls": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/control" }
+        }
+      }
+    },
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pos", "size"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "label": { "type": "string" },
+        "pos": { "$ref": "#/definitions/pos" },
+        "size": { "$ref": "#/definitions/size" },
+        "variant": { "type": "string" }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pos"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "bind": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "pos": { "$ref": "#/definitions/pos" },
+        "presentation": { "$ref": "#/definitions/presentation" }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component"],
+      "properties": {
+        "container": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "component": { "type": "string", "minLength": 1 },
+        "variant": { "type": "string" },
+        "size": { "$ref": "#/definitions/size" },
+        "attachments": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/attachment" }
+        }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "position": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    }
+  }
+}

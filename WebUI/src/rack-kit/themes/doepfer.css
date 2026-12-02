@@ -1,0 +1,44 @@
+/* =====================================================================
+   Skin Doepfer A-100: bastidor de aluminio crudo, panel de aluminio
+   anodizado cepillado, texto tecnico negro y sello de salida invertido
+   (pastilla oscura con texto claro). Tuerca de jack hexagonal.
+   ===================================================================== */
+
+@layer abd.rack.themes {
+    [data-cabinet-skin="doepfer"] {
+        --cab-bg: #c9ccd0;
+        --cab-cheek-bg: #b3b8bd;
+        --cab-cheek-border: #6c7278;
+        --cab-rail-bg: #aeb3b8;
+        --cab-rail-edge: #5d6268;
+        --cab-blank-bg: #b7bcc1;
+        --cab-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-cabinet-skin="doepfer"],
+    [data-skin="doepfer"] {
+        --mod-panel-bg: #d5d8db;
+        --mod-panel-texture: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(0, 0, 0, 0.04) 1px 3px);
+        --mod-panel-border: #8d9297;
+        --mod-section-border: #9aa0a5;
+        --mod-ink: #14161a;
+        --mod-ink-muted: #4c5258;
+        --mod-accent: #14161a;
+        --mod-out-badge-bg: #16181c;
+        --mod-out-badge-ink: #f2f4f6;
+        --mod-font-heading: 'Outfit', 'Helvetica Neue', sans-serif;
+        --mod-font-label: 'Share Tech Mono', ui-monospace, monospace;
+        --mod-screw-bg: #b9bec3;
+        --mod-screw-slot: #5f646a;
+        --mod-knob-body: #3a3f45;
+        --mod-knob-skirt: #14181c;
+        --mod-knob-indicator: #eef1f3;
+        --mod-knob-specular: rgba(255, 255, 255, 0.35);
+        --mod-jack-nut: #6e747a;
+        --mod-jack-well: #1a1d21;
+        --mod-jack-border: #5d6268;
+        --mod-jack-nut-clip: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+        --mod-shadow-color: rgba(0, 0, 0, 0.28);
+        --mod-elev-height: 0.8;
+    }
+}

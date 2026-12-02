@@ -1,0 +1,25 @@
+# Artefactos de compilación C++ / CMake / JUCE
+build/
+build-*/
+cmake-build-*/
+out/
+*.VC.db
+*.VC.opendb
+.vs/
+
+# Dependencias y bundles WebUI
+node_modules/
+WebUI/node_modules/
+WebUI/dist/
+.pnpm-store/
+
+# Código autogenerado en tiempo de build (se regenera desde specs/)
+Source/Generated/
+WebUI/src/generated/
+
+# Temporales, logs y capturas locales
+*.log
+*.tmp
+*.wav
+.DS_Store
+Thumbs.db

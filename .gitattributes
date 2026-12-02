@@ -1,0 +1,6 @@
+# Finales de línea normalizados en LF (estándar del workspace ABDSynths).
+# Solo los scripts .bat y .cmd de Windows exigen CRLF porque cmd.exe falla en
+# bloques multilínea y etiquetas con saltos LF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

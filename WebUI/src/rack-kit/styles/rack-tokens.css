@@ -1,0 +1,57 @@
+/* =====================================================================
+   Tokens del rack 3U.
+   Contrato semantico del mueble y del chasis. La paleta de la suite
+   (--color-*, --font-*, --radius-*, --shadow-*) se consume con fallback
+   propio para que el mueble siga siendo legible sin ABDShared cargado.
+   Geometria: todas las filas son 3U homogeneas, 1 HP = 15 px.
+   ===================================================================== */
+
+@layer abd.rack.tokens {
+    :root {
+        /* Geometria 3U */
+        --rack-hp: 15px;
+        --rack-row-height: 380px;
+        --rack-rail-height: 16px;
+        --rack-screw-size: 12px;
+
+        /* Mueble */
+        --cab-bg: var(--color-bg-base, #0a0e14);
+        --cab-cheek-bg: var(--color-panel-surface, #151f2e);
+        --cab-cheek-border: var(--color-panel-border, #1c2a3d);
+        --cab-rail-bg: var(--color-panel-surface-elevated, #1c2a3d);
+        --cab-rail-edge: var(--color-panel-border-dim, #101820);
+        --cab-blank-bg: var(--color-panel-bg, #0f1620);
+        --cab-shadow: var(--shadow-elevation-3, 0 18px 40px rgba(0, 0, 0, 0.55));
+
+        /* Modulo */
+        --mod-panel-bg: var(--color-panel-surface, #151f2e);
+        --mod-panel-texture: none;
+        --mod-panel-border: var(--color-panel-border, #1c2a3d);
+        --mod-section-border: var(--color-panel-border-dim, #101820);
+        --mod-ink: var(--color-text-main, #f0f7ff);
+        --mod-ink-muted: var(--color-text-muted, #7e9bb5);
+        --mod-accent: var(--color-accent, #00c3ff);
+        --mod-out-badge-bg: transparent;
+        --mod-out-badge-ink: var(--color-text-main, #f0f7ff);
+        --mod-font-heading: var(--font-heading, 'Outfit', sans-serif);
+        --mod-font-label: var(--font-mono, 'Share Tech Mono', monospace);
+        --mod-screw-bg: var(--color-text-dim, #4a637a);
+        --mod-screw-slot: var(--color-bg-base, #0a0e14);
+        --mod-knob-body: var(--color-panel-surface-elevated, #1c2a3d);
+        --mod-knob-skirt: var(--color-text-dim, #4a637a);
+        --mod-knob-indicator: var(--color-text-main, #f0f7ff);
+        --mod-knob-specular: rgba(255, 255, 255, 0.18);
+        --mod-jack-nut: var(--color-text-dim, #4a637a);
+        --mod-jack-well: var(--color-bg-base, #0a0e14);
+        --mod-jack-border: var(--color-panel-border, #1c2a3d);
+        --mod-jack-nut-clip: circle(50% at 50% 50%);
+        --mod-shadow-color: rgba(0, 0, 0, 0.45);
+        --mod-elev-height: 1;
+
+        /* Senales por tipo de puerto */
+        --sig-audio: var(--color-accent, #00c3ff);
+        --sig-cv: #ffb020;
+        --sig-gate: #f0f7ff;
+        --sig-trig: #ff5f6d;
+    }
+}

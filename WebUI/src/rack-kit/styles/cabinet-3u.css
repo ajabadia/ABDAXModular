@@ -1,0 +1,127 @@
+/* =====================================================================
+   Mueble Eurorack de N filas 3U homogeneas.
+   Hoja estructural: cero colores literales, todo sale de --cab-* / --mod-*
+   de rack-tokens.css y de los temas. 1 HP = var(--rack-hp).
+   ===================================================================== */
+
+@layer abd.rack.layout {
+    .rack-cabinet {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--rack-rail-height);
+        padding-block: calc(var(--rack-rail-height) / 2);
+        background: var(--cab-bg);
+        border-radius: var(--radius-lg, 8px);
+        box-shadow: var(--cab-shadow);
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    .rack-cheeks {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        border-inline: 1px solid var(--cab-cheek-border);
+    }
+
+    .rack-cheeks::before,
+    .rack-cheeks::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        width: 18px;
+        background-color: var(--cab-cheek-bg);
+        background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--cab-cheek-bg) 70%, var(--cab-cheek-border)) 0 1px, transparent 1px 5px);
+    }
+
+    .rack-cheeks::before {
+        inset-inline-start: 0;
+        border-inline-end: 1px solid var(--cab-cheek-border);
+    }
+
+    .rack-cheeks::after {
+        inset-inline-end: 0;
+        border-inline-start: 1px solid var(--cab-cheek-border);
+    }
+
+    .rack-rows {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: var(--rack-rail-height);
+        padding-inline: 18px;
+    }
+
+    .rack-row-3u {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        min-height: var(--rack-row-height);
+        padding-block: calc(var(--rack-rail-height) + 2px);
+    }
+
+    .rack-rail-top,
+    .rack-rail-bottom {
+        position: absolute;
+        inset-inline: 0;
+        height: var(--rack-rail-height);
+        background-color: var(--cab-rail-bg);
+        background-image: linear-gradient(180deg, color-mix(in srgb, var(--cab-rail-bg) 82%, transparent), transparent 55%, color-mix(in srgb, var(--cab-rail-edge) 55%, transparent));
+        border-block: 1px solid var(--cab-rail-edge);
+    }
+
+    .rack-rail-top {
+        inset-block-start: 0;
+        box-shadow: 0 3px 5px color-mix(in srgb, var(--cab-rail-edge) 55%, transparent);
+    }
+
+    .rack-rail-bottom {
+        inset-block-end: 0;
+        box-shadow: 0 -3px 5px color-mix(in srgb, var(--cab-rail-edge) 55%, transparent);
+    }
+
+    .rack-blank-panel {
+        flex: 0 0 auto;
+        width: calc(var(--blank-hp, 1) * var(--rack-hp));
+        margin-block: 1px;
+        background-color: var(--cab-blank-bg);
+        background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--cab-blank-bg) 88%, var(--cab-rail-edge)) 0 1px, transparent 1px var(--rack-hp));
+        border: 1px solid color-mix(in srgb, var(--cab-blank-bg) 70%, var(--cab-rail-edge));
+        border-radius: var(--radius-sm, 2px);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--cab-blank-bg) 62%, transparent);
+    }
+
+    /* Autoridad de skins. En modo mixto cada modulo impone su skin y
+       data-skin="inherit" hereda del mueble por cascada. Cuando el mueble
+       activa data-force-cabinet-skin="true", cada chasis no bloqueado
+       reanuda sus tokens al valor heredado del mueble: las caratulas
+       artesanales con data-lock-custom-skin="true" conservan el suyo. */
+    [data-force-cabinet-skin="true"] .module-chassis:not([data-lock-custom-skin="true"]) {
+        --mod-panel-bg: inherit;
+        --mod-panel-texture: inherit;
+        --mod-panel-border: inherit;
+        --mod-section-border: inherit;
+        --mod-ink: inherit;
+        --mod-ink-muted: inherit;
+        --mod-accent: inherit;
+        --mod-out-badge-bg: inherit;
+        --mod-out-badge-ink: inherit;
+        --mod-font-heading: inherit;
+        --mod-font-label: inherit;
+        --mod-screw-bg: inherit;
+        --mod-screw-slot: inherit;
+        --mod-knob-body: inherit;
+        --mod-knob-skirt: inherit;
+        --mod-knob-indicator: inherit;
+        --mod-knob-specular: inherit;
+        --mod-jack-nut: inherit;
+        --mod-jack-well: inherit;
+        --mod-jack-border: inherit;
+        --mod-jack-nut-clip: inherit;
+        --mod-shadow-color: inherit;
+        --mod-elev-height: inherit;
+    }
+}

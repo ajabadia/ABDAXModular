@@ -1,0 +1,155 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { FAMILIES, PORT_DIRECTIONS, PORT_TYPES, PROFILES, SKINS, TELEMETRY_KINDS } from './lib/specRules.mjs';
+import { validateModuleSpec } from './lib/validateModuleSpec.mjs';
+import { REPO_ROOT, SPEC_DIR, CPP_OUTPUT, TS_OUTPUT, loadSpecs, buildOutputs, validateSpecs } from './generate_registry.mjs';
+
+const FOUNDERS = ['adsr', 'audio_out', 'lfo', 'midi_cv', 'mixer', 'vca', 'vcf', 'vco', 'vu_scope'];
+const SPECS = loadSpecs();
+const SCHEMA = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'specs', 'schema', 'module.schema.json'), 'utf8'));
+
+const clone = (id) => structuredClone(SPECS.find((spec) => spec.id === id));
+const errorsOf = (spec) => validateModuleSpec(spec).join('\n');
+const cli = (args) => spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'generate_registry.mjs'), ...args], { encoding: 'utf8' });
+
+function walk(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+
+test('los 9 manifiestos fundadores validan sin errores', () => {
+  assert.deepEqual(SPECS.map((spec) => spec.id).sort(), FOUNDERS);
+  assert.deepEqual(validateSpecs(SPECS), []);
+  for (const spec of SPECS) assert.deepEqual(validateModuleSpec(spec), [], spec.id);
+});
+
+test('rechaza min mayor o igual que max', () => {
+  const spec = clone('vco');
+  spec.params.coarse.min = 24;
+  assert.match(errorsOf(spec), /params\.coarse: min \(24\) debe ser menor que max \(24\)/);
+});
+
+test('rechaza un default fuera de rango', () => {
+  const spec = clone('vco');
+  spec.params.coarse.default = 99;
+  assert.match(errorsOf(spec), /params\.coarse\.default: 99 queda fuera de \[-24, 24\]/);
+});
+
+test('rechaza un id de puerto duplicado', () => {
+  const spec = clone('vco');
+  spec.ports.push({ ...spec.ports[0] });
+  assert.match(errorsOf(spec), /id de puerto duplicado: v_oct/);
+});
+
+test('rechaza visual_thru sin bypassBridge o con puertos inexistentes', () => {
+  const missing = clone('vu_scope');
+  delete missing.export.bypassBridge;
+  assert.match(errorsOf(missing), /export\.bypassBridge: es obligatorio con el perfil visual_thru/);
+
+  const ghost = clone('vu_scope');
+  ghost.export.bypassBridge = { fromIn: 'nope', toOut: 'ghost' };
+  assert.match(errorsOf(ghost), /export\.bypassBridge\.fromIn: no existe el puerto "nope"/);
+  assert.match(errorsOf(ghost), /export\.bypassBridge\.toOut: no existe el puerto "ghost"/);
+
+  const reversed = clone('vu_scope');
+  reversed.export.bypassBridge = { fromIn: 'thru', toOut: 'in' };
+  assert.match(errorsOf(reversed), /export\.bypassBridge\.fromIn: el puerto "thru" no es una entrada/);
+});
+
+test('rechaza un bloque ui fuera de la rejilla de 5 px', () => {
+  const spec = clone('vco');
+  spec.ui = {
+    layout: { gridSnap: 5, containers: [{ id: 'main', label: 'VCO', pos: { x: 7, y: 10 }, size: { w: 140, h: 370 } }] },
+    controls: [{ id: 'knob_coarse', bind: 'coarse', pos: { x: 40, y: 35 }, presentation: { container: 'main', component: 'knob' } }],
+  };
+  assert.match(errorsOf(spec), /ui\.layout\.containers\[0\]\.pos\.x: 7 no es un entero no negativo multiplo de 5 px/);
+  spec.ui.layout.containers[0].pos.x = 5;
+  assert.deepEqual(validateModuleSpec(spec), []);
+});
+
+test('el esquema y las constantes del validador declaran los mismos valores', () => {
+  assert.deepEqual(SCHEMA.definitions.metadata.properties.family.enum, FAMILIES);
+  assert.deepEqual(SCHEMA.definitions.skin.enum, SKINS);
+  assert.deepEqual(SCHEMA.definitions.export.properties.profile.enum, PROFILES);
+  assert.deepEqual(SCHEMA.definitions.port.properties.direction.enum, PORT_DIRECTIONS);
+  assert.deepEqual(SCHEMA.definitions.port.properties.type.enum, PORT_TYPES);
+  assert.deepEqual(SCHEMA.definitions.telemetry.properties.kind.enum, TELEMETRY_KINDS);
+});
+
+test('el validador exige todas las claves obligatorias del esquema', () => {
+  const cases = [
+    ['raiz', 'vco', (spec) => spec, SCHEMA.required],
+    ['metadata', 'vco', (spec) => spec.metadata, SCHEMA.definitions.metadata.required],
+    ['param', 'vco', (spec) => spec.params.waveform, SCHEMA.definitions.param.required],
+    ['port', 'vco', (spec) => spec.ports[0], SCHEMA.definitions.port.required],
+    ['telemetry', 'vu_scope', (spec) => spec.telemetry[0], SCHEMA.definitions.telemetry.required],
+    ['export', 'vco', (spec) => spec.export, SCHEMA.definitions.export.required],
+  ];
+  for (const [label, id, pick, keys] of cases) {
+    for (const key of keys) {
+      const spec = clone(id);
+      delete pick(spec)[key];
+      assert.ok(errorsOf(spec).includes(key), `${label}.${key} deberia ser obligatorio`);
+    }
+  }
+});
+
+test('la generacion es determinista, LF y sin BOM', () => {
+  const first = buildOutputs(SPECS);
+  const second = buildOutputs(SPECS);
+  for (const [index, output] of first.entries()) {
+    assert.equal(output.file, second[index].file);
+    assert.equal(output.content, second[index].content);
+    assert.ok(output.content.endsWith('\n'), `${output.file}: falta el salto final`);
+    assert.ok(!output.content.includes('\r'), `${output.file}: contiene CR`);
+    assert.ok(!output.content.startsWith('\uFEFF'), `${output.file}: contiene BOM`);
+  }
+  assert.ok(first[0].content.includes('namespace abd::axmod::spec'));
+  assert.ok(first[1].content.includes('export const MODULE_CATALOG'));
+});
+
+test('ningun script alcanza 200 lineas ni usa CRLF', () => {
+  const files = walk(path.join(REPO_ROOT, 'scripts')).filter((file) => file.endsWith('.mjs') || file.endsWith('.ts'));
+  assert.ok(files.length >= 4);
+  for (const file of files) {
+    const bytes = fs.readFileSync(file);
+    const text = bytes.toString('utf8');
+    const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+    assert.ok(lines < 200, `${file}: ${lines} lineas`);
+    assert.ok(!text.includes('\r'), `${file}: contiene CRLF`);
+    assert.notEqual(bytes[0], 0xef, `${file}: empieza con BOM`);
+  }
+});
+
+test('--check pasa en limpio sobre el repositorio', () => {
+  const result = cli(['--check']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /registry al dia/);
+});
+
+test('--check falla con codigo distinto de 0 si los generados estan desfasados', (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'abdmod-registry-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.cpSync(path.join(REPO_ROOT, SPEC_DIR), path.join(root, SPEC_DIR), { recursive: true });
+
+  const generated = cli(['--root', root]);
+  assert.equal(generated.status, 0, generated.stderr);
+  const target = path.join(root, CPP_OUTPUT);
+  assert.ok(fs.existsSync(target), 'no se genero el header C++');
+  assert.ok(fs.existsSync(path.join(root, TS_OUTPUT)), 'no se genero el catalogo TS');
+
+  fs.appendFileSync(target, '// desfase\n');
+  const stale = cli(['--check', '--root', root]);
+  assert.notEqual(stale.status, 0);
+  assert.match(stale.stderr, /registry desactualizado/);
+  assert.match(stale.stderr, /ModuleSpecs\.gen\.h/);
+
+  fs.writeFileSync(target, buildOutputs(loadSpecs(root))[0].content, 'utf8');
+  assert.equal(cli(['--check', '--root', root]).status, 0);
+});

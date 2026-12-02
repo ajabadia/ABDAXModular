@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "vu_scope",
+  "metadata": {
+    "name": "VU and Scope Monitor",
+    "family": "telemetry",
+    "version": "1.0.0",
+    "description": "Vumetro y osciloscopio de auditoria; la exportacion lo puentea con un cable directo",
+    "tags": ["meter", "scope", "telemetry"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "timebase": { "label": "Time/Div", "min": 0.1, "max": 10.0, "default": 1.0, "units": "x" },
+    "gain": { "label": "Gain", "min": 0.1, "max": 4.0, "default": 1.0, "units": "x" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "thru", "label": "THRU", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [
+    { "id": "rms_db", "kind": "scalar" },
+    { "id": "clip", "kind": "led" },
+    { "id": "wave_stream", "kind": "scope_tap" }
+  ],
+  "export": {
+    "profile": "visual_thru",
+    "bypassBridge": { "fromIn": "in", "toOut": "thru" },
+    "puredata": {
+      "object": "vu"
+    }
+  }
+}

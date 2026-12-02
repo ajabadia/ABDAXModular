@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "id": "lfo",
+  "metadata": {
+    "name": "ABD LFO",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "Oscilador de baja frecuencia multimodo bipolar o unipolar con reset",
+    "tags": ["lfo", "modulation", "sample-and-hold"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "waveform": {
+      "label": "Wave",
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "choices": [
+        { "label": "Sine", "value": 0 },
+        { "label": "Triangle", "value": 1 },
+        { "label": "Saw", "value": 2 },
+        { "label": "Square", "value": 3 },
+        { "label": "S&H", "value": 4 }
+      ]
+    },
+    "rate": { "label": "Rate", "min": 0.02, "max": 40, "default": 1, "exponent": 3, "units": "Hz" },
+    "bipolar": {
+      "label": "Polarity",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "choices": [
+        { "label": "Off", "value": 0 },
+        { "label": "On", "value": 1 }
+      ]
+    },
+    "phase": { "label": "Phase", "min": 0, "max": 1, "default": 0, "units": "" }
+  },
+  "ports": [
+    { "id": "rate_cv", "label": "RATE CV", "direction": "in", "type": "cv" },
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "gate" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [
+    { "id": "rate_led", "kind": "led" }
+  ],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "lfo/saw",
+      "paramMap": {
+        "rate": "pitch"
+      },
+      "portMap": {
+        "rate_cv": "pitch",
+        "reset": "reset",
+        "out": "wave"
+      }
+    },
+    "puredata": {
+      "object": "osc~"
+    }
+  }
+}

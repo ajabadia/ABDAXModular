@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ABDAXModular - Vista Previa Rack 3U</title>
+    <link rel="stylesheet" href="/src/rack-kit/styles/index.css">
+    <link rel="stylesheet" href="/src/preview/preview.css">
+</head>
+<body>
+    <header class="preview-toolbar">
+        <div class="preview-brand">
+            <span class="preview-brand__title">ABDAXModular · Rack 3U Preview</span>
+            <span id="patch-status" class="preview-brand__sub">Cargando specs y patch de referencia...</span>
+        </div>
+        <div class="preview-controls">
+            <label class="preview-field">
+                <span>Mueble</span>
+                <select id="cabinet-skin" class="preview-select">
+                    <option value="moog">Moog (Nogal)</option>
+                    <option value="doepfer">Doepfer (Aluminio)</option>
+                    <option value="industrial">Industrial (Grafito)</option>
+                </select>
+            </label>
+            <button id="toggle-uniform" class="preview-toggle" type="button" aria-pressed="false">
+                Modo: Mixto
+            </button>
+            <button id="toggle-normalled" class="preview-toggle" type="button" aria-pressed="true">
+                Normalled: Visibles
+            </button>
+            <button id="toggle-cables" class="preview-toggle" type="button" aria-pressed="true">
+                Cables [H]
+            </button>
+        </div>
+    </header>
+    <main class="preview-stage">
+        <div id="rack-mount" class="preview-rack-wrap"></div>
+    </main>
+    <script type="module" src="/src/preview/app.mjs"></script>
+</body>
+</html>

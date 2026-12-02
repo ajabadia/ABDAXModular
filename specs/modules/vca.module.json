@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "id": "vca",
+  "metadata": {
+    "name": "ABD VCA",
+    "family": "vca",
+    "version": "1.0.0",
+    "description": "Amplificador controlado por voltaje con rampa interna libre de clicks",
+    "tags": ["vca", "gain", "amplifier"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "gain": { "label": "Gain", "min": 0, "max": 1, "default": 0.8, "units": "" },
+    "cv_amount": { "label": "CV Amt", "min": 0, "max": 1, "default": 1, "units": "" },
+    "curve": {
+      "label": "Curve",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Linear", "value": 0 },
+        { "label": "Exponential", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "gain/vca",
+      "portMap": {
+        "in": "a",
+        "cv": "v",
+        "out": "o"
+      }
+    },
+    "puredata": {
+      "object": "*~"
+    }
+  }
+}

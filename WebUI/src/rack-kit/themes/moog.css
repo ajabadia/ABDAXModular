@@ -1,0 +1,45 @@
+/* =====================================================================
+   Skin Moog: nogal calido, negro rugoso y filetes blancos de 1 px.
+   Cada familia de tokens se declara una sola vez: los --mod-* viven
+   tambien en el mueble para que data-skin="inherit" y el modo uniforme
+   los hereden sin duplicar valores.
+   ===================================================================== */
+
+@layer abd.rack.themes {
+    [data-cabinet-skin="moog"] {
+        --cab-bg: #16100c;
+        --cab-cheek-bg: #4a2c17;
+        --cab-cheek-border: #2a160c;
+        --cab-rail-bg: #2b2b2b;
+        --cab-rail-edge: #0b0b0b;
+        --cab-blank-bg: #121212;
+        --cab-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-cabinet-skin="moog"],
+    [data-skin="moog"] {
+        --mod-panel-bg: #101010;
+        --mod-panel-texture: var(--abd-bg-image, none);
+        --mod-panel-border: #e8e6e3;
+        --mod-section-border: rgba(232, 230, 227, 0.55);
+        --mod-ink: #f4f2ef;
+        --mod-ink-muted: #b9b4ad;
+        --mod-accent: #f4f2ef;
+        --mod-out-badge-bg: transparent;
+        --mod-out-badge-ink: #f4f2ef;
+        --mod-font-heading: 'Microgramma', 'Outfit', sans-serif;
+        --mod-font-label: 'Microgramma', 'Outfit', sans-serif;
+        --mod-screw-bg: #2a2a2a;
+        --mod-screw-slot: #0a0a0a;
+        --mod-knob-body: #141414;
+        --mod-knob-skirt: #c9c6c0;
+        --mod-knob-indicator: #ffffff;
+        --mod-knob-specular: rgba(255, 255, 255, 0.22);
+        --mod-jack-nut: #b9b4ad;
+        --mod-jack-well: #050505;
+        --mod-jack-border: #d8d5cf;
+        --mod-jack-nut-clip: circle(50% at 50% 50%);
+        --mod-shadow-color: rgba(0, 0, 0, 0.6);
+        --mod-elev-height: 1;
+    }
+}

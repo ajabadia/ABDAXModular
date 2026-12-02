@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mixer",
+  "metadata": {
+    "name": "ABD Mixer 4:1",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Mezclador de cuatro entradas para sumar audio o CV con la regla de un cable por entrada",
+    "tags": ["mixer", "sum", "utility"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "gain_1": { "label": "Gain 1", "min": 0, "max": 1, "default": 0.5, "units": "" },
+    "gain_2": { "label": "Gain 2", "min": 0, "max": 1, "default": 0.5, "units": "" },
+    "gain_3": { "label": "Gain 3", "min": 0, "max": 1, "default": 0.5, "units": "" },
+    "gain_4": { "label": "Gain 4", "min": 0, "max": 1, "default": 0.5, "units": "" },
+    "master": { "label": "Master", "min": 0, "max": 1, "default": 0.8, "units": "" },
+    "dc_coupling": {
+      "label": "Coupling",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Audio", "value": 0 },
+        { "label": "CV", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in_1", "label": "IN 1", "direction": "in", "type": "audio" },
+    { "id": "in_2", "label": "IN 2", "direction": "in", "type": "audio" },
+    { "id": "in_3", "label": "IN 3", "direction": "in", "type": "audio" },
+    { "id": "in_4", "label": "IN 4", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "mix/mix 4",
+      "paramMap": {
+        "gain_1": "gain1",
+        "gain_2": "gain2",
+        "gain_3": "gain3",
+        "gain_4": "gain4"
+      },
+      "portMap": {
+        "in_1": "in1",
+        "in_2": "in2",
+        "in_3": "in3",
+        "in_4": "in4",
+        "out": "out"
+      }
+    },
+    "puredata": {
+      "object": "+~"
+    }
+  }
+}

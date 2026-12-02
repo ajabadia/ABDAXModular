@@ -1,0 +1,48 @@
+/* =====================================================================
+   Skin ABD Industrial: grafito tecnico con acento cian y anillos de jack
+   codificados por tipo de senal (audio cian, cv ambar, gate blanco,
+   trigger rojo), heredando la fisica de sombras de ABDOmega.
+   ===================================================================== */
+
+@layer abd.rack.themes {
+    [data-cabinet-skin="industrial"] {
+        --cab-bg: #0b0c10;
+        --cab-cheek-bg: #0e1014;
+        --cab-cheek-border: #1d2026;
+        --cab-rail-bg: #23262d;
+        --cab-rail-edge: #05060a;
+        --cab-blank-bg: #0e1014;
+        --cab-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    [data-cabinet-skin="industrial"],
+    [data-skin="industrial"] {
+        --mod-panel-bg: #12141a;
+        --mod-panel-texture: var(--abd-bg-image, none);
+        --mod-panel-border: #2a2f38;
+        --mod-section-border: #232830;
+        --mod-ink: #e8f4f8;
+        --mod-ink-muted: #7e8c99;
+        --mod-accent: #00f0ff;
+        --mod-out-badge-bg: #00f0ff;
+        --mod-out-badge-ink: #041014;
+        --mod-font-heading: 'Outfit', sans-serif;
+        --mod-font-label: 'Share Tech Mono', monospace;
+        --mod-screw-bg: #1e2127;
+        --mod-screw-slot: #0a0c10;
+        --mod-knob-body: #1b1e24;
+        --mod-knob-skirt: #0c0e12;
+        --mod-knob-indicator: #00f0ff;
+        --mod-knob-specular: rgba(0, 240, 255, 0.25);
+        --mod-jack-nut: #2f353d;
+        --mod-jack-well: #05070a;
+        --mod-jack-border: #3a424c;
+        --mod-jack-nut-clip: circle(50% at 50% 50%);
+        --mod-shadow-color: rgba(0, 0, 0, 0.65);
+        --mod-elev-height: 1.15;
+        --sig-audio: #00f0ff;
+        --sig-cv: #ffb020;
+        --sig-gate: #ffffff;
+        --sig-trig: #ff5f6d;
+    }
+}
