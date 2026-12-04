@@ -41,11 +41,30 @@ public:
     // Wait-free SPSC parameter push from control/bridge thread to audio thread.
     bool pushParamChange(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept;
 
+    // Audio thread only: el grafo activo filtra por puerto/canal y reparte a midi_cv.
+    void dispatchMidiEvent(const MidiEvent& event) noexcept;
+
+    // Consumer thread only: drena eventos generados por midi_out.
+    std::size_t drainMidiOut(MidiEvent* dst, std::size_t maxEvents) noexcept
+    {
+        return midiOutQueue_.drain(dst, maxEvents);
+    }
+    void clearMidiOut() noexcept { midiOutQueue_.clear(); }
+
     void setTransport(double bpm, bool playing) noexcept;
-    void setLimiterEnabled(bool enabled) noexcept { limiter_.setEnabled(enabled); }
+    [[nodiscard]] double transportBpm() const noexcept { return bpm_.load(std::memory_order_relaxed); }
+    [[nodiscard]] bool isTransportPlaying() const noexcept { return transportPlaying_.load(std::memory_order_relaxed); }
+    void setLimiterEnabled(bool enabled) noexcept;
     void setDcBlockerEnabled(bool enabled) noexcept { dcBlockerEnabled_ = enabled; }
 
     // Audio thread entrypoint: strict 0 heap allocations, 0 locks.
+    // Los arrays contienen canales logicos (main 0-1, aux 2-3/4-5/6-7); nullptr = bus ausente.
+    void processBlock(const float* const* inputs,
+                      std::uint32_t numInputs,
+                      float* const* outputs,
+                      std::uint32_t numOutputs,
+                      std::uint32_t numFrames) noexcept;
+
     void processBlock(const float* inL,
                       const float* inR,
                       float* outL,
@@ -86,6 +105,8 @@ private:
     std::atomic<std::size_t> paramWriteIdx_{0};
     std::atomic<std::size_t> paramReadIdx_{0};
 
+    MidiOutQueue midiOutQueue_{};
+
     double sampleRate_{48000.0};
     std::uint32_t maxBlockSize_{512};
     std::atomic<double> bpm_{120.0};
@@ -93,9 +114,8 @@ private:
 
     bool dcBlockerEnabled_{true};
     float dcR_{0.9993f};
-    DcBlockerState dcStateL_{};
-    DcBlockerState dcStateR_{};
-    abd::dsp::MasterSafetyLimiter limiter_{};
+    std::array<DcBlockerState, kMaxAudioChannels> dcStates_{};
+    std::array<abd::dsp::MasterSafetyLimiter, kMaxAudioChannels / 2> limiters_{};
 };
 
 } // namespace abd::axmod::dsp

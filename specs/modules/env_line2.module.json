@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "env_line2",
+  "metadata": {
+    "name": "Two-Stage Function",
+    "family": "env",
+    "version": "1.0.0",
+    "description": "Generador de dos tramos: parte del primer nivel, sube o baja al segundo en el tiempo A y luego viaja al tercero en el tiempo B. Con los niveles en rampa produce envolventes de percusion; con un tramo arriba y otro abajo, un pulso de voltaje que dura lo que tu quieras. La salida Phase entrega en paralelo el avance del ciclo para animar barridos.",
+    "tags": ["envelope", "function", "segment", "ramp", "portable"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "level0": { "label": "Start", "min": 0, "max": 1, "default": 0, "step": 0.001 },
+    "time_a": { "label": "Time A", "min": 0.001, "max": 5, "default": 0.05, "exponent": 3, "units": "s" },
+    "level1": { "label": "Middle", "min": 0, "max": 1, "default": 1, "step": 0.001 },
+    "time_b": { "label": "Time B", "min": 0.001, "max": 5, "default": 0.2, "exponent": 3, "units": "s" },
+    "level2": { "label": "End", "min": 0, "max": 1, "default": 0, "step": 0.001 }
+  },
+  "ports": [
+    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
+    { "id": "env", "label": "OUT", "direction": "out", "type": "cv" },
+    { "id": "phase", "label": "PHASE", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "env/line 2",
+      "portMap": {
+        "trig": "trig",
+        "env": "out",
+        "phase": "phase"
+      },
+      "paramMap": {
+        "level0": "v0",
+        "time_a": "tA",
+        "level1": "v1",
+        "time_b": "tB",
+        "level2": "v2"
+      }
+    }
+  }
+}

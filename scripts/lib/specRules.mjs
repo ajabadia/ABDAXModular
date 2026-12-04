@@ -4,7 +4,7 @@ export const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
 export const FAMILIES = Object.freeze(['osc', 'filter', 'env', 'lfo', 'vca', 'fx', 'utility', 'io', 'sequencer', 'telemetry']);
-export const SKINS = Object.freeze(['inherit', 'moog', 'doepfer', 'industrial']);
+export const SKINS = Object.freeze(['inherit', 'moog', 'doepfer', 'industrial', 'juno', 'ms2000', 'ms2000-light', 'cz101', 'deepmind']);
 export const PROFILES = Object.freeze(['portable', 'visual_thru', 'visual_tap', 'desktop_only']);
 export const PORT_DIRECTIONS = Object.freeze(['in', 'out']);
 export const PORT_TYPES = Object.freeze(['audio', 'cv', 'gate', 'trig']);

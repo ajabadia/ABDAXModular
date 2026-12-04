@@ -5,7 +5,7 @@
     "name": "ABD Mixer 4:1",
     "family": "utility",
     "version": "1.0.0",
-    "description": "Mezclador de cuatro entradas para sumar audio o CV con la regla de un cable por entrada",
+    "description": "Mezclador de cuatro entradas con ganancia por canal y master. Suma audio o CV respetando la regla de un cable por entrada.",
     "tags": ["mixer", "sum", "utility"],
     "defaultSkin": "doepfer",
     "rack": { "hp": 8 }

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "wave_shaper",
+  "metadata": {
+    "name": "Wave Shaper",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Modelador de ondas no lineal con interpolación continua entre soft-clip, foldback y sine-clip, control de simetría armónica par/impar y filtro de tono posterior a la saturación.",
+    "tags": ["waveshaper", "distortion", "foldback", "saturation", "stereo"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "shape":     { "label": "Shape", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "symmetry":  { "label": "Symmetry", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "gain":      { "label": "Gain", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "tone":      { "label": "Tone", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "mix":       { "label": "Mix", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "waveshaper~" }
+  }
+}

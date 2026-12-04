@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0",
+  "id": "macro_osc",
+  "metadata": {
+    "name": "Macro Osc (Sine Harmonics)",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador aditivo de siete armónicos más suboscilador. Niveles independientes para construir timbres con el balance exacto de cada parcial.",
+    "tags": ["osc", "macro", "additive", "harmonics", "brds", "detune", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "sub": { "label": "Sub",     "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "fund": { "label": "Fund",   "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
+    "h2":  { "label": "2nd",     "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
+    "h3":  { "label": "3rd",     "min": 0, "max": 1, "default": 0.15, "step": 0.01, "units": "" },
+    "h4":  { "label": "4th",     "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "" },
+    "h5":  { "label": "5th",     "min": 0, "max": 1, "default": 0.05, "step": 0.01, "units": "" },
+    "h6":  { "label": "6th",     "min": 0, "max": 1, "default": 0.03, "step": 0.01, "units": "" },
+    "h7":  { "label": "7th",     "min": 0, "max": 1, "default": 0.02, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "pitch_cv", "label": "PITCH", "direction": "in",  "type": "cv" },
+    { "id": "sub_cv",   "label": "SUB",   "direction": "in",  "type": "cv" },
+    { "id": "out",      "label": "OUT",   "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/sine harmonics",
+      "paramMap": {
+        "sub": "sub",
+        "fund": "fundamental",
+        "h2": "2nd",
+        "h3": "3rd",
+        "h4": "4th",
+        "h5": "5th",
+        "h6": "6th",
+        "h7": "7th"
+      },
+      "portMap": {
+        "pitch_cv": "pitch",
+        "sub_cv": "sub",
+        "out": "out"
+      }
+    }
+  },
+  "ui": {
+    "skin": "industrial",
+    "layout": {
+      "gridSnap": 5,
+      "containers": [
+        { "id": "core_sec", "label": "FUNDAMENTAL", "pos": { "x": 10, "y": 40 }, "size": { "w": 130, "h": 85 }, "variant": "section" },
+        { "id": "harm_sec", "label": "HARMONICS", "pos": { "x": 10, "y": 135 }, "size": { "w": 130, "h": 150 }, "variant": "section" }
+      ]
+    },
+    "controls": [
+      { "id": "fund", "bind": "fund", "pos": { "x": 20, "y": 55 }, "presentation": { "container": "core_sec", "component": "knob", "variant": "lg_cyan", "size": { "w": 45, "h": 45 } } },
+      { "id": "sub", "bind": "sub", "pos": { "x": 90, "y": 60 }, "presentation": { "container": "core_sec", "component": "knob", "variant": "B_amber", "size": { "w": 35, "h": 35 } } },
+      { "id": "h2", "bind": "h2", "pos": { "x": 15, "y": 150 }, "presentation": { "container": "harm_sec", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 95 } } },
+      { "id": "h3", "bind": "h3", "pos": { "x": 35, "y": 150 }, "presentation": { "container": "harm_sec", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 95 } } },
+      { "id": "h4", "bind": "h4", "pos": { "x": 55, "y": 150 }, "presentation": { "container": "harm_sec", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 95 } } },
+      { "id": "h5", "bind": "h5", "pos": { "x": 75, "y": 150 }, "presentation": { "container": "harm_sec", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 95 } } },
+      { "id": "h6", "bind": "h6", "pos": { "x": 95, "y": 150 }, "presentation": { "container": "harm_sec", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 95 } } },
+      { "id": "h7", "bind": "h7", "pos": { "x": 115, "y": 150 }, "presentation": { "container": "harm_sec", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 95 } } }
+    ]
+  }
+}

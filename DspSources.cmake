@@ -9,11 +9,44 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/OscFilterModules.cpp
     Source/DSP/Modules/ModEnvModules.cpp
     Source/DSP/Modules/IoUtilityModules.cpp
+    Source/DSP/Modules/KsolotiModules.cpp
+    Source/DSP/Modules/Wave10Modules.cpp
+    Source/DSP/Modules/Wave11Modules.cpp
+    Source/DSP/Modules/Wave12Modules.cpp
+    Source/DSP/Modules/Wave13Modules.cpp
+    Source/DSP/Modules/Wave14Modules.cpp
+    Source/DSP/Modules/Wave15KsolotiModules.cpp
+    Source/DSP/Modules/Wave16KsolotiModules.cpp
+    Source/DSP/Modules/Wave17KsolotiModules.cpp
+    Source/DSP/Modules/Wave18KsolotiModules.cpp
+    Source/DSP/Modules/Wave19KsolotiModules.cpp
+    Source/DSP/Modules/Wave20KsolotiModules.cpp
+    Source/DSP/Modules/UtilityModules.cpp
+    Source/DSP/Modules/Wave2Modules.cpp
+    Source/DSP/Modules/Wave6Modules.cpp
+    Source/DSP/Modules/Wave3457Modules.cpp
+    Source/DSP/Modules/Wave3Modules.cpp
+    Source/DSP/Modules/Wave5Modules.cpp
+    Source/DSP/Modules/Wave7Modules.cpp
+    Source/DSP/Modules/Wave8Modules.cpp
+    Source/DSP/Modules/Wave9Modules.cpp
+    Source/DSP/Modules/PortModules.cpp
 )
 
 set(ABDM_SHARED_DSP_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/ADSREnvelope.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/LFO.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/EnvelopeAnalog.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/LfoAnalog.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/OscVcoMinMg.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/OscVcoMinMgRender.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/OscVcoMinMgShaper.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/OscVcoMinMgTiming.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/VoxWaveOscillator.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/DwgsOscillator.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/MultiStageEnvelope.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/ModSequencer.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/ControlSequencer.cpp"
 )
 
 set(ABDM_CORE_INCLUDE_DIRS

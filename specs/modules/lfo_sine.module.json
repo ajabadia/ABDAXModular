@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "lfo_sine",
+  "metadata": {
+    "name": "Sine LFO",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO senoidal puro con reinicio de fase y control de punto de arranque: la modulación más suave para vibrato, trémolo y barridos que no deben dar tirones. El reinicio permite que el ciclo empiece cada vez en el mismo sitio.",
+    "tags": ["lfo", "sine", "modulation", "reset", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "rate": { "label": "Rate", "min": 0.02, "max": 40, "default": 1, "exponent": 3, "units": "Hz" }
+  },
+  "ports": [
+    { "id": "rate_cv", "label": "RATE CV", "direction": "in", "type": "cv" },
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "trig" },
+    { "id": "phase", "label": "PHASE", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "lfo/sine r",
+      "portMap": {
+        "rate_cv": "pitch",
+        "reset": "reset",
+        "phase": "phase",
+        "out": "wave"
+      },
+      "paramMap": {
+        "rate": "pitch"
+      }
+    }
+  }
+}

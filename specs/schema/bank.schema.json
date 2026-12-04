@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://abdsynths.local/abdxmod/bank.schema.json",
+  "title": "ABDAXModular patch bank (.abdmodbank)",
+  "description": "Contrato canonico de un banco .abdmodbank: patches .abdmod completos con huella sha256 e indicador de portabilidad Axoloti/Ksoloti (Fase 2, gestor de bancos).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schemaVersion", "metadata", "patches"],
+  "properties": {
+    "format": { "const": "abdmodbank" },
+    "schemaVersion": { "const": 1 },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "author", "description", "createdAt", "modifiedAt"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "author": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{3})?Z$"
+        },
+        "modifiedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{3})?Z$"
+        }
+      }
+    },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "category",
+          "tags",
+          "favorite",
+          "sha256",
+          "axolotiPortable",
+          "patch"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "category": { "type": "string", "minLength": 1 },
+          "tags": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "favorite": { "type": "boolean" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "axolotiPortable": { "type": "boolean" },
+          "patch": {
+            "type": "object",
+            "required": ["format", "schemaVersion", "metadata", "rack", "cables"],
+            "properties": {
+              "format": { "const": "abdmod" },
+              "schemaVersion": { "const": 1 },
+              "metadata": { "type": "object" },
+              "engine": { "type": "object" },
+              "rack": { "type": "object" },
+              "cables": { "type": "array", "items": { "type": "object" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "edrum_kick",
+  "metadata": {
+    "name": "EDrum Kick (Sine Body)",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Bombo sintetizado con cuerpo senoidal, caída de tono y saturación. Tune, decay, punch y drive para golpes con pegada sin muestras.",
+    "tags": ["kick", "drum", "edrum", "sine", "percussion", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "tune":  { "label": "Tune",  "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "decay": { "label": "Decay", "min": 0, "max": 1, "default": 0.3,  "step": 0.01, "units": "" },
+    "punch": { "label": "Punch", "min": 0, "max": 1, "default": 0.5,  "step": 0.01, "units": "" },
+    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0.2,  "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "trigger",  "label": "TRIG",  "direction": "in",  "type": "trig" },
+    { "id": "pitch_cv", "label": "PITCH", "direction": "in",  "type": "cv" },
+    { "id": "out",      "label": "OUT",   "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/sine",
+      "paramMap": {
+        "tune": "pitch"
+      },
+      "portMap": {
+        "pitch_cv": "pitch",
+        "out": "wave"
+      }
+    }
+  }
+}

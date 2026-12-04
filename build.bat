@@ -113,7 +113,9 @@ echo [4/5] Configurando CMake nativo (JUCE 9.0.3 + WebView2)...
 if errorlevel 1 goto error_plugin_cfg
 
 echo [5/5] Compilando ABDAXModular Standalone y VST3...
-"%CMAKE_EXE%" --build build-plugin --config Release --target ABDAXModular_Standalone ABDAXModular_VST3 --parallel
+"%CMAKE_EXE%" --build build-plugin --config Release --target ABDAXModular_Standalone --parallel
+if errorlevel 1 goto error_plugin_build
+"%CMAKE_EXE%" --build build-plugin --config Release --target ABDAXModular_VST3 --parallel
 if errorlevel 1 goto error_plugin_build
 goto success_exit
 :error_plugin_cfg

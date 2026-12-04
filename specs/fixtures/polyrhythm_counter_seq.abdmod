@@ -1,0 +1,116 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Polyrhythm Counter Seq",
+    "author": "ABD",
+    "category": "Experimental",
+    "tags": ["polyrhythm", "counter", "sequence", "portable", "axoloti-ready"],
+    "notes": "Secuencia polirritmica: el lfo cuadrado incrementa step_counter y arranca burst_gate; gate_decoder reparte los pulsos entre slew_glide (que da la altura al supersaw) y la parada de la rafaga. slew_limiter suaviza el audio antes del multimode_svf, y adsr abre el vca hasta la salida.",
+    "createdAt": "2026-12-04T12:00:00Z",
+    "modifiedAt": "2026-12-04T12:00:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 104,
+    "modules": [
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "waveform": 1, "rate": 4.2, "bipolar": 0, "phase": 0 }
+      },
+      {
+        "instanceId": "m_counter",
+        "moduleId": "step_counter",
+        "row": 0,
+        "hpPos": 8,
+        "params": { "maximum": 5 }
+      },
+      {
+        "instanceId": "m_burst",
+        "moduleId": "burst_gate",
+        "row": 0,
+        "hpPos": 16,
+        "params": {}
+      },
+      {
+        "instanceId": "m_decoder",
+        "moduleId": "gate_decoder",
+        "row": 0,
+        "hpPos": 24,
+        "params": {}
+      },
+      {
+        "instanceId": "m_glide",
+        "moduleId": "slew_glide",
+        "row": 0,
+        "hpPos": 32,
+        "params": { "rise": 0.35, "fall": 0.5, "mode": 0 }
+      },
+      {
+        "instanceId": "m_osc",
+        "moduleId": "supersaw",
+        "row": 0,
+        "hpPos": 40,
+        "params": { "pitch": 0, "detune": 0.3 }
+      },
+      {
+        "instanceId": "m_slew",
+        "moduleId": "slew_limiter",
+        "row": 0,
+        "hpPos": 50,
+        "params": { "slew": 0.18 }
+      },
+      {
+        "instanceId": "m_svf",
+        "moduleId": "multimode_svf",
+        "row": 0,
+        "hpPos": 58,
+        "params": { "cutoff": 0.55, "resonance": 0.25 }
+      },
+      {
+        "instanceId": "m_adsr",
+        "moduleId": "adsr",
+        "row": 0,
+        "hpPos": 68,
+        "params": { "attack": 0.01, "decay": 0.2, "sustain": 0.6, "release": 0.35 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 76,
+        "params": { "gain": 0.8, "cv_amount": 1.0, "curve": 0 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 84,
+        "params": { "level": 0.7, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_counter", "port": "inc" }, "color": "#40ff90", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_burst", "port": "start" }, "color": "#40ff90", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_counter", "port": "out" }, "to": { "instance": "m_decoder", "port": "index" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_counter", "port": "carry" }, "to": { "instance": "m_counter", "port": "reset" }, "color": "#ffb020", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_decoder", "port": "o_0" }, "to": { "instance": "m_glide", "port": "in" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c06", "from": { "instance": "m_decoder", "port": "o_1" }, "to": { "instance": "m_glide", "port": "in2" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c07", "from": { "instance": "m_decoder", "port": "o_2" }, "to": { "instance": "m_burst", "port": "stop" }, "color": "#ffb020", "normalled": false },
+    { "id": "c08", "from": { "instance": "m_burst", "port": "pulse" }, "to": { "instance": "m_adsr", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c09", "from": { "instance": "m_glide", "port": "out" }, "to": { "instance": "m_osc", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c10", "from": { "instance": "m_osc", "port": "out" }, "to": { "instance": "m_slew", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c11", "from": { "instance": "m_slew", "port": "out" }, "to": { "instance": "m_svf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c12", "from": { "instance": "m_svf", "port": "out_lp" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c13", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c14", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c15", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

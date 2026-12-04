@@ -5,7 +5,7 @@
     "name": "ABD LFO",
     "family": "lfo",
     "version": "1.0.0",
-    "description": "Oscilador de baja frecuencia multimodo bipolar o unipolar con reset",
+    "description": "Oscilador de baja frecuencia multimodo, bipolar o unipolar, con reset y CV de velocidad. Es la fuente de modulación lenta del rack.",
     "tags": ["lfo", "modulation", "sample-and-hold"],
     "defaultSkin": "inherit",
     "rack": { "hp": 8 }

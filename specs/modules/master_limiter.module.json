@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "id": "master_limiter",
+  "metadata": {
+    "name": "Master Safety Limiter",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Limitador de seguridad estéreo brickwall con envolvente suave y rodilla de saturación. Protege la mezcla y las cadenas de efectos sin clipping duro.",
+    "tags": ["limiter", "master", "brickwall", "safety", "stereo", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "ceiling": { "label": "Ceiling", "min": 0, "max": 1, "default": 0.983, "step": 0.001, "units": "" },
+    "release": { "label": "Release", "min": 0, "max": 1, "default": 0.111, "step": 0.001, "units": "" },
+    "enabled": {
+      "label": "Enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 1,
+      "units": "",
+      "choices": [
+        { "label": "Off", "value": 0 },
+        { "label": "On", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "abdsynths/master_limiter",
+      "paramMap": {
+        "ceiling": "ceiling",
+        "release": "release",
+        "enabled": "enabled"
+      },
+      "portMap": {
+        "in_l": "in_l",
+        "in_r": "in_r",
+        "out_l": "out_l",
+        "out_r": "out_r"
+      }
+    },
+    "puredata": { "object": "masterlimiter~" }
+  }
+}

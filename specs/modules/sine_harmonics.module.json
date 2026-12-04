@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sine_harmonics",
+  "metadata": {
+    "name": "Sine Harmonics",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador aditivo de senos: suboctava, fundamental y parciales hasta el septimo, cada uno con su nivel y su entrada de CV. Los intervalos son puros, asi que suena organico en acordes y campanas y se vuelve aspero cuando abres los parciales altos.",
+    "tags": ["oscillator", "additive", "sine", "harmonics", "portable"],
+    "defaultSkin": "juno",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "fund": { "label": "Fund", "min": 0, "max": 1, "default": 0.5, "step": 0.01 },
+    "sub": { "label": "Sub", "min": 0, "max": 1, "default": 0.25, "step": 0.01 },
+    "second": { "label": "2nd", "min": 0, "max": 1, "default": 0.125, "step": 0.01 },
+    "third": { "label": "3rd", "min": 0, "max": 1, "default": 0.06, "step": 0.01 },
+    "fourth": { "label": "4th", "min": 0, "max": 1, "default": 0.03, "step": 0.01 },
+    "fifth": { "label": "5th", "min": 0, "max": 1, "default": 0, "step": 0.01 },
+    "sixth": { "label": "6th", "min": 0, "max": 1, "default": 0, "step": 0.01 },
+    "seventh": { "label": "7th", "min": 0, "max": 1, "default": 0, "step": 0.01 }
+  },
+  "ports": [
+    { "id": "pitch", "label": "1V/OCT", "direction": "in", "type": "cv" },
+    { "id": "fund", "label": "Fund CV", "direction": "in", "type": "cv" },
+    { "id": "sub", "label": "Sub CV", "direction": "in", "type": "cv" },
+    { "id": "h2", "label": "2nd CV", "direction": "in", "type": "cv" },
+    { "id": "h3", "label": "3rd CV", "direction": "in", "type": "cv" },
+    { "id": "h4", "label": "4th CV", "direction": "in", "type": "cv" },
+    { "id": "h5", "label": "5th CV", "direction": "in", "type": "cv" },
+    { "id": "h6", "label": "6th CV", "direction": "in", "type": "cv" },
+    { "id": "h7", "label": "7th CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "cpwitz/osc/sine harmonics",
+      "portMap": {
+        "pitch": "pitch",
+        "fund": "fund",
+        "sub": "sub",
+        "h2": "2nd",
+        "h3": "3rd",
+        "h4": "4th",
+        "h5": "5th",
+        "h6": "6th",
+        "h7": "7th",
+        "out": "out"
+      },
+      "paramMap": {
+        "sub": "sub",
+        "fund": "fundamental",
+        "second": "2nd",
+        "third": "3rd",
+        "fourth": "4th",
+        "fifth": "5th",
+        "sixth": "6th",
+        "seventh": "7th"
+      }
+    }
+  }
+}

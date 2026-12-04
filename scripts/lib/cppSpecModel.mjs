@@ -12,7 +12,8 @@ import {
   bySpecId,
 } from './specRules.mjs';
 
-const toCppEnum = (enumName, values) => Object.fromEntries(values.map((value) => [value, `${enumName}::${value}`]));
+const cppIdentifier = (value) => String(value).replace(/[^A-Za-z0-9_]/g, '_');
+const toCppEnum = (enumName, values) => Object.fromEntries(values.map((value) => [value, `${enumName}::${cppIdentifier(value)}`]));
 
 export const FAMILY_ENUM = toCppEnum('Family', FAMILIES);
 export const SKIN_ENUM = toCppEnum('SkinId', SKINS);
@@ -38,7 +39,7 @@ const CPP_ENUM_TYPES = [
 ];
 
 export const CPP_TYPE_DECLARATIONS = CPP_ENUM_TYPES.flatMap(([name, values]) =>
-  enumBlock(name, 'std::uint8_t', values.map((value, index) => `${value} = ${index}`)),
+  enumBlock(name, 'std::uint8_t', values.map((value, index) => `${cppIdentifier(value)} = ${index}`)),
 );
 
 export function collect(specs) {

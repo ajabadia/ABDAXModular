@@ -1,0 +1,11 @@
+{
+    "schema_version": 2,
+    "commit": "e8e6275e85a822fa73e754192828a99d38625a7a",
+    "indexed_at": "2026-12-02T22:44:43Z",
+    "project": "D-desarrollos-ABDSynths-ABDModular",
+    "nodes": 2413,
+    "edges": 5092,
+    "original_size": 12713984,
+    "compressed_size": 1329930,
+    "compression_level": 9
+}

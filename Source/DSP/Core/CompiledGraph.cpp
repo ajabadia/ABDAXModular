@@ -1,4 +1,6 @@
 #include "Core/CompiledGraph.h"
+#include "Modules/KsolotiModules.h"
+#include "Modules/Wave1Modules.h"
 
 #include <algorithm>
 #include <cstring>
@@ -39,7 +41,10 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
     const std::vector<GraphNodeSpec>& specs,
     const std::vector<GraphWireSpec>& rawWires,
     std::uint32_t audioInKey,
-    std::uint32_t audioOutKey)
+    std::uint32_t audioOutKey,
+    const std::vector<MidiRouteSpec>& midiRoutes,
+    const std::vector<AudioBusPairSpec>& audioBuses,
+    const std::vector<MidiRouteSpec>& midiOutRoutes)
 {
     auto graph = std::make_unique<CompiledGraph>();
     const std::size_t n = specs.size();
@@ -51,6 +56,15 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
     {
         keyToSpecIdx[specs[i].instanceKey] = static_cast<std::uint32_t>(i);
     }
+
+    std::unordered_map<std::uint32_t, AudioBusPairSpec> audioBusByKey;
+    audioBusByKey.reserve(audioBuses.size());
+    for (const auto& bus : audioBuses)
+    {
+        if (bus.chL < kMaxAudioChannels && bus.chR < kMaxAudioChannels)
+            audioBusByKey[bus.instanceKey] = bus;
+    }
+    const AudioBusPairSpec defaultBus{};
 
     // Regla estricta: 1 cable maximo por entrada; manual sustituye a normalled.
     std::unordered_map<PortKey, ResolvedWire, PortKeyHash> uniqueInputs;
@@ -128,13 +142,18 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
         slot.module = sp.module;
         slot.isAudioIn = (audioInKey != 0 && sp.instanceKey == audioInKey) || (sp.moduleId == spec::ModuleId::audio_in);
         slot.isAudioOut = (audioOutKey != 0 && sp.instanceKey == audioOutKey) || (sp.moduleId == spec::ModuleId::audio_out);
+        const AudioBusPairSpec& bus = audioBusByKey.count(sp.instanceKey) > 0
+            ? audioBusByKey[sp.instanceKey] : defaultBus;
+        slot.audioInL = bus.chL;
+        slot.audioInR = bus.chR;
+        slot.audioOutL = bus.chL;
+        slot.audioOutR = bus.chR;
         slot.inOffset = totalIn;
         slot.numInputs = sp.numInputs;
         slot.allocInputs = slot.isAudioIn ? std::max<std::uint16_t>(2, sp.numInputs) : sp.numInputs;
         slot.outOffset = totalOut;
         slot.numOutputs = sp.numOutputs;
         slot.allocOutputs = slot.isAudioOut ? std::max<std::uint16_t>(2, sp.numOutputs) : sp.numOutputs;
-        if (slot.isAudioOut) graph->audioOutSlot_ = static_cast<int>(rank);
         totalIn += slot.allocInputs;
         totalOut += slot.allocOutputs;
         graph->execKeys_.push_back(slot.instanceKey);
@@ -168,6 +187,58 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
         graph->nodes_[rank].wireEnd = static_cast<std::uint32_t>(graph->wires_.size());
     }
     graph->totalWires_ = graph->wires_.size();
+
+    std::unordered_map<std::uint32_t, MidiRouteSpec> explicitRoutes;
+    explicitRoutes.reserve(midiRoutes.size());
+    for (const auto& route : midiRoutes)
+    {
+        const auto it = keyToSpecIdx.find(route.instanceKey);
+        if (it == keyToSpecIdx.end()) continue;
+        if (specs[it->second].moduleId != spec::ModuleId::midi_cv) continue;
+        explicitRoutes[route.instanceKey] = route;
+    }
+
+    graph->midiRoutes_.reserve(explicitRoutes.size());
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        if (specs[i].moduleId != spec::ModuleId::midi_cv) continue;
+        const auto rank = specToRank[i];
+        auto* midi = static_cast<MidiCvModule*>(graph->nodes_[rank].module.get());
+        if (midi == nullptr) continue;
+
+        // Sin ruta explicita, el modulo recibe todos los eventos (compatibilidad).
+        const auto routeIt = explicitRoutes.find(specs[i].instanceKey);
+        const MidiRouteSpec route = routeIt != explicitRoutes.end()
+            ? routeIt->second : MidiRouteSpec{specs[i].instanceKey, 0, 0};
+        graph->midiRoutes_.push_back(MidiRouteSlot{
+            midi,
+            route.portHash,
+            static_cast<std::uint16_t>(std::min<std::uint16_t>(route.channel, 16)),
+        });
+    }
+
+    std::unordered_map<std::uint32_t, MidiRouteSpec> explicitOutRoutes;
+    explicitOutRoutes.reserve(midiOutRoutes.size());
+    for (const auto& route : midiOutRoutes)
+    {
+        const auto it = keyToSpecIdx.find(route.instanceKey);
+        if (it == keyToSpecIdx.end()) continue;
+        if (specs[it->second].moduleId != spec::ModuleId::midi_out) continue;
+        explicitOutRoutes[route.instanceKey] = route;
+    }
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        if (specs[i].moduleId != spec::ModuleId::midi_out) continue;
+        auto* midiOut = dynamic_cast<MidiOutModule*>(graph->nodes_[specToRank[i]].module.get());
+        if (midiOut == nullptr) continue;
+        const auto routeIt = explicitOutRoutes.find(specs[i].instanceKey);
+        const MidiRouteSpec route = routeIt != explicitOutRoutes.end()
+            ? routeIt->second : MidiRouteSpec{specs[i].instanceKey, 0, 0};
+        midiOut->setOutputRoute(route.portHash,
+                               static_cast<std::uint16_t>(std::min<std::uint16_t>(route.channel, 16)),
+                               specs[i].instanceKey);
+    }
+
     return graph;
 }
 
@@ -204,23 +275,77 @@ bool CompiledGraph::setParam(std::uint32_t instanceKey, spec::ParamId param, flo
     return false;
 }
 
+void CompiledGraph::dispatchMidi(const MidiEvent& event) noexcept
+{
+    for (auto& route : midiRoutes_)
+    {
+        if (route.midi == nullptr) continue;
+        if (event.portHash != 0 && route.portHash != 0 && event.portHash != route.portHash) continue;
+        if (event.channel != 0 && route.channel != 0 && event.channel != route.channel) continue;
+
+        switch (event.kind)
+        {
+            case MidiEvent::Kind::noteOn:
+                route.midi->noteOn(event.note, event.value);
+                break;
+            case MidiEvent::Kind::noteOff:
+                route.midi->noteOff(event.note);
+                break;
+            case MidiEvent::Kind::allNotesOff:
+                route.midi->reset();
+                break;
+            case MidiEvent::Kind::pitchBend:
+                route.midi->setPitchBend(event.value);
+                break;
+            case MidiEvent::Kind::modWheel:
+                route.midi->setModWheel(event.value);
+                break;
+            case MidiEvent::Kind::controlChange:
+                if (event.controller == 1) route.midi->setModWheel(event.value);
+                else if (event.controller == 120 || event.controller == 123) route.midi->reset();
+                break;
+        }
+    }
+}
+
 void CompiledGraph::processSubBlock(const ProcessContext& ctx,
                                     const float* extInL,
                                     const float* extInR,
                                     float* outL,
                                     float* outR) noexcept
 {
+    const float* inputs[2] {extInL, extInR};
+    float* outputs[2] {outL, outR};
+    processSubBlock(ctx, AudioIoView{inputs, (extInL != nullptr && extInR != nullptr) ? 2u : 0u, outputs, 2u});
+}
+
+void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView& audio) noexcept
+{
     const std::size_t nSamples = std::min<std::size_t>(ctx.numSamples, kSubBlockSize);
+    const std::uint32_t numIn = std::min<std::uint32_t>(audio.numInputs, kMaxAudioChannels);
+    const std::uint32_t numOut = std::min<std::uint32_t>(audio.numOutputs, kMaxAudioChannels);
+
+    for (std::uint32_t ch = 0; ch < numOut; ++ch)
+    {
+        if (audio.outputs != nullptr && audio.outputs[ch] != nullptr)
+            std::memset(audio.outputs[ch], 0, nSamples * sizeof(float));
+    }
+
     for (const auto& node : nodes_)
     {
         for (std::uint16_t p = 0; p < node.allocInputs; ++p)
         {
             inBuses_[node.inOffset + p].clear();
         }
-        if (node.isAudioIn && extInL != nullptr && extInR != nullptr && node.allocInputs >= 2)
+        if (node.isAudioIn && node.allocInputs >= 2 && audio.inputs != nullptr)
         {
-            std::memcpy(inBuses_[node.inOffset].data[0], extInL, nSamples * sizeof(float));
-            std::memcpy(inBuses_[node.inOffset + 1].data[0], extInR, nSamples * sizeof(float));
+            const std::uint32_t chL = node.audioInL;
+            const std::uint32_t chR = node.audioInR;
+            if (chL < numIn && chR < numIn && audio.inputs[chL] != nullptr && audio.inputs[chR] != nullptr)
+            {
+                std::memcpy(inBuses_[node.inOffset].data[0], audio.inputs[chL], nSamples * sizeof(float));
+                std::memcpy(inBuses_[node.inOffset + 1].data[0], audio.inputs[chR], nSamples * sizeof(float));
+            }
         }
         for (std::uint32_t wi = node.wireStart; wi < node.wireEnd; ++wi)
         {
@@ -241,16 +366,17 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx,
         std::memcpy(prevOutBuses_.data(), outBuses_.data(), outBuses_.size() * sizeof(PortBus));
     }
 
-    if (audioOutSlot_ >= 0 && nodes_[static_cast<std::size_t>(audioOutSlot_)].allocOutputs >= 2)
+    if (audio.outputs == nullptr) return;
+    for (const auto& node : nodes_)
     {
-        const std::uint32_t outOff = nodes_[static_cast<std::size_t>(audioOutSlot_)].outOffset;
-        std::memcpy(outL, outBuses_[outOff].data[0], nSamples * sizeof(float));
-        std::memcpy(outR, outBuses_[outOff + 1].data[0], nSamples * sizeof(float));
-    }
-    else
-    {
-        std::memset(outL, 0, nSamples * sizeof(float));
-        std::memset(outR, 0, nSamples * sizeof(float));
+        if (!node.isAudioOut || node.allocOutputs < 2) continue;
+        const std::uint32_t chL = node.audioOutL;
+        const std::uint32_t chR = node.audioOutR;
+        if (chL >= numOut || chR >= numOut) continue;
+        if (audio.outputs[chL] != nullptr)
+            std::memcpy(audio.outputs[chL], outBuses_[node.outOffset].data[0], nSamples * sizeof(float));
+        if (audio.outputs[chR] != nullptr && chR != chL)
+            std::memcpy(audio.outputs[chR], outBuses_[node.outOffset + 1].data[0], nSamples * sizeof(float));
     }
 }
 

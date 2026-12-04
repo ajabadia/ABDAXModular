@@ -46,6 +46,8 @@ test('BridgeNative detecta __JUCE__.backend y envia abdmEvent completos', async 
   bridge.setParam(4, 29, 880.5);
   bridge.syncGraph({ nodes: [{ instanceKey: 1, moduleIdEnum: 5 }], wires: [], params: [], audioInKey: 0, audioOutKey: 8 });
   bridge.setDiagnostic440(true);
+  bridge.pitchBend(-0.5);
+  bridge.modWheel(0.75);
   bridge.panic();
 
   assert.deepEqual(win.emitted[0], { eventId: 'abdmEvent', payload: { type: 'uiReady' } });
@@ -55,7 +57,9 @@ test('BridgeNative detecta __JUCE__.backend y envia abdmEvent completos', async 
   assert.equal(win.emitted[4].payload.type, 'syncGraph');
   assert.equal(win.emitted[4].payload.audioOutKey, 8);
   assert.deepEqual(win.emitted[5], { eventId: 'abdmEvent', payload: { type: 'setDiagnostic440', enabled: true } });
-  assert.deepEqual(win.emitted[6], { eventId: 'abdmEvent', payload: { type: 'allNotesOff' } });
+  assert.deepEqual(win.emitted[6], { eventId: 'abdmEvent', payload: { type: 'pitchBend', value: -0.5 } });
+  assert.deepEqual(win.emitted[7], { eventId: 'abdmEvent', payload: { type: 'modWheel', value: 0.75 } });
+  assert.deepEqual(win.emitted[8], { eventId: 'abdmEvent', payload: { type: 'allNotesOff' } });
   bridge.dispose();
 });
 
@@ -89,14 +93,39 @@ test('BridgeNative recibe hostInfo y telemetry desde onNativeTelemetry', async (
   bridge.dispose();
 });
 
+test('BridgeNative sincroniza systemSettings y chooseWorkingDir', async () => {
+  const win = createMockJuceWindow();
+  const bridge = new BridgeNative(win);
+  let synced = null;
+  bridge.onSystemSettings((s) => { synced = s; });
+
+  await bridge.start();
+  bridge.updateSystemSettings({ workingDirectory: 'D:/Audio/ABD', locale: 'en', colorScheme: 'light' });
+  bridge.chooseWorkingDir();
+
+  win.dispatchFromNative('onNativeTelemetry', {
+    type: 'systemSettings',
+    workingDirectory: 'D:/Audio/Picked',
+    locale: 'es',
+    colorScheme: 'dark',
+  });
+
+  assert.equal(win.emitted[1]?.payload?.type, 'updateSystemSettings');
+  assert.equal(win.emitted[1]?.payload?.workingDirectory, 'D:/Audio/ABD');
+  assert.equal(win.emitted[2]?.payload?.type, 'chooseWorkingDir');
+  assert.deepEqual(synced, { workingDirectory: 'D:/Audio/Picked', locale: 'es', colorScheme: 'dark' });
+  bridge.dispose();
+});
+
 test('BridgeNative.mjs cumple <200 lineas, LF, sin BOM, 0 emojis y 0 colores literales', () => {
-  const rel = 'WebUI/src/bridge/BridgeNative.mjs';
-  const buf = fs.readFileSync(path.join(root, rel));
-  assert.equal(buf[0] === 0xef, false);
-  const text = buf.toString('utf8');
-  assert.equal(text.includes('\r'), false);
-  const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
-  assert.ok(lines < 200, `lineas: ${lines}`);
-  assert.equal(/[\u{1F000}-\u{1FAFF}]/u.test(text), false);
-  assert.equal(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/u.test(text), false);
+  for (const rel of ['WebUI/src/bridge/BridgeNative.mjs', 'WebUI/src/bridge/BridgeWasm.mjs', 'WebUI/src/ui/abdmSettingsModal.mjs']) {
+    const buf = fs.readFileSync(path.join(root, rel));
+    assert.equal(buf[0] === 0xef, false, rel);
+    const text = buf.toString('utf8');
+    assert.equal(text.includes('\r'), false, rel);
+    const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+    assert.ok(lines < 200, `${rel} lineas: ${lines}`);
+    assert.equal(/[\u{1F000}-\u{1FAFF}]/u.test(text), false, rel);
+    assert.equal(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/u.test(text), false, rel);
+  }
 });

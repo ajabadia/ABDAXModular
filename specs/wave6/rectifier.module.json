@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rectifier",
+  "metadata": {
+    "name": "Rectifier (Half / Full)",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Rectificador de audio de media onda y onda completa, con entrada y salida de audio y conmutación de modo. La media onda usa dist/rectifier y la onda completa dist/rectifier full del catálogo de Ksoloti.",
+    "tags": ["rectifier", "half wave", "full wave", "octave", "waveform", "fx", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Half wave", "value": 0 },
+        { "label": "Full wave", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in",  "label": "IN",  "direction": "in",  "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "dist/rectifier",
+      "portMap": {
+        "in": "in",
+        "out": "out"
+      }
+    },
+    "puredata": { "object": "abs~" }
+  }
+}

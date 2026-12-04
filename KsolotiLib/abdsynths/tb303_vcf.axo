@@ -1,0 +1,43 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="tb303_vcf" uuid="abd00001-0002-4000-8000-000000000002">
+      <sDescription>ABD TB-303 Diode Ladder Filter (float-only + Q27 wrapper)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in" description="IN"/>
+         <frac32.bipolar name="cutoff_cv" description="CV"/>
+         <frac32.bipolar name="res_cv" description="CV"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="cutoff"/>
+         <frac32.u.map name="resonance"/>
+      </params>
+      <attribs/>
+      <code.declaration><![CDATA[
+float s1 = 0.0f, s2 = 0.0f, s3 = 0.0f, s4 = 0.0f;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[s1 = s2 = s3 = s4 = 0.0f;]]></code.init>
+      <code.krate><![CDATA[
+float cutNorm = clampf(q27f(param_cutoff) * 2.0f + q27f(inlet_cutoff_cv), 0.0f, 1.0f);
+float resNorm = clampf(q27f(param_resonance) * 2.0f + q27f(inlet_res_cv), 0.0f, 0.99f);
+float fc = 30.0f * powf(2.0f, cutNorm * 9.0f);
+float g = tanf(3.14159265f * clampf(fc, 30.0f, 16000.0f) / 48000.0f);
+float G = g / (1.0f + g), k = resNorm * 4.5f;
+for (int i = 0; i < BUFSIZE; i++) {
+  float u = tanhf((q27f(inlet_in[i]) - k * s4) * 1.25f);
+  s1 += (u - s1) * G; s2 += (s1 - s2) * G; s3 += (s2 - s3) * G; s4 += (s3 - s4) * G;
+  outlet_out[i] = fq27(s3 * 0.35f + s4 * 0.65f);
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

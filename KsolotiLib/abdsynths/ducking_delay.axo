@@ -1,0 +1,48 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="ducking_delay" uuid="abd00012-0003-4000-8000-000000000012">
+      <sDescription>ABD Ducking Delay (SSOT ABDShared DspDuckingDelay)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in_l" description="IN L"/>
+         <frac32buffer.bipolar name="in_r" description="IN R"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out_l" description="OUT L"/>
+         <frac32buffer.bipolar name="out_r" description="OUT R"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="mix"/>
+         <frac32.u.map name="time"/>
+         <frac32.u.map name="feedback"/>
+         <frac32.u.map name="threshold"/>
+         <frac32.u.map name="ratio"/>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/DspDuckingDelay.h</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::DspDuckingDelay dsp;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[dsp.prepare(48000.0f);]]></code.init>
+      <code.krate><![CDATA[
+dsp.setMixNorm(clampf(q27f(param_mix), 0.0f, 1.0f));
+dsp.setTimeNorm(clampf(q27f(param_time), 0.0f, 1.0f));
+dsp.setFeedbackNorm(clampf(q27f(param_feedback), 0.0f, 1.0f));
+dsp.setThresholdNorm(clampf(q27f(param_threshold), 0.0f, 1.0f));
+dsp.setRatioNorm(clampf(q27f(param_ratio), 0.0f, 1.0f));
+float tl[BUFSIZE], tr[BUFSIZE];
+for (int i = 0; i < BUFSIZE; i++) { tl[i] = q27f(inlet_in_l[i]); tr[i] = q27f(inlet_in_r[i]); }
+dsp.process(tl, tr, tl, tr, BUFSIZE);
+for (int i = 0; i < BUFSIZE; i++) { outlet_out_l[i] = fq27(tl[i]); outlet_out_r[i] = fq27(tr[i]); }
+]]></code.krate>
+   </obj.normal>
+</objdefs>

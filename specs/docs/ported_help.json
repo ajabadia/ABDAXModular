@@ -1,0 +1,54 @@
+{
+  "brds_saw": {
+    "summary": {
+      "es": "Oscilador de sierra con anti-aliasing basado en `osc/brds/saw` de Braids. Mantiene el carácter brillante del original con una entrada de pitch 1V/oct.",
+      "en": "Anti-aliased saw oscillator based on Braids `osc/brds/saw`. It keeps the original's bright character with a 1V/oct pitch input."
+    },
+    "signalFlow": {
+      "es": "Lleva el CV de pitch a `pitch` y toma la salida por `wave`. `pitch` transpone en semitonos antes de sumar el CV.",
+      "en": "Send pitch CV into `pitch` and take the output from `wave`. `pitch` transposes in semitones before summing the CV."
+    },
+    "tips": {
+      "es": [
+        "Usa `pitch` para octavas y cuartas sin tocar el secuenciador.",
+        "Modula `pitch` con una envolvente corta para un ataque con caída de tono.",
+        "Es una sierra limpia: filtra con `vcf` antes de saturar para conservar el brillo."
+      ],
+      "en": [
+        "Use `pitch` for octaves and fourths without touching the sequencer.",
+        "Modulate `pitch` with a short envelope for a pitch-drop attack.",
+        "It is a clean saw: filter with `vcf` before saturating to preserve the brightness."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: el objeto `osc/brds/saw` del índice recibe el pitch por inlet y entrega `wave`.",
+      "en": "`portable` profile: the index's `osc/brds/saw` takes pitch on its inlet and delivers `wave`."
+    }
+  },
+  "convolution": {
+    "summary": {
+      "es": "Convolución FIR por voz portada de `filter/convolution`. Usa una respuesta impulsiva interna porque ABDM todavía no tiene módulos de tabla.",
+      "en": "Per-voice FIR convolution ported from `filter/convolution`. It uses an internal impulse response because ABDM does not have table modules yet."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`. `length` fija los taps, `decay` la forma de la cola y `attenuation` el nivel de la respuesta.",
+      "en": "Feed audio into `in` and take `out`. `length` sets the taps, `decay` the tail shape and `attenuation` the response level."
+    },
+    "tips": {
+      "es": [
+        "Empieza con `length` corto: cada tap extra multiplica el coste por voz.",
+        "Sube `decay` para colas más largas y oscuras; bájalo para un cabinet seco.",
+        "Con 16 voces usa longitudes moderadas y deja el limiter de `audio_out` activo."
+      ],
+      "en": [
+        "Start with a short `length`: every extra tap multiplies the per-voice cost.",
+        "Raise `decay` for longer, darker tails; lower it for a dry cabinet.",
+        "With 16 voices use moderate lengths and keep the `audio_out` limiter on."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el objeto original depende de una tabla externa que ABDM no puede importar todavía.",
+      "en": "`desktop_only` profile: the original object depends on an external table that ABDM cannot import yet."
+    }
+  }
+}

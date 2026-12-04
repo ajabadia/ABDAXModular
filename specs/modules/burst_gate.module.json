@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "burst_gate",
+  "metadata": {
+    "name": "Ratchet Gate",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Lanza una cadena de pulsos rapidos desde un disparo de arranque y la corta con otro de parada; mientras corre, la salida alterna y un contador sube paso a paso. Con la entrada de pausa congelas la cuenta sin detener el pulso, asi que sirve para redobles, ratchets de bateria y divisiones que se disparan a mano.",
+    "tags": ["ratchet", "burst", "pulse", "clock", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 6 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "start", "label": "Start", "direction": "in", "type": "trig" },
+    { "id": "stop", "label": "Stop", "direction": "in", "type": "trig" },
+    { "id": "pause", "label": "Pause", "direction": "in", "type": "trig" },
+    { "id": "pulse", "label": "Pulse", "direction": "out", "type": "trig" },
+    { "id": "count", "label": "Count", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/until",
+      "portMap": {
+        "start": "start",
+        "stop": "stop",
+        "pause": "pause",
+        "pulse": "o",
+        "count": "count"
+      }
+    }
+  }
+}

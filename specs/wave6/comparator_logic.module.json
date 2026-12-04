@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "id": "comparator_logic",
+  "metadata": {
+    "name": "Comparator + Logic Gates",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Comparador A > B con derivaciones a puertas lógicas AND/XOR y a biestables: incluye latch de CV y biestable set/reset con modo toggle.",
+    "tags": ["comparator", "logic", "and", "xor", "flipflop", "latch", "gate", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "threshold":     { "label": "Threshold B", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "flipflop_mode": {
+      "label": "FlipFlop",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Set/Reset", "value": 0 },
+        { "label": "Toggle", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "a",       "label": "A",    "direction": "in",  "type": "cv" },
+    { "id": "b",       "label": "B",    "direction": "in",  "type": "cv" },
+    { "id": "reset",   "label": "RST",  "direction": "in",  "type": "trig" },
+    { "id": "cmp",     "label": "A>B",  "direction": "out", "type": "gate" },
+    { "id": "and_out", "label": "AND",  "direction": "out", "type": "gate" },
+    { "id": "xor_out", "label": "XOR",  "direction": "out", "type": "gate" },
+    { "id": "q",       "label": "Q",    "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "math/>",
+      "portMap": {
+        "a": "in1",
+        "b": "in2",
+        "cmp": "out"
+      }
+    },
+    "puredata": { "object": ">~" }
+  }
+}

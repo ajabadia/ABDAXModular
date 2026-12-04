@@ -1,0 +1,43 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "FM Metallic Bass",
+    "author": "ABD",
+    "category": "FM / Perc",
+    "tags": ["fm", "perc", "metallic", "axoloti-ready"],
+    "notes": "Bajo percusivo FM de 2 operadores con modulador a +19 semitonos y envolvente rapida.",
+    "createdAt": "2026-12-02T23:50:00Z",
+    "modifiedAt": "2026-12-02T23:50:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "industrial"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      { "instanceId": "m_midi", "moduleId": "midi_cv", "row": 0, "hpPos": 0, "params": { "channel": 0, "bend_range": 2, "voices": 1 } },
+      { "instanceId": "m_mod", "moduleId": "vco", "row": 0, "hpPos": 6, "params": { "waveform": 0, "coarse": 19, "fine": 0, "pulse_width": 0.5, "fm_amount": 0.0 } },
+      { "instanceId": "m_car", "moduleId": "vco", "row": 0, "hpPos": 16, "params": { "waveform": 0, "coarse": -12, "fine": 0, "pulse_width": 0.5, "fm_amount": 0.58 } },
+      { "instanceId": "m_vcf", "moduleId": "vcf", "row": 0, "hpPos": 26, "params": { "mode": 0, "cutoff": 1450.0, "resonance": 0.24, "drive": 0.25, "keytrack": 0.4, "cv_amount": 0.6 } },
+      { "instanceId": "m_adsr", "moduleId": "adsr", "row": 0, "hpPos": 36, "params": { "attack": 0.002, "decay": 0.21, "sustain": 0.16, "release": 0.16 } },
+      { "instanceId": "m_vca", "moduleId": "vca", "row": 0, "hpPos": 44, "params": { "gain": 0.88, "cv_amount": 1.0, "curve": 0 } },
+      { "instanceId": "m_vu", "moduleId": "vu_scope", "row": 0, "hpPos": 50, "params": { "timebase": 0.5, "gain": 1.2 } },
+      { "instanceId": "m_out", "moduleId": "audio_out", "row": 0, "hpPos": 60, "params": { "level": 0.8, "pan": 0.0, "limiter": 1 } }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_mod", "port": "v_oct" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_car", "port": "v_oct" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_midi", "port": "gate" }, "to": { "instance": "m_adsr", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_mod", "port": "out" }, "to": { "instance": "m_car", "port": "fm" }, "color": "#38bdf8", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_car", "port": "out" }, "to": { "instance": "m_vcf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c06", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vcf", "port": "cutoff_cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c07", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c08", "from": { "instance": "m_vcf", "port": "out" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c09", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_vu", "port": "in" }, "color": null, "normalled": true },
+    { "id": "c10", "from": { "instance": "m_vu", "port": "thru" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c11", "from": { "instance": "m_vu", "port": "thru" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

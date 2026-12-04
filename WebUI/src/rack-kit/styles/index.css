@@ -1,8 +1,10 @@
 @layer abd.rack.tokens, abd.rack.themes, abd.rack.layout, abd.rack.chassis, abd.rack.overrides;
 
-@import url('./rack-tokens.css');
-@import url('../themes/moog.css');
-@import url('../themes/doepfer.css');
-@import url('../themes/industrial.css');
-@import url('./cabinet-3u.css');
-@import url('./module-chassis.css');
+@import '@abdsynths/shared/rack-kit/styles/rack-tokens.css';
+@import '@abdsynths/shared/rack-kit/themes/moog.css';
+@import '@abdsynths/shared/rack-kit/themes/doepfer.css';
+@import '@abdsynths/shared/rack-kit/themes/industrial.css';
+@import '@abdsynths/shared/rack-kit/themes/synth-skins.css';
+@import './cabinet-3u.css';
+@import '@abdsynths/shared/rack-kit/styles/module-chassis.css';
+@import './cables.css';

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "id": "demux_8",
+  "metadata": {
+    "name": "Distributor 1:8",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Reparte una sola fuente entre ocho destinos y elige cual la recibe; los demas siguen escuchando su propia entrada por defecto. El cambio de destino se funde con tiempos de subida y bajada, asi que no hay chasquidos al mover el selector, ni siquiera con audio.",
+    "tags": ["router", "switch", "distribute", "smooth", "utility", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "rise": { "label": "Rise", "min": 1, "max": 2000, "default": 10, "step": 1, "units": "ms" },
+    "fall": { "label": "Fall", "min": 1, "max": 2000, "default": 10, "step": 1, "units": "ms" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "d_0", "label": "ALT 0", "direction": "in", "type": "audio" },
+    { "id": "d_1", "label": "ALT 1", "direction": "in", "type": "audio" },
+    { "id": "d_2", "label": "ALT 2", "direction": "in", "type": "audio" },
+    { "id": "d_3", "label": "ALT 3", "direction": "in", "type": "audio" },
+    { "id": "d_4", "label": "ALT 4", "direction": "in", "type": "audio" },
+    { "id": "d_5", "label": "ALT 5", "direction": "in", "type": "audio" },
+    { "id": "d_6", "label": "ALT 6", "direction": "in", "type": "audio" },
+    { "id": "d_7", "label": "ALT 7", "direction": "in", "type": "audio" },
+    { "id": "select", "label": "Select", "direction": "in", "type": "cv" },
+    { "id": "o_0", "label": "OUT 0", "direction": "out", "type": "audio" },
+    { "id": "o_1", "label": "OUT 1", "direction": "out", "type": "audio" },
+    { "id": "o_2", "label": "OUT 2", "direction": "out", "type": "audio" },
+    { "id": "o_3", "label": "OUT 3", "direction": "out", "type": "audio" },
+    { "id": "o_4", "label": "OUT 4", "direction": "out", "type": "audio" },
+    { "id": "o_5", "label": "OUT 5", "direction": "out", "type": "audio" },
+    { "id": "o_6", "label": "OUT 6", "direction": "out", "type": "audio" },
+    { "id": "o_7", "label": "OUT 7", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "cpwitz/demux/demux smooth 8",
+      "portMap": {
+        "in": "i",
+        "d_0": "d0",
+        "d_1": "d1",
+        "d_2": "d2",
+        "d_3": "d3",
+        "d_4": "d4",
+        "d_5": "d5",
+        "d_6": "d6",
+        "d_7": "d7",
+        "select": "s",
+        "o_0": "o0",
+        "o_1": "o1",
+        "o_2": "o2",
+        "o_3": "o3",
+        "o_4": "o4",
+        "o_5": "o5",
+        "o_6": "o6",
+        "o_7": "o7"
+      },
+      "paramMap": {
+        "rise": "risetime",
+        "fall": "falltime"
+      }
+    }
+  }
+}

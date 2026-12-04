@@ -141,14 +141,15 @@ test('el .pd emite canvas, objetos y conexiones coherentes', () => {
     assert.ok(parsed, `conexion mal formada: ${line}`);
     const [, source, outlet, dest, inlet] = parsed.map(Number);
     assert.ok(source < objects.length && dest < objects.length, `objeto fuera de rango: ${line}`);
-    assert.ok(outlet >= 0 && outlet <= 1 && inlet >= 0 && inlet <= 1, `puerto fuera de rango: ${line}`);
-    assert.ok(objects[dest].includes('dac~') || inlet <= 1, `inlet inexistente: ${line}`);
+    const count = (module, direction) => module.ports.filter((port) => port.direction === direction).length;
+    assert.ok(outlet >= 0 && outlet < count(graph.modules[source], 'out'), `outlet fuera de rango: ${line}`);
+    assert.ok(inlet >= 0 && inlet < count(graph.modules[dest], 'in'), `inlet fuera de rango: ${line}`);
   }
 });
 
 test('los ficheros cumplen <200 lineas, LF, sin BOM y sin emojis', () => {
   const files = [
-    'WebUI/src/rack-kit/styles/module-chassis.css',
+    '../ABDShared/Styles/rack-kit/styles/module-chassis.css',
     'specs/fixtures/classic_mono_bass.abdmod',
     'scripts/export/resolveExportGraph.mjs',
     'scripts/export/emitAxp.mjs',

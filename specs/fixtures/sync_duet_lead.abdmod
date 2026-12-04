@@ -1,0 +1,115 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Sync Duet Lead",
+    "author": "ABD",
+    "category": "Lead",
+    "tags": ["lead", "sync", "duet", "portable", "axoloti-ready"],
+    "notes": "Dueto de lead: tri_vco y sync_square comparten la nota del midi_cv; el mixer_8 los equilibra y el multimode_svf recibe el barrido del lfo_sine, que tambien modula el sincronismo del square. stomp_drive y vca con adsr empujan un bbd_delay_mn3207 corto antes de la salida.",
+    "createdAt": "2026-12-04T12:00:00Z",
+    "modifiedAt": "2026-12-04T12:00:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 100,
+    "modules": [
+      {
+        "instanceId": "m_midi",
+        "moduleId": "midi_cv",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "channel": 0, "bend_range": 2, "voices": 1 }
+      },
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo_sine",
+        "row": 0,
+        "hpPos": 6,
+        "params": { "rate": 5.2 }
+      },
+      {
+        "instanceId": "m_tri",
+        "moduleId": "tri_vco",
+        "row": 0,
+        "hpPos": 12,
+        "params": { "pitch": 0 }
+      },
+      {
+        "instanceId": "m_sqr",
+        "moduleId": "sync_square",
+        "row": 0,
+        "hpPos": 18,
+        "params": { "pitch": 7 }
+      },
+      {
+        "instanceId": "m_mix",
+        "moduleId": "mixer_8",
+        "row": 0,
+        "hpPos": 26,
+        "params": { "gain_1": 0.55, "gain_2": 0.45, "gain_3": 0.5, "gain_4": 0.5, "gain_5": 0.5, "gain_6": 0.5, "gain_7": 0.5, "gain_8": 0.5 }
+      },
+      {
+        "instanceId": "m_svf",
+        "moduleId": "multimode_svf",
+        "row": 0,
+        "hpPos": 38,
+        "params": { "cutoff": 0.42, "resonance": 0.28 }
+      },
+      {
+        "instanceId": "m_drive",
+        "moduleId": "stomp_drive",
+        "row": 0,
+        "hpPos": 48,
+        "params": { "drive": 0.45, "tone": 0.55, "level": 0.8 }
+      },
+      {
+        "instanceId": "m_adsr",
+        "moduleId": "adsr",
+        "row": 0,
+        "hpPos": 56,
+        "params": { "attack": 0.005, "decay": 0.25, "sustain": 0.55, "release": 0.3 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 64,
+        "params": { "gain": 0.85, "cv_amount": 1.0, "curve": 0 }
+      },
+      {
+        "instanceId": "m_bbd",
+        "moduleId": "bbd_delay_mn3207",
+        "row": 0,
+        "hpPos": 72,
+        "params": { "time": 0.38, "feedback": 0.32, "mix": 0.28, "mod_depth": 0.1 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 84,
+        "params": { "level": 0.78, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_tri", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_sqr", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_midi", "port": "gate" }, "to": { "instance": "m_adsr", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_tri", "port": "out" }, "to": { "instance": "m_mix", "port": "in_1" }, "color": null, "normalled": false },
+    { "id": "c05", "from": { "instance": "m_sqr", "port": "out" }, "to": { "instance": "m_mix", "port": "in_2" }, "color": null, "normalled": false },
+    { "id": "c06", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_svf", "port": "cutoff_cv" }, "color": "#40ff90", "normalled": false },
+    { "id": "c07", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_sqr", "port": "sync" }, "color": "#40ff90", "normalled": false },
+    { "id": "c08", "from": { "instance": "m_mix", "port": "out" }, "to": { "instance": "m_svf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c09", "from": { "instance": "m_svf", "port": "out_lp" }, "to": { "instance": "m_drive", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c10", "from": { "instance": "m_drive", "port": "out" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c11", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c12", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_bbd", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c13", "from": { "instance": "m_bbd", "port": "out" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c14", "from": { "instance": "m_bbd", "port": "out" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

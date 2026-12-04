@@ -1,0 +1,49 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="svf_moffatt_12db" uuid="abd00001-0006-4000-8000-000000000006">
+      <sDescription>ABD Moffatt TPT 12dB SVF (SSOT ABDShared primitive)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in" description="IN"/>
+         <frac32.bipolar name="cutoff_cv" description="CUTOFF CV"/>
+         <frac32.bipolar name="res_cv" description="RES CV"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="lp_out" description="LP"/>
+         <frac32buffer.bipolar name="bp_out" description="BP"/>
+         <frac32buffer.bipolar name="hp_out" description="HP"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="cutoff"/>
+         <frac32.u.map name="resonance"/>
+         <int32.hradio name="mode"><MaxValue i="3"/></int32.hradio>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/abd_svf_moffatt_12db.hpp</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::SvfMoffatt12dB dsp;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[dsp.prepare(48000.0f);]]></code.init>
+      <code.krate><![CDATA[
+dsp.setCutoffNorm(clampf(q27f(param_cutoff) * 2.0f, 0.0f, 1.0f));
+dsp.setResonance(clampf(q27f(param_resonance) * 2.0f, 0.0f, 1.0f));
+dsp.setMode(param_mode);
+float cCv = q27f(inlet_cutoff_cv), rCv = q27f(inlet_res_cv);
+for (int i = 0; i < BUFSIZE; i++) {
+  auto y = dsp.processSample(q27f(inlet_in[i]), cCv, rCv);
+  outlet_lp__out[i] = fq27(y.lp);
+  outlet_bp__out[i] = fq27(y.bp);
+  outlet_hp__out[i] = fq27(y.hp);
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

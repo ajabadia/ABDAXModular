@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "id": "clock_divider",
+  "metadata": {
+    "name": "Clock Divider /2 /4 /8",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Divisor de reloj en /2, /4 y /8 con reset. Reparte subdivisiones estables desde un solo reloj maestro.",
+    "tags": ["clock", "divider", "counter", "sequencer", "trigger", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "div": {
+      "label": "Division",
+      "min": 2,
+      "max": 8,
+      "default": 2,
+      "choices": [
+        { "label": "/2", "value": 2 },
+        { "label": "/4", "value": 4 },
+        { "label": "/8", "value": 8 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "clock",  "label": "CLK",   "direction": "in",  "type": "trig" },
+    { "id": "reset",  "label": "RST",   "direction": "in",  "type": "trig" },
+    { "id": "div2",   "label": "/2",    "direction": "out", "type": "gate" },
+    { "id": "div4",   "label": "/4",    "direction": "out", "type": "gate" },
+    { "id": "div8",   "label": "/8",    "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/counter",
+      "portMap": {
+        "clock": "trig",
+        "reset": "r",
+        "div2": "o"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "id": "convolution",
+  "metadata": {
+    "name": "Convolution",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Convolución FIR por voz con respuesta impulsiva interna. Longitud, caída y atenuación para crear espacios y texturas resonantes.",
+    "tags": ["convolution", "reverb", "cabinet", "fir", "axoloti"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "length": { "label": "Length", "min": 16, "max": 1024, "default": 512, "step": 1, "units": "smp" },
+    "decay": { "label": "Decay", "min": 0.05, "max": 0.99, "default": 0.6, "step": 0.01, "units": "" },
+    "attenuation": {
+      "label": "Atten",
+      "min": 0,
+      "max": 7,
+      "default": 5,
+      "choices": [
+        { "label": "18 dB", "value": 0 },
+        { "label": "24 dB", "value": 1 },
+        { "label": "30 dB", "value": 2 },
+        { "label": "36 dB", "value": 3 },
+        { "label": "42 dB", "value": 4 },
+        { "label": "0 dB", "value": 5 },
+        { "label": "6 dB", "value": 6 },
+        { "label": "12 dB", "value": 7 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": { "object": "filter/convolution" },
+    "puredata": { "object": "conv~" }
+  }
+}

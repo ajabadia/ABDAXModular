@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "id": "combulator",
+  "metadata": {
+    "name": "Combulator",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Red de dos combs cruzados con retardos independientes, feedback y damping. Delay L/R, realimentación y amortiguación para resonancias metálicas y cuerpos de cuerda.",
+    "tags": ["comb", "filter", "resonator", "stereo", "metallic", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "delay_l": { "label": "Delay L", "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" },
+    "delay_r": { "label": "Delay R", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "feedback": { "label": "Feedback", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "damping": { "label": "Damping", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "abdsynths/combulator",
+      "paramMap": {
+        "mix": "mix",
+        "delay_l": "delay_l",
+        "delay_r": "delay_r",
+        "feedback": "feedback",
+        "damping": "damping"
+      },
+      "portMap": {
+        "in_l": "in_l",
+        "in_r": "in_r",
+        "out_l": "out_l",
+        "out_r": "out_r"
+      }
+    },
+    "puredata": { "object": "combulator~" }
+  }
+}

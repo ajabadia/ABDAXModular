@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "id": "noise_gate",
+  "metadata": {
+    "name": "Noise Gate / Ducker",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Puerta de ruido estéreo con modos Gate, Transient y Ducker. Threshold, rango, tiempos y punch para limpiar tomas y dar pegada.",
+    "tags": ["gate", "noise gate", "ducker", "transient", "expander", "stereo", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "threshold": { "label": "Threshold", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "range":     { "label": "Range",     "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "attack":    { "label": "Attack",    "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
+    "release":   { "label": "Release",   "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "hold":      { "label": "Hold",      "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
+    "punch":     { "label": "Punch",     "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        { "label": "Gate", "value": 0 },
+        { "label": "Transient", "value": 1 },
+        { "label": "Ducker", "value": 2 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "abdsynths/noise_gate",
+      "paramMap": {
+        "threshold": "threshold",
+        "range": "range",
+        "attack": "attack",
+        "release": "release",
+        "hold": "hold",
+        "punch": "punch",
+        "mode": "mode"
+      },
+      "portMap": {
+        "in_l": "in_l",
+        "in_r": "in_r",
+        "out_l": "out_l",
+        "out_r": "out_r"
+      }
+    },
+    "puredata": { "object": "noisegate~" }
+  }
+}

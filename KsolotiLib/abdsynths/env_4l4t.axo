@@ -1,0 +1,52 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="env_4l4t" uuid="abd00012-0004-4000-8000-000000000012">
+      <sDescription>ABD Neuron 4L4T Free Envelope (SSOT ABDShared DspNeuronShaper4T4L)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32.bipolar name="gate" description="GATE"/>
+         <frac32.bipolar name="trig" description="TRIG"/>
+      </inlets>
+      <outlets>
+         <frac32.bipolar name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.s.map name="level1"/>
+         <frac32.s.map name="level2"/>
+         <frac32.s.map name="level3"/>
+         <frac32.s.map name="level4"/>
+         <frac32.u.map name="time1"/>
+         <frac32.u.map name="time2"/>
+         <frac32.u.map name="time3"/>
+         <frac32.u.map name="time4"/>
+         <int32.hradio name="repeat"><MaxValue i="2"/></int32.hradio>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/DspNeuronEnvelope.h</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::DspNeuronShaper4T4L dsp;
+bool prevGate = false, prevTrig = false;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[dsp.prepare(48000.0f); dsp.setCalibration(20.0f);]]></code.init>
+      <code.krate><![CDATA[
+dsp.setParameters(clampf(q27f(param_level1), -1.0f, 1.0f), clampf(q27f(param_level2), -1.0f, 1.0f), clampf(q27f(param_level3), -1.0f, 1.0f), clampf(q27f(param_level4), -1.0f, 1.0f), clampf(q27f(param_time1), 0.0f, 1.0f), clampf(q27f(param_time2), 0.0f, 1.0f), clampf(q27f(param_time3), 0.0f, 1.0f), clampf(q27f(param_time4), 0.0f, 1.0f), param_repeat != 0);
+for (int i = 0; i < BUFSIZE; i++) {
+  bool gate = q27f(inlet_gate[i]) > 0.5f;
+  bool trig = q27f(inlet_trig[i]) > 0.5f;
+  if ((trig && !prevTrig) || (gate && !prevGate)) dsp.trigger();
+  if (!gate && prevGate) dsp.release();
+  prevGate = gate; prevTrig = trig;
+  outlet_out[i] = fq27(dsp.process());
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

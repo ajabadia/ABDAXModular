@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ms2000_ensemble",
+  "metadata": {
+    "name": "MS2000 Ensemble",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Ensemble de cuerdas trifásico al estilo Korg MS2000: tres LFOs desfasados 120 grados con shimmer, reconstruido desde el algoritmo original de la máquina.",
+    "tags": ["ensemble", "ms2000", "strings", "chorus", "stereo"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "speed":  { "label": "Speed", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "depth":  { "label": "Depth", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "ensemble~" }
+  }
+}

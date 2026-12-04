@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "drift_hub",
+  "metadata": {
+    "name": "Drift Hub",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Generador de fluctuaciones analógicas inestables aplicadas a VCO, VCF y envolventes: deriva lenta y desafinación natural.",
+    "tags": ["drift", "analog", "instability", "random-walk", "vco", "vcf", "env"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "voice_drift": { "label": "Voice Drift", "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" },
+    "param_drift": { "label": "Param Drift", "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" },
+    "drift_rate":  { "label": "Drift Rate", "min": 0, "max": 1, "default": 0.3,  "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "osc1_pitch", "label": "OSC1 DRIFT", "direction": "out", "type": "cv" },
+    { "id": "osc2_pitch", "label": "OSC2 DRIFT", "direction": "out", "type": "cv" },
+    { "id": "vcf_cutoff", "label": "VCF DRIFT", "direction": "out", "type": "cv" },
+    { "id": "vcf_res",    "label": "VCF RES DRIFT", "direction": "out", "type": "cv" },
+    { "id": "env_time",   "label": "ENV TIME DRIFT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "noise~" }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tape_delay",
+  "metadata": {
+    "name": "Analog Tape Delay",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay de cinta estéreo con wow/flutter, saturación y filtro de tono. Tiempo, feedback, movimiento y mezcla para ecos cálidos y desgastados.",
+    "tags": ["delay", "tape", "echo", "wobble", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.45, "step": 0.01, "units": "" },
+    "time": { "label": "Time", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "feedback": { "label": "Feedback", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "wobble": { "label": "Wobble", "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" },
+    "saturation": { "label": "Saturation", "min": 0, "max": 1, "default": 0.18, "step": 0.01, "units": "" },
+    "tone": { "label": "Tone", "min": 0, "max": 1, "default": 0.65, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "delwrite~" }
+  }
+}

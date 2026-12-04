@@ -1,0 +1,62 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="decim_delay" uuid="abd00013-0001-4000-8000-000000000013">
+      <sDescription>ABD Lo-Fi Decim Delay (SSOT ABDShared DspDecimDelay)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in_l" description="IN L"/>
+         <frac32buffer.bipolar name="in_r" description="IN R"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out_l" description="OUT L"/>
+         <frac32buffer.bipolar name="out_r" description="OUT R"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="mix"/>
+         <frac32.u.map name="time"/>
+         <frac32.u.map name="downsample"/>
+         <frac32.u.map name="bit_reduce"/>
+         <frac32.u.map name="cutoff"/>
+         <frac32.u.map name="resonance"/>
+         <frac32.u.map name="feed_l"/>
+         <frac32.u.map name="feed_r"/>
+         <int32.hradio name="filter_type"><MaxValue i="4"/></int32.hradio>
+         <int32.hradio name="factor_l"><MaxValue i="9"/></int32.hradio>
+         <int32.hradio name="factor_r"><MaxValue i="9"/></int32.hradio>
+         <int32.hradio name="decimate_pre"><MaxValue i="2"/></int32.hradio>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/DspDecimDelay.h</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::DspDecimDelay dsp;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[dsp.prepare(48000.0f);]]></code.init>
+      <code.krate><![CDATA[
+dsp.setMixNorm(clampf(q27f(param_mix), 0.0f, 1.0f));
+dsp.setTimeNorm(clampf(q27f(param_time), 0.0f, 1.0f));
+dsp.setDownSampleNorm(clampf(q27f(param_downsample), 0.0f, 1.0f));
+dsp.setBitReduceNorm(clampf(q27f(param_bit_reduce), 0.0f, 1.0f));
+dsp.setCutoffNorm(clampf(q27f(param_cutoff), 0.0f, 1.0f));
+dsp.setResonanceNorm(clampf(q27f(param_resonance), 0.0f, 1.0f));
+dsp.setFeedLNorm(clampf(q27f(param_feed_l), 0.0f, 1.0f));
+dsp.setFeedRNorm(clampf(q27f(param_feed_r), 0.0f, 1.0f));
+dsp.setFilterType(param_filter_type);
+dsp.setFactorLNorm(clampf((float)param_factor_l / 8.0f, 0.0f, 1.0f));
+dsp.setFactorRNorm(clampf((float)param_factor_r / 8.0f, 0.0f, 1.0f));
+dsp.setDecimatePre(param_decimate_pre == 0);
+float tl[BUFSIZE], tr[BUFSIZE];
+for (int i = 0; i < BUFSIZE; i++) { tl[i] = q27f(inlet_in_l[i]); tr[i] = q27f(inlet_in_r[i]); }
+dsp.process(tl, tr, tl, tr, BUFSIZE);
+for (int i = 0; i < BUFSIZE; i++) { outlet_out_l[i] = fq27(tl[i]); outlet_out_r[i] = fq27(tr[i]); }
+]]></code.krate>
+   </obj.normal>
+</objdefs>

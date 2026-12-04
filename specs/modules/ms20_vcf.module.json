@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ms20_vcf",
+  "metadata": {
+    "name": "Korg MS-20 VCF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro Sallen-Key de dos polos con la agresividad del MS-20. Resonancia que se autoexcita y distorsión propia para cortes con carácter.",
+    "tags": ["filter", "ms20", "sallenkey", "korg"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "choices": [
+        { "label": "LP", "value": 0 },
+        { "label": "HP", "value": 1 },
+        { "label": "BP", "value": 2 }
+      ]
+    },
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 20,
+      "max": 20000,
+      "default": 1000,
+      "exponent": 3,
+      "units": "Hz"
+    },
+    "resonance": {
+      "label": "Reso",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.0,
+      "units": ""
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "res_cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "filter/lowpass"
+    },
+    "puredata": {
+      "object": "lowpass~"
+    }
+  },
+  "ui": {
+    "skin": "ms2000",
+    "layout": {
+      "gridSnap": 5,
+      "containers": [
+        { "id": "sallen_sec", "label": "SALLEN-KEY", "pos": { "x": 10, "y": 40 }, "size": { "w": 130, "h": 245 }, "variant": "section" }
+      ]
+    },
+    "controls": [
+      { "id": "cutoff", "bind": "cutoff", "pos": { "x": 45, "y": 55 }, "presentation": { "container": "sallen_sec", "component": "knob", "variant": "xl_cyan", "size": { "w": 55, "h": 55 } } },
+      { "id": "peak_led", "bind": "drive", "pos": { "x": 115, "y": 60 }, "presentation": { "container": "sallen_sec", "component": "led", "variant": "5mm_red", "size": { "w": 10, "h": 10 } } },
+      { "id": "resonance", "bind": "resonance", "pos": { "x": 20, "y": 140 }, "presentation": { "container": "sallen_sec", "component": "knob", "variant": "B_cyan", "size": { "w": 35, "h": 35 } } },
+      { "id": "drive", "bind": "drive", "pos": { "x": 90, "y": 140 }, "presentation": { "container": "sallen_sec", "component": "knob", "variant": "B_red", "size": { "w": 35, "h": 35 } } },
+      { "id": "mode", "bind": "mode", "pos": { "x": 20, "y": 215 }, "presentation": { "container": "sallen_sec", "component": "switch", "variant": "toggle_cyan", "size": { "w": 30, "h": 40 } } },
+      { "id": "mode_oled", "bind": "mode", "pos": { "x": 60, "y": 220 }, "presentation": { "container": "sallen_sec", "component": "display", "variant": "oled", "size": { "w": 70, "h": 30 } } }
+    ]
+  }
+}

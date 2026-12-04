@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "attenuverter",
+  "metadata": {
+    "name": "Attenuverter",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Atenuverter bipolar con offset y múltiple dual: escala y desplaza una señal CV y la reparte en dos salidas.",
+    "tags": ["attenuator", "attenuverter", "polarity", "utility"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "atten": {
+      "label": "Atten",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "offset": {
+      "label": "Offset",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "units": ""
+    },
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "choices": [
+        { "label": "Bipolar invert", "value": 0 },
+        { "label": "Unipolar", "value": 1 },
+        { "label": "Thru", "value": 2 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "cv" },
+    { "id": "in2", "label": "IN2", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" },
+    { "id": "out2", "label": "OUT2", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "mix/mix 2",
+      "paramMap": {
+        "gain1": "atten",
+        "gain2": "offset"
+      },
+      "portMap": {
+        "in": "in1",
+        "in2": "in2",
+        "out": "out",
+        "out2": "bus_in"
+      }
+    },
+    "puredata": {
+      "object": "mix/mix 2"
+    }
+  }
+}

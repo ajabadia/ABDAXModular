@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "1.0",
+  "id": "decim_delay",
+  "metadata": {
+    "name": "Decim Delay",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay lo-fi con decimación, reducción de bits y filtro multimodo. Tiempo, degradación, feedback y factores rítmicos L/R para repeticiones de sampler primitivo.",
+    "tags": ["delay", "lofi", "bitcrush", "decimator", "stereo", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "time": { "label": "Time", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "downsample": { "label": "Downsample", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "bit_reduce": { "label": "Bit Reduce", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
+    "cutoff": { "label": "Cutoff", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
+    "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
+    "feed_l": { "label": "Feedback L", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "feed_r": { "label": "Feedback R", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "filter_type": {
+      "label": "Filter",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        { "label": "Lowpass", "value": 0 },
+        { "label": "Highpass", "value": 1 },
+        { "label": "Bandpass", "value": 2 },
+        { "label": "Notch", "value": 3 }
+      ]
+    },
+    "factor_l": {
+      "label": "Factor L",
+      "min": 0,
+      "max": 8,
+      "default": 4,
+      "step": 1,
+      "units": "",
+      "choices": [
+        { "label": "1/4", "value": 0 },
+        { "label": "3/8", "value": 1 },
+        { "label": "1/2", "value": 2 },
+        { "label": "2/3", "value": 3 },
+        { "label": "1x", "value": 4 },
+        { "label": "4/3", "value": 5 },
+        { "label": "3/2", "value": 6 },
+        { "label": "2x", "value": 7 },
+        { "label": "3x", "value": 8 }
+      ]
+    },
+    "factor_r": {
+      "label": "Factor R",
+      "min": 0,
+      "max": 8,
+      "default": 4,
+      "step": 1,
+      "units": "",
+      "choices": [
+        { "label": "1/4", "value": 0 },
+        { "label": "3/8", "value": 1 },
+        { "label": "1/2", "value": 2 },
+        { "label": "2/3", "value": 3 },
+        { "label": "1x", "value": 4 },
+        { "label": "4/3", "value": 5 },
+        { "label": "3/2", "value": 6 },
+        { "label": "2x", "value": 7 },
+        { "label": "3x", "value": 8 }
+      ]
+    },
+    "decimate_pre": {
+      "label": "Decimate",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        { "label": "Pre", "value": 0 },
+        { "label": "Post", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "abdsynths/decim_delay",
+      "paramMap": {
+        "mix": "mix",
+        "time": "time",
+        "downsample": "downsample",
+        "bit_reduce": "bit_reduce",
+        "cutoff": "cutoff",
+        "resonance": "resonance",
+        "feed_l": "feed_l",
+        "feed_r": "feed_r",
+        "filter_type": "filter_type",
+        "factor_l": "factor_l",
+        "factor_r": "factor_r",
+        "decimate_pre": "decimate_pre"
+      },
+      "portMap": {
+        "in_l": "in_l",
+        "in_r": "in_r",
+        "out_l": "out_l",
+        "out_r": "out_r"
+      }
+    },
+    "puredata": { "object": "decimdelay~" }
+  }
+}

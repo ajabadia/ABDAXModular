@@ -13,6 +13,45 @@
     <main class="preview-stage">
         <div id="rack-mount" class="preview-rack-wrap"></div>
     </main>
+    <div id="abdm-boot-splash" class="abdm-boot-splash" aria-live="polite">ABDAXMODULAR · Cargando modulos...</div>
+    <footer class="abdm-keyboard-dock">
+        <div class="abdm-kbd-wheels">
+            <div id="pitch-wheel-container"></div>
+            <div id="mod-wheel-container"></div>
+        </div>
+        <div class="kbd-octave-controls">
+            <button type="button" id="oct-up" class="kbd-octave-btn" title="Octava +">
+                <span>OCT +</span>
+                <div class="kbd-octave-led" id="led-up"></div>
+            </button>
+            <button type="button" id="oct-down" class="kbd-octave-btn" title="Octava -">
+                <span>OCT -</span>
+                <div class="kbd-octave-led" id="led-down"></div>
+            </button>
+        </div>
+        <div class="kbd-transpose-controls">
+            <button type="button" id="kbd-transpose-btn" class="kbd-octave-btn kbd-transpose-btn" title="Live Transpose (clic + tecla; doble clic reset)" aria-pressed="false">
+                <span>TR</span>
+                <span class="kbd-transpose-val" id="kbd-transpose-val">0</span>
+                <div class="kbd-octave-led" id="led-transpose"></div>
+            </button>
+        </div>
+        <div class="abdm-kbd-host" id="piano-keyboard"></div>
+    </footer>
+    <script>
+        // Vigilante del arranque: si el modulo principal no llega a evaluarse, se ve en la propia pagina.
+        window.addEventListener('load', function () {
+            if (window.__abdmInitTrace) return;
+            var node = document.createElement('div');
+            node.id = 'abdm-init-trace';
+            node.setAttribute('role', 'status');
+            node.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:4px 8px;border:2px solid CanvasText;'
+                + 'background:Canvas;color:CanvasText;font:12px/1.4 monospace;pointer-events:none';
+            node.textContent = 'INIT NEVER STARTED: app.mjs no se evaluo (revisa imports/404 en consola)';
+            document.body.appendChild(node);
+            document.title = 'INIT NEVER STARTED';
+        });
+    </script>
     <script type="module" src="/src/preview/app.mjs"></script>
 </body>
 </html>

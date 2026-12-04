@@ -1,0 +1,55 @@
+<objdefs>
+   <!-- appVersion="1.1.0" · wrapper Ksoloti 1.1.0 generado por scripts/gen_axo_stub.mjs -->
+   <obj.normal id="slew_glide" uuid="13c5f6d2d4b33b3a21e2db8b59f0c30862cb26e1" author="ABD" license="BSD 3-Clause">
+      <sDescription><![CDATA[Limitador de slew (rise/fall) con modo glide exponencial. Usa math/glide como ncleo k-rate y dist/slew como entrada de audio.]]></sDescription>
+      <author>ABD</author>
+      <license>BSD 3-Clause</license>
+      <inlets>
+         <frac32 name="in" description="IN"/>
+         <frac32 name="in2" description="IN2"/>
+         <bool32.risingfalling name="trig" description="TRIG"/>
+      </inlets>
+      <outlets>
+         <frac32 name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="rise" description="Rise"/>
+         <frac32.u.map name="fall" description="Fall"/>
+         <frac32.u.map name="mode" description="Mode"/>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/abd_slew.hpp</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::SlewLimiter core;
+float in_f[16];
+float out_f[16];
+int32_t param_rise;
+int32_t param_fall;
+int32_t param_mode;
+]]></code.declaration>
+      <code.init><![CDATA[
+core.prepare(48000.0f);
+core.reset();
+]]></code.init>
+      <code.krate><![CDATA[
+const float kQ27ToFloat = 1.0f / 134217728.0f;
+const float rise = (float)param_rise * kQ27ToFloat;
+const float fall = (float)param_fall * kQ27ToFloat;
+const float mode = (float)param_mode * kQ27ToFloat;
+core.setParamsNormalized(rise, fall, mode);
+]]></code.krate>
+      <code.srate><![CDATA[
+const float kQ27ToFloat = 1.0f / 134217728.0f;
+for (int i = 0; i < 16; i++) {
+    in_f[i] = (float)inlet_in * kQ27ToFloat;
+}
+const float in2 = (float)inlet_in2 * kQ27ToFloat;
+const bool trig = inlet_trig != 0;
+core.processBlock(in_f, out_f, 16);
+outlet_out = __SSAT((int32_t)(out_f[15] * 134217728.0f), 28);
+]]></code.srate>
+   </obj.normal>
+</objdefs>

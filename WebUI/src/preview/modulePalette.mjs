@@ -1,33 +1,17 @@
-const PROFILE_LABELS = {
-  portable: 'Portable',
-  visual_thru: 'Visual',
-  desktop_only: 'Escritorio',
-};
+import { createModalDialog } from '@abdsynths/shared/components';
+import { t } from '../i18n/abdmI18n.mjs';
 
-const FAMILY_CHIPS = [
-  ['all', 'Todos'],
-  ['osc', 'Osc'],
-  ['filter', 'Filtros'],
-  ['env', 'Env'],
-  ['lfo', 'LFO'],
-  ['vca', 'VCA'],
-  ['utility', 'Mixer/Util'],
-  ['io', 'I/O'],
-  ['sequencer', 'Clock'],
-  ['telemetry', 'Scope'],
-];
+const MUSICAL_FAMILIES = new Set(['osc', 'filter', 'env', 'lfo', 'vca', 'fx', 'sequencer']);
 
-export function filterModuleSpecs(specs, { query, family } = {}) {
+export function filterModuleSpecs(specs, { query, family, group } = {}) {
   const q = String(query ?? '').trim().toLowerCase();
   return specs.filter((spec) => {
+    if (group === 'musical' && !MUSICAL_FAMILIES.has(spec.metadata.family)) return false;
+    if (group === 'plumbing' && MUSICAL_FAMILIES.has(spec.metadata.family)) return false;
+    if (!q && !family) return true;
     if (family && family !== 'all' && spec.metadata.family !== family) return false;
     if (!q) return true;
-    const haystack = [
-      spec.id,
-      spec.metadata.name,
-      spec.metadata.description,
-      ...(spec.metadata.tags ?? []),
-    ]
+    const haystack = [spec.id, spec.metadata.name, ...(spec.metadata.tags ?? [])]
       .map((s) => String(s ?? ''))
       .join(' ')
       .toLowerCase();
@@ -43,79 +27,101 @@ function createCardButton(spec, onPick) {
 
   const badge = document.createElement('span');
   badge.className = `mp-card__portrait-badge ${spec.export.profile}`;
-  badge.textContent = PROFILE_LABELS[spec.export.profile] ?? 'Desconocido';
+  const profileKey = `palette.profiles.${spec.export.profile}`;
+  const profileTxt = t(profileKey);
+  badge.textContent = profileTxt === profileKey ? spec.export.profile : profileTxt;
 
   const name = document.createElement('span');
   name.className = 'mp-card__name';
-  name.textContent = spec.metadata.name;
+  const nameKey = `moduleNames.${spec.id}`;
+  const localizedName = t(nameKey);
+  name.textContent = localizedName === nameKey ? spec.metadata.name : localizedName;
 
   const hp = document.createElement('span');
   hp.className = 'mp-card__hp';
-  hp.textContent = `${spec.metadata.rack.hp}HP`;
+  hp.textContent = t('modules.hpLabel', { hp: spec.metadata.rack.hp });
 
   const desc = document.createElement('span');
   desc.className = 'mp-card__desc';
   desc.textContent = spec.metadata.description ?? '';
 
-  card.append(badge, name, hp, desc);
+  const thumb = document.createElement('img');
+  thumb.className = 'mp-card__thumb';
+  thumb.src = `/assets/modules/${spec.id}.webp`;
+  thumb.alt = '';
+  thumb.loading = 'lazy';
+  thumb.addEventListener('error', () => {
+    const ph = document.createElement('div');
+    ph.className = 'mp-card__thumb mp-card__thumb--empty';
+    ph.textContent = '?';
+    thumb.replaceWith(ph);
+  });
+
+  const topRow = document.createElement('div');
+  topRow.className = 'mp-card__top';
+  topRow.append(badge, hp);
+
+  const info = document.createElement('div');
+  info.className = 'mp-card__info';
+  info.append(topRow, name, desc);
+  card.append(thumb, info);
   card.addEventListener('click', () => onPick(spec));
   return card;
 }
 
 export function renderModulePaletteModal(specs, { onClose, onSelect } = {}) {
   const specList = Array.isArray(specs) ? specs : [];
-  const dialog = document.createElement('dialog');
-  dialog.className = 'mp-dialog';
-  dialog.setAttribute('aria-label', 'Agregar modulo al rack');
+  const shell = createModalDialog({
+    title: t('palette.title'),
+    width: 'min(920px, 92vw)',
+    onClose,
+  });
 
   const panel = document.createElement('div');
   panel.className = 'mp-panel';
-
-  const header = document.createElement('div');
-  header.className = 'mp-header';
-  const title = document.createElement('span');
-  title.className = 'mp-title';
-  title.textContent = 'Agregar modulo';
-
-  let closed = false;
-  const closeDialog = (notify = false) => {
-    if (closed) return;
-    closed = true;
-    if (dialog.open && typeof dialog.close === 'function') dialog.close();
-    dialog.remove();
-    if (notify) onClose?.();
-  };
-
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'mp-close';
-  closeBtn.setAttribute('aria-label', 'Cerrar');
-  closeBtn.textContent = 'x';
-  closeBtn.addEventListener('click', () => closeDialog(true));
-  header.append(title, closeBtn);
+  panel.setAttribute('aria-label', t('palette.dialogAria'));
 
   const input = document.createElement('input');
   input.type = 'search';
   input.className = 'mp-search';
-  input.placeholder = 'Buscar por nombre, id o etiquetas';
-  input.setAttribute('aria-label', 'Buscar modulos');
+  input.placeholder = t('palette.searchPlaceholder');
+  input.setAttribute('aria-label', t('palette.searchAria'));
 
+  const groupBar = document.createElement('div');
+  groupBar.className = 'mp-chips';
   const chips = document.createElement('div');
   chips.className = 'mp-chips';
   const grid = document.createElement('div');
   grid.className = 'mp-grid';
 
+  let activeGroup = 'all';
+  const groupBtns = [['all', 'Todos'], ['musical', 'Musical'], ['plumbing', 'Utilidades CV']].map(([gid, label]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mp-chip';
+    btn.textContent = label;
+    btn.toggleAttribute('data-active', gid === activeGroup);
+    btn.addEventListener('click', () => {
+      activeGroup = gid;
+      for (const b of groupBtns) b.toggleAttribute('data-active', b === btn);
+      renderCards();
+    });
+    groupBar.append(btn);
+    return btn;
+  });
+
+  const FAMILIES = ['all', 'osc', 'filter', 'env', 'lfo', 'vca', 'fx', 'utility', 'io', 'sequencer', 'telemetry'];
   let activeFamily = 'all';
-  const chipBtns = FAMILY_CHIPS.map(([fam, label]) => {
+  const chipBtns = FAMILIES.map((fam) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mp-chip';
     btn.dataset.family = fam;
-    btn.textContent = label;
+    btn.textContent = t(`palette.families.${fam}`);
     btn.toggleAttribute('data-active', fam === activeFamily);
     btn.addEventListener('click', () => {
       activeFamily = fam;
-      for (const b of chipBtns) b.toggleAttribute('data-active', b.dataset.family === fam);
+      for (const b of chipBtns) b.toggleAttribute('data-active', b.dataset.family === activeFamily);
       renderCards();
     });
     chips.append(btn);
@@ -123,40 +129,41 @@ export function renderModulePaletteModal(specs, { onClose, onSelect } = {}) {
   });
 
   function renderCards() {
-    const results = filterModuleSpecs(specList, { query: input.value, family: activeFamily });
+    const results = filterModuleSpecs(specList, { query: input.value, family: activeFamily, group: activeGroup });
     grid.replaceChildren();
     if (results.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'mp-empty';
-      empty.textContent = 'Sin resultados';
+      empty.textContent = t('palette.empty');
       grid.append(empty);
       return;
     }
-    for (const spec of results) {
-      grid.append(createCardButton(spec, (picked) => {
-        closeDialog(false);
-        onSelect?.(picked);
-      }));
+    const addGroup = (title, items) => {
+      if (!items.length) return;
+      if (title) {
+        const h = document.createElement('div');
+        h.style.cssText = 'grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;opacity:0.7;padding:6px 2px 2px;border-top:1px solid var(--color-panel-border-dim);';
+        h.textContent = title;
+        grid.append(h);
+      }
+      for (const spec of items) {
+        grid.append(createCardButton(spec, (picked) => { shell.close(); onSelect?.(picked); }));
+      }
+    };
+    if (activeGroup === 'all' && activeFamily === 'all' && !input.value.trim()) {
+      addGroup('', results.filter((s) => MUSICAL_FAMILIES.has(s.metadata.family)));
+      addGroup('Fontaneria y Utilidades CV', results.filter((s) => !MUSICAL_FAMILIES.has(s.metadata.family)));
+    } else {
+      addGroup('', results);
     }
   }
 
   input.addEventListener('input', renderCards);
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) closeDialog(true);
-  });
-  dialog.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    closeDialog(true);
-  });
-
-  panel.append(header, input, chips, grid);
-  dialog.append(panel);
+  panel.append(input, groupBar, chips, grid);
+  shell.body.append(panel);
   renderCards();
-  document.body.append(dialog);
-  if (typeof dialog.showModal === 'function') dialog.showModal();
-  else dialog.setAttribute('open', '');
+  shell.open();
   input.focus();
-  return dialog;
 }
 
 export function openModulePalette(specs) {

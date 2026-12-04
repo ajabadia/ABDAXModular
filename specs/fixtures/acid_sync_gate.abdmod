@@ -1,0 +1,112 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Acid Sync Gate",
+    "author": "ABD",
+    "category": "Lead",
+    "tags": ["acid", "sync", "303", "gate", "drive"],
+    "notes": "Linea acid: el divisor de reloj mueve el secuenciador, el Schmitt recorta la compuerta, la sierra sincronizada entra al filtro 303 y el drive la satura.",
+    "createdAt": "2026-12-04T17:40:00Z",
+    "modifiedAt": "2026-12-04T17:40:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "industrial"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "waveform": 2, "rate": 5.6, "bipolar": 0, "phase": 0 }
+      },
+      {
+        "instanceId": "m_clk",
+        "moduleId": "clock_divider",
+        "row": 0,
+        "hpPos": 6,
+        "params": { "div": 4 }
+      },
+      {
+        "instanceId": "m_seq",
+        "moduleId": "step_seq_16",
+        "row": 0,
+        "hpPos": 12,
+        "params": {
+          "step1": 0.0, "step2": 0.0, "step3": 0.12, "step4": 0.0,
+          "step5": 0.2, "step6": 0.0, "step7": 0.15, "step8": 0.0,
+          "step9": 0.35, "step10": 0.0, "step11": 0.1, "step12": 0.0,
+          "step13": 0.25, "step14": 0.0, "step15": 0.45, "step16": 0.0
+        }
+      },
+      {
+        "instanceId": "m_sync",
+        "moduleId": "sync_saw",
+        "row": 0,
+        "hpPos": 22,
+        "params": { "pitch": 0 }
+      },
+      {
+        "instanceId": "m_schmitt",
+        "moduleId": "schmitt_trigger",
+        "row": 0,
+        "hpPos": 30,
+        "params": { "hysteresis": 0.18 }
+      },
+      {
+        "instanceId": "m_adsr",
+        "moduleId": "adsr",
+        "row": 0,
+        "hpPos": 36,
+        "params": { "attack": 0.002, "decay": 0.18, "sustain": 0.15, "release": 0.12 }
+      },
+      {
+        "instanceId": "m_vcf",
+        "moduleId": "tb303_vcf",
+        "row": 0,
+        "hpPos": 44,
+        "params": { "cutoff": 620.0, "resonance": 0.78 }
+      },
+      {
+        "instanceId": "m_drive",
+        "moduleId": "stomp_drive",
+        "row": 0,
+        "hpPos": 52,
+        "params": { "drive": 0.55, "tone": 0.6, "level": 0.8 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 60,
+        "params": { "gain": 0.8, "cv_amount": 1.0, "curve": 0 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 66,
+        "params": { "level": 0.7, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_clk", "port": "clock" }, "color": "#38bdf8", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_clk", "port": "div2" }, "to": { "instance": "m_seq", "port": "clock" }, "color": "#38bdf8", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_seq", "port": "cv" }, "to": { "instance": "m_sync", "port": "pitch" }, "color": "#a855f7", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_seq", "port": "gate" }, "to": { "instance": "m_sync", "port": "sync" }, "color": "#ffb020", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_seq", "port": "gate" }, "to": { "instance": "m_schmitt", "port": "in" }, "color": "#ffb020", "normalled": false },
+    { "id": "c06", "from": { "instance": "m_schmitt", "port": "out" }, "to": { "instance": "m_adsr", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c07", "from": { "instance": "m_sync", "port": "out" }, "to": { "instance": "m_vcf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c08", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vcf", "port": "cutoff_cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c09", "from": { "instance": "m_vcf", "port": "out" }, "to": { "instance": "m_drive", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c10", "from": { "instance": "m_drive", "port": "out" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c11", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c12", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c13", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bbd_delay_mn3207",
+  "metadata": {
+    "name": "BBD Delay MN3207",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay de bucket brigade con desenfoque y vibrato de cinta. Tiempo, realimentación, mezcla y modulación de reloj para ecos cálidos y nostálgicos.",
+    "tags": [
+      "bbd",
+      "mn3207",
+      "bucket brigade",
+      "delay",
+      "analog",
+      "chorus/flanger base",
+      "stereo"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "time": {
+      "label": "Time",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": "ms"
+    },
+    "feedback": {
+      "label": "Feedback",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "mod_depth": {
+      "label": "Mod Depth",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "time_cv",
+      "label": "TIME CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "fb_cv",
+      "label": "FB CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "echo fdbk mix",
+      "portMap": {
+        "in": "in",
+        "out": "out"
+      },
+      "paramMap": {
+        "mix": "mix",
+        "feedback": "feedback"
+      }
+    },
+    "puredata": {
+      "object": "delay~"
+    }
+  }
+}

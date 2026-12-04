@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "gate_xor",
+  "metadata": {
+    "name": "XOR Gate",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Entrega un pulso cuando sus dos entradas no coinciden: si solo una esta arriba, pasa; si las dos estan arriba o las dos abajo, se calla. Es la pieza clasica para alternar dos patrones de disparo sin que se pisen y para generar redobles de compuerta.",
+    "tags": ["logic", "xor", "gate", "trigger", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "a", "label": "A", "direction": "in", "type": "trig" },
+    { "id": "b", "label": "B", "direction": "in", "type": "trig" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "trig" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/xor 2",
+      "portMap": {
+        "a": "i1",
+        "b": "i2",
+        "out": "o"
+      }
+    }
+  }
+}

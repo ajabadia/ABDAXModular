@@ -23,8 +23,11 @@ void GraphEngine::prepare(double sampleRate, std::uint32_t maxBlockSize) noexcep
 
     const double coeff = 1.0 - (kTwoPi * 5.0 / sampleRate_);
     dcR_ = static_cast<float>(std::clamp(coeff, 0.9, 0.99995));
-    limiter_.prepare(sampleRate_);
-    limiter_.setCeilingDb(-0.2f);
+    for (auto& limiter : limiters_)
+    {
+        limiter.prepare(sampleRate_);
+        limiter.setCeilingDb(-0.2f);
+    }
     reset();
 
     if (auto* g = activeGraph_.load(std::memory_order_acquire))
@@ -35,9 +38,8 @@ void GraphEngine::prepare(double sampleRate, std::uint32_t maxBlockSize) noexcep
 
 void GraphEngine::reset() noexcept
 {
-    dcStateL_ = {};
-    dcStateR_ = {};
-    limiter_.reset();
+    dcStates_ = {};
+    for (auto& limiter : limiters_) limiter.reset();
     if (auto* g = activeGraph_.load(std::memory_order_acquire))
     {
         g->reset();
@@ -80,6 +82,17 @@ std::size_t GraphEngine::reclaimRetired()
         }
     }
     return reclaimed;
+}
+
+void GraphEngine::setLimiterEnabled(bool enabled) noexcept
+{
+    for (auto& limiter : limiters_) limiter.setEnabled(enabled);
+}
+
+void GraphEngine::dispatchMidiEvent(const MidiEvent& event) noexcept
+{
+    if (auto* graph = activeGraph_.load(std::memory_order_acquire))
+        graph->dispatchMidi(event);
 }
 
 bool GraphEngine::pushParamChange(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept
@@ -133,7 +146,21 @@ void GraphEngine::processBlock(const float* inL,
                                float* outR,
                                std::uint32_t numFrames) noexcept
 {
-    if (outL == nullptr || outR == nullptr || numFrames == 0) return;
+    const float* inputs[2] {inL, inR};
+    float* outputs[2] {outL, outR};
+    processBlock(inputs, (inL != nullptr && inR != nullptr) ? 2u : 0u, outputs, 2u, numFrames);
+}
+
+void GraphEngine::processBlock(const float* const* inputs,
+                               std::uint32_t numInputs,
+                               float* const* outputs,
+                               std::uint32_t numOutputs,
+                               std::uint32_t numFrames) noexcept
+{
+    if (outputs == nullptr || numOutputs == 0 || numFrames == 0) return;
+
+    const std::uint32_t nIn = std::min<std::uint32_t>(numInputs, kMaxAudioChannels);
+    const std::uint32_t nOut = std::min<std::uint32_t>(numOutputs, kMaxAudioChannels);
 
     inAudioBlock_.store(true, std::memory_order_seq_cst);
     CompiledGraph* graph = activeGraph_.load(std::memory_order_acquire);
@@ -141,8 +168,11 @@ void GraphEngine::processBlock(const float* inL,
 
     if (graph == nullptr)
     {
-        std::memset(outL, 0, static_cast<std::size_t>(numFrames) * sizeof(float));
-        std::memset(outR, 0, static_cast<std::size_t>(numFrames) * sizeof(float));
+        for (std::uint32_t ch = 0; ch < nOut; ++ch)
+        {
+            if (outputs[ch] != nullptr)
+                std::memset(outputs[ch], 0, static_cast<std::size_t>(numFrames) * sizeof(float));
+        }
         audioEpoch_.fetch_add(1, std::memory_order_release);
         inAudioBlock_.store(false, std::memory_order_release);
         return;
@@ -151,46 +181,52 @@ void GraphEngine::processBlock(const float* inL,
     const double bpm = bpm_.load(std::memory_order_relaxed);
     const bool playing = transportPlaying_.load(std::memory_order_relaxed);
 
+    std::array<std::array<float, kSubBlockSize>, kMaxAudioChannels> cleanInputs{};
     std::uint32_t offset = 0;
     while (offset < numFrames)
     {
         const std::uint32_t chunk = std::min<std::uint32_t>(static_cast<std::uint32_t>(kSubBlockSize), numFrames - offset);
-        std::array<float, kSubBlockSize> cleanInL{};
-        std::array<float, kSubBlockSize> cleanInR{};
-        if (inL != nullptr && inR != nullptr)
+        const float* cleanPtrs[kMaxAudioChannels] {};
+        float* outPtrs[kMaxAudioChannels] {};
+
+        for (std::uint32_t ch = 0; ch < nIn; ++ch)
         {
+            if (inputs == nullptr || inputs[ch] == nullptr) continue;
             for (std::uint32_t i = 0; i < chunk; ++i)
-            {
-                cleanInL[i] = PortBus::sanitizeSample(inL[offset + i]);
-                cleanInR[i] = PortBus::sanitizeSample(inR[offset + i]);
-            }
+                cleanInputs[ch][i] = PortBus::sanitizeSample(inputs[ch][offset + i]);
+            cleanPtrs[ch] = cleanInputs[ch].data();
+        }
+        for (std::uint32_t ch = 0; ch < nOut; ++ch)
+        {
+            if (outputs[ch] != nullptr) outPtrs[ch] = outputs[ch] + offset;
         }
 
-        const ProcessContext ctx{sampleRate_, chunk, bpm, playing};
-        graph->processSubBlock(
-            ctx,
-            inL ? cleanInL.data() : nullptr,
-            inR ? cleanInR.data() : nullptr,
-            outL + offset,
-            outR + offset);
+        const ProcessContext ctx{sampleRate_, chunk, bpm, playing, &midiOutQueue_};
+        graph->processSubBlock(ctx, AudioIoView{cleanPtrs, nIn, outPtrs, nOut});
         offset += chunk;
     }
 
-    if (dcBlockerEnabled_)
+    for (std::uint32_t ch = 0; ch < nOut; ++ch)
     {
-        applyDcBlocker(outL, numFrames, dcStateL_);
-        applyDcBlocker(outR, numFrames, dcStateR_);
-    }
-    else
-    {
-        for (std::uint32_t i = 0; i < numFrames; ++i)
+        float* buffer = outputs[ch];
+        if (buffer == nullptr) continue;
+        if (dcBlockerEnabled_)
+            applyDcBlocker(buffer, numFrames, dcStates_[ch]);
+        else
         {
-            outL[i] = PortBus::sanitizeSample(outL[i]);
-            outR[i] = PortBus::sanitizeSample(outR[i]);
+            for (std::uint32_t i = 0; i < numFrames; ++i)
+                buffer[i] = PortBus::sanitizeSample(buffer[i]);
         }
     }
 
-    limiter_.process(outL, outR, static_cast<int>(numFrames));
+    for (std::size_t pair = 0; pair < limiters_.size(); ++pair)
+    {
+        const std::size_t chL = pair * 2;
+        const std::size_t chR = chL + 1;
+        if (chR >= nOut) break;
+        if (outputs[chL] != nullptr && outputs[chR] != nullptr)
+            limiters_[pair].process(outputs[chL], outputs[chR], static_cast<int>(numFrames));
+    }
 
     audioEpoch_.fetch_add(1, std::memory_order_release);
     inAudioBlock_.store(false, std::memory_order_release);

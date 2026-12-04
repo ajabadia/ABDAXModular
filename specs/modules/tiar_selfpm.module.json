@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tiar_selfpm",
+  "metadata": {
+    "name": "Tiar Self PM",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador sinusoidal con automodulación de fase acotada. Feedback y sobremuestreo para timbres metálicos sin perder la afinación.",
+    "tags": ["oscillator", "phase-modulation", "axoloti"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "coarse": { "label": "Coarse", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "fb_amt": { "label": "Feedback", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
+    { "id": "fm_in", "label": "FM IN", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "puredata": {
+      "object": "osc~"
+    }
+  }
+}

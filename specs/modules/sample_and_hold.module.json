@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sample_and_hold",
+  "metadata": {
+    "name": "Sample & Hold + Slew",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Sample and hold con slew y salida de vactrol. Congela un CV en cada disparo y lo suaviza cuando el patch pide transiciones lentas.",
+    "tags": ["sample and hold", "sequential", "cv", "utilities", "west coast", "xenakis"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "slew":   { "label": "Slew", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "s" },
+    "threshold": { "label": "Threshold", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in",  "label": "IN",  "direction": "in",  "type": "cv" },
+    { "id": "trig","label": "TRIG","direction": "in",  "type": "gate" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" },
+    { "id": "vactrol_out", "label": "VACTROL OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "samplehold",
+      "portMap": {
+        "in":    "in",
+        "trig":  "s_h",
+        "out":   "out"
+      }
+    },
+    "puredata": { "object": "shold~" }
+  }
+}

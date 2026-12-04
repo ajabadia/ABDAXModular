@@ -1,0 +1,215 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Dub Chord Echo",
+    "author": "ABD",
+    "category": "Dub",
+    "tags": ["dub", "sequencer", "juno", "decim", "reverb"],
+    "notes": "Secuencia dub de dieciseis pasos: morphing VCO hacia el filtro Juno, envolvente corta y VCA, delay decimado con factores ritmicos L/R y reverb FDN para la cola. El reloj marca el pulso y el reset vuelve al paso uno.",
+    "createdAt": "2026-12-04T12:00:00Z",
+    "modifiedAt": "2026-12-04T12:00:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "industrial"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      {
+        "instanceId": "m_clock",
+        "moduleId": "clock_sync",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "bpm": 84, "div": 0, "sync_host": 0 }
+      },
+      {
+        "instanceId": "m_seq",
+        "moduleId": "step_seq_16",
+        "row": 0,
+        "hpPos": 6,
+        "params": {
+          "step1": 0.0,
+          "step2": 0.0,
+          "step3": 0.33,
+          "step4": 0.33,
+          "step5": 0.5,
+          "step6": 0.5,
+          "step7": 0.42,
+          "step8": 0.42,
+          "step9": 0.17,
+          "step10": 0.17,
+          "step11": 0.33,
+          "step12": 0.33,
+          "step13": 0.58,
+          "step14": 0.58,
+          "step15": 0.25,
+          "step16": 0.25
+        }
+      },
+      {
+        "instanceId": "m_osc",
+        "moduleId": "morph_osc_3340",
+        "row": 0,
+        "hpPos": 18,
+        "params": { "coarse": 0.5, "fine": 0.5, "morph": 0.35, "pulse_width": 0.5, "fm_amount": 0.08, "sub_ratio": 0.33 }
+      },
+      {
+        "instanceId": "m_vcf",
+        "moduleId": "juno_vcf",
+        "row": 0,
+        "hpPos": 26,
+        "params": { "mode": 0, "cutoff": 900, "resonance": 0.45, "drive": 0.25 }
+      },
+      {
+        "instanceId": "m_adsr",
+        "moduleId": "adsr",
+        "row": 0,
+        "hpPos": 36,
+        "params": { "attack": 0.012, "decay": 0.5, "sustain": 0.35, "release": 0.8 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 44,
+        "params": { "gain": 0.75, "cv_amount": 1.0, "curve": 0.3 }
+      },
+      {
+        "instanceId": "m_delay",
+        "moduleId": "decim_delay",
+        "row": 0,
+        "hpPos": 50,
+        "params": {
+          "mix": 0.35,
+          "time": 0.42,
+          "downsample": 0.15,
+          "bit_reduce": 0.35,
+          "cutoff": 0.62,
+          "resonance": 0.25,
+          "feed_l": 0.42,
+          "feed_r": 0.5,
+          "filter_type": 0,
+          "factor_l": 4,
+          "factor_r": 2,
+          "decimate_pre": 1
+        }
+      },
+      {
+        "instanceId": "m_rev",
+        "moduleId": "reverb_fdn",
+        "row": 0,
+        "hpPos": 60,
+        "params": { "size": 0.72, "decay": 0.65, "diffusion": 0.6, "damping": 0.55, "mix": 0.32 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 70,
+        "params": { "level": 0.72, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    {
+      "id": "c01",
+      "from": { "instance": "m_clock", "port": "clk" },
+      "to": { "instance": "m_seq", "port": "clock" },
+      "color": "#ffb020",
+      "normalled": true
+    },
+    {
+      "id": "c02",
+      "from": { "instance": "m_clock", "port": "rst" },
+      "to": { "instance": "m_seq", "port": "reset" },
+      "color": "#ffb020",
+      "normalled": true
+    },
+    {
+      "id": "c03",
+      "from": { "instance": "m_seq", "port": "cv" },
+      "to": { "instance": "m_osc", "port": "v_oct" },
+      "color": "#00f0ff",
+      "normalled": false
+    },
+    {
+      "id": "c04",
+      "from": { "instance": "m_seq", "port": "gate" },
+      "to": { "instance": "m_adsr", "port": "gate" },
+      "color": "#ffb020",
+      "normalled": false
+    },
+    {
+      "id": "c05",
+      "from": { "instance": "m_adsr", "port": "env_out" },
+      "to": { "instance": "m_vca", "port": "cv" },
+      "color": "#ffb020",
+      "normalled": false
+    },
+    {
+      "id": "c06",
+      "from": { "instance": "m_adsr", "port": "env_out" },
+      "to": { "instance": "m_vcf", "port": "cutoff_cv" },
+      "color": "#ffb020",
+      "normalled": false
+    },
+    {
+      "id": "c07",
+      "from": { "instance": "m_osc", "port": "saw" },
+      "to": { "instance": "m_vcf", "port": "in" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c08",
+      "from": { "instance": "m_vcf", "port": "out" },
+      "to": { "instance": "m_vca", "port": "in" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c09",
+      "from": { "instance": "m_vca", "port": "out" },
+      "to": { "instance": "m_delay", "port": "in_l" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c10",
+      "from": { "instance": "m_vca", "port": "out" },
+      "to": { "instance": "m_delay", "port": "in_r" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c11",
+      "from": { "instance": "m_delay", "port": "out_l" },
+      "to": { "instance": "m_rev", "port": "in_l" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c12",
+      "from": { "instance": "m_delay", "port": "out_r" },
+      "to": { "instance": "m_rev", "port": "in_r" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c13",
+      "from": { "instance": "m_rev", "port": "out_l" },
+      "to": { "instance": "m_out", "port": "in_l" },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c14",
+      "from": { "instance": "m_rev", "port": "out_r" },
+      "to": { "instance": "m_out", "port": "in_r" },
+      "color": null,
+      "normalled": false
+    }
+  ]
+}

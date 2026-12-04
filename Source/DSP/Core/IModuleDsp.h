@@ -7,12 +7,15 @@
 
 namespace abd::axmod::dsp {
 
+class MidiOutQueue;
+
 struct ProcessContext
 {
     double sampleRate{48000.0};
     std::uint32_t numSamples{kSubBlockSize};
     double bpm{120.0};
     bool transportPlaying{false};
+    MidiOutQueue* midiOut{nullptr};
 };
 
 class IModuleDsp

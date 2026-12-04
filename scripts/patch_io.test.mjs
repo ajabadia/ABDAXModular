@@ -98,7 +98,14 @@ test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync
 test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:*', () => {
   const dir = path.join(root, 'WebUI', 'src', 'io');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort();
-  assert.deepEqual(files, ['emitAxp.mjs', 'emitPd.mjs', 'patchSerializer.mjs', 'resolveExport.mjs']);
+  assert.deepEqual(files, [    'abdCustomPack.gen.mjs',
+    'axpImporter.mjs',
+    'bankFormat.mjs',
+    'emitAxp.mjs',
+    'emitPd.mjs',
+    'patchSerializer.mjs',
+    'pdImporter.mjs',
+    'resolveExport.mjs']);
 
   const emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
   const nodeRe = /\bnode:(fs|path|process|os|child_process)\b|\bprocess\.|\bwindow\.__JUCE__/u;
@@ -112,5 +119,17 @@ test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:
     assert.ok(lines < 200, `${name} supera 200 lineas: ${lines}`);
     assert.equal(emojiRe.test(text), false, `Emoji en ${name}`);
     assert.equal(nodeRe.test(text), false, `Dependencia Node o __JUCE__ en ${name}`);
+  }
+});
+
+test('specs/schema/patch.schema.json es valido y cubre todos los fixtures .abdmod', () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(root, 'specs', 'schema', 'patch.schema.json'), 'utf8'));
+  assert.equal(schema.properties.format.const, 'abdmod');
+  assert.equal(schema.properties.schemaVersion.const, 1);
+  const fixturesDir = path.join(root, 'specs', 'fixtures');
+  for (const name of fs.readdirSync(fixturesDir).filter((f) => f.endsWith('.abdmod'))) {
+    const raw = JSON.parse(fs.readFileSync(path.join(fixturesDir, name), 'utf8'));
+    const res = parseAndValidateAbdmod(raw, catalog);
+    assert.equal(res.ok, true, `${name} invalido: ${res.errors?.join(', ')}`);
   }
 });

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "noise_gauss",
+  "metadata": {
+    "name": "Gaussian Noise",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Ruido con distribución de campana en vez de plano: los picos grandes son raros y el resultado suena más natural que el ruido blanco. Va bien para viento, mar, respiraciones y para excitar resonadores sin que chasquee.",
+    "tags": ["noise", "gaussian", "texture", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "noise/gaussian",
+      "portMap": {
+        "out": "wave"
+      }
+    }
+  }
+}

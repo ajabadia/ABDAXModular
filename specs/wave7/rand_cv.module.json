@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rand_cv",
+  "metadata": {
+    "name": "Random CV",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Generador aleatorio de CV muestreado por reloj: cada flanco entrega un valor bipolar nuevo, con control de rango y suavizado. Alternativas: aleatorio uniforme cuantizado y ruido rosa.",
+    "tags": ["random", "cv", "noise", "trigger", "utility", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "range": { "label": "Range", "min": 0, "max": 1, "default": 1, "step": 0.01, "units": "" },
+    "slew":  { "label": "Slew",  "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "clock", "label": "CLK", "direction": "in",  "type": "trig" },
+    { "id": "out",   "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "rand/uniform f trig",
+      "portMap": {
+        "clock": "trig",
+        "out": "rand"
+      }
+    }
+  }
+}

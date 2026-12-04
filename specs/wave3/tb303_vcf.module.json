@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tb303_vcf",
+  "metadata": {
+    "name": "TB-303 Diode Ladder",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro de cuatro polos tipo ladder de diodos al estilo Roland TB-303, con sobremuestreo 2x y paso alto/notch posteriores.",
+    "tags": ["filter", "ladder", "diodo", "tb303"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 20,
+      "max": 20000,
+      "default": 900,
+      "exponent": 3,
+      "units": "Hz"
+    },
+    "resonance": {
+      "label": "Reso",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "res_cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "filter/lowpass"
+    },
+    "puredata": {
+      "object": "lowpass~"
+    }
+  }
+}

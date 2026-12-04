@@ -5,7 +5,7 @@
     "name": "VU and Scope Monitor",
     "family": "telemetry",
     "version": "1.0.0",
-    "description": "Vumetro y osciloscopio de auditoria; la exportacion lo puentea con un cable directo",
+    "description": "Vúmetro y osciloscopio de auditoría. Muestra nivel y forma de onda sin procesar la señal.",
     "tags": ["meter", "scope", "telemetry"],
     "defaultSkin": "industrial",
     "rack": { "hp": 10 }

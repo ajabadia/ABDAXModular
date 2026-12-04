@@ -1,0 +1,2987 @@
+{
+  "format": "abdmodbank",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Factory Essentials",
+    "author": "ABD",
+    "description": "Banco de fabrica con los diez patches de ejemplo: bass, lead, pad, percusion, dub y experimental.",
+    "createdAt": "2026-12-04T18:00:00.000Z",
+    "modifiedAt": "2026-12-04T18:30:00Z"
+  },
+  "patches": [
+    {
+      "id": "acid_sync_gate",
+      "name": "Acid Sync Gate",
+      "category": "Lead",
+      "tags": [
+        "acid",
+        "sync",
+        "303",
+        "drive"
+      ],
+      "favorite": false,
+      "sha256": "63cf85d0c4e6a55a63cc234d7663d51f5dfc98afd27b7b3bcde707d1dc9c5e1f",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Acid Sync Gate",
+          "author": "ABD",
+          "category": "Lead",
+          "tags": [
+            "acid",
+            "sync",
+            "303",
+            "gate",
+            "drive"
+          ],
+          "notes": "Linea acid: el divisor de reloj mueve el secuenciador, el Schmitt recorta la compuerta, la sierra sincronizada entra al filtro 303 y el drive la satura.",
+          "createdAt": "2026-12-04T17:40:00Z",
+          "modifiedAt": "2026-12-04T17:40:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "industrial"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_lfo",
+              "moduleId": "lfo",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "waveform": 2,
+                "rate": 5.6,
+                "bipolar": 0,
+                "phase": 0
+              }
+            },
+            {
+              "instanceId": "m_clk",
+              "moduleId": "clock_divider",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "div": 4
+              }
+            },
+            {
+              "instanceId": "m_seq",
+              "moduleId": "step_seq_16",
+              "row": 0,
+              "hpPos": 12,
+              "params": {
+                "step1": 0,
+                "step2": 0,
+                "step3": 0.12,
+                "step4": 0,
+                "step5": 0.2,
+                "step6": 0,
+                "step7": 0.15,
+                "step8": 0,
+                "step9": 0.35,
+                "step10": 0,
+                "step11": 0.1,
+                "step12": 0,
+                "step13": 0.25,
+                "step14": 0,
+                "step15": 0.45,
+                "step16": 0
+              }
+            },
+            {
+              "instanceId": "m_sync",
+              "moduleId": "sync_saw",
+              "row": 0,
+              "hpPos": 22,
+              "params": {
+                "pitch": 0
+              }
+            },
+            {
+              "instanceId": "m_schmitt",
+              "moduleId": "schmitt_trigger",
+              "row": 0,
+              "hpPos": 30,
+              "params": {
+                "hysteresis": 0.18
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 36,
+              "params": {
+                "attack": 0.002,
+                "decay": 0.18,
+                "sustain": 0.15,
+                "release": 0.12
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "tb303_vcf",
+              "row": 0,
+              "hpPos": 44,
+              "params": {
+                "cutoff": 620,
+                "resonance": 0.78
+              }
+            },
+            {
+              "instanceId": "m_drive",
+              "moduleId": "stomp_drive",
+              "row": 0,
+              "hpPos": 52,
+              "params": {
+                "drive": 0.55,
+                "tone": 0.6,
+                "level": 0.8
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 60,
+              "params": {
+                "gain": 0.8,
+                "cv_amount": 1,
+                "curve": 0
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 66,
+              "params": {
+                "level": 0.7,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_clk",
+              "port": "clock"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_clk",
+              "port": "div2"
+            },
+            "to": {
+              "instance": "m_seq",
+              "port": "clock"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_seq",
+              "port": "cv"
+            },
+            "to": {
+              "instance": "m_sync",
+              "port": "pitch"
+            },
+            "color": "#a855f7",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_seq",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_sync",
+              "port": "sync"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_seq",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_schmitt",
+              "port": "in"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_schmitt",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_sync",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_drive",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_drive",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c11",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c12",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c13",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "classic_mono_bass",
+      "name": "Classic Mono Bass",
+      "category": "Bass",
+      "tags": [
+        "bass",
+        "mono",
+        "ladder"
+      ],
+      "favorite": true,
+      "sha256": "0d62f589240d5cd8e12c4c6c80537f52e6681d50acc15b0d89646ef2e12b492f",
+      "axolotiPortable": true,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Classic Mono Bass",
+          "author": "ABD",
+          "category": "Bass",
+          "tags": [
+            "mono",
+            "ladder",
+            "axoloti-ready"
+          ],
+          "notes": "Bajo monofonico clasico de referencia para el exportador: dos cables normalled, un modulo visual puenteado y cables manuales conviviendo.",
+          "createdAt": "2026-12-02T14:00:00Z",
+          "modifiedAt": "2026-12-02T14:00:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 2,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_vco",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "waveform": 2,
+                "coarse": -12,
+                "fine": 0,
+                "pulse_width": 0.5,
+                "fm_amount": 0
+              }
+            },
+            {
+              "instanceId": "m_mixer",
+              "moduleId": "mixer",
+              "row": 0,
+              "hpPos": 16,
+              "params": {
+                "gain_1": 0.6,
+                "gain_2": 0.5,
+                "gain_3": 0.5,
+                "gain_4": 0.5,
+                "master": 0.8,
+                "dc_coupling": 0
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "vcf",
+              "row": 0,
+              "hpPos": 24,
+              "params": {
+                "mode": 0,
+                "cutoff": 620,
+                "resonance": 0.35,
+                "drive": 0.2,
+                "keytrack": 0.4,
+                "cv_amount": 0.65
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 34,
+              "params": {
+                "attack": 0.01,
+                "decay": 0.3,
+                "sustain": 0.7,
+                "release": 0.4
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 42,
+              "params": {
+                "gain": 0.8,
+                "cv_amount": 1,
+                "curve": 0
+              }
+            },
+            {
+              "instanceId": "m_vu",
+              "moduleId": "vu_scope",
+              "row": 0,
+              "hpPos": 48,
+              "params": {
+                "timebase": 1,
+                "gain": 1
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 58,
+              "params": {
+                "level": 0.8,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_vco",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_vco",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_mixer",
+              "port": "in_1"
+            },
+            "color": null,
+            "normalled": true
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_mixer",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vu",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": true
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "cz_dwgs_keys",
+      "name": "CZ DWGS Keys",
+      "category": "Experimental",
+      "tags": [
+        "keys",
+        "dwgs",
+        "cz",
+        "shimmer"
+      ],
+      "favorite": false,
+      "sha256": "404c7916fe2ebd80111889aebb30b26f83261d494b363bad2a89b439d040aa78",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "CZ DWGS Keys",
+          "author": "ABD",
+          "category": "Experimental",
+          "tags": [
+            "keys",
+            "dwgs",
+            "cz",
+            "juno",
+            "shimmer"
+          ],
+          "notes": "Cuerdas DWGS con envolvente CZ de ocho etapas que abre un filtro Juno; el shimmer anade cola brillante al acorde.",
+          "createdAt": "2026-12-04T17:20:00Z",
+          "modifiedAt": "2026-12-04T17:20:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 6,
+          "rackSkin": "doepfer"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 2,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_dwgs",
+              "moduleId": "dwgs_osc",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "wave": 3,
+                "coarse": 0,
+                "fine": -0.08
+              }
+            },
+            {
+              "instanceId": "m_env",
+              "moduleId": "cz_env8",
+              "row": 0,
+              "hpPos": 14,
+              "params": {
+                "rate1": 0.85,
+                "rate2": 0.7,
+                "rate3": 0.9,
+                "rate4": 0.6,
+                "rate5": 0.5,
+                "rate6": 0.4,
+                "rate7": 0.3,
+                "rate8": 0.2,
+                "level1": 1,
+                "level2": 0.65,
+                "level3": 0.4,
+                "level4": 0.25,
+                "level5": 0.2,
+                "level6": 0.1,
+                "level7": 0.05,
+                "level8": 0,
+                "sustain": 3,
+                "end": 7
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "juno_vcf",
+              "row": 0,
+              "hpPos": 26,
+              "params": {
+                "mode": 0,
+                "cutoff": 720,
+                "resonance": 0.3,
+                "drive": 0.15
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 34,
+              "params": {
+                "gain": 0.8,
+                "cv_amount": 1,
+                "curve": 0
+              }
+            },
+            {
+              "instanceId": "m_shimmer",
+              "moduleId": "shimmer_delay",
+              "row": 0,
+              "hpPos": 42,
+              "params": {
+                "mix": 0.3,
+                "time_norm": 0.4,
+                "feedback": 0.35,
+                "pitch_norm": 0.75,
+                "reverb_mix": 0.28
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 56,
+              "params": {
+                "level": 0.72,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_dwgs",
+              "port": "pitch"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_env",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_dwgs",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_env",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_env",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_shimmer",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_shimmer",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_shimmer",
+              "port": "out_l"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_shimmer",
+              "port": "out_r"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "dub_chord_echo",
+      "name": "Dub Chord Echo",
+      "category": "Dub",
+      "tags": [
+        "dub",
+        "chord",
+        "delay"
+      ],
+      "favorite": false,
+      "sha256": "4ffbac23c5c9f45967ce23c4b03b1ca11db07b559dbbeb4fab4cfc4455511dcd",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Dub Chord Echo",
+          "author": "ABD",
+          "category": "Dub",
+          "tags": [
+            "dub",
+            "sequencer",
+            "juno",
+            "decim",
+            "reverb"
+          ],
+          "notes": "Secuencia dub de dieciseis pasos: morphing VCO hacia el filtro Juno, envolvente corta y VCA, delay decimado con factores ritmicos L/R y reverb FDN para la cola. El reloj marca el pulso y el reset vuelve al paso uno.",
+          "createdAt": "2026-12-04T12:00:00Z",
+          "modifiedAt": "2026-12-04T12:00:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "industrial"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_clock",
+              "moduleId": "clock_sync",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "bpm": 84,
+                "div": 0,
+                "sync_host": 0
+              }
+            },
+            {
+              "instanceId": "m_seq",
+              "moduleId": "step_seq_16",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "step1": 0,
+                "step2": 0,
+                "step3": 0.33,
+                "step4": 0.33,
+                "step5": 0.5,
+                "step6": 0.5,
+                "step7": 0.42,
+                "step8": 0.42,
+                "step9": 0.17,
+                "step10": 0.17,
+                "step11": 0.33,
+                "step12": 0.33,
+                "step13": 0.58,
+                "step14": 0.58,
+                "step15": 0.25,
+                "step16": 0.25
+              }
+            },
+            {
+              "instanceId": "m_osc",
+              "moduleId": "morph_osc_3340",
+              "row": 0,
+              "hpPos": 18,
+              "params": {
+                "coarse": 0.5,
+                "fine": 0.5,
+                "morph": 0.35,
+                "pulse_width": 0.5,
+                "fm_amount": 0.08,
+                "sub_ratio": 0.33
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "juno_vcf",
+              "row": 0,
+              "hpPos": 26,
+              "params": {
+                "mode": 0,
+                "cutoff": 900,
+                "resonance": 0.45,
+                "drive": 0.25
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 36,
+              "params": {
+                "attack": 0.012,
+                "decay": 0.5,
+                "sustain": 0.35,
+                "release": 0.8
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 44,
+              "params": {
+                "gain": 0.75,
+                "cv_amount": 1,
+                "curve": 0.3
+              }
+            },
+            {
+              "instanceId": "m_delay",
+              "moduleId": "decim_delay",
+              "row": 0,
+              "hpPos": 50,
+              "params": {
+                "mix": 0.35,
+                "time": 0.42,
+                "downsample": 0.15,
+                "bit_reduce": 0.35,
+                "cutoff": 0.62,
+                "resonance": 0.25,
+                "feed_l": 0.42,
+                "feed_r": 0.5,
+                "filter_type": 0,
+                "factor_l": 4,
+                "factor_r": 2,
+                "decimate_pre": 1
+              }
+            },
+            {
+              "instanceId": "m_rev",
+              "moduleId": "reverb_fdn",
+              "row": 0,
+              "hpPos": 60,
+              "params": {
+                "size": 0.72,
+                "decay": 0.65,
+                "diffusion": 0.6,
+                "damping": 0.55,
+                "mix": 0.32
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 70,
+              "params": {
+                "level": 0.72,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_clock",
+              "port": "clk"
+            },
+            "to": {
+              "instance": "m_seq",
+              "port": "clock"
+            },
+            "color": "#ffb020",
+            "normalled": true
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_clock",
+              "port": "rst"
+            },
+            "to": {
+              "instance": "m_seq",
+              "port": "reset"
+            },
+            "color": "#ffb020",
+            "normalled": true
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_seq",
+              "port": "cv"
+            },
+            "to": {
+              "instance": "m_osc",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_seq",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_osc",
+              "port": "saw"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_delay",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_delay",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c11",
+            "from": {
+              "instance": "m_delay",
+              "port": "out_l"
+            },
+            "to": {
+              "instance": "m_rev",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c12",
+            "from": {
+              "instance": "m_delay",
+              "port": "out_r"
+            },
+            "to": {
+              "instance": "m_rev",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c13",
+            "from": {
+              "instance": "m_rev",
+              "port": "out_l"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c14",
+            "from": {
+              "instance": "m_rev",
+              "port": "out_r"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "fm_metallic_perc",
+      "name": "FM Metallic Bass",
+      "category": "Percussion",
+      "tags": [
+        "fm",
+        "metallic",
+        "perc"
+      ],
+      "favorite": false,
+      "sha256": "cea1d44a22bf36a6b70a4213d3db3664753d00c1092cef1d966664f6b4c592da",
+      "axolotiPortable": true,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "FM Metallic Bass",
+          "author": "ABD",
+          "category": "FM / Perc",
+          "tags": [
+            "fm",
+            "perc",
+            "metallic",
+            "axoloti-ready"
+          ],
+          "notes": "Bajo percusivo FM de 2 operadores con modulador a +19 semitonos y envolvente rapida.",
+          "createdAt": "2026-12-02T23:50:00Z",
+          "modifiedAt": "2026-12-02T23:50:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "industrial"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 2,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_mod",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "waveform": 0,
+                "coarse": 19,
+                "fine": 0,
+                "pulse_width": 0.5,
+                "fm_amount": 0
+              }
+            },
+            {
+              "instanceId": "m_car",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 16,
+              "params": {
+                "waveform": 0,
+                "coarse": -12,
+                "fine": 0,
+                "pulse_width": 0.5,
+                "fm_amount": 0.58
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "vcf",
+              "row": 0,
+              "hpPos": 26,
+              "params": {
+                "mode": 0,
+                "cutoff": 1450,
+                "resonance": 0.24,
+                "drive": 0.25,
+                "keytrack": 0.4,
+                "cv_amount": 0.6
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 36,
+              "params": {
+                "attack": 0.002,
+                "decay": 0.21,
+                "sustain": 0.16,
+                "release": 0.16
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 44,
+              "params": {
+                "gain": 0.88,
+                "cv_amount": 1,
+                "curve": 0
+              }
+            },
+            {
+              "instanceId": "m_vu",
+              "moduleId": "vu_scope",
+              "row": 0,
+              "hpPos": 50,
+              "params": {
+                "timebase": 0.5,
+                "gain": 1.2
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 60,
+              "params": {
+                "level": 0.8,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_mod",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_car",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_mod",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_car",
+              "port": "fm"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_car",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vu",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": true
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c11",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "lfo_sweep_pad",
+      "name": "LFO Sweep Pad",
+      "category": "Pad",
+      "tags": [
+        "pad",
+        "lfo",
+        "sweep"
+      ],
+      "favorite": true,
+      "sha256": "fd49cc167311d05a57a15199f3af779abd8ca3c0da570b26c29049af06cf8719",
+      "axolotiPortable": true,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "LFO Sweep Pad",
+          "author": "ABD",
+          "category": "Pad",
+          "tags": [
+            "pad",
+            "dual-vco",
+            "lfo",
+            "axoloti-ready"
+          ],
+          "notes": "Pad calido de doble oscilador desafinado en mezclador con barrido lento de LFO sobre el filtro.",
+          "createdAt": "2026-12-02T23:50:00Z",
+          "modifiedAt": "2026-12-02T23:50:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "doepfer"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 2,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_vco1",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "waveform": 2,
+                "coarse": 0,
+                "fine": -8,
+                "pulse_width": 0.5,
+                "fm_amount": 0
+              }
+            },
+            {
+              "instanceId": "m_vco2",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 16,
+              "params": {
+                "waveform": 3,
+                "coarse": 0,
+                "fine": 9,
+                "pulse_width": 0.42,
+                "fm_amount": 0
+              }
+            },
+            {
+              "instanceId": "m_mixer",
+              "moduleId": "mixer",
+              "row": 0,
+              "hpPos": 26,
+              "params": {
+                "gain_1": 0.55,
+                "gain_2": 0.5,
+                "gain_3": 0,
+                "gain_4": 0,
+                "master": 0.85,
+                "dc_coupling": 0
+              }
+            },
+            {
+              "instanceId": "m_lfo",
+              "moduleId": "lfo",
+              "row": 0,
+              "hpPos": 34,
+              "params": {
+                "waveform": 0,
+                "rate": 0.45,
+                "bipolar": 0,
+                "phase": 0
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "vcf",
+              "row": 0,
+              "hpPos": 42,
+              "params": {
+                "mode": 0,
+                "cutoff": 380,
+                "resonance": 0.28,
+                "drive": 0.15,
+                "keytrack": 0.5,
+                "cv_amount": 0.55
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 52,
+              "params": {
+                "attack": 0.45,
+                "decay": 0.8,
+                "sustain": 0.78,
+                "release": 1.4
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 60,
+              "params": {
+                "gain": 0.8,
+                "cv_amount": 1,
+                "curve": 0
+              }
+            },
+            {
+              "instanceId": "m_vu",
+              "moduleId": "vu_scope",
+              "row": 0,
+              "hpPos": 66,
+              "params": {
+                "timebase": 2,
+                "gain": 1
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 76,
+              "params": {
+                "level": 0.78,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_vco1",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_vco2",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_vco1",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_mixer",
+              "port": "in_1"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_vco2",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_mixer",
+              "port": "in_2"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_mixer",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vu",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": true
+          },
+          {
+            "id": "c11",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c12",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pwm_acid_lead",
+      "name": "PWM Acid Lead",
+      "category": "Lead",
+      "tags": [
+        "acid",
+        "pwm",
+        "mono"
+      ],
+      "favorite": false,
+      "sha256": "4302d144b74d9bf2858e37dc1ccc06f96970d0388824866dbdf89b8ca65bc009",
+      "axolotiPortable": true,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "PWM Acid Lead",
+          "author": "ABD",
+          "category": "Lead",
+          "tags": [
+            "acid",
+            "pwm",
+            "mono",
+            "axoloti-ready"
+          ],
+          "notes": "Lead acido con pulso modulado por LFO, filtro resonante con envolvente y drive calido.",
+          "createdAt": "2026-12-02T23:50:00Z",
+          "modifiedAt": "2026-12-02T23:50:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 2,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_lfo",
+              "moduleId": "lfo",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "waveform": 1,
+                "rate": 3.8,
+                "bipolar": 1,
+                "phase": 0
+              }
+            },
+            {
+              "instanceId": "m_vco",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 14,
+              "params": {
+                "waveform": 3,
+                "coarse": 0,
+                "fine": 0,
+                "pulse_width": 0.35,
+                "fm_amount": 0
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "vcf",
+              "row": 0,
+              "hpPos": 24,
+              "params": {
+                "mode": 0,
+                "cutoff": 480,
+                "resonance": 0.72,
+                "drive": 0.45,
+                "keytrack": 0.6,
+                "cv_amount": 0.78
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 34,
+              "params": {
+                "attack": 0.005,
+                "decay": 0.22,
+                "sustain": 0.32,
+                "release": 0.18
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 42,
+              "params": {
+                "gain": 0.85,
+                "cv_amount": 1,
+                "curve": 0
+              }
+            },
+            {
+              "instanceId": "m_vu",
+              "moduleId": "vu_scope",
+              "row": 0,
+              "hpPos": 48,
+              "params": {
+                "timebase": 0.5,
+                "gain": 1
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 58,
+              "params": {
+                "level": 0.8,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_vco",
+              "port": "v_oct"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vco",
+              "port": "pwm"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_vco",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vu",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": true
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_vu",
+              "port": "thru"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "supersaw_trance_pad",
+      "name": "Supersaw Trance Pad",
+      "category": "Pad",
+      "tags": [
+        "pad",
+        "supersaw",
+        "trance",
+        "stereo",
+        "portable"
+      ],
+      "favorite": true,
+      "sha256": "679e113de6fa43438ea405938854ce1d5abf923ffc58991639ce3866396d3c18",
+      "axolotiPortable": true,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Supersaw Trance Pad",
+          "author": "ABD",
+          "category": "Pad",
+          "tags": [
+            "pad",
+            "supersaw",
+            "trance",
+            "stereo",
+            "portable"
+          ],
+          "notes": "Pad trance de superonda desafinada: la envolvente abre el filtro de estado variable y el VCA, el delay BBD modulado por el LFO anade el vibrato de cinta y el paneo CV ensancha la imagen estereo.",
+          "createdAt": "2026-12-04T17:00:00Z",
+          "modifiedAt": "2026-12-04T18:30:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 4,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 2,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "attack": 0.45,
+                "decay": 0.35,
+                "sustain": 0.7,
+                "release": 0.6
+              }
+            },
+            {
+              "instanceId": "m_supersaw",
+              "moduleId": "supersaw",
+              "row": 0,
+              "hpPos": 14,
+              "params": {
+                "pitch": 0,
+                "detune": 0.42
+              }
+            },
+            {
+              "instanceId": "m_svf",
+              "moduleId": "multimode_svf",
+              "row": 0,
+              "hpPos": 22,
+              "params": {
+                "cutoff": 0.52,
+                "resonance": 0.28
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 30,
+              "params": {
+                "gain": 0.8,
+                "cv_amount": 1,
+                "curve": 1
+              }
+            },
+            {
+              "instanceId": "m_lfo",
+              "moduleId": "lfo",
+              "row": 0,
+              "hpPos": 38,
+              "params": {
+                "waveform": 0,
+                "rate": 0.28,
+                "bipolar": 1,
+                "phase": 0
+              }
+            },
+            {
+              "instanceId": "m_bbd",
+              "moduleId": "bbd_delay_mn3207",
+              "row": 0,
+              "hpPos": 46,
+              "params": {
+                "time": 0.24,
+                "feedback": 0.3,
+                "mix": 0.35,
+                "mod_depth": 0.45
+              }
+            },
+            {
+              "instanceId": "m_pan",
+              "moduleId": "pan_cv",
+              "row": 0,
+              "hpPos": 54,
+              "params": {
+                "pan": 0.5
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 60,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_supersaw",
+              "port": "pitch"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_svf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_supersaw",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_svf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_svf",
+              "port": "out_lp"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_bbd",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_bbd",
+              "port": "time_cv"
+            },
+            "color": "#8cff6a",
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_bbd",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_pan",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_pan",
+              "port": "cv"
+            },
+            "color": "#8cff6a",
+            "normalled": false
+          },
+          {
+            "id": "c11",
+            "from": {
+              "instance": "m_pan",
+              "port": "left"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c12",
+            "from": {
+              "instance": "m_pan",
+              "port": "right"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "vox_formant_choir",
+      "name": "Vox Formant Choir",
+      "category": "Pad",
+      "tags": [
+        "vocal",
+        "formant",
+        "choir",
+        "reverb"
+      ],
+      "favorite": false,
+      "sha256": "b968cab2eb9a824b8d888c565812e25fecda4877db6d9463bd5474346d5a16b3",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Vox Formant Choir",
+          "author": "ABD",
+          "category": "Pad",
+          "tags": [
+            "vocal",
+            "formant",
+            "choir",
+            "quadrature",
+            "reverb"
+          ],
+          "notes": "Coro de formantes: el oscilador vocal recorre vocales con el LFO, el seno en cuadratura lo desafina y la reverberacion FDN lo coloca en una sala.",
+          "createdAt": "2026-12-04T17:30:00Z",
+          "modifiedAt": "2026-12-04T17:30:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 8,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "channel": 0,
+                "bend_range": 7,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "m_lfo",
+              "moduleId": "lfo",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "waveform": 0,
+                "rate": 0.35,
+                "bipolar": 0,
+                "phase": 0.25
+              }
+            },
+            {
+              "instanceId": "m_quad",
+              "moduleId": "quad_sine",
+              "row": 0,
+              "hpPos": 12,
+              "params": {
+                "pitch": 0
+              }
+            },
+            {
+              "instanceId": "m_adsr",
+              "moduleId": "adsr",
+              "row": 0,
+              "hpPos": 20,
+              "params": {
+                "attack": 0.55,
+                "decay": 0.4,
+                "sustain": 0.75,
+                "release": 0.65
+              }
+            },
+            {
+              "instanceId": "m_vox",
+              "moduleId": "vox_osc",
+              "row": 0,
+              "hpPos": 28,
+              "params": {
+                "vowel": 0.35,
+                "formant": 0.45,
+                "fine": 0.12
+              }
+            },
+            {
+              "instanceId": "m_vcf",
+              "moduleId": "ms20_vcf",
+              "row": 0,
+              "hpPos": 36,
+              "params": {
+                "mode": 0,
+                "cutoff": 1250,
+                "resonance": 0.28,
+                "drive": 0.1
+              }
+            },
+            {
+              "instanceId": "m_vca",
+              "moduleId": "vca",
+              "row": 0,
+              "hpPos": 46,
+              "params": {
+                "gain": 0.75,
+                "cv_amount": 1,
+                "curve": 1
+              }
+            },
+            {
+              "instanceId": "m_rev",
+              "moduleId": "reverb_fdn",
+              "row": 0,
+              "hpPos": 54,
+              "params": {
+                "size": 0.55,
+                "decay": 0.45,
+                "diffusion": 0.5,
+                "damping": 0.4,
+                "mix": 0.38
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 66,
+              "params": {
+                "level": 0.7,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_vox",
+              "port": "pitch"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "m_quad",
+              "port": "pitch"
+            },
+            "color": "#00f0ff",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_quad",
+              "port": "out_0"
+            },
+            "to": {
+              "instance": "m_vox",
+              "port": "formant_cv"
+            },
+            "color": "#a855f7",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vox",
+              "port": "vowel_cv"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_adsr",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_vox",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vcf",
+              "port": "cutoff_cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_vcf",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_adsr",
+              "port": "env_out"
+            },
+            "to": {
+              "instance": "m_vca",
+              "port": "cv"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_rev",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c11",
+            "from": {
+              "instance": "m_vca",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_rev",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c12",
+            "from": {
+              "instance": "m_rev",
+              "port": "out_l"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c13",
+            "from": {
+              "instance": "m_rev",
+              "port": "out_r"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "west_coast_fold",
+      "name": "West Coast Fold",
+      "category": "Experimental",
+      "tags": [
+        "west-coast",
+        "wavefolder",
+        "lpg"
+      ],
+      "favorite": false,
+      "sha256": "25689fff1296fabe642e9293de8e8dab141df9d6cbd56cb3ee9bb4136a550d95",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "West Coast Fold",
+          "author": "ABD",
+          "category": "Experimental",
+          "tags": [
+            "west-coast",
+            "wavefolder",
+            "lpg",
+            "sequencer",
+            "tape"
+          ],
+          "notes": "Voz de costa oeste: el secuenciador mueve el macro oscilador, el plegador suma armonicos y la compuerta pasa-bajos responde al pulso antes del tape delay.",
+          "createdAt": "2026-12-04T17:10:00Z",
+          "modifiedAt": "2026-12-04T17:10:00Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "m_lfo",
+              "moduleId": "lfo",
+              "row": 0,
+              "hpPos": 0,
+              "params": {
+                "waveform": 2,
+                "rate": 2.4,
+                "bipolar": 0,
+                "phase": 0
+              }
+            },
+            {
+              "instanceId": "m_seq",
+              "moduleId": "step_seq_16",
+              "row": 0,
+              "hpPos": 6,
+              "params": {
+                "step1": 0.1,
+                "step2": 0.35,
+                "step3": 0.2,
+                "step4": 0.55,
+                "step5": 0.35,
+                "step6": 0.6,
+                "step7": 0.45,
+                "step8": 0.7,
+                "step9": 0.15,
+                "step10": 0.4,
+                "step11": 0.3,
+                "step12": 0.5,
+                "step13": 0.25,
+                "step14": 0.65,
+                "step15": 0.5,
+                "step16": 0.2
+              }
+            },
+            {
+              "instanceId": "m_osc",
+              "moduleId": "macro_osc",
+              "row": 0,
+              "hpPos": 14,
+              "params": {
+                "sub": 0.35,
+                "fund": 0.8,
+                "h2": 0.15,
+                "h3": 0.3,
+                "h4": 0.1,
+                "h5": 0.18,
+                "h6": 0.05,
+                "h7": 0.02
+              }
+            },
+            {
+              "instanceId": "m_fold",
+              "moduleId": "wavefolder",
+              "row": 0,
+              "hpPos": 22,
+              "params": {
+                "drive": 0.62,
+                "symmetry": 0.45,
+                "tone": 0.55,
+                "tune": 0.5
+              }
+            },
+            {
+              "instanceId": "m_lpg",
+              "moduleId": "low_pass_gate",
+              "row": 0,
+              "hpPos": 30,
+              "params": {
+                "mode": 1,
+                "attack": 0.05,
+                "release": 0.55,
+                "resonance": 0.25,
+                "ping": 0
+              }
+            },
+            {
+              "instanceId": "m_tape",
+              "moduleId": "tape_delay",
+              "row": 0,
+              "hpPos": 40,
+              "params": {
+                "mix": 0.32,
+                "time": 0.28,
+                "feedback": 0.42,
+                "wobble": 0.3,
+                "saturation": 0.22,
+                "tone": 0.6
+              }
+            },
+            {
+              "instanceId": "m_out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 54,
+              "params": {
+                "level": 0.7,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_seq",
+              "port": "clock"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "m_seq",
+              "port": "cv"
+            },
+            "to": {
+              "instance": "m_osc",
+              "port": "pitch_cv"
+            },
+            "color": "#a855f7",
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "m_seq",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "m_lpg",
+              "port": "gate"
+            },
+            "color": "#ffb020",
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_fold",
+              "port": "cv"
+            },
+            "color": "#38bdf8",
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "m_osc",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_fold",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "m_fold",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_lpg",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "m_lpg",
+              "port": "lp_out"
+            },
+            "to": {
+              "instance": "m_tape",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_lpg",
+              "port": "lp_out"
+            },
+            "to": {
+              "instance": "m_tape",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "m_tape",
+              "port": "out_l"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_l"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "m_tape",
+              "port": "out_r"
+            },
+            "to": {
+              "instance": "m_out",
+              "port": "in_r"
+            },
+            "color": "#ffffff",
+            "normalled": false
+          }
+        ]
+      }
+    }
+  ]
+}

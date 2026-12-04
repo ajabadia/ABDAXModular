@@ -2,12 +2,24 @@
 
 #include "Core/IModuleDsp.h"
 #include "Core/PortBus.h"
+#include "Core/Routing.h"
 
 #include <cstdint>
 #include <memory>
 #include <vector>
 
 namespace abd::axmod::dsp {
+
+class MidiCvModule;
+class MidiOutModule;
+
+struct AudioIoView
+{
+    const float* const* inputs{nullptr};
+    std::uint32_t numInputs{0};
+    float* const* outputs{nullptr};
+    std::uint32_t numOutputs{0};
+};
 
 struct GraphNodeSpec
 {
@@ -41,18 +53,26 @@ public:
         const std::vector<GraphNodeSpec>& nodes,
         const std::vector<GraphWireSpec>& wires,
         std::uint32_t audioInKey = 0,
-        std::uint32_t audioOutKey = 0);
+        std::uint32_t audioOutKey = 0,
+        const std::vector<MidiRouteSpec>& midiRoutes = {},
+        const std::vector<AudioBusPairSpec>& audioBuses = {},
+        const std::vector<MidiRouteSpec>& midiOutRoutes = {});
 
     void prepare(double sampleRate, std::uint32_t maxSubBlock) noexcept;
     void reset() noexcept;
 
     bool setParam(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept;
 
+    // Audio thread only: rutea a todas las instancias midi_cv que coincidan.
+    void dispatchMidi(const MidiEvent& event) noexcept;
+
     void processSubBlock(const ProcessContext& ctx,
                          const float* extInL,
                          const float* extInR,
                          float* outL,
                          float* outR) noexcept;
+
+    void processSubBlock(const ProcessContext& ctx, const AudioIoView& audio) noexcept;
 
     [[nodiscard]] std::size_t nodeCount() const noexcept { return nodes_.size(); }
     [[nodiscard]] std::size_t wireCount() const noexcept { return totalWires_; }
@@ -74,6 +94,17 @@ private:
         std::uint32_t wireEnd{0};
         bool isAudioIn{false};
         bool isAudioOut{false};
+        std::uint8_t audioInL{0};
+        std::uint8_t audioInR{1};
+        std::uint8_t audioOutL{0};
+        std::uint8_t audioOutR{1};
+    };
+
+    struct MidiRouteSlot
+    {
+        MidiCvModule* midi{nullptr};
+        std::uint64_t portHash{0};
+        std::uint16_t channel{0};
     };
 
     std::vector<NodeSlot> nodes_;
@@ -82,9 +113,9 @@ private:
     std::vector<PortBus> inBuses_;
     std::vector<PortBus> outBuses_;
     std::vector<PortBus> prevOutBuses_;
+    std::vector<MidiRouteSlot> midiRoutes_;
     std::size_t totalWires_{0};
     std::size_t feedbackWires_{0};
-    int audioOutSlot_{-1};
 };
 
 } // namespace abd::axmod::dsp

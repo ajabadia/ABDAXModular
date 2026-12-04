@@ -1,90 +1,82 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { MIME_TYPES, parsePort, resolveSafePath } from './lib/devPreviewPaths.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const WEBUI_DIR = path.join(ROOT, 'WebUI');
-const SPECS_DIR = path.join(ROOT, 'specs');
-const FONTS_DIR = path.join(WEBUI_DIR, 'public', 'fonts');
-const ASSETS_DIR = path.join(WEBUI_DIR, 'public', 'assets');
+const DEBUG_URLS = [
+  '/@abdsynths/shared/i18n',
+  '/src/preview/@abdsynths/midi-keyb/keyboard.css',
+  '/src/preview/@abdsynths/shared/styles/tokens.css',
+  '/@abdsynths/Utils/number.js',
+  '/@abdsynths/shared/Utils/number.js',
+  '/@abdsynths/Components/index.js',
+  '/@abdsynths/Contracts/parameterSpecCatalog.js',
+  '/@abdsynths/Contracts/abdeep_modulation_matrix.json',
+  '/@abdsynths/shared/Contracts/abdeep_modulation_matrix.json',
+  '/@abdsynths/shared/Contracts/index.js',
+];
 
-const MIME_TYPES = {
-    '.html': 'text/html; charset=utf-8',
-    '.mjs': 'application/javascript; charset=utf-8',
-    '.js': 'application/javascript; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.abdmod': 'application/json; charset=utf-8',
-    '.ttf': 'font/ttf',
-    '.svg': 'image/svg+xml',
-    '.webp': 'image/webp',
-    '.wasm': 'application/wasm',
-};
-
-const parsePort = (argv) => {
-    const idx = argv.indexOf('--port');
-    if (idx !== -1 && argv[idx + 1]) {
-        const parsed = Number.parseInt(argv[idx + 1], 10);
-        if (Number.isInteger(parsed) && parsed > 0 && parsed < 65536) return parsed;
-    }
-    return 5315;
-};
-
-const resolveSafePath = (urlPath) => {
-    let clean = decodeURIComponent(urlPath.split('?')[0]);
-    let baseDir = WEBUI_DIR;
-    if (clean.startsWith('/specs/')) {
-        baseDir = SPECS_DIR;
-        clean = clean.slice('/specs/'.length);
-    } else if (clean.startsWith('/fonts/')) {
-        baseDir = FONTS_DIR;
-        clean = clean.slice('/fonts/'.length);
-    } else if (clean.startsWith('/assets/')) {
-        baseDir = ASSETS_DIR;
-        clean = clean.slice('/assets/'.length);
-    } else {
-        clean = clean === '/' ? 'index.html' : clean.replace(/^\/+/, '');
-    }
-
-    // Proteccion contra path traversal: rechaza '..' y rutas absolutas
-    if (clean.includes('..') || path.isAbsolute(clean)) return null;
-
-    const candidate = path.resolve(baseDir, clean);
-    const prefix = baseDir.endsWith(path.sep) ? baseDir : `${baseDir}${path.sep}`;
-    if (candidate !== baseDir && !candidate.startsWith(prefix)) return null;
-    return candidate;
-};
+const debugReport = () => DEBUG_URLS.map((url) => {
+  const target = resolveSafePath(url);
+  const exists = target ? fs.existsSync(target) : false;
+  return `${url} => ${JSON.stringify(target)} exists=${exists}`;
+}).join(String.fromCharCode(10)) + String.fromCharCode(10);
 
 const server = http.createServer((req, res) => {
-    if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
-        res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Method Not Allowed');
-        return;
-    }
-
-    const filePath = resolveSafePath(req.url);
-    if (!filePath || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Not Found');
-        return;
-    }
-
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': 'no-store',
+  if (req.url === '/__dbg__/save-spec' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; if (body.length > 512000) req.destroy(); });
+    req.on('end', () => {
+      try {
+        const { id, content } = JSON.parse(body || '{}');
+        if (!/^[a-z0-9_]+$/.test(String(id || ''))) throw new Error('invalid_id');
+        const parsed = JSON.parse(String(content || ''));
+        const outPath = path.resolve(process.cwd(), 'specs', 'modules', `${id}.module.json`);
+        fs.writeFileSync(outPath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, file: `specs/modules/${id}.module.json` }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
     });
-    if (req.method === 'HEAD') {
-        res.end();
-        return;
-    }
-    fs.createReadStream(filePath).pipe(res);
+    return;
+  }
+
+  if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Method Not Allowed');
+    return;
+  }
+
+  if (req.url === '/__dbg__/resolve') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(debugReport());
+    return;
+  }
+
+  const filePath = resolveSafePath(req.url);
+  if (!filePath || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+    return;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  res.writeHead(200, {
+    'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+    'Cache-Control': 'no-store',
+  });
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  fs.createReadStream(filePath).pipe(res);
 });
 
 const port = parsePort(process.argv.slice(2));
 server.listen(port, '127.0.0.1', () => {
-    console.log(`ABDAXModular Preview Server -> http://localhost:${port}`);
+  console.log(`ABDAXModular Preview Server -> http://localhost:${port}`);
 });
 
 const shutdown = () => server.close(() => process.exit(0));

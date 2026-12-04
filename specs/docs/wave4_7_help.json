@@ -1,0 +1,496 @@
+{
+  "chorus": {
+    "summary": {
+      "es": "Chorus estéreo de línea retardada modulada entre 5 y 30 ms. Añade amplitud y movimiento sin ensuciar el ataque de la fuente.",
+      "en": "Stereo modulated delay-line chorus between 5 and 30 ms. It adds width and movement without smearing the source's attack."
+    },
+    "signalFlow": {
+      "es": "Entra la señal por `in_l` e `in_r` y sale por `out_l` y `out_r`; `rate_hz` fija la velocidad del barrido, `depth` la profundidad y `mix` el balance con el original.",
+      "en": "Feed the signal into `in_l` and `in_r` and take `out_l` and `out_r`; `rate_hz` sets the sweep speed, `depth` the amount and `mix` the balance with the dry signal."
+    },
+    "tips": {
+      "es": [
+        "Con `rate_hz` por debajo de 0,3 el chorus suena a ensemble lento; súbelo para un vibrato claro.",
+        "Sube `depth` antes que `mix` si quieres movimiento sin perder el centro.",
+        "En material estéreo deja `mix` bajo: dos fuentes ya anchas se emborronan."
+      ],
+      "en": [
+        "Below 0.3 on `rate_hz` the chorus sounds like a slow ensemble; raise it for a clear vibrato.",
+        "Raise `depth` before `mix` if you want movement without losing the centre.",
+        "On stereo material keep `mix` low: two already wide sources turn to mush."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el índice tiene un objeto homónimo de la contrib con 8 inlets que no es equivalente, así que la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: the index holds a same-named contrib object with 8 inlets that is not equivalent, so export is blocked."
+    }
+  },
+  "drift_hub": {
+    "summary": {
+      "es": "Generador de deriva analógica con fluctuaciones lentas de tono, corte de filtro y tiempos de envolvente. Imita la inestabilidad de un sintetizador de circuito.",
+      "en": "Analogue drift generator with slow fluctuations of pitch, filter cutoff and envelope times. It imitates the instability of a circuit-based synthesizer."
+    },
+    "signalFlow": {
+      "es": "Toma las salidas `osc1_pitch`, `osc2_pitch`, `vcf_cutoff`, `vcf_res` y `env_time` y súmalas a los CV correspondientes del patch; `voice_drift`, `param_drift` y `drift_rate` reparten la cantidad y la velocidad.",
+      "en": "Take the `osc1_pitch`, `osc2_pitch`, `vcf_cutoff`, `vcf_res` and `env_time` outputs and add them to the matching CVs in the patch; `voice_drift`, `param_drift` and `drift_rate` split the amount and the speed."
+    },
+    "tips": {
+      "es": [
+        "Suma `osc1_pitch` y `osc2_pitch` con signos distintos para que los osciladores se separen.",
+        "Con `drift_rate` muy bajo la deriva suena a desafinación lenta y no a vibrato.",
+        "Aplica `env_time` a un ADSR: las notas largas se vuelven cada vez menos exactas."
+      ],
+      "en": [
+        "Add `osc1_pitch` and `osc2_pitch` with opposite signs so the oscillators pull apart.",
+        "With a very low `drift_rate` the drift sounds like slow detuning rather than vibrato.",
+        "Apply `env_time` to an ADSR: long notes become gradually less exact."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay objeto equivalente en Ksoloti y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no equivalent Ksoloti object and export is blocked."
+    }
+  },
+  "fair_comp": {
+    "summary": {
+      "es": "Compresor vari-mu estéreo de dos canales con seis constantes de tiempo y cuatro modos. Aprieta la mezcla con la suavidad del Fairchild 670.",
+      "en": "Two-channel stereo vari-mu compressor with six time constants and four modes. It tightens a mix with the smoothness of the Fairchild 670."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `threshold_lm` y `threshold_rs` fijan el umbral por canal, `time_const_lm` y `time_const_rs` la reacción, y `mode` elige estéreo, doble mono o mid/side.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `threshold_lm` and `threshold_rs` set the per-channel threshold, `time_const_lm` and `time_const_rs` the reaction, and `mode` selects stereo, dual mono or mid/side."
+    },
+    "tips": {
+      "es": [
+        "En mid/side mueve `bias_balance` para que la compresión no desplace la imagen.",
+        "Constantes de tiempo lentas con `threshold_lm` bajo comprimen sin bombear.",
+        "Compensa con `output_gain_lm` y `output_gain_rs`: el vari-mu oscurece al reducir."
+      ],
+      "en": [
+        "In mid/side move `bias_balance` so compression does not shift the image.",
+        "Slow time constants with a low `threshold_lm` compress without pumping.",
+        "Compensate with `output_gain_lm` and `output_gain_rs`: vari-mu darkens as it reduces."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el compresor de fábrica del índice no reproduce el vari-mu ni el control de bias, así que la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: the factory compressor in the index does not reproduce vari-mu or the bias control, so export is blocked."
+    }
+  },
+  "freq_shifter": {
+    "summary": {
+      "es": "Desplazador de frecuencia inarmónico por transformada de Hilbert, con LFO y realimentación. Convierte cualquier timbre en campanas y metales.",
+      "en": "Inharmonic frequency shifter based on a Hilbert transform, with LFO and feedback. It turns any timbre into bells and metal."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `shift_norm` desplaza el espectro, `lfo_rate` y `lfo_depth` lo mueven y `feedback` lo realimenta, con `mix` para dosificar.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `shift_norm` shifts the spectrum, `lfo_rate` and `lfo_depth` move it and `feedback` recirculates it, with `mix` to blend."
+    },
+    "tips": {
+      "es": [
+        "Con `shift_norm` cerca del centro el desplazamiento es mínimo; muévelo para oír el batido.",
+        "`feedback` alto con `mix` bajo genera colas metálicas que se afinan solas.",
+        "Modula `lfo_depth` despacio para un chorus inarmónico en lugar de un vibrato."
+      ],
+      "en": [
+        "With `shift_norm` near the centre the shift is minimal; move it to hear the beating.",
+        "High `feedback` with a low `mix` produces metallic tails that tune themselves.",
+        "Modulate `lfo_depth` slowly for an inharmonic chorus instead of a vibrato."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no existe objeto equivalente en el índice de Ksoloti y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no equivalent object in the Ksoloti index and export is blocked."
+    }
+  },
+  "ms2000_ensemble": {
+    "summary": {
+      "es": "Ensemble de cuerdas trifásico con tres LFO desfasados 120 grados. Aporta el brillo y el movimiento del Korg MS2000 a cualquier pad.",
+      "en": "Three-phase string ensemble with three LFOs offset by 120 degrees. It brings the Korg MS2000's shimmer and movement to any pad."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `speed` fija la velocidad de los tres LFO y `depth` la cantidad de desafinación entre las tres voces.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `speed` sets the rate of the three LFOs and `depth` the amount of detuning between the three voices."
+    },
+    "tips": {
+      "es": [
+        "Con `speed` lenta y `depth` alta el ensemble suena a cuerdas de banda sonora.",
+        "En material monofónico sube `depth` para abrir la imagen estéreo.",
+        "Deja aire en los agudos: el ensemble carga sobre el registro medio."
+      ],
+      "en": [
+        "With a slow `speed` and high `depth` the ensemble sounds like film strings.",
+        "On monophonic material raise `depth` to open the stereo image.",
+        "Leave room in the highs: the ensemble loads the midrange most of all."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay ensemble trifásico en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no three-phase ensemble in the index and export is blocked."
+    }
+  },
+  "nimbus_granular": {
+    "summary": {
+      "es": "Nube granular híbrida de delay y reverb con dieciséis granos simultáneos. Convierte cualquier señal sostenida en una textura.",
+      "en": "Hybrid granular cloud of delay and reverb with sixteen simultaneous grains. It turns any sustained signal into a texture."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `grain_size` y `density` definen la nube, `pitch` transpone, `feedback` recircula y `mix` mezcla con la fuente.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `grain_size` and `density` define the cloud, `pitch` transposes, `feedback` recirculates and `mix` blends with the source."
+    },
+    "tips": {
+      "es": [
+        "Granos largos con `density` baja dan colas suaves; al revés, textura granulada.",
+        "Sube `pitch` en pasos pequeños: la transposición granular se desafina en los extremos.",
+        "Con `feedback` alto baja `mix` para que la nube no tape la fuente."
+      ],
+      "en": [
+        "Long grains with low `density` give smooth tails; the opposite gives grainy texture.",
+        "Raise `pitch` in small steps: granular transposition goes out of tune at the extremes.",
+        "With high `feedback` lower `mix` so the cloud does not bury the source."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no existe nube granular equivalente en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no equivalent granular cloud in the index and export is blocked."
+    }
+  },
+  "phaser4": {
+    "summary": {
+      "es": "Phaser de cuatro etapas con barrido logarítmico y realimentación ajustable. Da movimiento ancho sin el carácter metálico de un flanger.",
+      "en": "Four-stage phaser with a logarithmic sweep and adjustable feedback. It gives wide movement without a flanger's metallic edge."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `rate_hz` mueve el barrido, `depth` su recorrido, `min_hz` y `max_hz` lo limitan y `feedback` afila las crestas.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `rate_hz` moves the sweep, `depth` its range, `min_hz` and `max_hz` bound it and `feedback` sharpens the peaks."
+    },
+    "tips": {
+      "es": [
+        "Con `feedback` alto y `depth` bajo el phaser se vuelve un filtro resonante móvil.",
+        "Estrecha `min_hz` y `max_hz` para un barrido discreto en vez de un barrido completo.",
+        "Por encima de 10 Hz `rate_hz` deja de sonar a phaser y se convierte en trémolo."
+      ],
+      "en": [
+        "With high `feedback` and low `depth` the phaser becomes a moving resonant filter.",
+        "Narrow `min_hz` and `max_hz` for a discreet sweep instead of a full-range one.",
+        "Above 10 Hz `rate_hz` stops sounding like a phaser and becomes tremolo."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay phaser de cuatro etapas en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no four-stage phaser in the index and export is blocked."
+    }
+  },
+  "resonator": {
+    "summary": {
+      "es": "Banco de ocho resonadores en paralelo afinados en serie armónica o inarmónica. Convierte ruido y transitorios en tono.",
+      "en": "Bank of eight parallel resonators tuned to a harmonic or inharmonic series. It turns noise and transients into pitch."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `frequency` fija la fundamental, `mode` elige ratios armónicos o de campana, `resonance` y `damping` definen el timbre, y `mix` el balance.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `frequency` sets the fundamental, `mode` selects harmonic or bell ratios, `resonance` and `damping` shape the timbre, and `mix` the balance."
+    },
+    "tips": {
+      "es": [
+        "Alimenta con un ruido corto para oír la afinación real del banco.",
+        "`damping` alto acorta las colas: útil para percusión resonante.",
+        "Con `mode` inarmónico y `resonance` alta salen campanas y gongs."
+      ],
+      "en": [
+        "Feed a short noise burst to hear the bank's actual tuning.",
+        "High `damping` shortens the tails: useful for resonant percussion.",
+        "With `mode` inharmonic and high `resonance` you get bells and gongs."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el índice no tiene banco de resonadores y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: the index has no resonator bank and export is blocked."
+    }
+  },
+  "reverb_fdn": {
+    "summary": {
+      "es": "Reverb algorítmica de matriz FDN 8x8 con cuatro allpass y amortiguación por canal. Salas densas que no suenan a metal.",
+      "en": "Algorithmic 8x8 FDN reverb with four allpass stages and per-channel damping. Dense rooms that do not sound metallic."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `size` define el espacio, `decay` la cola, `diffusion` la densidad inicial, `damping` los agudos y `mix` el balance.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `size` defines the space, `decay` the tail, `diffusion` the early density, `damping` the highs and `mix` the balance."
+    },
+    "tips": {
+      "es": [
+        "`diffusion` alta con `decay` corta da una sala pequeña y creíble.",
+        "Sube `damping` en mezclas densas para que la reverb no compita con los platos.",
+        "`size` al máximo con `decay` bajo suena a espacio enorme y seco: úsalo como efecto."
+      ],
+      "en": [
+        "High `diffusion` with a short `decay` gives a small, believable room.",
+        "Raise `damping` in dense mixes so the reverb does not fight the cymbals.",
+        "Maximum `size` with low `decay` sounds like a huge dry space: use it as an effect."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no existe reverb FDN en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no FDN reverb in the index and export is blocked."
+    }
+  },
+  "ring_mod": {
+    "summary": {
+      "es": "Modulador en anillo con puente de diodos y oscilador de tres formas. Genera sumas y restas de espectro con carácter analógico.",
+      "en": "Ring modulator with a diode bridge and a three-shape oscillator. It generates spectral sums and differences with analogue character."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `freq_norm` fija la frecuencia del modulador, `waveform` la forma, `drive` y `threshold` la saturación del puente, y `mix` el balance.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `freq_norm` sets the modulator frequency, `waveform` the shape, `drive` and `threshold` the bridge saturation, and `mix` the balance."
+    },
+    "tips": {
+      "es": [
+        "Con `freq_norm` muy bajo oyes el batido y no la suma de frecuencias.",
+        "`drive` alto con `threshold` bajo satura el puente y añade armónicos sucios.",
+        "Modula `lfo_depth` en lugar de `freq_norm` para un ring mod que respira."
+      ],
+      "en": [
+        "With a very low `freq_norm` you hear beating rather than the sum of frequencies.",
+        "High `drive` with a low `threshold` saturates the bridge and adds dirty harmonics.",
+        "Modulate `lfo_depth` instead of `freq_norm` for a ring mod that breathes."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay modulador en anillo de diodos equivalente y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no equivalent diode ring modulator and export is blocked."
+    }
+  },
+  "shimmer_delay": {
+    "summary": {
+      "es": "Delay ambiental con transposición granular de octava y difusión de reverb en el lazo. Construye colas que suben solas.",
+      "en": "Ambient delay with granular octave transposition and reverb diffusion in the loop. It builds tails that climb on their own."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `time_norm` ajusta el retardo entre 100 y 2000 ms, `pitch_norm` la transposición, `feedback` la regeneración, `reverb_mix` la difusión y `mix` el balance.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `time_norm` sets the delay between 100 and 2000 ms, `pitch_norm` the transposition, `feedback` the regeneration, `reverb_mix` the diffusion and `mix` the balance."
+    },
+    "tips": {
+      "es": [
+        "`pitch_norm` algo por encima del centro da la octava brillante del shimmer.",
+        "`feedback` por debajo de 0,5 mantiene la cola controlable en directo.",
+        "Con `reverb_mix` alto el delay se difumina: baja `time_norm` para no perder el pulso."
+      ],
+      "en": [
+        "Slightly above centre, `pitch_norm` gives the shimmer's bright octave.",
+        "`feedback` below 0.5 keeps the tail manageable live.",
+        "With a high `reverb_mix` the delay blurs: lower `time_norm` so the pulse survives."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no existe delay shimmer en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no shimmer delay in the index and export is blocked."
+    }
+  },
+  "solina_ensemble": {
+    "summary": {
+      "es": "Ensemble trifásico de tres BBD desfasados con interpolación cúbica. Reproduce el movimiento de cuerdas del Solina y del Eminent.",
+      "en": "Three-phase ensemble with three offset BBDs and cubic interpolation. It recreates the string movement of the Solina and the Eminent."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `rate` y `depth` mueven los tres BBD, `spread` abre la imagen, `feedback` añade cola, `mix` dosifica y `mode` cambia la variante.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `rate` and `depth` move the three BBDs, `spread` widens the image, `feedback` adds tail, `mix` blends and `mode` switches the variant."
+    },
+    "tips": {
+      "es": [
+        "`spread` alto con `depth` moderada da el ancho estéreo típico del Solina.",
+        "`feedback` bajo mantiene el ensemble limpio; súbelo para un chorus barroco.",
+        "En el modo alternativo el ensemble va más lento: compensa subiendo `rate`."
+      ],
+      "en": [
+        "High `spread` with moderate `depth` gives the Solina's typical stereo width.",
+        "Low `feedback` keeps the ensemble clean; raise it for a baroque chorus.",
+        "In the alternate mode the ensemble runs slower: compensate by raising `rate`."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay ensemble de tres BBD en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no three-BBD ensemble in the index and export is blocked."
+    }
+  },
+  "vocoder": {
+    "summary": {
+      "es": "Vocoder multibanda de hasta 32 bandas con desplazamiento de formantes y ruido interno. Cruza la voz hablada con cualquier portadora.",
+      "en": "Multiband vocoder with up to 32 bands, formant shifting and internal noise. It crosses spoken voice with any carrier."
+    },
+    "signalFlow": {
+      "es": "Entra la portadora por `carrier_l` y `carrier_r` y la voz por `mod_l` y `mod_r`; la salida sale por `out_l` y `out_r`. Ajusta `band_count`, `min_hz` y `max_hz` al rango de la voz y `formant_shift` al timbre.",
+      "en": "Feed the carrier into `carrier_l` and `carrier_r` and the voice into `mod_l` and `mod_r`; the output leaves through `out_l` and `out_r`. Fit `band_count`, `min_hz` and `max_hz` to the voice range and `formant_shift` to the timbre."
+    },
+    "tips": {
+      "es": [
+        "Con `use_internal` activo el ruido rosa sustituye a la voz y el vocoder suena a robot.",
+        "`attack_sec` corto con `release_sec` largo conserva las consonantes.",
+        "Usa una portadora rica en armónicos: una sierra funciona mejor que un seno."
+      ],
+      "en": [
+        "With `use_internal` on, pink noise replaces the voice and the vocoder sounds robotic.",
+        "A short `attack_sec` with a long `release_sec` preserves the consonants.",
+        "Use a carrier rich in harmonics: a saw works better than a sine."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el índice no tiene vocoder de bancos y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: the index has no band-bank vocoder and export is blocked."
+    }
+  },
+  "wave_shaper": {
+    "summary": {
+      "es": "Modelador no lineal con mezcla continua entre soft clip, foldback y sine clip. Añade armónicos pares e impares a voluntad.",
+      "en": "Non-linear shaper blending continuously between soft clip, foldback and sine clip. It adds even and odd harmonics on demand."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y sale por `out_l` y `out_r`; `shape` recorre las curvas, `symmetry` desequilibra los semiciclos, `gain` ataca la curva, `tone` filtra y `mix` mezcla.",
+      "en": "Feed `in_l` and `in_r` and take `out_l` and `out_r`; `shape` moves through the curves, `symmetry` unbalances the half cycles, `gain` drives the curve, `tone` filters and `mix` blends."
+    },
+    "tips": {
+      "es": [
+        "`symmetry` fuera del centro genera armónicos pares: el sonido se vuelve más áspero.",
+        "`shape` bajo satura suave y alto pliega la onda: son dos efectos en uno.",
+        "Baja `gain` antes de subir `mix` para no perder el ataque de la fuente."
+      ],
+      "en": [
+        "`symmetry` off centre generates even harmonics: the sound turns rougher.",
+        "Low `shape` saturates gently and high `shape` folds the wave: two effects in one.",
+        "Lower `gain` before raising `mix` so the source's attack survives."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay modelador con foldback en el índice y la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no waveshaper with foldback in the index and export is blocked."
+    }
+  },
+  "edrum_kick": {
+    "summary": {
+      "es": "Bombo sintetizado con cuerpo senoidal, caída de tono y saturación. Golpea con pegada sin depender de muestras.",
+      "en": "Synthesized kick with a sine body, pitch drop and saturation. It punches without relying on samples."
+    },
+    "signalFlow": {
+      "es": "Entra el disparo por `trigger` y el CV de tono por `pitch_cv`; la salida sale por `out`. `tune` fija la afinación, `decay` la cola, `punch` el ataque y `drive` la saturación.",
+      "en": "Feed the trigger into `trigger` and pitch CV into `pitch_cv`; the output leaves through `out`. `tune` sets the pitch, `decay` the tail, `punch` the attack and `drive` the saturation."
+    },
+    "tips": {
+      "es": [
+        "`punch` alto con `decay` corto da el golpe seco y corto de techno.",
+        "Modula `pitch_cv` con una envolvente descendente para el bombeo inicial.",
+        "Sube `drive` al final: saturar la cola antes de bajarla la hace desaparecer."
+      ],
+      "en": [
+        "High `punch` with a short `decay` gives a tight techno thump.",
+        "Modulate `pitch_cv` with a falling envelope for the initial dive.",
+        "Raise `drive` last: saturating the tail before lowering it makes it vanish."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `osc/sine` pone el cuerpo del bombo; la envolvente, la caída de tono y la saturación se montan alrededor.",
+      "en": "`portable` profile: `osc/sine` provides the kick body; the envelope, the pitch drop and the saturation are built around it."
+    }
+  },
+  "macro_osc": {
+    "summary": {
+      "es": "Oscilador aditivo de siete armónicos más suboscilador. Construye timbres con el balance exacto de cada parcial.",
+      "en": "Additive oscillator with seven harmonics plus a sub-oscillator. It builds timbres with an exact balance for every partial."
+    },
+    "signalFlow": {
+      "es": "Lleva el CV de tono a `pitch_cv` y el de sub a `sub_cv`; la salida sale por `out`. Reparte los niveles con `sub`, `fund`, `h2`, `h3`, `h4`, `h5`, `h6` y `h7`.",
+      "en": "Send pitch CV into `pitch_cv` and sub CV into `sub_cv`; the output leaves through `out`. Set the levels with `sub`, `fund`, `h2`, `h3`, `h4`, `h5`, `h6` and `h7`."
+    },
+    "tips": {
+      "es": [
+        "Deja `fund` alto y sube un armónico impar: el timbre se aclara sin ganar volumen.",
+        "`h7` muy bajo aporta aire sin que el oscilador suene metálico.",
+        "Modula `sub_cv` con una envolvente para graves que entran solo en el ataque."
+      ],
+      "en": [
+        "Keep `fund` high and raise an odd harmonic: the timbre brightens without gaining level.",
+        "A very low `h7` adds air without making the oscillator metallic.",
+        "Modulate `sub_cv` with an envelope for lows that enter only on the attack."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `osc/sine harmonics` expone los siete armónicos y el suboscilador como inlets y parámetros.",
+      "en": "`portable` profile: `osc/sine harmonics` exposes the seven harmonics and the sub-oscillator as inlets and parameters."
+    }
+  },
+  "pan_cv": {
+    "summary": {
+      "es": "Paneo estéreo controlado por CV a partir de una sola señal de entrada. Reparte la señal entre izquierda y derecha sin módulos extra.",
+      "en": "CV-controlled stereo panning from a single input signal. It splits the signal between left and right without extra modules."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y CV por `cv`; las salidas salen por `left` y `right`. `pan` fija la posición cuando `cv` está a cero.",
+      "en": "Feed audio into `in` and CV into `cv`; the outputs leave through `left` and `right`. `pan` sets the position when `cv` is at zero."
+    },
+    "tips": {
+      "es": [
+        "Modula `cv` con un LFO lento para un paneo automático.",
+        "Con CV bipolar, deja `pan` centrado y deja que el LFO recorra ambos lados.",
+        "Usa dos módulos en tándem para repartir dos capas en direcciones opuestas."
+      ],
+      "en": [
+        "Modulate `cv` with a slow LFO for automatic panning.",
+        "With bipolar CV leave `pan` centred and let the LFO travel both sides.",
+        "Use two modules in tandem to spread two layers in opposite directions."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `spat/pan m` recibe la posición como CV en el inlet c; la variante con posición fija queda como alternativa.",
+      "en": "`portable` profile: `spat/pan m` takes the position as CV on inlet c; the fixed-position variant remains as an alternative."
+    }
+  },
+  "rand_cv": {
+    "summary": {
+      "es": "Generador de CV aleatorio disparado por reloj. Entrega un valor nuevo en cada pulso y puede suavizar el salto.",
+      "en": "Clock-triggered random CV generator. It delivers a new value on every pulse and can smooth the jump."
+    },
+    "signalFlow": {
+      "es": "Entra el pulso por `clock` y toma `out`; `range` ajusta la amplitud del valor aleatorio y `slew` la suavidad del salto entre pasos.",
+      "en": "Feed the pulse into `clock` and take `out`; `range` sets the amplitude of the random value and `slew` the smoothness of the jump between steps."
+    },
+    "tips": {
+      "es": [
+        "Con `range` bajo el azar queda como modulación sutil y no como nota.",
+        "Un `slew` distinto de cero convierte los escalones en glissandos.",
+        "Sin `slew` el CV aleatorio es ideal para secuenciar con un cuantizador detrás."
+      ],
+      "en": [
+        "With a low `range` the randomness stays a subtle modulation rather than a note.",
+        "A non-zero `slew` turns the steps into glissandi.",
+        "Without `slew` the random CV is ideal for sequencing into a quantizer."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `rand/uniform f trig` entrega un valor bipolar por flanco; el rango y el slew se aplican después.",
+      "en": "`portable` profile: `rand/uniform f trig` delivers a bipolar value per edge; range and slew are applied afterwards."
+    }
+  },
+  "stomp_drive": {
+    "summary": {
+      "es": "Overdrive tipo pedal con drive, tono y nivel. Empuja la señal con saturación suave sin perder el cuerpo del instrumento.",
+      "en": "Pedal-style overdrive with drive, tone and level. It pushes the signal with soft saturation without losing the instrument's body."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `drive` fija la cantidad de saturación, `tone` filtra los agudos y `level` el volumen de salida.",
+      "en": "Feed audio into `in` and take `out`; `drive` sets the amount of saturation, `tone` filters the highs and `level` the output volume."
+    },
+    "tips": {
+      "es": [
+        "`drive` alto con `level` bajo mantiene intacto el ataque de la púa.",
+        "Baja `tone` después de un filtro resonante para que el pedal no silbe.",
+        "Usa `level` para igualar ganancias y comparar el efecto sin saltos de volumen."
+      ],
+      "en": [
+        "High `drive` with a low `level` keeps the pick attack intact.",
+        "Lower `tone` after a resonant filter so the pedal does not whistle.",
+        "Use `level` to match gains and compare the effect without volume jumps."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `dist/soft` aporta la etapa de saturación; la ganancia, el tono y el nivel se resuelven con utilidades del patch.",
+      "en": "`portable` profile: `dist/soft` provides the saturation stage; gain, tone and level are handled with patch utilities."
+    }
+  }
+}

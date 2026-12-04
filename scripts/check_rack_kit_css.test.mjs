@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const RACK_KIT = path.join(path.resolve(HERE, '..'), 'WebUI', 'src', 'rack-kit');
+const ABDM_RACK_KIT = path.join(path.resolve(HERE, '..'), 'WebUI', 'src', 'rack-kit');
+const SHARED_RACK_KIT = path.resolve(HERE, '..', '..', 'ABDShared', 'Styles', 'rack-kit');
 
 const CSS_FILES = [
   'styles/index.css',
@@ -28,13 +29,17 @@ const LAYERS = {
 };
 const GEOMETRY = ['--rack-hp', '--rack-row-height', '--rack-rail-height', '--rack-screw-size'];
 
-const read = (relative) => fs.readFileSync(path.join(RACK_KIT, relative), 'utf8');
+const resolveRackKitFile = (relative) => {
+  const local = path.join(ABDM_RACK_KIT, relative);
+  return fs.existsSync(local) ? local : path.join(SHARED_RACK_KIT, relative);
+};
+const read = (relative) => fs.readFileSync(resolveRackKitFile(relative), 'utf8');
 const lineCount = (text) => text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 const declaredTokens = (text) => new Set([...text.matchAll(/^\s*(--(?:cab|mod)-[a-z0-9-]+)\s*:/gm)].map((match) => match[1]));
 
 test('existen las siete hojas, con menos de 200 lineas, LF puro y sin BOM', () => {
   for (const relative of CSS_FILES) {
-    const file = path.join(RACK_KIT, relative);
+    const file = resolveRackKitFile(relative);
     assert.ok(fs.existsSync(file), `falta ${relative}`);
     const bytes = fs.readFileSync(file);
     assert.notEqual(bytes[0], 0xef, `${relative}: empieza con BOM`);

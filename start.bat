@@ -26,11 +26,13 @@ if defined VITE_CONFIG if exist "node_modules\.bin\vite.cmd" (
     echo ============================================================
     echo  Iniciando Vite Dev Server en Puerto 5315
     echo  URL de Acceso: http://localhost:5315
+    echo  NOTA: Si el puerto 5315 sigue ocupado por dev_preview_server,
+    echo        cierra esa ventana antes de continuar.
     echo ============================================================
-    cmd /c npx vite --config %VITE_CONFIG% --port 5315 --open
-    if %ERRORLEVEL% NEQ 0 (
+    call "node_modules\.bin\vite.cmd" --config %VITE_CONFIG% --port 5315 --open
+    if errorlevel 1 (
         echo.
-        echo El servidor se ha detenido o no se pudo iniciar.
+        echo El servidor Vite no pudo iniciarse ^(revisa si otro proceso usa el puerto 5315^).
         pause
         exit /b 1
     )

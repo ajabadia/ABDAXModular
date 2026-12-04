@@ -22,11 +22,25 @@ AbdmAudioProcessorEditor::AbdmAudioProcessorEditor(AbdmAudioProcessor& processor
     addAndMakeVisible(*webComponent_);
 
     setResizable(true, true);
-    setResizeLimits(960, 600, 2560, 1440);
+    setResizeLimits(960, 600, 4096, 2160);
     setSize(1280, 760);
     webComponent_->setBounds(getLocalBounds());
 
     startTimerHz(30);
+}
+
+void AbdmAudioProcessorEditor::parentHierarchyChanged()
+{
+    if (!processor_.isStandaloneApp())
+        return;
+
+    juce::Component::SafePointer<AbdmAudioProcessorEditor> safeThis(this);
+    juce::MessageManager::callAsync([safeThis]() {
+        if (safeThis == nullptr)
+            return;
+        if (auto* docWin = dynamic_cast<juce::DocumentWindow*>(safeThis->getTopLevelComponent()))
+            docWin->setTitleBarButtonsRequired(juce::DocumentWindow::allButtons, false);
+    });
 }
 
 AbdmAudioProcessorEditor::~AbdmAudioProcessorEditor()
@@ -57,6 +71,43 @@ void AbdmAudioProcessorEditor::emitHostInfo()
     obj->setProperty("standalone", processor_.isStandaloneApp());
     obj->setProperty("sampleRate", processor_.getSampleRate() > 0.0 ? processor_.getSampleRate() : 48000.0);
     obj->setProperty("apvtsMacros", 16);
+
+    juce::Array<juce::var> midiInputs;
+    juce::Array<juce::var> midiOutputs;
+    if (processor_.isStandaloneApp())
+    {
+        const auto activeIn = processor_.activeMidiInputId();
+        for (const auto& d : juce::MidiInput::getAvailableDevices())
+        {
+            juce::DynamicObject::Ptr item = new juce::DynamicObject();
+            item->setProperty("id", d.identifier);
+            item->setProperty("name", d.name);
+            item->setProperty("enabled", d.identifier == activeIn);
+            midiInputs.add(juce::var(item.get()));
+        }
+        for (const auto& d : juce::MidiOutput::getAvailableDevices())
+        {
+            juce::DynamicObject::Ptr item = new juce::DynamicObject();
+            item->setProperty("id", d.identifier);
+            item->setProperty("name", d.name);
+            item->setProperty("enabled", false);
+            midiOutputs.add(juce::var(item.get()));
+        }
+    }
+    obj->setProperty("midiInputs", midiInputs);
+    obj->setProperty("midiOutputs", midiOutputs);
+    webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(obj.get()));
+}
+
+void AbdmAudioProcessorEditor::emitSystemSettings()
+{
+    if (webComponent_ == nullptr) return;
+    const auto& s = processor_.systemSettings();
+    juce::DynamicObject::Ptr obj = new juce::DynamicObject();
+    obj->setProperty("type", "systemSettings");
+    obj->setProperty("workingDirectory", juce::String(s.workingDirectory));
+    obj->setProperty("locale", juce::String(s.locale));
+    obj->setProperty("colorScheme", juce::String(s.colorScheme));
     webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(obj.get()));
 }
 
@@ -86,6 +137,61 @@ void AbdmAudioProcessorEditor::timerCallback()
     obj->setProperty("rms", rms);
     obj->setProperty("scope", scopeArray);
     webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(obj.get()));
+
+    std::array<AbdmAudioProcessor::MidiCcEvent, 32> midiCcEvents{};
+    const auto midiCcCount = processor_.drainHardwareMidiCc(midiCcEvents.data(), midiCcEvents.size());
+    for (std::size_t i = 0; i < midiCcCount; ++i)
+    {
+        const auto& ev = midiCcEvents[i];
+        juce::DynamicObject::Ptr ccObj = new juce::DynamicObject();
+        ccObj->setProperty("type", "midiCc");
+        // WebUI usa canales MIDI 0..15; el motor C++ usa 0=omni / 1..16.
+        ccObj->setProperty("channel", static_cast<int>(ev.channel > 0 ? ev.channel - 1 : 0));
+        ccObj->setProperty("cc", static_cast<int>(ev.controller));
+        ccObj->setProperty("value01", ev.value01);
+        ccObj->setProperty("portId", juce::String(ev.portId.data()));
+        ccObj->setProperty("portName", juce::String(ev.portName.data()));
+        webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(ccObj.get()));
+    }
+
+    std::vector<AbdmAudioProcessor::MacroUiUpdate> macroUpdates;
+    processor_.drainMacroUiUpdates(macroUpdates);
+    if (!macroUpdates.empty())
+    {
+        juce::Array<juce::var> list;
+        for (const auto& u : macroUpdates)
+        {
+            juce::DynamicObject::Ptr item = new juce::DynamicObject();
+            item->setProperty("macroIndex", u.macroIndex);
+            item->setProperty("instanceKey", static_cast<int>(u.instanceKey));
+            item->setProperty("paramId", static_cast<int>(u.paramId));
+            item->setProperty("value", u.value);
+            item->setProperty("norm01", u.norm01);
+            list.add(juce::var(item.get()));
+        }
+        juce::DynamicObject::Ptr mObj = new juce::DynamicObject();
+        mObj->setProperty("type", "macroValues");
+        mObj->setProperty("updates", list);
+        webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(mObj.get()));
+    }
+
+    std::array<std::uint32_t, 64> midiOutKeys{};
+    const auto midiOutCount = processor_.drainMidiOutActivity(midiOutKeys.data(), midiOutKeys.size());
+    if (midiOutCount > 0)
+    {
+        juce::Array<juce::var> keys;
+        for (std::size_t i = 0; i < midiOutCount; ++i)
+        {
+            bool duplicate = false;
+            for (int j = 0; j < keys.size(); ++j)
+                duplicate = duplicate || static_cast<std::uint32_t>(static_cast<int>(keys[j])) == midiOutKeys[i];
+            if (!duplicate) keys.add(static_cast<int>(midiOutKeys[i]));
+        }
+        juce::DynamicObject::Ptr activity = new juce::DynamicObject();
+        activity->setProperty("type", "midiOutActivity");
+        activity->setProperty("sourceKeys", keys);
+        webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(activity.get()));
+    }
 }
 
 void AbdmAudioProcessorEditor::handleJsEvent(const juce::var& msg)
@@ -100,6 +206,7 @@ void AbdmAudioProcessorEditor::handleJsEvent(const juce::var& msg)
     {
         isUiReady_ = true;
         emitHostInfo();
+        emitSystemSettings();
         return;
     }
 
@@ -120,6 +227,18 @@ void AbdmAudioProcessorEditor::handleJsEvent(const juce::var& msg)
     if (type == "allNotesOff")
     {
         processor_.enqueueUiAllNotesOff();
+        return;
+    }
+
+    if (type == "pitchBend")
+    {
+        processor_.enqueueUiPitchBend(static_cast<float>(static_cast<double>(obj->getProperty("value"))));
+        return;
+    }
+
+    if (type == "modWheel")
+    {
+        processor_.enqueueUiModWheel(static_cast<float>(static_cast<double>(obj->getProperty("value"))));
         return;
     }
 
@@ -149,6 +268,71 @@ void AbdmAudioProcessorEditor::handleJsEvent(const juce::var& msg)
     if (type == "setDiagnostic440")
     {
         processor_.setDiagnostic440(static_cast<bool>(obj->getProperty("enabled")));
+        return;
+    }
+
+    if (type == "assignMacro")
+    {
+        const int idx = static_cast<int>(obj->getProperty("macroIndex"));
+        const auto key = static_cast<std::uint32_t>(static_cast<int>(obj->getProperty("instanceKey")));
+        const auto pid = static_cast<std::uint32_t>(static_cast<int>(obj->getProperty("paramId")));
+        const float norm = obj->hasProperty("norm01") ? static_cast<float>(static_cast<double>(obj->getProperty("norm01"))) : -1.0f;
+        processor_.assignMacroTarget(idx, key, pid, norm);
+        return;
+    }
+
+    if (type == "setMacroValue")
+    {
+        processor_.setMacroValueFromUi(
+            static_cast<int>(obj->getProperty("macroIndex")),
+            static_cast<float>(static_cast<double>(obj->getProperty("norm01"))));
+        return;
+    }
+
+    if (type == "updateSystemSettings")
+    {
+        auto next = processor_.systemSettings();
+        if (obj->hasProperty("workingDirectory")) next.workingDirectory = obj->getProperty("workingDirectory").toString().trim().toStdString();
+        if (obj->hasProperty("locale")) next.locale = obj->getProperty("locale").toString().toStdString();
+        if (obj->hasProperty("colorScheme")) next.colorScheme = obj->getProperty("colorScheme").toString().toStdString();
+        processor_.updateSystemSettings(next);
+        emitSystemSettings();
+        return;
+    }
+
+    if (type == "refreshMidiDevices")
+    {
+        emitHostInfo();
+        return;
+    }
+
+    if (type == "selectMidiInput")
+    {
+        processor_.setHardwareMidiInput(obj->getProperty("deviceId").toString());
+        emitHostInfo();
+        return;
+    }
+
+    if (type == "chooseWorkingDir")
+    {
+        const juce::File initial(processor_.systemSettings().workingDirectory);
+        folderChooser_ = std::make_unique<juce::FileChooser>(
+            "Select ABDAXModular Working Directory",
+            initial.isDirectory() ? initial : juce::File::getSpecialLocation(juce::File::userDocumentsDirectory));
+        juce::Component::SafePointer<AbdmAudioProcessorEditor> safeThis(this);
+        folderChooser_->launchAsync(
+            juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+            [safeThis](const juce::FileChooser& chooser) {
+                if (safeThis == nullptr) return;
+                const auto chosen = chooser.getResult();
+                if (chosen.isDirectory())
+                {
+                    auto next = safeThis->processor_.systemSettings();
+                    next.workingDirectory = chosen.getFullPathName().toStdString();
+                    safeThis->processor_.updateSystemSettings(next);
+                    safeThis->emitSystemSettings();
+                }
+            });
     }
 }
 

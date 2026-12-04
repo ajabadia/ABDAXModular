@@ -1,0 +1,89 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "CZ DWGS Keys",
+    "author": "ABD",
+    "category": "Experimental",
+    "tags": ["keys", "dwgs", "cz", "juno", "shimmer"],
+    "notes": "Cuerdas DWGS con envolvente CZ de ocho etapas que abre un filtro Juno; el shimmer anade cola brillante al acorde.",
+    "createdAt": "2026-12-04T17:20:00Z",
+    "modifiedAt": "2026-12-04T17:20:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 6,
+    "rackSkin": "doepfer"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      {
+        "instanceId": "m_midi",
+        "moduleId": "midi_cv",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "channel": 0, "bend_range": 2, "voices": 1 }
+      },
+      {
+        "instanceId": "m_dwgs",
+        "moduleId": "dwgs_osc",
+        "row": 0,
+        "hpPos": 6,
+        "params": { "wave": 3, "coarse": 0, "fine": -0.08 }
+      },
+      {
+        "instanceId": "m_env",
+        "moduleId": "cz_env8",
+        "row": 0,
+        "hpPos": 14,
+        "params": {
+          "rate1": 0.85, "rate2": 0.7, "rate3": 0.9, "rate4": 0.6,
+          "rate5": 0.5, "rate6": 0.4, "rate7": 0.3, "rate8": 0.2,
+          "level1": 1.0, "level2": 0.65, "level3": 0.4, "level4": 0.25,
+          "level5": 0.2, "level6": 0.1, "level7": 0.05, "level8": 0,
+          "sustain": 3, "end": 7
+        }
+      },
+      {
+        "instanceId": "m_vcf",
+        "moduleId": "juno_vcf",
+        "row": 0,
+        "hpPos": 26,
+        "params": { "mode": 0, "cutoff": 720.0, "resonance": 0.3, "drive": 0.15 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 34,
+        "params": { "gain": 0.8, "cv_amount": 1.0, "curve": 0 }
+      },
+      {
+        "instanceId": "m_shimmer",
+        "moduleId": "shimmer_delay",
+        "row": 0,
+        "hpPos": 42,
+        "params": { "mix": 0.3, "time_norm": 0.4, "feedback": 0.35, "pitch_norm": 0.75, "reverb_mix": 0.28 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 56,
+        "params": { "level": 0.72, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_dwgs", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_midi", "port": "gate" }, "to": { "instance": "m_env", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_dwgs", "port": "out" }, "to": { "instance": "m_vcf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c04", "from": { "instance": "m_env", "port": "out" }, "to": { "instance": "m_vcf", "port": "cutoff_cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_env", "port": "out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c06", "from": { "instance": "m_vcf", "port": "out" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c07", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_shimmer", "port": "in_l" }, "color": null, "normalled": false },
+    { "id": "c08", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_shimmer", "port": "in_r" }, "color": null, "normalled": false },
+    { "id": "c09", "from": { "instance": "m_shimmer", "port": "out_l" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c10", "from": { "instance": "m_shimmer", "port": "out_r" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

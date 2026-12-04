@@ -5,7 +5,7 @@
     "name": "ABD ADSR",
     "family": "env",
     "version": "1.0.0",
-    "description": "Envolvente ADSR analogica con retrigger y salida invertida",
+    "description": "Envolvente ADSR analógica con retrigger y salida invertida. Ataque, caída, sostenido y liberación independientes para esculpir notas, percusión y modulaciones lentas.",
     "tags": ["envelope", "adsr", "modulation"],
     "defaultSkin": "moog",
     "rack": { "hp": 8 }

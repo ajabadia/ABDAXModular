@@ -5,7 +5,7 @@
     "name": "ABD VCO (PolyBLEP)",
     "family": "osc",
     "version": "1.0.0",
-    "description": "Oscilador analogico virtual PolyBLEP con sub-oscilador, FM y PWM",
+    "description": "Oscilador PolyBLEP con suboscilador, FM y PWM. Genera la base tonal con sierra, cuadrada, triángulo y seno.",
     "tags": ["oscillator", "polyblep", "analog"],
     "defaultSkin": "moog",
     "rack": { "hp": 10 }

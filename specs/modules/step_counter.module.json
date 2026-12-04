@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "step_counter",
+  "metadata": {
+    "name": "Up/Down Counter",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Cuenta pulsos hacia arriba o hacia abajo y entrega la cuenta como voltaje, con un pulso de acarreo cada vez que da la vuelta. Sirve para encadenar divisiones de reloj, para alternar dos compases arriba y abajo y para disparar algo distinto cada cierto numero de golpes.",
+    "tags": ["counter", "clock", "division", "carry", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "maximum": { "label": "Steps", "min": 1, "max": 64, "default": 8, "step": 1 }
+  },
+  "ports": [
+    { "id": "inc", "label": "Up", "direction": "in", "type": "trig" },
+    { "id": "dec", "label": "Down", "direction": "in", "type": "trig" },
+    { "id": "reset", "label": "Reset", "direction": "in", "type": "trig" },
+    { "id": "out", "label": "Count", "direction": "out", "type": "cv" },
+    { "id": "carry", "label": "Carry", "direction": "out", "type": "trig" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/counter2",
+      "portMap": {
+        "inc": "inc",
+        "dec": "dec",
+        "reset": "r",
+        "out": "o",
+        "carry": "c"
+      },
+      "paramMap": {
+        "maximum": "maximum"
+      }
+    }
+  }
+}

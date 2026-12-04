@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tri_vco",
+  "metadata": {
+    "name": "Triangle VCO",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador triangular con seguimiento de tono. Suena redondo y sin filo, ideal para bajos suaves, flautas y capas que no deben pelear con la sierra o la cuadrada del mismo patch.",
+    "tags": ["oscillator", "triangle", "analog", "portable"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" }
+  },
+  "ports": [
+    { "id": "pitch", "label": "1V/OCT", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/tri",
+      "portMap": {
+        "pitch": "pitch",
+        "out": "wave"
+      },
+      "paramMap": {
+        "pitch": "pitch"
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "West Coast Fold",
+    "author": "ABD",
+    "category": "Experimental",
+    "tags": ["west-coast", "wavefolder", "lpg", "sequencer", "tape"],
+    "notes": "Voz de costa oeste: el secuenciador mueve el macro oscilador, el plegador suma armonicos y la compuerta pasa-bajos responde al pulso antes del tape delay.",
+    "createdAt": "2026-12-04T17:10:00Z",
+    "modifiedAt": "2026-12-04T17:10:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "waveform": 2, "rate": 2.4, "bipolar": 0, "phase": 0 }
+      },
+      {
+        "instanceId": "m_seq",
+        "moduleId": "step_seq_16",
+        "row": 0,
+        "hpPos": 6,
+        "params": {
+          "step1": 0.1, "step2": 0.35, "step3": 0.2, "step4": 0.55,
+          "step5": 0.35, "step6": 0.6, "step7": 0.45, "step8": 0.7,
+          "step9": 0.15, "step10": 0.4, "step11": 0.3, "step12": 0.5,
+          "step13": 0.25, "step14": 0.65, "step15": 0.5, "step16": 0.2
+        }
+      },
+      {
+        "instanceId": "m_osc",
+        "moduleId": "macro_osc",
+        "row": 0,
+        "hpPos": 14,
+        "params": { "sub": 0.35, "fund": 0.8, "h2": 0.15, "h3": 0.3, "h4": 0.1, "h5": 0.18, "h6": 0.05, "h7": 0.02 }
+      },
+      {
+        "instanceId": "m_fold",
+        "moduleId": "wavefolder",
+        "row": 0,
+        "hpPos": 22,
+        "params": { "drive": 0.62, "symmetry": 0.45, "tone": 0.55, "tune": 0.5 }
+      },
+      {
+        "instanceId": "m_lpg",
+        "moduleId": "low_pass_gate",
+        "row": 0,
+        "hpPos": 30,
+        "params": { "mode": 1, "attack": 0.05, "release": 0.55, "resonance": 0.25, "ping": 0 }
+      },
+      {
+        "instanceId": "m_tape",
+        "moduleId": "tape_delay",
+        "row": 0,
+        "hpPos": 40,
+        "params": { "mix": 0.32, "time": 0.28, "feedback": 0.42, "wobble": 0.3, "saturation": 0.22, "tone": 0.6 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 54,
+        "params": { "level": 0.7, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_seq", "port": "clock" }, "color": "#38bdf8", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_seq", "port": "cv" }, "to": { "instance": "m_osc", "port": "pitch_cv" }, "color": "#a855f7", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_seq", "port": "gate" }, "to": { "instance": "m_lpg", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_fold", "port": "cv" }, "color": "#38bdf8", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_osc", "port": "out" }, "to": { "instance": "m_fold", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c06", "from": { "instance": "m_fold", "port": "out" }, "to": { "instance": "m_lpg", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c07", "from": { "instance": "m_lpg", "port": "lp_out" }, "to": { "instance": "m_tape", "port": "in_l" }, "color": null, "normalled": false },
+    { "id": "c08", "from": { "instance": "m_lpg", "port": "lp_out" }, "to": { "instance": "m_tape", "port": "in_r" }, "color": null, "normalled": false },
+    { "id": "c09", "from": { "instance": "m_tape", "port": "out_l" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c10", "from": { "instance": "m_tape", "port": "out_r" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

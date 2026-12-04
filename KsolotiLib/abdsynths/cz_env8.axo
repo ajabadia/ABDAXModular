@@ -1,0 +1,95 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="cz_env8" uuid="abd00014-0002-4000-8000-000000000014">
+      <sDescription>ABD CZ 8-stage envelope (block-safe, Q27 wrapper)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32.bipolar name="gate" description="GATE"/>
+         <frac32.bipolar name="retrig" description="TRIG"/>
+      </inlets>
+      <outlets>
+         <frac32.bipolar name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="rate1"/>
+         <frac32.u.map name="rate2"/>
+         <frac32.u.map name="rate3"/>
+         <frac32.u.map name="rate4"/>
+         <frac32.u.map name="rate5"/>
+         <frac32.u.map name="rate6"/>
+         <frac32.u.map name="rate7"/>
+         <frac32.u.map name="rate8"/>
+         <frac32.u.map name="level1"/>
+         <frac32.u.map name="level2"/>
+         <frac32.u.map name="level3"/>
+         <frac32.u.map name="level4"/>
+         <frac32.u.map name="level5"/>
+         <frac32.u.map name="level6"/>
+         <frac32.u.map name="level7"/>
+         <frac32.u.map name="level8"/>
+         <int32.hradio name="sustain"><MaxValue i="9"/></int32.hradio>
+         <int32.hradio name="end"><MaxValue i="7"/></int32.hradio>
+      </params>
+      <attribs/>
+      <code.declaration><![CDATA[
+float rates[8]; float levels[8];
+float current = 0.0f, target = 0.0f, inc = 0.0f;
+int stage = 0, remaining = 0, sustainPoint = 2, endPoint = 3;
+bool gateHigh = false, active = false;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[for (int i = 0; i < 8; i++) { rates[i] = 0.7f; levels[i] = 0.0f; } current = target = inc = 0.0f; stage = 0; remaining = 0; gateHigh = false; active = false;]]></code.init>
+      <code.krate><![CDATA[
+rates[0] = clampf(q27f(param_rate1), 0.0f, 1.0f);
+rates[1] = clampf(q27f(param_rate2), 0.0f, 1.0f);
+rates[2] = clampf(q27f(param_rate3), 0.0f, 1.0f);
+rates[3] = clampf(q27f(param_rate4), 0.0f, 1.0f);
+rates[4] = clampf(q27f(param_rate5), 0.0f, 1.0f);
+rates[5] = clampf(q27f(param_rate6), 0.0f, 1.0f);
+rates[6] = clampf(q27f(param_rate7), 0.0f, 1.0f);
+rates[7] = clampf(q27f(param_rate8), 0.0f, 1.0f);
+levels[0] = clampf(q27f(param_level1), 0.0f, 1.0f);
+levels[1] = clampf(q27f(param_level2), 0.0f, 1.0f);
+levels[2] = clampf(q27f(param_level3), 0.0f, 1.0f);
+levels[3] = clampf(q27f(param_level4), 0.0f, 1.0f);
+levels[4] = clampf(q27f(param_level5), 0.0f, 1.0f);
+levels[5] = clampf(q27f(param_level6), 0.0f, 1.0f);
+levels[6] = clampf(q27f(param_level7), 0.0f, 1.0f);
+levels[7] = clampf(q27f(param_level8), 0.0f, 1.0f);
+sustainPoint = param_sustain - 1;
+endPoint = param_end + 1;
+if (endPoint < 1) endPoint = 1; else if (endPoint > 7) endPoint = 7;
+bool gate = q27f(inlet_gate) > 0.5f;
+bool trig = q27f(inlet_retrig) > 0.5f;
+if ((gate && !gateHigh) || (trig && !gateHigh)) { active = true; stage = 0; current = target = 0.0f; remaining = 0; }
+else if (!gate && gateHigh && active && sustainPoint >= 0) {
+  if (sustainPoint < endPoint) { stage = sustainPoint + 1; remaining = 0; } else active = false;
+}
+gateHigh = gate;
+for (int i = 0; i < BUFSIZE; i++) {
+  if (active) {
+    if (remaining <= 0) {
+      if (stage == sustainPoint && gate) {
+        current = target;
+      } else if (stage >= endPoint) {
+        active = false;
+      } else {
+        target = levels[stage];
+        float sec = 0.002f * powf(2.0f, (1.0f - rates[stage]) * 11.0f);
+        int n = (int)(sec * 48000.0f); if (n < 1) n = 1;
+        inc = (target - current) / (float)n; remaining = n;
+      }
+    }
+    if (remaining > 0) { current += inc; remaining--; if (remaining == 0) current = target; }
+  }
+  outlet_out[i] = fq27(clampf(current, 0.0f, 1.0f));
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0",
+  "id": "minmg_vco",
+  "metadata": {
+    "name": "MinMg VCO (rampa)",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador de rampa con sierra, triángulo y pulso, sin seno. Modelado sobre un circuito discreto para un timbre redondo y ligeramente inestable.",
+    "tags": [
+      "osc",
+      "vco",
+      "rampa",
+      "circuito"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "coarse": {
+      "label": "Coarse",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "fine": {
+      "label": "Fine",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "units": "ct"
+    },
+    "pulse_width": {
+      "label": "PW",
+      "min": 0.05,
+      "max": 0.95,
+      "default": 0.5,
+      "units": ""
+    },
+    "fm_amount": {
+      "label": "FM Amt",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "exponent": 2,
+      "units": ""
+    },
+    "current": {
+      "label": "Current",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.001,
+      "units": "A"
+    }
+  },
+  "ports": [
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "fm",
+      "label": "FM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sync",
+      "label": "SYNC",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "saw",
+      "label": "SAW",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "tri",
+      "label": "TRI",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "pulse",
+      "label": "PULSE",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "osc/brds/saw",
+      "paramMap": {
+        "coarse": "pitch"
+      },
+      "portMap": {
+        "v_oct": "pitch",
+        "saw": "wave"
+      }
+    },
+    "puredata": {
+      "object": "phasor~"
+    }
+  },
+  "ui": {
+    "skin": "moog",
+    "layout": {
+      "gridSnap": 5,
+      "containers": [
+        { "id": "pitch_sec", "label": "PITCH", "pos": { "x": 10, "y": 40 }, "size": { "w": 130, "h": 115 }, "variant": "section" },
+        { "id": "shape_sec", "label": "CORE", "pos": { "x": 10, "y": 165 }, "size": { "w": 130, "h": 115 }, "variant": "section" }
+      ]
+    },
+    "controls": [
+      { "id": "coarse", "bind": "coarse", "pos": { "x": 20, "y": 55 }, "presentation": { "container": "pitch_sec", "component": "knob", "variant": "lg_amber", "size": { "w": 45, "h": 45 } } },
+      { "id": "fine", "bind": "fine", "pos": { "x": 95, "y": 65 }, "presentation": { "container": "pitch_sec", "component": "knob", "variant": "sm_cyan", "size": { "w": 25, "h": 25 } } },
+      { "id": "pulse_width", "bind": "pulse_width", "pos": { "x": 20, "y": 180 }, "presentation": { "container": "shape_sec", "component": "knob", "variant": "B_cyan", "size": { "w": 35, "h": 35 } } },
+      { "id": "fm_amount", "bind": "fm_amount", "pos": { "x": 85, "y": 180 }, "presentation": { "container": "shape_sec", "component": "knob", "variant": "B_amber", "size": { "w": 35, "h": 35 } } },
+      { "id": "current", "bind": "current", "pos": { "x": 20, "y": 235 }, "presentation": { "container": "shape_sec", "component": "knob", "variant": "sm_amber", "size": { "w": 25, "h": 25 } } },
+      { "id": "sync_led", "bindPort": "sync", "pos": { "x": 115, "y": 240 }, "presentation": { "container": "shape_sec", "component": "led", "variant": "5mm_amber", "size": { "w": 10, "h": 10 } } }
+    ]
+  }
+}

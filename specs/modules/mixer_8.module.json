@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mixer_8",
+  "metadata": {
+    "name": "ABD Mixer 8:1",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Mezclador de ocho entradas con ganancia independiente por canal y una entrada de bus que se suma sin atenuar. Sirve para juntar bateria, voces y capas de sintetizador en una sola salida sin perder el control de cada fuente.",
+    "tags": ["mixer", "sum", "eight", "utility", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "gain_1": { "label": "Gain 1", "min": 0, "max": 1, "default": 0.5 },
+    "gain_2": { "label": "Gain 2", "min": 0, "max": 1, "default": 0.5 },
+    "gain_3": { "label": "Gain 3", "min": 0, "max": 1, "default": 0.5 },
+    "gain_4": { "label": "Gain 4", "min": 0, "max": 1, "default": 0.5 },
+    "gain_5": { "label": "Gain 5", "min": 0, "max": 1, "default": 0.5 },
+    "gain_6": { "label": "Gain 6", "min": 0, "max": 1, "default": 0.5 },
+    "gain_7": { "label": "Gain 7", "min": 0, "max": 1, "default": 0.5 },
+    "gain_8": { "label": "Gain 8", "min": 0, "max": 1, "default": 0.5 }
+  },
+  "ports": [
+    { "id": "bus_in", "label": "BUS", "direction": "in", "type": "audio" },
+    { "id": "in_1", "label": "IN 1", "direction": "in", "type": "audio" },
+    { "id": "in_2", "label": "IN 2", "direction": "in", "type": "audio" },
+    { "id": "in_3", "label": "IN 3", "direction": "in", "type": "audio" },
+    { "id": "in_4", "label": "IN 4", "direction": "in", "type": "audio" },
+    { "id": "in_5", "label": "IN 5", "direction": "in", "type": "audio" },
+    { "id": "in_6", "label": "IN 6", "direction": "in", "type": "audio" },
+    { "id": "in_7", "label": "IN 7", "direction": "in", "type": "audio" },
+    { "id": "in_8", "label": "IN 8", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "mix/mix 8 g",
+      "portMap": {
+        "bus_in": "bus_in",
+        "in_1": "in1",
+        "in_2": "in2",
+        "in_3": "in3",
+        "in_4": "in4",
+        "in_5": "in5",
+        "in_6": "in6",
+        "in_7": "in7",
+        "in_8": "in8",
+        "out": "out"
+      },
+      "paramMap": {
+        "gain_1": "gain1",
+        "gain_2": "gain2",
+        "gain_3": "gain3",
+        "gain_4": "gain4",
+        "gain_5": "gain5",
+        "gain_6": "gain6",
+        "gain_7": "gain7",
+        "gain_8": "gain8"
+      }
+    }
+  }
+}

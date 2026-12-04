@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "id": "gate_decoder",
+  "metadata": {
+    "name": "Gate Decoder",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Convierte un voltaje de control en una compuerta: segun el valor que llega por la entrada, se enciende una sola de las ocho salidas. Es la pieza que traduce un contador o un secuenciador en disparos repartidos, y la salida de cadena permite encadenar varios decodificadores para llegar mas lejos.",
+    "tags": ["decoder", "gate", "router", "sequencer", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "index", "label": "Index", "direction": "in", "type": "cv" },
+    { "id": "o_0", "label": "Out 0", "direction": "out", "type": "trig" },
+    { "id": "o_1", "label": "Out 1", "direction": "out", "type": "trig" },
+    { "id": "o_2", "label": "Out 2", "direction": "out", "type": "trig" },
+    { "id": "o_3", "label": "Out 3", "direction": "out", "type": "trig" },
+    { "id": "o_4", "label": "Out 4", "direction": "out", "type": "trig" },
+    { "id": "o_5", "label": "Out 5", "direction": "out", "type": "trig" },
+    { "id": "o_6", "label": "Out 6", "direction": "out", "type": "trig" },
+    { "id": "o_7", "label": "Out 7", "direction": "out", "type": "trig" },
+    { "id": "chain", "label": "Chain", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/decode/int 8",
+      "portMap": {
+        "index": "i1",
+        "o_0": "o0",
+        "o_1": "o1",
+        "o_2": "o2",
+        "o_3": "o3",
+        "o_4": "o4",
+        "o_5": "o5",
+        "o_6": "o6",
+        "o_7": "o7",
+        "chain": "chain"
+      }
+    }
+  }
+}

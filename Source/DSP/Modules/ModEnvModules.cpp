@@ -1,4 +1,5 @@
 #include "Modules/Wave1Modules.h"
+#include "Core/Polyphony.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,6 +15,131 @@ void MidiCvModule::reset() noexcept
 {
     gateHigh_ = false;
     pendingTrigger_ = false;
+    voiceAge_ = 0;
+    for (Voice& voice : voices_)
+        voice = Voice{};
+}
+
+void MidiCvModule::setVoiceCount(int voices) noexcept
+{
+    const int next = std::clamp(voices, 1, static_cast<int>(kMaxPolyVoices));
+    if (next == voiceCount_) return;
+
+    const bool wasMono = (voiceCount_ == 1);
+    voiceCount_ = next;
+
+    if (voiceCount_ == 1)
+    {
+        int newest = -1;
+        std::uint32_t newestAge = 0;
+        for (int i = 0; i < static_cast<int>(kMaxPolyVoices); ++i)
+        {
+            const Voice& voice = voices_[static_cast<std::size_t>(i)];
+            if (voice.gate && (newest < 0 || voice.age >= newestAge))
+            {
+                newest = i;
+                newestAge = voice.age;
+            }
+        }
+        if (newest >= 0)
+        {
+            lastNote_ = voices_[static_cast<std::size_t>(newest)].note;
+            velocity_ = voices_[static_cast<std::size_t>(newest)].velocity;
+            gateHigh_ = true;
+            pendingTrigger_ = true;
+        }
+        else
+        {
+            gateHigh_ = false;
+            pendingTrigger_ = false;
+        }
+        for (Voice& voice : voices_)
+            voice = Voice{};
+    }
+    else
+    {
+        for (int i = voiceCount_; i < static_cast<int>(kMaxPolyVoices); ++i)
+            voices_[static_cast<std::size_t>(i)] = Voice{};
+
+        if (wasMono && gateHigh_)
+        {
+            Voice& voice = voices_[0];
+            voice.note = lastNote_;
+            voice.velocity = velocity_;
+            voice.gate = true;
+            voice.trigger = true;
+            voice.age = ++voiceAge_;
+        }
+    }
+}
+
+int MidiCvModule::findVoiceForNote(int midiNote) const noexcept
+{
+    for (int i = 0; i < voiceCount_; ++i)
+    {
+        const Voice& voice = voices_[static_cast<std::size_t>(i)];
+        if (voice.gate && voice.note == midiNote) return i;
+    }
+    return -1;
+}
+
+int MidiCvModule::findFreeVoice() const noexcept
+{
+    for (int i = 0; i < voiceCount_; ++i)
+    {
+        if (!voices_[static_cast<std::size_t>(i)].gate) return i;
+    }
+    return -1;
+}
+
+int MidiCvModule::findOldestVoice() const noexcept
+{
+    int oldest = 0;
+    std::uint32_t oldestAge = voices_[0].age;
+    for (int i = 1; i < voiceCount_; ++i)
+    {
+        if (voices_[static_cast<std::size_t>(i)].age < oldestAge)
+        {
+            oldest = i;
+            oldestAge = voices_[static_cast<std::size_t>(i)].age;
+        }
+    }
+    return oldest;
+}
+
+void MidiCvModule::noteOnPolyphonic(int midiNote, float velocity01) noexcept
+{
+    int voiceIndex = findVoiceForNote(midiNote);
+    if (voiceIndex < 0) voiceIndex = findFreeVoice();
+    if (voiceIndex < 0) voiceIndex = findOldestVoice();
+
+    Voice& voice = voices_[static_cast<std::size_t>(voiceIndex)];
+    voice.note = midiNote;
+    voice.velocity = velocity01;
+    voice.gate = true;
+    voice.trigger = true;
+    voice.age = ++voiceAge_;
+}
+
+void MidiCvModule::noteOffPolyphonic(int midiNote) noexcept
+{
+    for (int i = 0; i < voiceCount_; ++i)
+    {
+        Voice& voice = voices_[static_cast<std::size_t>(i)];
+        if (voice.gate && voice.note == midiNote)
+            voice = Voice{};
+    }
+    if (midiNote == lastNote_)
+        gateHigh_ = false;
+}
+
+int MidiCvModule::activeVoiceCount() const noexcept
+{
+    if (voiceCount_ == 1) return gateHigh_ ? 1 : 0;
+    int active = 0;
+    for (int i = 0; i < voiceCount_; ++i)
+        if (voices_[static_cast<std::size_t>(i)].gate) ++active;
+    return active;
 }
 
 void MidiCvModule::noteOn(int midiNote, float velocity01) noexcept
@@ -22,10 +148,17 @@ void MidiCvModule::noteOn(int midiNote, float velocity01) noexcept
     velocity_ = std::clamp(velocity01, 0.0f, 1.0f);
     gateHigh_ = true;
     pendingTrigger_ = true;
+    if (voiceCount_ > 1)
+        noteOnPolyphonic(lastNote_, velocity_);
 }
 
 void MidiCvModule::noteOff(int midiNote) noexcept
 {
+    if (voiceCount_ > 1)
+    {
+        noteOffPolyphonic(std::clamp(midiNote, 0, 127));
+        return;
+    }
     if (midiNote == lastNote_)
     {
         gateHigh_ = false;
@@ -38,39 +171,76 @@ void MidiCvModule::setParam(spec::ParamId param, float value) noexcept
     {
         bendRangeSemitones_ = std::clamp(value, 1.0f, 24.0f);
     }
+    else if (param == spec::ParamId::midi_cv_voices)
+    {
+        setVoiceCount(static_cast<int>(std::lround(value)));
+    }
 }
 
 void MidiCvModule::process(const ProcessContext& ctx, const PortBus*, PortBus* outputs) noexcept
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    const float vOct = static_cast<float>(lastNote_ - 60) / 12.0f + (pitchBend_ * bendRangeSemitones_) / 12.0f;
-    const float gate = gateHigh_ ? 1.0f : 0.0f;
 
-    for (int p = 0; p < 5; ++p) outputs[p].activeChannels = 1;
-    for (std::uint32_t i = 0; i < n; ++i)
+    if (voiceCount_ <= 1)
     {
-        outputs[0].data[0][i] = vOct;
-        outputs[1].data[0][i] = gate;
-        outputs[2].data[0][i] = (i == 0 && pendingTrigger_) ? 1.0f : 0.0f;
-        outputs[3].data[0][i] = velocity_;
-        outputs[4].data[0][i] = modWheel_;
+        const float vOct = static_cast<float>(lastNote_ - 60) / 12.0f + (pitchBend_ * bendRangeSemitones_) / 12.0f;
+        const float gate = gateHigh_ ? 1.0f : 0.0f;
+
+        for (int p = 0; p < 5; ++p) outputs[p].activeChannels = 1;
+        for (std::uint32_t i = 0; i < n; ++i)
+        {
+            outputs[0].data[0][i] = vOct;
+            outputs[1].data[0][i] = gate;
+            outputs[2].data[0][i] = (i == 0 && pendingTrigger_) ? 1.0f : 0.0f;
+            outputs[3].data[0][i] = velocity_;
+            outputs[4].data[0][i] = modWheel_;
+        }
+        pendingTrigger_ = false;
+        return;
     }
-    pendingTrigger_ = false;
+
+    const std::uint32_t channels = static_cast<std::uint32_t>(voiceCount_);
+    for (int p = 0; p < 5; ++p) outputs[p].activeChannels = channels;
+
+    for (std::uint32_t channel = 0; channel < channels; ++channel)
+    {
+        Voice& voice = voices_[static_cast<std::size_t>(channel)];
+        const float vOct = voice.gate
+            ? static_cast<float>(voice.note - 60) / 12.0f + (pitchBend_ * bendRangeSemitones_) / 12.0f
+            : 0.0f;
+        const float gate = voice.gate ? 1.0f : 0.0f;
+        const float trigger = voice.trigger ? 1.0f : 0.0f;
+        const float velocity = voice.gate ? voice.velocity : 0.0f;
+
+        for (std::uint32_t i = 0; i < n; ++i)
+        {
+            outputs[0].data[channel][i] = vOct;
+            outputs[1].data[channel][i] = gate;
+            outputs[2].data[channel][i] = (i == 0) ? trigger : 0.0f;
+            outputs[3].data[channel][i] = velocity;
+            outputs[4].data[channel][i] = modWheel_;
+        }
+        voice.trigger = false;
+    }
 }
 
 void AdsrModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
-    env_.prepare(sampleRate);
-    env_.setResetToZero(false);
+    for (auto& env : env_)
+    {
+        env.prepare(sampleRate);
+        env.setResetToZero(false);
+    }
     reset();
 }
 
 void AdsrModule::reset() noexcept
 {
-    env_.reset();
-    prevGate_ = 0.0f;
-    prevRetrig_ = 0.0f;
+    for (auto& env : env_) env.reset();
+    prevGate_.fill(0.0f);
+    prevRetrig_.fill(0.0f);
+    lastChannels_ = 1;
 }
 
 void AdsrModule::setParam(spec::ParamId param, float value) noexcept
@@ -82,16 +252,16 @@ void AdsrModule::setParam(spec::ParamId param, float value) noexcept
     switch (param)
     {
         case spec::ParamId::adsr_attack:
-            env_.setAttack(secToNorm(value, 10.0f));
+            for (auto& env : env_) env.setAttack(secToNorm(value, 10.0f));
             break;
         case spec::ParamId::adsr_decay:
-            env_.setDecay(secToNorm(value, 10.0f));
+            for (auto& env : env_) env.setDecay(secToNorm(value, 10.0f));
             break;
         case spec::ParamId::adsr_sustain:
-            env_.setSustain(std::clamp(value, 0.0f, 1.0f));
+            for (auto& env : env_) env.setSustain(std::clamp(value, 0.0f, 1.0f));
             break;
         case spec::ParamId::adsr_release:
-            env_.setRelease(secToNorm(value, 15.0f));
+            for (auto& env : env_) env.setRelease(secToNorm(value, 15.0f));
             break;
         default:
             break;
@@ -102,28 +272,44 @@ void AdsrModule::process(const ProcessContext& ctx, const PortBus* inputs, PortB
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    outputs[0].activeChannels = 1;
-    outputs[1].activeChannels = 1;
+    const std::uint32_t channels = polyVoiceCount(inputs, 2);
+    setOutputChannels(outputs, 2, channels);
 
-    for (std::uint32_t i = 0; i < n; ++i)
+    if (channels < lastChannels_)
     {
-        const float gate = inputs ? PortBus::sanitizeSample(inputs[0].data[0][i]) : 0.0f;
-        const float retrig = inputs ? PortBus::sanitizeSample(inputs[1].data[0][i]) : 0.0f;
-
-        if ((gate > 0.5f && prevGate_ <= 0.5f) || (retrig > 0.5f && prevRetrig_ <= 0.5f && gate > 0.5f))
+        for (std::uint32_t v = channels; v < lastChannels_; ++v)
         {
-            env_.noteOn(1.0f);
+            env_[v].reset();
+            prevGate_[v] = 0.0f;
+            prevRetrig_[v] = 0.0f;
         }
-        else if (gate <= 0.5f && prevGate_ > 0.5f)
-        {
-            env_.noteOff();
-        }
-        prevGate_ = gate;
-        prevRetrig_ = retrig;
+    }
+    lastChannels_ = channels;
 
-        const float level = PortBus::sanitizeSample(env_.getNextSample());
-        outputs[0].data[0][i] = level;
-        outputs[1].data[0][i] = 1.0f - level;
+    for (std::uint32_t channel = 0; channel < channels; ++channel)
+    {
+        auto& env = env_[channel];
+        for (std::uint32_t i = 0; i < n; ++i)
+        {
+            const float gate = inputs ? readVoiceSample(inputs[0], channel, i) : 0.0f;
+            const float retrig = inputs ? readVoiceSample(inputs[1], channel, i) : 0.0f;
+
+            if ((gate > 0.5f && prevGate_[channel] <= 0.5f) ||
+                (retrig > 0.5f && prevRetrig_[channel] <= 0.5f && gate > 0.5f))
+            {
+                env.noteOn(1.0f);
+            }
+            else if (gate <= 0.5f && prevGate_[channel] > 0.5f)
+            {
+                env.noteOff();
+            }
+            prevGate_[channel] = gate;
+            prevRetrig_[channel] = retrig;
+
+            const float level = PortBus::sanitizeSample(env.getNextSample());
+            outputs[0].data[channel][i] = level;
+            outputs[1].data[channel][i] = 1.0f - level;
+        }
     }
 }
 

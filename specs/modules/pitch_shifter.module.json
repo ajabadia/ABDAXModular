@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pitch_shifter",
+  "metadata": {
+    "name": "ABD Pitch Shifter",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Transpositor estéreo por micro-granos con ventana Hann. Semitonos, fine y CV de pitch para armonías, capas y glissandos.",
+    "tags": ["pitch", "shifter", "harmonizer", "granular", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "semitones": { "label": "Semitones", "min": -12, "max": 12, "default": 0, "step": 1, "units": "st" },
+    "fine": { "label": "Fine", "min": -50, "max": 50, "default": 0, "step": 1, "units": "ct" },
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "pitch_cv", "label": "PITCH CV", "direction": "in", "type": "cv" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "pitchshift~" }
+  }
+}

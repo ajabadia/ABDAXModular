@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abdsynths.dev/schemas/abdmod/v1/patch.schema.json",
+  "title": "ABDAXModular Patch (.abdmod)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schemaVersion", "metadata", "rack", "cables"],
+  "properties": {
+    "format": { "type": "string", "const": "abdmod" },
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "author": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "modifiedAt": { "type": "string" }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "polyphonyVoices": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "rackSkin": { "type": "string" }
+      }
+    },
+    "rack": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["modules"],
+      "properties": {
+        "rowWidthHp": { "type": "integer", "minimum": 12 },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["instanceId", "moduleId"],
+            "properties": {
+              "instanceId": { "type": "string", "minLength": 1 },
+              "moduleId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+              "row": { "type": "integer", "minimum": 0 },
+              "hpPos": { "type": "integer", "minimum": 0 },
+              "hp": { "type": "integer", "minimum": 1 },
+              "skin": { "type": "string" },
+              "lockCustomSkin": { "type": "boolean" },
+              "pinned": { "type": "boolean" },
+              "locked": { "type": "boolean" },
+              "lockedRow": { "type": "integer", "minimum": 0 },
+              "lockedCol": { "type": "integer", "minimum": 0 },
+              "targetRow": { "type": "integer", "minimum": 0 },
+              "params": {
+                "type": "object",
+                "additionalProperties": { "type": ["number", "boolean", "string"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["from", "to"],
+        "properties": {
+          "id": { "type": "string" },
+          "from": {
+            "type": "object",
+            "required": ["instance", "port"],
+            "properties": {
+              "instance": { "type": "string", "minLength": 1 },
+              "port": { "type": "string", "minLength": 1 }
+            }
+          },
+          "to": {
+            "type": "object",
+            "required": ["instance", "port"],
+            "properties": {
+              "instance": { "type": "string", "minLength": 1 },
+              "port": { "type": "string", "minLength": 1 }
+            }
+          },
+          "color": { "type": ["string", "null"] },
+          "normalled": { "type": "boolean" }
+        }
+      }
+    },
+    "macros": {
+      "type": "object",
+      "patternProperties": {
+        "^macro_([1-9]|1[0-6])$": {
+          "type": "object",
+          "required": ["instanceId", "paramId"],
+          "properties": {
+            "instanceId": { "type": "string" },
+            "paramId": { "type": "string" }
+          }
+        }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

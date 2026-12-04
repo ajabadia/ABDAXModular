@@ -1,4 +1,5 @@
 #include "Modules/Wave1Modules.h"
+#include "Core/Polyphony.h"
 #include "DspCore/DspMath.h"
 
 #include <algorithm>
@@ -24,19 +25,28 @@ abd::synth::OscWaveform toOscWaveform(int idx) noexcept
 
 void VcoModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
-    osc_.prepare(sampleRate);
-    subOsc_.prepare(sampleRate);
+    for (std::size_t v = 0; v < kMaxPolyVoices; ++v)
+    {
+        osc_[v].prepare(sampleRate);
+        subOsc_[v].prepare(sampleRate);
+    }
     pwSmoother_.reset(sampleRate, 0.005);
+    pwSmoother_.setCurrentAndTargetValue(pulseWidth_);
     reset();
 }
 
 void VcoModule::reset() noexcept
 {
-    osc_.reset();
-    subOsc_.reset();
-    subOsc_.setWaveform(abd::synth::OscWaveform::Rectangle);
-    subOsc_.setPulseWidth(0.5);
-    prevGate_ = 0.0f;
+    for (std::size_t v = 0; v < kMaxPolyVoices; ++v)
+    {
+        osc_[v].reset();
+        subOsc_[v].reset();
+        subOsc_[v].setWaveform(abd::synth::OscWaveform::Rectangle);
+        subOsc_[v].setPulseWidth(0.5);
+        prevGate_[v] = 0.0f;
+    }
+    pwSmoother_.setCurrentAndTargetValue(pulseWidth_);
+    lastChannels_ = 1;
 }
 
 void VcoModule::setParam(spec::ParamId param, float value) noexcept
@@ -45,7 +55,7 @@ void VcoModule::setParam(spec::ParamId param, float value) noexcept
     {
         case spec::ParamId::vco_waveform:
             waveform_ = std::clamp(static_cast<int>(std::lround(value)), 0, 4);
-            osc_.setWaveform(toOscWaveform(waveform_));
+            for (auto& osc : osc_) osc.setWaveform(toOscWaveform(waveform_));
             break;
         case spec::ParamId::vco_coarse:
             coarseSemitones_ = std::clamp(value, -24.0f, 24.0f);
@@ -69,52 +79,76 @@ void VcoModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBu
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
+    const std::uint32_t channels = polyVoiceCount(inputs, 4);
+    setOutputChannels(outputs, 2, channels);
+
+    if (channels < lastChannels_)
+    {
+        for (std::uint32_t v = channels; v < lastChannels_; ++v)
+        {
+            osc_[v].reset();
+            subOsc_[v].reset();
+            prevGate_[v] = 0.0f;
+        }
+    }
+    lastChannels_ = channels;
+
     const double baseSemis = static_cast<double>(coarseSemitones_) + static_cast<double>(fineCents_) * 0.01;
     const float baseOctOffset = static_cast<float>(baseSemis / 12.0);
     const bool isSquareFixed = (waveform_ == 3);
 
-    osc_.setWaveform(toOscWaveform(waveform_));
-    outputs[0].activeChannels = 1;
-    outputs[1].activeChannels = 1;
+    for (std::uint32_t channel = 0; channel < channels; ++channel)
+        osc_[channel].setWaveform(toOscWaveform(waveform_));
 
     for (std::uint32_t i = 0; i < n; ++i)
     {
-        const float vOct = inputs ? PortBus::sanitizeSample(inputs[0].data[0][i]) : 0.0f;
-        const float fm = inputs ? PortBus::sanitizeSample(inputs[1].data[0][i]) : 0.0f;
-        const float pwm = inputs ? PortBus::sanitizeSample(inputs[2].data[0][i]) : 0.0f;
-        const float syncSig = inputs ? PortBus::sanitizeSample(inputs[3].data[0][i]) : 0.0f;
-
-        if (syncSig > 0.5f && prevGate_ <= 0.5f)
+        const float smoothedPw = pwSmoother_.getNextValue();
+        for (std::uint32_t channel = 0; channel < channels; ++channel)
         {
-            osc_.reset();
-            subOsc_.reset();
+            auto& osc = osc_[channel];
+            auto& subOsc = subOsc_[channel];
+            const float vOct = inputs ? readVoiceSample(inputs[0], channel, i) : 0.0f;
+            const float fm = inputs ? readVoiceSample(inputs[1], channel, i) : 0.0f;
+            const float pwm = inputs ? readVoiceSample(inputs[2], channel, i) : 0.0f;
+            const float syncSig = inputs ? readVoiceSample(inputs[3], channel, i) : 0.0f;
+
+            if (syncSig > 0.5f && prevGate_[channel] <= 0.5f)
+            {
+                osc.reset();
+                subOsc.reset();
+            }
+            prevGate_[channel] = syncSig;
+
+            const float pw = isSquareFixed ? 0.5f : std::clamp(smoothedPw + pwm * 0.45f, 0.05f, 0.95f);
+            osc.setPulseWidth(static_cast<double>(pw));
+
+            const float expOct = std::clamp(vOct + baseOctOffset + fm * fmAmount_ * 2.0f, -6.0f, 6.0f);
+            const double hz = static_cast<double>(kC4Hz) * static_cast<double>(abd::dsp::exp2(expOct));
+            osc.setFrequency(hz);
+            subOsc.setFrequency(hz * 0.5);
+
+            outputs[0].data[channel][i] = PortBus::sanitizeSample(static_cast<float>(osc.processSample()));
+            outputs[1].data[channel][i] = PortBus::sanitizeSample(static_cast<float>(subOsc.processSample()));
         }
-        prevGate_ = syncSig;
-
-        const float pw = isSquareFixed ? 0.5f : std::clamp(pwSmoother_.getNextValue() + pwm * 0.45f, 0.05f, 0.95f);
-        osc_.setPulseWidth(static_cast<double>(pw));
-
-        const float expOct = std::clamp(vOct + baseOctOffset + fm * fmAmount_ * 2.0f, -6.0f, 6.0f);
-        const double hz = static_cast<double>(kC4Hz) * static_cast<double>(abd::dsp::exp2(expOct));
-        osc_.setFrequency(hz);
-        subOsc_.setFrequency(hz * 0.5);
-
-        outputs[0].data[0][i] = PortBus::sanitizeSample(static_cast<float>(osc_.processSample()));
-        outputs[1].data[0][i] = PortBus::sanitizeSample(static_cast<float>(subOsc_.processSample()));
     }
 }
 
 void VcfModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
-    ladder_.prepare(sampleRate);
+    for (std::size_t v = 0; v < kMaxPolyVoices; ++v)
+    {
+        ladder_[v].prepare(sampleRate);
+    }
     cutoffSmoother_.reset(sampleRate, 0.008);
+    cutoffSmoother_.setCurrentAndTargetValue(cutoffHz_);
     reset();
 }
 
 void VcfModule::reset() noexcept
 {
-    ladder_.reset();
-    cutoffSmoother_.setCurrentAndTargetValue(cutoffSmoother_.getCurrentValue());
+    for (auto& ladder : ladder_) ladder.reset();
+    cutoffSmoother_.setCurrentAndTargetValue(cutoffHz_);
+    lastChannels_ = 1;
 }
 
 void VcfModule::setParam(spec::ParamId param, float value) noexcept
@@ -125,11 +159,12 @@ void VcfModule::setParam(spec::ParamId param, float value) noexcept
             mode_ = std::clamp(static_cast<int>(std::lround(value)), 0, 3);
             break;
         case spec::ParamId::vcf_cutoff:
-            cutoffSmoother_.setTargetValue(std::clamp(value, 20.0f, 20000.0f));
+            cutoffHz_ = std::clamp(value, 20.0f, 20000.0f);
+            cutoffSmoother_.setTargetValue(cutoffHz_);
             break;
         case spec::ParamId::vcf_resonance:
             resonance_ = std::clamp(value, 0.0f, 1.0f);
-            ladder_.setResonance(resonance_);
+            for (auto& ladder : ladder_) ladder.setResonance(resonance_);
             break;
         case spec::ParamId::vcf_drive:
             drive_ = std::clamp(value, 0.0f, 1.0f);
@@ -149,31 +184,47 @@ void VcfModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBu
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    outputs[0].activeChannels = 1;
+    const std::uint32_t channels = polyVoiceCount(inputs, 4);
+    setOutputChannels(outputs, 1, channels);
 
-    switch (mode_)
+    if (channels < lastChannels_)
     {
-        case 1: ladder_.setPoleMode(1); ladder_.setSubMode(0); break; // LP12
-        case 2: ladder_.setPoleMode(0); ladder_.setSubMode(1); break; // BP
-        case 3: ladder_.setPoleMode(0); ladder_.setSubMode(2); break; // HP
-        default: ladder_.setPoleMode(0); ladder_.setSubMode(0); break; // LP24
+        for (std::uint32_t v = channels; v < lastChannels_; ++v)
+            ladder_[v].reset();
+    }
+    lastChannels_ = channels;
+
+    for (std::uint32_t channel = 0; channel < channels; ++channel)
+    {
+        auto& ladder = ladder_[channel];
+        switch (mode_)
+        {
+            case 1: ladder.setPoleMode(1); ladder.setSubMode(0); break; // LP12
+            case 2: ladder.setPoleMode(0); ladder.setSubMode(1); break; // BP
+            case 3: ladder.setPoleMode(0); ladder.setSubMode(2); break; // HP
+            default: ladder.setPoleMode(0); ladder.setSubMode(0); break; // LP24
+        }
     }
 
     const float driveGain = 1.0f + drive_ * 3.0f;
     for (std::uint32_t i = 0; i < n; ++i)
     {
-        const float inSig = inputs ? PortBus::sanitizeSample(inputs[0].data[0][i]) : 0.0f;
-        const float cutCv = inputs ? PortBus::sanitizeSample(inputs[1].data[0][i]) : 0.0f;
-        const float resCv = inputs ? PortBus::sanitizeSample(inputs[2].data[0][i]) : 0.0f;
-        const float vOct = inputs ? PortBus::sanitizeSample(inputs[3].data[0][i]) : 0.0f;
-
         const float baseCut = cutoffSmoother_.getNextValue();
-        const float modOct = std::clamp(cutCv * cvAmount_ * 4.0f + vOct * keytrack_, -5.0f, 6.0f);
-        ladder_.setCutoff(baseCut * abd::dsp::exp2(modOct));
-        ladder_.setResonance(std::clamp(resonance_ + resCv * 0.5f, 0.0f, 1.0f));
+        for (std::uint32_t channel = 0; channel < channels; ++channel)
+        {
+            auto& ladder = ladder_[channel];
+            const float inSig = inputs ? readVoiceSample(inputs[0], channel, i) : 0.0f;
+            const float cutCv = inputs ? readVoiceSample(inputs[1], channel, i) : 0.0f;
+            const float resCv = inputs ? readVoiceSample(inputs[2], channel, i) : 0.0f;
+            const float vOct = inputs ? readVoiceSample(inputs[3], channel, i) : 0.0f;
 
-        const float driven = (drive_ > 0.001f) ? abd::dsp::tanh(inSig * driveGain) : inSig;
-        outputs[0].data[0][i] = PortBus::sanitizeSample(ladder_.process(driven));
+            const float modOct = std::clamp(cutCv * cvAmount_ * 4.0f + vOct * keytrack_, -5.0f, 6.0f);
+            ladder.setCutoff(baseCut * abd::dsp::exp2(modOct));
+            ladder.setResonance(std::clamp(resonance_ + resCv * 0.5f, 0.0f, 1.0f));
+
+            const float driven = (drive_ > 0.001f) ? abd::dsp::tanh(inSig * driveGain) : inSig;
+            outputs[0].data[channel][i] = PortBus::sanitizeSample(ladder.process(driven));
+        }
     }
 }
 

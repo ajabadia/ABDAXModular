@@ -109,7 +109,7 @@ if(ABDM_BUILD_PLUGIN)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/WebUI/dist/index.html")
         file(GLOB_RECURSE ABDM_EMBEDDED_ASSETS CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE
             "${CMAKE_CURRENT_SOURCE_DIR}/WebUI/dist/*")
-        list(FILTER ABDM_EMBEDDED_ASSETS EXCLUDE REGEX "/WebUI/dist/src/wasm/")
+        list(FILTER ABDM_EMBEDDED_ASSETS EXCLUDE REGEX "/WebUI/dist/src/wasm/|/WebUI/dist/web-only/|/WebUI/dist/specs/schema/|monaco|codicon|\\.worker|editorWebWorkerMain")
         set(ABDM_USING_DIST_WEBUI 1)
     else()
         file(GLOB_RECURSE ABDM_WEBUI_PUBLIC_ASSETS CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE

@@ -1,0 +1,56 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="enhancer" uuid="abd00013-0002-4000-8000-000000000013">
+      <sDescription>ABD Three-Band Spectral Enhancer (SSOT ABDShared DspEnhancer)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in_l" description="IN L"/>
+         <frac32buffer.bipolar name="in_r" description="IN R"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out_l" description="OUT L"/>
+         <frac32buffer.bipolar name="out_r" description="OUT R"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="out_gain"/>
+         <frac32.u.map name="spread"/>
+         <frac32.u.map name="bass_gain"/>
+         <frac32.u.map name="bass_freq"/>
+         <frac32.u.map name="mid_gain"/>
+         <frac32.u.map name="mid_q"/>
+         <frac32.u.map name="hi_gain"/>
+         <frac32.u.map name="hi_freq"/>
+         <int32.hradio name="solo"><MaxValue i="2"/></int32.hradio>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/DspEnhancer.h</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::DspEnhancer dsp;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[dsp.prepare(48000.0f);]]></code.init>
+      <code.krate><![CDATA[
+dsp.setParameter(0, clampf(q27f(param_out_gain), 0.0f, 1.0f));
+dsp.setParameter(1, clampf(q27f(param_spread), 0.0f, 1.0f));
+dsp.setParameter(2, clampf(q27f(param_bass_gain), 0.0f, 1.0f));
+dsp.setParameter(3, clampf(q27f(param_bass_freq), 0.0f, 1.0f));
+dsp.setParameter(4, clampf(q27f(param_mid_gain), 0.0f, 1.0f));
+dsp.setParameter(5, clampf(q27f(param_mid_q), 0.0f, 1.0f));
+dsp.setParameter(6, clampf(q27f(param_hi_gain), 0.0f, 1.0f));
+dsp.setParameter(7, clampf(q27f(param_hi_freq), 0.0f, 1.0f));
+dsp.setParameter(8, param_solo != 0 ? 1.0f : 0.0f);
+float tl[BUFSIZE], tr[BUFSIZE];
+for (int i = 0; i < BUFSIZE; i++) { tl[i] = q27f(inlet_in_l[i]); tr[i] = q27f(inlet_in_r[i]); }
+dsp.process(tl, tr, tl, tr, BUFSIZE);
+for (int i = 0; i < BUFSIZE; i++) { outlet_out_l[i] = fq27(tl[i]); outlet_out_r[i] = fq27(tr[i]); }
+]]></code.krate>
+   </obj.normal>
+</objdefs>

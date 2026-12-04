@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "id": "lfo_analog",
+  "metadata": {
+    "name": "LFO Analog (multishape)",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO de múltiples formas modelado analógicamente, con sincronización a BPM, delay, slew, sample & hold y bypass.",
+    "tags": ["lfo", "modulation", "s&h", "bpm"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "waveform": {
+      "label": "Wave",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "choices": [
+        { "label": "Sine", "value": 0 },
+        { "label": "Triangle", "value": 1 },
+        { "label": "Square", "value": 2 },
+        { "label": "RampUp", "value": 3 },
+        { "label": "RampDown", "value": 4 },
+        { "label": "S&H", "value": 5 },
+        { "label": "S&G", "value": 6 }
+      ]
+    },
+    "rate": {
+      "label": "Rate",
+      "min": 0.02,
+      "max": 40,
+      "default": 1,
+      "exponent": 3,
+      "units": "Hz"
+    },
+    "bipolar": {
+      "label": "Polarity",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "units": ""
+    },
+    "depth": {
+      "label": "Depth",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "units": ""
+    },
+    "delay": {
+      "label": "Delay",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "exponent": 2,
+      "units": "s"
+    },
+    "slew": {
+      "label": "Slew",
+      "min": 0,
+      "max": 10,
+      "default": 0,
+      "exponent": 2,
+      "units": "s"
+    }
+  },
+  "ports": [
+    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
+    { "id": "fm", "label": "FM", "direction": "in", "type": "cv" },
+    { "id": "reset", "label": "RST", "direction": "in", "type": "gate" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "lfo/square"
+    },
+    "puredata": {
+      "object": "lfop~"
+    }
+  }
+}

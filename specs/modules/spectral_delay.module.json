@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "spectral_delay",
+  "metadata": {
+    "name": "ABD Spectral Delay",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay multi-banda con dispersión frecuencial, feedback suave y difusión estéreo. Colas metálicas y texturas que se abren con el tiempo.",
+    "tags": ["delay", "spectral", "multi-band", "diffusion", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "time": { "label": "Time", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "bandwidth": { "label": "Bandwidth", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "feedback": { "label": "Feedback", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "diffusion": { "label": "Diffusion", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "delay~" }
+  }
+}

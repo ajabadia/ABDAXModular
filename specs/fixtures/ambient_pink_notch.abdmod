@@ -1,0 +1,107 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Ambient Pink Notch",
+    "author": "ABD",
+    "category": "Dub",
+    "tags": ["ambient", "noise", "notch", "portable", "axoloti-ready"],
+    "notes": "Drone ambiental: pink_noise y noise_gauss se suman en un mixer_8 y se reparten en paralelo entre notch_filter y multimode_svf. El lfo_sine barre el corte y la resonancia del SVF y a la vez empuja el quad_sine, cuya salida en cuadratura panea el pan_cv final.",
+    "createdAt": "2026-12-04T12:00:00Z",
+    "modifiedAt": "2026-12-04T12:00:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 96,
+    "modules": [
+      {
+        "instanceId": "m_pink",
+        "moduleId": "pink_noise",
+        "row": 0,
+        "hpPos": 0,
+        "params": {}
+      },
+      {
+        "instanceId": "m_gauss",
+        "moduleId": "noise_gauss",
+        "row": 0,
+        "hpPos": 8,
+        "params": {}
+      },
+      {
+        "instanceId": "m_mix",
+        "moduleId": "mixer_8",
+        "row": 0,
+        "hpPos": 16,
+        "params": { "gain_1": 0.5, "gain_2": 0.4, "gain_3": 0.5, "gain_4": 0.5, "gain_5": 0.5, "gain_6": 0.5, "gain_7": 0.5, "gain_8": 0.5 }
+      },
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo_sine",
+        "row": 0,
+        "hpPos": 28,
+        "params": { "rate": 0.07 }
+      },
+      {
+        "instanceId": "m_quad",
+        "moduleId": "quad_sine",
+        "row": 0,
+        "hpPos": 34,
+        "params": { "pitch": -12 }
+      },
+      {
+        "instanceId": "m_notch",
+        "moduleId": "notch_filter",
+        "row": 0,
+        "hpPos": 42,
+        "params": { "pitch": -9, "reso": 0.45 }
+      },
+      {
+        "instanceId": "m_svf",
+        "moduleId": "multimode_svf",
+        "row": 0,
+        "hpPos": 50,
+        "params": { "cutoff": 0.3, "resonance": 0.25 }
+      },
+      {
+        "instanceId": "m_sum",
+        "moduleId": "mixer_8",
+        "row": 0,
+        "hpPos": 60,
+        "params": { "gain_1": 0.6, "gain_2": 0.6, "gain_3": 0.5, "gain_4": 0.5, "gain_5": 0.5, "gain_6": 0.5, "gain_7": 0.5, "gain_8": 0.5 }
+      },
+      {
+        "instanceId": "m_pan",
+        "moduleId": "pan_cv",
+        "row": 0,
+        "hpPos": 72,
+        "params": { "pan": 0.5 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 80,
+        "params": { "level": 0.7, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_pink", "port": "out" }, "to": { "instance": "m_mix", "port": "in_1" }, "color": null, "normalled": false },
+    { "id": "c02", "from": { "instance": "m_gauss", "port": "out" }, "to": { "instance": "m_mix", "port": "in_2" }, "color": null, "normalled": false },
+    { "id": "c03", "from": { "instance": "m_mix", "port": "out" }, "to": { "instance": "m_notch", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c04", "from": { "instance": "m_mix", "port": "out" }, "to": { "instance": "m_svf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c05", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_svf", "port": "cutoff_cv" }, "color": "#40ff90", "normalled": false },
+    { "id": "c06", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_quad", "port": "pitch" }, "color": "#40ff90", "normalled": false },
+    { "id": "c07", "from": { "instance": "m_quad", "port": "out_90" }, "to": { "instance": "m_svf", "port": "reso_cv" }, "color": "#c060ff", "normalled": false },
+    { "id": "c08", "from": { "instance": "m_quad", "port": "out_0" }, "to": { "instance": "m_pan", "port": "cv" }, "color": "#c060ff", "normalled": false },
+    { "id": "c09", "from": { "instance": "m_notch", "port": "out" }, "to": { "instance": "m_sum", "port": "in_1" }, "color": null, "normalled": false },
+    { "id": "c10", "from": { "instance": "m_svf", "port": "out_lp" }, "to": { "instance": "m_sum", "port": "in_2" }, "color": null, "normalled": false },
+    { "id": "c11", "from": { "instance": "m_sum", "port": "out" }, "to": { "instance": "m_pan", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c12", "from": { "instance": "m_pan", "port": "left" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c13", "from": { "instance": "m_pan", "port": "right" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

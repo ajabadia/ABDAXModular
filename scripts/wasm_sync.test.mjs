@@ -44,14 +44,14 @@ test('wasmSync tiene paridad 1-a-1 con ModuleId y ParamId de ModuleSpecs.gen.h',
   const cppParams = parseCppEnum(header, 'ParamId');
   cppParams.delete('none');
 
-  assert.equal(Object.keys(MODULE_ID_TO_ENUM).length, 11);
-  assert.equal(cppModules.size, 11);
+  assert.equal(Object.keys(MODULE_ID_TO_ENUM).length, 121);
+  assert.equal(cppModules.size, 121);
   for (const [name, val] of cppModules) {
     assert.equal(getModuleEnumId(name), val, `Mismatch ModuleId ${name}`);
   }
 
-  assert.equal(Object.keys(PARAM_KEY_TO_ID).length, 41);
-  assert.equal(cppParams.size, 41);
+  assert.equal(Object.keys(PARAM_KEY_TO_ID).length, 449);
+  assert.equal(cppParams.size, 449);
   for (const [key, val] of cppParams) {
     assert.equal(PARAM_KEY_TO_ID[key], val, `Mismatch ParamId ${key}`);
   }
@@ -137,4 +137,9 @@ test('ficheros de Encargo 7 cumplen <200 lineas, LF, sin BOM, 0 emojis, 0 colore
     assert.equal(colorRe.test(text), false, `Color literal detectado en ${rel}`);
     assert.equal(text.includes('window.__JUCE__'), false, `window.__JUCE__ detectado en ${rel}`);
   }
+});
+
+test('abdmWorklet.js lee n.moduleIdEnum al construir grafo WASM', () => {
+  const worklet = fs.readFileSync(path.join(root, 'WebUI', 'src', 'wasm', 'abdmWorklet.js'), 'utf8');
+  assert.ok(worklet.includes('moduleIdEnum'), 'abdmWorklet.js debe leer n.moduleIdEnum desde buildSyncGraphPayload');
 });

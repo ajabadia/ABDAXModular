@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pan_cv",
+  "metadata": {
+    "name": "Pan CV (Stereo)",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Paneo estéreo controlado por CV a partir de una sola entrada. Reparte la señal entre izquierda y derecha sin módulos extra.",
+    "tags": ["pan", "stereo", "cv", "spatial", "utility", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "pan": { "label": "Pan", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in",    "label": "IN",    "direction": "in",  "type": "audio" },
+    { "id": "cv",    "label": "CV",    "direction": "in",  "type": "cv" },
+    { "id": "left",  "label": "LEFT",  "direction": "out", "type": "audio" },
+    { "id": "right", "label": "RIGHT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "spat/pan m",
+      "portMap": {
+        "in": "i1",
+        "cv": "c",
+        "left": "left",
+        "right": "right"
+      }
+    }
+  }
+}

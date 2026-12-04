@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "midi_monitor",
+  "metadata": {
+    "name": "MIDI Monitor",
+    "family": "telemetry",
+    "version": "1.0.0",
+    "description": "Monitor de telemetría MIDI con puente visual de la entrada a la salida (thru).",
+    "tags": ["midi", "telemetry", "monitor"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "gate" },
+    { "id": "thru", "label": "THRU", "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [
+    { "id": "last_note", "kind": "scalar" },
+    { "id": "activity", "kind": "led" }
+  ],
+  "export": {
+    "profile": "visual_thru",
+    "bypassBridge": { "fromIn": "in", "toOut": "thru" },
+    "axoloti": {
+      "object": "telemetry/midi monitor"
+    },
+    "puredata": {
+      "object": "midi_monitor"
+    }
+  }
+}

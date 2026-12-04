@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bitcrusher",
+  "metadata": {
+    "name": "Downsampler",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Reduce la frecuencia de muestreo de lo que lo atraviesa: el sonido se vuelve escalonado, con un aliasing aspero que recuerda a las cajas de ritmos de ocho bits y a los samplers antiguos. Mezcla las dos entradas en una sola salida, asi que tambien sirve para juntar un par estereo antes de destruirlo.",
+    "tags": ["downsample", "lofi", "aliasing", "digital", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "jho/filter/downsample",
+      "portMap": {
+        "in_l": "in_1st",
+        "in_r": "in_2nd",
+        "out": "out"
+      }
+    }
+  }
+}

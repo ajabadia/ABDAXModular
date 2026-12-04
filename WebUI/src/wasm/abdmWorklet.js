@@ -1,4 +1,24 @@
-/* ABDAXModular AudioWorkletProcessor: ejecuta abdm_dsp.wasm en tiempo real (< 140 lineas). */
+/* ABDAXModular AudioWorkletProcessor: ejecuta abdm_dsp.wasm en tiempo real. */
+const MIDI_OUT_RECORD_BYTES = 32;
+const MIDI_OUT_SLOTS = 64;
+
+const hashPortId = (id) => {
+  const text = String(id || '');
+  if (!text || text === '*') return 0n;
+  let hash = 1469598103934665603n;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= BigInt(text.charCodeAt(i) & 0xFF);
+    hash = BigInt.asUintN(64, hash * 1099511628211n);
+  }
+  return hash;
+};
+
+const routeChannel = (route) => {
+  const value = route?.channel;
+  if (value === 'all' || value === 'any' || value === 'omni' || value == null || value === '') return 0;
+  return Math.max(0, Math.min(16, Number(value) || 0));
+};
+
 class AbdmWorkletProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
@@ -11,6 +31,7 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     this.outLPtr = 0;
     this.outRPtr = 0;
     this.scopePtr = 0;
+    this.midiOutPtr = 0;
     this.telemetryCounter = 0;
     this.port.onmessage = (event) => this.handleMessage(event.data);
   }
@@ -39,8 +60,20 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
 
   _syncGraph(w, d) {
     w.abdm_reset_graph_builder?.();
-    for (const n of (d.nodes || [])) w.abdm_builder_add_module?.(n.instanceKey >>> 0, n.moduleId >>> 0);
+    const keyByInstance = new Map();
+    for (const n of (d.nodes || [])) {
+      if (n.instanceId) keyByInstance.set(n.instanceId, n.instanceKey >>> 0);
+      w.abdm_builder_add_module?.(n.instanceKey >>> 0, (n.moduleIdEnum ?? n.moduleId) >>> 0);
+    }
     for (const c of (d.wires || [])) w.abdm_builder_add_wire?.(c.fromKey >>> 0, c.fromPort | 0, c.toKey >>> 0, c.toPort | 0, c.normalled ? 1 : 0);
+    const applyRoutes = (bucket, setter) => {
+      for (const [instanceId, route] of Object.entries(bucket || {})) {
+        const key = keyByInstance.get(instanceId);
+        if (key && route) setter(key, hashPortId(route.portId), routeChannel(route));
+      }
+    };
+    applyRoutes(d.routing?.midiInputs, (key, hash, channel) => w.abdm_builder_set_midi_route?.(key, hash, channel));
+    applyRoutes(d.routing?.midiOutputs, (key, hash, channel) => w.abdm_builder_set_midi_out_route?.(key, hash, channel));
     w.abdm_builder_commit?.((d.audioInKey || 0) >>> 0, (d.audioOutKey || 0) >>> 0);
     for (const p of (d.params || [])) w.abdm_set_param?.(p.instanceKey >>> 0, p.paramId >>> 0, Number(p.value ?? 0));
   }
@@ -80,6 +113,7 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       this.outLPtr = this.wasm.malloc(2048);
       this.outRPtr = this.wasm.malloc(2048);
       this.scopePtr = this.wasm.malloc(512);
+      this.midiOutPtr = this.wasm.malloc(MIDI_OUT_RECORD_BYTES * MIDI_OUT_SLOTS);
       if (this.HEAPF32.buffer !== this.wasm.memory.buffer) this._updateMemoryViews();
       this.isReady = true;
       this.port.postMessage({ type: 'WASM_READY', sampleRate: sr || 48000 });
@@ -112,6 +146,8 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     outL.set(this.HEAPF32.subarray(offL, offL + n));
     if (outR) outR.set(this.HEAPF32.subarray(offR, offR + n));
 
+    this._drainMidiOut();
+
     if (++this.telemetryCounter >= 12) {
       this.telemetryCounter = 0;
       const rms = this.wasm.abdm_get_peak_rms ? this.wasm.abdm_get_peak_rms() : 0;
@@ -122,6 +158,28 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       this.port.postMessage({ type: 'TELEMETRY', rms, scope }, [scope.buffer]);
     }
     return true;
+  }
+
+  _drainMidiOut() {
+    if (!this.midiOutPtr || !this.wasm.abdm_drain_midi_out) return;
+    if (this.HEAPU8.buffer !== this.wasm.memory.buffer) this._updateMemoryViews();
+    const count = this.wasm.abdm_drain_midi_out(this.midiOutPtr, MIDI_OUT_SLOTS) | 0;
+    if (count <= 0) return;
+    const view = new DataView(this.wasm.memory.buffer, this.midiOutPtr, count * MIDI_OUT_RECORD_BYTES);
+    const events = [];
+    for (let i = 0; i < count; i++) {
+      const offset = i * MIDI_OUT_RECORD_BYTES;
+      events.push({
+        kind: view.getUint8(offset),
+        channel: view.getUint8(offset + 1),
+        note: view.getInt32(offset + 4, true),
+        controller: view.getInt32(offset + 8, true),
+        value: view.getFloat32(offset + 12, true),
+        portHash: view.getBigUint64(offset + 16, true).toString(16),
+        sourceKey: view.getUint32(offset + 24, true),
+      });
+    }
+    this.port.postMessage({ type: 'MIDI_OUT', events });
   }
 }
 

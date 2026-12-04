@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bitrazer_vcf",
+  "metadata": {
+    "name": "ABD Bitrazer VCF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro paso bajo con la respuesta medida del Roland AIRA Bitrazer. Cutoff, resonancia, drive y CV de corte para barridos con carácter digital sucio.",
+    "tags": ["filter", "vcf", "bitrazer", "roland", "lut", "lowpass"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "cutoff": { "label": "Cutoff", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
+    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv", "label": "CUTOFF CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "lop~" }
+  }
+}

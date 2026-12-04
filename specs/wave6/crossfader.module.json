@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "crossfader",
+  "metadata": {
+    "name": "Crossfader lineal con CV",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Crossfader lineal entre dos entradas A y B, con control manual y CV de posición. La posición manual puede venir de un dial o sumarse al CV antes de la entrada de control.",
+    "tags": ["crossfader", "xfade", "mix", "pan", "cv", "utility", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "amount": { "label": "Amount", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "a",    "label": "A",    "direction": "in",  "type": "cv" },
+    { "id": "b",    "label": "B",    "direction": "in",  "type": "cv" },
+    { "id": "cv",   "label": "CV",   "direction": "in",  "type": "cv" },
+    { "id": "out",  "label": "OUT",  "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "mix/xfade",
+      "portMap": {
+        "a": "i1",
+        "b": "i2",
+        "cv": "c",
+        "out": "o"
+      }
+    }
+  }
+}

@@ -19,14 +19,17 @@ public:
 
     void paint(juce::Graphics& g) override;
     void resized() override;
+    void parentHierarchyChanged() override;
 
 private:
     void timerCallback() override;
     void handleJsEvent(const juce::var& msg);
     void emitHostInfo();
+    void emitSystemSettings();
 
     AbdmAudioProcessor& processor_;
     std::unique_ptr<abd::webview2::JuceWebView2Component> webComponent_;
+    std::unique_ptr<juce::FileChooser> folderChooser_;
     bool isUiReady_{false};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AbdmAudioProcessorEditor)

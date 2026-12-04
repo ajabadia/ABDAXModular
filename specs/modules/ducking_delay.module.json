@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ducking_delay",
+  "metadata": {
+    "name": "Ducking Delay",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay estéreo dinámico que se atenúa cuando la fuente supera el umbral. Tiempo, feedback, umbral y ratio para ecos que dejan espacio a la señal principal.",
+    "tags": ["delay", "ducking", "dynamic", "sidechain", "stereo", "fx"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "mix":       { "label": "Mix",       "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "time":      { "label": "Time",      "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "feedback":  { "label": "Feedback",  "min": 0, "max": 1, "default": 0.45, "step": 0.01, "units": "" },
+    "threshold": { "label": "Threshold", "min": 0, "max": 1, "default": 0.5,  "step": 0.01, "units": "" },
+    "ratio":     { "label": "Duck",      "min": 0, "max": 1, "default": 0.6,  "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "abdsynths/ducking_delay",
+      "paramMap": {
+        "mix": "mix",
+        "time": "time",
+        "feedback": "feedback",
+        "threshold": "threshold",
+        "ratio": "ratio"
+      },
+      "portMap": {
+        "in_l": "in_l",
+        "in_r": "in_r",
+        "out_l": "out_l",
+        "out_r": "out_r"
+      }
+    },
+    "puredata": { "object": "duckingdelay~" }
+  }
+}

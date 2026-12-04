@@ -26,23 +26,6 @@ struct SessionParamInit
 };
 static_assert(std::is_trivially_copyable_v<SessionParamInit>, "SessionParamInit must be trivially copyable");
 
-struct SessionControlEvent
-{
-    enum class Kind : std::uint8_t
-    {
-        noteOn = 1,
-        noteOff = 2,
-        allNotesOff = 3,
-        pitchBend = 4,
-        modWheel = 5,
-    };
-
-    Kind kind{Kind::allNotesOff};
-    int note{60};
-    float value{0.0f};
-};
-static_assert(std::is_trivially_copyable_v<SessionControlEvent>, "SessionControlEvent must be trivially copyable");
-
 class ModularSession
 {
 public:
@@ -61,7 +44,10 @@ public:
                     const std::vector<GraphWireSpec>& wires,
                     const std::vector<SessionParamInit>& initialParams,
                     std::uint32_t audioInKey,
-                    std::uint32_t audioOutKey);
+                    std::uint32_t audioOutKey,
+                    const std::vector<MidiRouteSpec>& midiRoutes = {},
+                    const std::vector<AudioBusPairSpec>& audioBuses = {},
+                    const std::vector<MidiRouteSpec>& midiOutRoutes = {});
 
     void reclaimRetired();
 
@@ -69,29 +55,46 @@ public:
     bool setParam(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept;
     void setMasterLevel(float level01) noexcept;
     void setTransport(double bpm, bool playing) noexcept;
+    [[nodiscard]] double transportBpm() const noexcept { return engine_.transportBpm(); }
+    [[nodiscard]] bool isTransportPlaying() const noexcept { return engine_.isTransportPlaying(); }
     void setDiagnostic440(bool enabled) noexcept;
 
-    bool enqueueNoteOn(int midiNote, float velocity01) noexcept;
-    bool enqueueNoteOff(int midiNote) noexcept;
+    bool enqueueNoteOn(int midiNote, float velocity01, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+    bool enqueueNoteOff(int midiNote, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
     bool enqueueAllNotesOff() noexcept;
-    bool enqueuePitchBend(float normalizedMinus1To1) noexcept;
-    bool enqueueModWheel(float normalized0To1) noexcept;
+    bool enqueuePitchBend(float normalizedMinus1To1, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+    bool enqueueModWheel(float normalized0To1, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+    bool enqueueControlChange(int controller, float value01, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
 
     // RT audio thread only (strict 0 allocs, 0 locks)
     void beginAudioCallback() noexcept { inAudioCallback_.store(true, std::memory_order_seq_cst); }
     void endAudioCallback() noexcept { inAudioCallback_.store(false, std::memory_order_release); }
 
-    void dispatchRealtimeNoteOn(int midiNote, float velocity01) noexcept;
-    void dispatchRealtimeNoteOff(int midiNote) noexcept;
+    void dispatchRealtimeNoteOn(int midiNote, float velocity01, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+    void dispatchRealtimeNoteOff(int midiNote, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
     void dispatchRealtimeAllNotesOff() noexcept;
-    void dispatchRealtimePitchBend(float normalizedMinus1To1) noexcept;
-    void dispatchRealtimeModWheel(float normalized0To1) noexcept;
+    void dispatchRealtimePitchBend(float normalizedMinus1To1, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+    void dispatchRealtimeModWheel(float normalized0To1, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+    void dispatchRealtimeControlChange(int controller, float value01, std::uint64_t portHash = 0, std::uint16_t channel = 0) noexcept;
+
+    void processBlock(const float* const* inputs,
+                      std::uint32_t numInputs,
+                      float* const* outputs,
+                      std::uint32_t numOutputs,
+                      std::uint32_t numFrames) noexcept;
 
     void processBlock(const float* inL,
                       const float* inR,
                       float* outL,
                       float* outR,
                       std::uint32_t numFrames) noexcept;
+
+    // Consumer thread only: drena eventos de midi_out.
+    std::size_t drainMidiOut(MidiEvent* dst, std::size_t maxEvents) noexcept
+    {
+        return engine_.drainMidiOut(dst, maxEvents);
+    }
+    void clearMidiOut() noexcept { engine_.clearMidiOut(); }
 
     // Thread-safe telemetry
     [[nodiscard]] float peakRms() const noexcept;
@@ -102,8 +105,8 @@ private:
     static void countModulePorts(spec::ModuleId id, std::uint16_t& numIn, std::uint16_t& numOut) noexcept;
     static void applySpecDefaults(IModuleDsp& mod, spec::ModuleId id) noexcept;
 
-    bool pushControlEvent(const SessionControlEvent& ev) noexcept;
-    void drainControlEvents(MidiCvModule* midi) noexcept;
+    bool pushControlEvent(const MidiEvent& ev) noexcept;
+    void drainControlEvents() noexcept;
 
     static constexpr std::size_t kControlQueueCap = 256;
     static constexpr std::size_t kControlQueueMask = kControlQueueCap - 1;
@@ -117,14 +120,13 @@ private:
     std::vector<std::shared_ptr<IModuleDsp>> retiredModules_{};
 
     // Lock-free atomic state shared with RT audio & telemetry
-    std::atomic<MidiCvModule*> primaryMidi_{nullptr};
     std::atomic<VuScopeModule*> primaryScope_{nullptr};
     std::atomic<std::uint32_t> audioOutKey_{8};
     std::atomic<float> lastPeakRms_{0.0f};
     std::atomic<bool> diagnostic440_{false};
     std::atomic<bool> inAudioCallback_{false};
 
-    std::array<SessionControlEvent, kControlQueueCap> controlQueue_{};
+    std::array<MidiEvent, kControlQueueCap> controlQueue_{};
     std::atomic<std::size_t> controlWriteIdx_{0};
     std::atomic<std::size_t> controlReadIdx_{0};
 };

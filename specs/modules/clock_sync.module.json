@@ -5,7 +5,7 @@
     "name": "ABD Clock Sync",
     "family": "sequencer",
     "version": "1.0.0",
-    "description": "Sincronizacion de reloj compartida; exportacion bloqueada por disponibilidad de objeto portable",
+    "description": "Reloj maestro compartido con división y control de transporte. Entrega pulso, reset, run y BPM en CV al resto del patch.",
     "tags": ["clock", "sync", "transport"],
     "defaultSkin": "industrial",
     "rack": { "hp": 6 }

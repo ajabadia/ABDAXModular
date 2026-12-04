@@ -6,15 +6,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/generate_axo_pack.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "generate:registry": "node scripts/generate_registry.mjs",
+    "generate:registry": "node scripts/generate_registry.mjs && node scripts/generate_axo_pack.mjs",
+    "generate:axo": "node scripts/generate_axo_pack.mjs",
     "verify:preview": "node scripts/verify_preview_files.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@abdsynths/midi-keyb": "workspace:*",
-    "@abdsynths/shared": "workspace:*"
+    "@abdsynths/shared": "workspace:*",
+    "monaco-editor": "^0.58.0"
   },
   "devDependencies": {
     "vite": "^5.4.0"

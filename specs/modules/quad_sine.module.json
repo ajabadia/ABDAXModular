@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "id": "quad_sine",
+  "metadata": {
+    "name": "Quadrature Sine",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador senoidal en cuadratura con cuatro salidas desfasadas 0°, 90°, 180° y 270°. Genera giros de paneo, movimiento circular y modulación en cuadratura.",
+    "tags": ["oscillator", "sine", "quadrature", "phasor", "panning", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" }
+  },
+  "ports": [
+    { "id": "pitch",   "label": "1V/OCT", "direction": "in",  "type": "cv" },
+    { "id": "fm",      "label": "FM",     "direction": "in",  "type": "cv" },
+    { "id": "out_0",   "label": "0°",     "direction": "out", "type": "audio" },
+    { "id": "out_90",  "label": "90°",    "direction": "out", "type": "audio" },
+    { "id": "out_180", "label": "180°",   "direction": "out", "type": "audio" },
+    { "id": "out_270", "label": "270°",   "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "drj/osc/quad_sine",
+      "portMap": {
+        "pitch": "pitch",
+        "fm": "fm",
+        "out_0": "0",
+        "out_90": "90",
+        "out_180": "180",
+        "out_270": "270"
+      },
+      "paramMap": {
+        "pitch": "pitch"
+      }
+    }
+  }
+}

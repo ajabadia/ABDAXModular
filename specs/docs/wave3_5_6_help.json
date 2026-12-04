@@ -1,0 +1,496 @@
+{
+  "env_analog": {
+    "summary": {
+      "es": "Envolvente ADSR analógica con curvatura independiente por etapa, modulación dinámica y modo loop. Da al patch el contorno clásico con más control que un ADSR básico.",
+      "en": "Analogue ADSR envelope with independent per-stage curvature, dynamic modulation and a loop mode. It gives the patch a classic contour with more control than a basic ADSR."
+    },
+    "signalFlow": {
+      "es": "Lleva una compuerta a `gate` y manda `env_out` a la entrada de CV de un VCA o de un filtro. Ajusta `attack`, `decay`, `sustain` y `release` para dar forma al contorno.",
+      "en": "Feed a gate into `gate` and send `env_out` to the CV input of a VCA or filter. Shape the contour with `attack`, `decay`, `sustain` and `release`."
+    },
+    "tips": {
+      "es": [
+        "Usa la curvatura por etapa: un ataque convexo suena más percusivo que uno lineal.",
+        "Con tiempos cortos y modo loop la envolvente se convierte en un LFO de contorno irregular.",
+        "Con `sustain` a cero la envolvente se comporta como un AD y libera el VCA al soltar la tecla."
+      ],
+      "en": [
+        "Use the per-stage curvature: a convex attack sounds more percussive than a linear one.",
+        "With short times and loop mode the envelope becomes an irregular contour LFO.",
+        "With `sustain` at zero the envelope behaves as an AD and releases the VCA when the key is let go."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el objeto `env/envelope` es solo un punto de partida y no cubre la curvatura por etapa.",
+      "en": "`desktop_only` profile: the `env/envelope` object is only a starting point and does not cover per-stage curvature."
+    }
+  },
+  "juno_vcf": {
+    "summary": {
+      "es": "Filtro de cuatro polos estilo Juno con compensación de agudos, topología ZDF y saturación de entrada. Aporta el brillo suave y la resonancia contenida del Juno y del DeepMind.",
+      "en": "Four-pole Juno-style filter with high-frequency compensation, ZDF topology and input saturation. It brings the soft brightness and restrained resonance of the Juno and DeepMind."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `mode` elige paso bajo, paso alto, paso banda o notch, mientras `cutoff_cv` y `res_cv` mueven corte y resonancia. `drive` satura la entrada.",
+      "en": "Feed audio into `in` and take `out`; `mode` selects low pass, high pass, band pass or notch, while `cutoff_cv` and `res_cv` move cutoff and resonance. `drive` saturates the input."
+    },
+    "tips": {
+      "es": [
+        "En notch con resonancia alta el filtro se vuelve un peine estrecho: úsalo en paralelo, no en serie.",
+        "Sube `drive` antes que la resonancia para engordar el sonido sin que silbe.",
+        "Modula `cutoff` con una envolvente rápida y reserva `res_cv` para un LFO lento."
+      ],
+      "en": [
+        "In notch with high resonance the filter becomes a narrow comb: use it in parallel, not in series.",
+        "Raise `drive` before resonance to thicken the sound without it whistling.",
+        "Modulate `cutoff` with a fast envelope and keep `res_cv` for a slow LFO."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el objeto `filter/lowpass` solo reproduce el modo de paso bajo, no la conmutación ni la compensación de agudos.",
+      "en": "`desktop_only` profile: the `filter/lowpass` object only reproduces the low-pass mode, not the switching or the high-frequency compensation."
+    }
+  },
+  "lfo_analog": {
+    "summary": {
+      "es": "LFO multiforma con sincronización, delay, slew y sample and hold. Modula despacio con la irregularidad de un oscilador analógico en lugar de una rampa perfecta.",
+      "en": "Multishape LFO with sync, delay, slew and sample and hold. It modulates slowly with the irregularity of an analogue oscillator instead of a perfect ramp."
+    },
+    "signalFlow": {
+      "es": "Toma `out` como fuente de modulación; `v_oct` y `fm` desplazan la velocidad y `reset` reengancha la fase. La forma sale de `waveform`, `rate`, `depth` y `bipolar`.",
+      "en": "Take `out` as the modulation source; `v_oct` and `fm` shift the rate and `reset` retriggers the phase. The shape comes from `waveform`, `rate`, `depth` and `bipolar`."
+    },
+    "tips": {
+      "es": [
+        "Con `delay` alto el LFO entra tarde y el vibrato aparece solo en notas largas.",
+        "Usa `slew` para redondear la onda cuadrada y convertirla en una rampa suave.",
+        "En sample and hold sube `rate` con cuidado: por encima de unos hercios deja de sonar aleatorio."
+      ],
+      "en": [
+        "With a long `delay` the LFO arrives late and vibrato appears only on long notes.",
+        "Use `slew` to round off the square wave and turn it into a smooth ramp.",
+        "In sample and hold raise `rate` with care: above a few hertz it stops sounding random."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: `lfo/square` reproduce la forma cuadrada; el resto de formas, el delay y el slew no tienen equivalente en ese objeto.",
+      "en": "`desktop_only` profile: `lfo/square` reproduces the square shape; the other shapes, the delay and the slew have no equivalent in that object."
+    }
+  },
+  "minmg_vco": {
+    "summary": {
+      "es": "Oscilador de rampa con sierra, triángulo y pulso, sin seno, modelado sobre un circuito discreto. Aporta el timbre redondo y ligeramente inestable de un VCO analógico.",
+      "en": "Ramp oscillator with saw, triangle and pulse, no sine, modelled on a discrete circuit. It delivers the round, slightly unstable timbre of an analogue VCO."
+    },
+    "signalFlow": {
+      "es": "Lleva el CV de tono a `v_oct` y toma `saw`, `tri` o `pulse`; `fm` y `sync` permiten modulación y sincronía dura. Afina con `coarse`, `fine` y `current`.",
+      "en": "Send pitch CV into `v_oct` and take `saw`, `tri` or `pulse`; `fm` and `sync` allow modulation and hard sync. Tune with `coarse`, `fine` and `current`."
+    },
+    "tips": {
+      "es": [
+        "Afina en semitonos con `coarse` y en cents con `fine` antes de cuantizar el CV.",
+        "Sube `current` para engordar y desafinar de forma sutil, como un VCO real.",
+        "Con `sync` activo y `fm` modulado la sierra se vuelve un timbre solista clásico."
+      ],
+      "en": [
+        "Tune in semitones with `coarse` and in cents with `fine` before quantizing the CV.",
+        "Raise `current` to thicken and detune slightly, the way a real VCO drifts.",
+        "With `sync` engaged and `fm` modulated the saw becomes a classic lead timbre."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: `osc/brds/saw` reproduce la sierra afinada, pero no las salidas de triángulo y pulso ni el control de corriente.",
+      "en": "`desktop_only` profile: `osc/brds/saw` reproduces the tuned saw, but not the triangle and pulse outputs or the current control."
+    }
+  },
+  "ms20_vcf": {
+    "summary": {
+      "es": "Filtro Sallen-Key de dos polos con la agresividad del MS-20, resonancia que se autoexcita y distorsión propia. Corta con carácter y conserva mucho ataque.",
+      "en": "Two-pole Sallen-Key filter with the MS-20's aggression, self-oscillating resonance and its own distortion. It cuts with character and keeps plenty of attack."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `mode` conmuta paso bajo, paso alto y paso banda, `cutoff_cv` y `res_cv` modulan, y `drive` añade saturación al circuito.",
+      "en": "Feed audio into `in` and take `out`; `mode` switches low pass, high pass and band pass, `cutoff_cv` and `res_cv` modulate, and `drive` adds saturation to the circuit."
+    },
+    "tips": {
+      "es": [
+        "Lleva `resonance` al límite para que el filtro silbe y se convierta en fuente de tono.",
+        "En paso alto con `drive` alto consigues el corte nasal típico del MS-20.",
+        "Usa el modo paso banda con `cutoff` bajo para barridos vocálicos sobre la mezcla."
+      ],
+      "en": [
+        "Push `resonance` to the limit so the filter whistles and becomes a tone source.",
+        "In high pass with high `drive` you get the MS-20's typical nasal cut.",
+        "Use band pass with a low `cutoff` for vocal sweeps across the mix."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: `filter/lowpass` ofrece solo paso bajo y se queda corto frente a la topología y la distorsión del original.",
+      "en": "`desktop_only` profile: `filter/lowpass` offers low pass only and falls short of the original's topology and distortion."
+    }
+  },
+  "tb303_vcf": {
+    "summary": {
+      "es": "Ladder de diodos de cuatro polos con sobremuestreo doble y filtro posterior de agudos. Aprieta el carácter ácido del 303 sin perder el golpe de la resonancia.",
+      "en": "Four-pole diode ladder with 2x oversampling and a post high-pass stage. It tightens the 303's acid character without losing the bite of the resonance."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y toma `out`; `cutoff` y `resonance` definen el carácter, y `cutoff_cv` o `res_cv` los empujan con envolventes y secuencias.",
+      "en": "Feed audio into `in` and take `out`; `cutoff` and `resonance` set the character, and `cutoff_cv` or `res_cv` push them with envelopes and sequences."
+    },
+    "tips": {
+      "es": [
+        "Con `resonance` alta y `cutoff` bajo el filtro pierde graves: compensa en el mezclador.",
+        "Modula `cutoff_cv` con un ADSR de caída corta para el golpe ácido.",
+        "Mantén `resonance` por debajo de la autooscilación si usas el filtro en un bus de batería."
+      ],
+      "en": [
+        "With high `resonance` and low `cutoff` the filter loses bass: compensate in the mixer.",
+        "Modulate `cutoff_cv` with a short-decay ADSR for the acid bite.",
+        "Keep `resonance` below self-oscillation if you use the filter on a drum bus."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: `filter/lowpass` no reproduce el ladder de diodos ni el sobremuestreo doble del módulo.",
+      "en": "`desktop_only` profile: `filter/lowpass` does not reproduce the diode ladder or the module's 2x oversampling."
+    }
+  },
+  "analog_overdrive": {
+    "summary": {
+      "es": "Saturador asimétrico cálido con drive, simetría, tono y mezcla. Añade armónicos de diodo y transistor sin caer en el clipping digital.",
+      "en": "Warm asymmetric saturator with drive, symmetry, tone and mix. It adds diode and transistor harmonics without falling into digital clipping."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `drive` fija la saturación, `symmetry` desequilibra los semiciclos, `tone` filtra el resultado y `mix` dosifica la señal original.",
+      "en": "Feed audio into `in` and take `out`; `drive` sets the saturation, `symmetry` unbalances the half cycles, `tone` filters the result and `mix` blends in the dry signal."
+    },
+    "tips": {
+      "es": [
+        "Con `symmetry` a la mitad la saturación es casi simétrica; al bajarla aparecen armónicos pares.",
+        "Baja `drive` al subir `mix` si quieres conservar el transitorio de la fuente.",
+        "Con `tone` bajo después de una sierra el overdrive doma los agudos sin apagar el brillo."
+      ],
+      "en": [
+        "At the midpoint `symmetry` gives near-symmetric saturation; lowering it brings in even harmonics.",
+        "Lower `drive` as you raise `mix` if you want to keep the source's transient.",
+        "With a low `tone` after a saw the overdrive tames the highs without dulling the sparkle."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `soft` cubre el clipping simétrico; la asimetría, el tono y la mezcla se completan en un objeto propio en Fase 3.",
+      "en": "`portable` profile: `soft` covers the symmetric clipping; the asymmetry, tone and mix are completed in a dedicated object in Phase 3."
+    }
+  },
+  "bbd_delay_mn3207": {
+    "summary": {
+      "es": "Delay de bucket brigade con modulación de tiempo y realimentación variable. Reproduce el desenfoque y el vibrato de cinta de un BBD analógico.",
+      "en": "Bucket-brigade delay with time modulation and variable feedback. It recreates the blur and tape vibrato of an analogue BBD."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `time` ajusta el retardo, `feedback` la realimentación y `mix` la mezcla. `time_cv` y `fb_cv` modulan ambos parámetros.",
+      "en": "Feed audio into `in` and take `out`; `time` sets the delay, `feedback` the regeneration and `mix` the blend. `time_cv` and `fb_cv` modulate both."
+    },
+    "tips": {
+      "es": [
+        "Modula `time_cv` con un LFO lento para el chorus de un BBD real.",
+        "Por encima de 0,8 de `feedback` el delay se autoexcita: baja `mix` para controlarlo.",
+        "Con `mod_depth` alto y tiempos cortos el delay se convierte en un flanger."
+      ],
+      "en": [
+        "Modulate `time_cv` with a slow LFO for the chorus of a real BBD.",
+        "Above 0.8 on `feedback` the delay self-oscillates: lower `mix` to keep it in check.",
+        "With high `mod_depth` and short times the delay turns into a flanger."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `echo fdbk mix` aporta delay, realimentación y mezcla, pero el CV de tiempo se resuelve fuera del objeto.",
+      "en": "`portable` profile: `echo fdbk mix` provides delay, feedback and mix, but the time CV is handled outside the object."
+    }
+  },
+  "low_pass_gate": {
+    "summary": {
+      "es": "Low pass gate West-Coast con modos VCA, VCF y ambos, ping de vactrol y control por compuerta. Cierra el sonido sin el golpe duro de un VCA lineal.",
+      "en": "West-coast low pass gate with VCA, VCF and combined modes, vactrol ping and gate control. It closes the sound without the hard click of a linear VCA."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in`, controla con `gate` o `trigger` y toma `lp_out`; `mode` elige VCA, VCF o los dos, y `attack`, `release`, `resonance` y `ping` definen la respuesta.",
+      "en": "Feed audio into `in`, control it with `gate` or `trigger` and take `lp_out`; `mode` selects VCA, VCF or both, and `attack`, `release`, `resonance` and `ping` set the response."
+    },
+    "tips": {
+      "es": [
+        "En modo combinado, `ping` alto con `attack` corto da el golpe de madera típico del LPG.",
+        "Abre `attack` y `release` para respuestas lentas de vactrol, sin clics.",
+        "Con `resonance` baja el modo VCF se comporta casi como un VCA de paso bajo."
+      ],
+      "en": [
+        "In combined mode a high `ping` with a short `attack` gives the LPG's characteristic wooden knock.",
+        "Open up `attack` and `release` for slow vactrol responses without clicks.",
+        "With low `resonance` the VCF mode behaves almost like a low-pass VCA."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay objeto `.axo` con el acoplamiento de vactrol ni el ping, así que la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no `.axo` object with the vactrol coupling or the ping, so export is blocked."
+    }
+  },
+  "morph_osc_3340": {
+    "summary": {
+      "es": "VCO con morphing continuo entre formas, suboscilador, sincronía dura y modulación de ancho de pulso. Pasa de seno a sierra y a pulso con un solo mando.",
+      "en": "VCO with continuous waveform morphing, sub-oscillator, hard sync and pulse-width modulation. It moves from sine to saw to pulse with a single control."
+    },
+    "signalFlow": {
+      "es": "Lleva el CV de tono a `v_oct` y toma `saw`, `tri`, `pulse` o `sub`; `morph` mezcla las formas, `pw` y `pulse_width` controlan el ancho, y `fm`, `sync` y `sub_ratio` completan el timbre.",
+      "en": "Send pitch CV into `v_oct` and take `saw`, `tri`, `pulse` or `sub`; `morph` blends the shapes, `pw` and `pulse_width` set the width, and `fm`, `sync` and `sub_ratio` complete the timbre."
+    },
+    "tips": {
+      "es": [
+        "Recorre `morph` despacio con un LFO lento para texturas que respiran.",
+        "El suboscilador sigue a `sub_ratio`: en la posición baja añade una octava de relleno.",
+        "Con `sync` activo modula `v_oct` con una envolvente para el barrido metálico."
+      ],
+      "en": [
+        "Sweep `morph` slowly with a slow LFO for textures that breathe.",
+        "The sub-oscillator follows `sub_ratio`: at the low position it adds a filling octave.",
+        "With `sync` engaged modulate `v_oct` with an envelope for the metallic sweep."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: el objeto `osc/pwm` cubre la rama de pulso; el morphing, el suboscilador y la sincronía quedan para Fase 3.",
+      "en": "`portable` profile: the `osc/pwm` object covers the pulse branch; the morphing, the sub-oscillator and sync are left for Phase 3."
+    }
+  },
+  "sample_and_hold": {
+    "summary": {
+      "es": "Sample and hold con slew y salida de vactrol. Congela un CV en cada disparo y lo suaviza cuando el patch pide transiciones lentas.",
+      "en": "Sample and hold with slew and a vactrol output. It freezes a CV on each trigger and smooths it when the patch asks for slow transitions."
+    },
+    "signalFlow": {
+      "es": "Entra el CV por `in`, dispara `trig` y toma `out` o `vactrol_out`; `slew` suaviza el salto y `threshold` fija el nivel mínimo para disparar.",
+      "en": "Feed CV into `in`, fire `trig` and take `out` or `vactrol_out`; `slew` smooths the jump and `threshold` sets the minimum level needed to trigger."
+    },
+    "tips": {
+      "es": [
+        "Alimenta `trig` con un pulso de reloj para notas aleatorias escalonadas.",
+        "Sube `slew` para convertir los escalones en glissandos.",
+        "`vactrol_out` responde más despacio: úsalo para envolventes de filtro con memoria."
+      ],
+      "en": [
+        "Drive `trig` from a clock pulse for stepped random notes.",
+        "Raise `slew` to turn the steps into glissandi.",
+        "`vactrol_out` responds more slowly: use it for filter envelopes with memory."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `samplehold` cubre la muestra y el disparo; el slew y la salida de vactrol se completan con objetos propios.",
+      "en": "`portable` profile: `samplehold` covers the sampling and the trigger; slew and the vactrol output are completed with dedicated objects."
+    }
+  },
+  "svf_moffatt_12db": {
+    "summary": {
+      "es": "Filtro state-variable de 12 dB con paso bajo, banda y alto conmutables y CV de corte y resonancia. Suave en la resonancia y musical en los barridos.",
+      "en": "12 dB state-variable filter with switchable low, band and high pass plus cutoff and resonance CV. Smooth in resonance and musical in sweeps."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y toma `lp_out`, `bp_out` o `hp_out`; `mode` elige la respuesta, `cutoff` y `resonance` la ajustan, y `cutoff_cv` y `res_cv` la modulan.",
+      "en": "Feed audio into `in` and take `lp_out`, `bp_out` or `hp_out`; `mode` selects the response, `cutoff` and `resonance` set it, and `cutoff_cv` and `res_cv` modulate it."
+    },
+    "tips": {
+      "es": [
+        "Escucha las tres salidas a la vez: el paso banda con `resonance` alta sirve como fuente de tono.",
+        "Modula `res_cv` en negativo para que la resonancia baje al abrir `cutoff`.",
+        "Con `mode` en paso bajo y `cutoff` alto el filtro casi desaparece y actúa como ecualizador suave."
+      ],
+      "en": [
+        "Listen to all three outputs at once: band pass with high `resonance` works as a tone source.",
+        "Modulate `res_cv` negatively so resonance drops as `cutoff` opens.",
+        "With `mode` in low pass and a high `cutoff` the filter almost disappears and acts as a gentle EQ."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay un único objeto `.axo` con los tres modos conmutables, así que la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no single `.axo` object with the three switchable modes, so export is blocked."
+    }
+  },
+  "wavefolder": {
+    "summary": {
+      "es": "Plegador de onda tripolar estilo Buchla y ELSE con drive, simetría, tono y tune. Convierte un seno en un espectro denso y metálico sin perder la afinación.",
+      "en": "Buchla and ELSE style tripolar wavefolder with drive, symmetry, tone and tune. It turns a sine into a dense metallic spectrum without losing pitch."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `drive` decide cuánto se pliega la señal, `symmetry` desequilibra el plegado, `tone` filtra y `cv` desplaza el tune.",
+      "en": "Feed audio into `in` and take `out`; `drive` decides how far the signal folds, `symmetry` unbalances the folding, `tone` filters and `cv` shifts the tune."
+    },
+    "tips": {
+      "es": [
+        "Alimenta `in` con un seno o un triángulo: el plegado se escucha mucho mejor que con una sierra.",
+        "Con `drive` bajo el efecto es casi nulo; el carácter aparece pasada la mitad del recorrido.",
+        "Modula `cv` con una envolvente lenta para abrir el pliegue durante la nota."
+      ],
+      "en": [
+        "Feed `in` with a sine or triangle: the folding is far clearer than with a saw.",
+        "With low `drive` the effect is almost nil; the character appears past the halfway point.",
+        "Modulate `cv` with a slow envelope to open the fold during the note."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no existe un objeto `.axo` de plegado tripolar, así que la exportación queda bloqueada.",
+      "en": "`desktop_only` profile: there is no tripolar folding `.axo` object, so export is blocked."
+    }
+  },
+  "clock_divider": {
+    "summary": {
+      "es": "Divisor de reloj en mitad, cuarta y octava parte con reset. Reparte subdivisiones estables desde un solo reloj maestro.",
+      "en": "Clock divider by two, four and eight with reset. It distributes stable subdivisions from a single master clock."
+    },
+    "signalFlow": {
+      "es": "Entra el pulso por `clock` y reinicia con `reset`; elige `div` y toma `div2`, `div4` o `div8` según la subdivisión que necesites.",
+      "en": "Feed the pulse into `clock` and reset with `reset`; choose `div` and take `div2`, `div4` or `div8` depending on the subdivision you need."
+    },
+    "tips": {
+      "es": [
+        "Conecta `reset` al reloj maestro para que las divisiones arranquen siempre alineadas.",
+        "Usa `div8` como compás y `div2` como corchea para montar polirritmias sencillas.",
+        "No sumes las tres salidas en un mismo destino sin atenuar: los pulsos se acumulan."
+      ],
+      "en": [
+        "Patch `reset` to the master clock so the divisions always start aligned.",
+        "Use `div8` as the bar and `div2` as the eighth note for simple polyrhythms.",
+        "Do not sum all three outputs into one destination without attenuation: the pulses add up."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `logic/counter` con `maximum=1` da la división por dos y los contadores en cascada entregan las de cuatro y ocho.",
+      "en": "`portable` profile: `logic/counter` with `maximum=1` gives the divide-by-two, and cascaded counters deliver the four and eight."
+    }
+  },
+  "comparator_logic": {
+    "summary": {
+      "es": "Comparador A mayor que B con puertas AND, XOR y biestable. Convierte niveles de CV en decisiones lógicas sin escribir código.",
+      "en": "A greater than B comparator with AND, XOR gates and a flip-flop. It turns CV levels into logic decisions without writing code."
+    },
+    "signalFlow": {
+      "es": "Entra las señales por `a` y `b`, ajusta `threshold` y toma `cmp`, `and_out`, `xor_out` o `q`; `reset` limpia el biestable y `flipflop_mode` elige set/reset o toggle.",
+      "en": "Feed the signals into `a` and `b`, set `threshold` and take `cmp`, `and_out`, `xor_out` or `q`; `reset` clears the flip-flop and `flipflop_mode` selects set/reset or toggle."
+    },
+    "tips": {
+      "es": [
+        "Con `threshold` en el centro el comparador trabaja como detector de cruce por cero.",
+        "Usa `xor_out` para generar un pulso cada vez que dos relojes no coinciden.",
+        "En modo toggle cada pulso en `a` alterna `q`: obtienes un divisor por dos sin contador."
+      ],
+      "en": [
+        "With `threshold` centred the comparator works as a zero-crossing detector.",
+        "Use `xor_out` to generate a pulse every time two clocks disagree.",
+        "In toggle mode each pulse at `a` flips `q`: you get a divide-by-two without a counter."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `math/>` implementa el comparador; las puertas y el biestable salen de los objetos lógicos estándar.",
+      "en": "`portable` profile: `math/>` implements the comparator; the gates and the flip-flop come from the standard logic objects."
+    }
+  },
+  "crossfader": {
+    "summary": {
+      "es": "Crossfader lineal entre dos entradas con mando manual y CV. Cambia de fuente sin cortes y con una ley de mezcla predecible.",
+      "en": "Linear crossfader between two inputs with manual control and CV. It switches sources without gaps and with a predictable mix law."
+    },
+    "signalFlow": {
+      "es": "Entra las dos fuentes por `a` y `b` y toma `out`; `amount` fija la posición y `cv` la desplaza. La suma de ambos define el punto de cruce.",
+      "en": "Feed both sources into `a` and `b` and take `out`; `amount` sets the position and `cv` shifts it. The sum of both defines the crossfade point."
+    },
+    "tips": {
+      "es": [
+        "Modula `cv` con un LFO lento para un paneo automático entre dos capas.",
+        "Con `amount` en el centro y `cv` a cero las dos fuentes suenan a la mitad.",
+        "Usa el crossfader sobre CV para pasar de una envolvente a otra sin clics."
+      ],
+      "en": [
+        "Modulate `cv` with a slow LFO for automatic panning between two layers.",
+        "With `amount` centred and `cv` at zero both sources play at half level.",
+        "Use the crossfader on CV to move from one envelope to another without clicks."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `mix/xfade` resuelve el cruce completo; la posición manual entra como CV positivo en el mismo inlet.",
+      "en": "`portable` profile: `mix/xfade` handles the whole crossfade; the manual position enters as positive CV on the same inlet."
+    }
+  },
+  "math_ops": {
+    "summary": {
+      "es": "Aritmética de CV bipolar con producto, división protegida, suma, resta e inversión. Es la calculadora que falta en casi todos los patches.",
+      "en": "Bipolar CV arithmetic with multiplication, protected division, sum, difference and inversion. It is the calculator most patches are missing."
+    },
+    "signalFlow": {
+      "es": "Entra las señales por `a` y `b` y toma `mul`, `div`, `sum`, `diff`, `inv_a` o `inv_b`; `div_floor` acota el divisor e `invert_b` cambia el signo de la segunda entrada.",
+      "en": "Feed the signals into `a` and `b` and take `mul`, `div`, `sum`, `diff`, `inv_a` or `inv_b`; `div_floor` clamps the divisor and `invert_b` flips the sign of the second input."
+    },
+    "tips": {
+      "es": [
+        "Sube `div_floor` si `div` se dispara cuando la señal de `b` pasa por cero.",
+        "Cuando solo necesitas la resta usa `diff` directo y no encadenes inversión y suma.",
+        "Multiplica audio por una envolvente en `mul` para un VCA barato y sin rampa."
+      ],
+      "en": [
+        "Raise `div_floor` if `div` spikes when the signal at `b` crosses zero.",
+        "When you only need the difference use `diff` directly instead of chaining inversion and sum.",
+        "Multiply audio by an envelope in `mul` for a cheap VCA with no ramp."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `math/*` da el producto y la suma; la resta y la inversión vienen de los objetos aritméticos estándar.",
+      "en": "`portable` profile: `math/*` gives the product and the sum; the difference and inversion come from the standard arithmetic objects."
+    }
+  },
+  "rectifier": {
+    "summary": {
+      "es": "Rectificador de media onda y de onda completa. Duplica la frecuencia percibida y añade octavas sucias al audio.",
+      "en": "Half-wave and full-wave rectifier. It doubles the perceived frequency and adds dirty octaves to audio."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` y sale por `out`; `mode` elige media onda u onda completa. La media onda recorta el semiciclo negativo y la completa lo invierte.",
+      "en": "Feed audio into `in` and take `out`; `mode` selects half wave or full wave. Half wave clips the negative half cycle and full wave flips it."
+    },
+    "tips": {
+      "es": [
+        "En onda completa el resultado tiene el doble de frecuencia: úsalo para octavas.",
+        "Rectifica una sierra antes del filtro para conseguir mordiente sin distorsión.",
+        "Suma la señal rectificada con la original si quieres conservar el fundamental."
+      ],
+      "en": [
+        "In full wave the result runs at twice the frequency: use it for octaves.",
+        "Rectify a saw before the filter for bite without distortion.",
+        "Sum the rectified signal with the original if you want to keep the fundamental."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `dist/rectifier` cubre la media onda y la variante de onda completa se selecciona con `mode` en el build.",
+      "en": "`portable` profile: `dist/rectifier` covers half wave and the full-wave variant is selected with `mode` at build time."
+    }
+  },
+  "step_seq_16": {
+    "summary": {
+      "es": "Secuenciador de dieciséis pasos con salidas de CV y compuerta y reset por pulso. Escribe frases completas sin salir del rack.",
+      "en": "Sixteen-step sequencer with CV and gate outputs and pulse reset. It writes whole phrases without leaving the rack."
+    },
+    "signalFlow": {
+      "es": "Entra el pulso por `clock` y reinicia con `reset`; `cv` entrega el valor del paso y `gate` el pulso. Los dieciséis valores se ajustan de `step1` a `step16`.",
+      "en": "Feed the pulse into `clock` and reset with `reset`; `cv` delivers the step value and `gate` the pulse. The sixteen values are set from `step1` to `step16`."
+    },
+    "tips": {
+      "es": [
+        "Pasa `cv` por un cuantizador para quedarte en la escala que toca.",
+        "Escribe dos frases y usa `reset` para alternar longitudes de ocho y dieciséis pasos.",
+        "Deja `gate` sin conectar si solo quieres modular con el CV de los pasos."
+      ],
+      "en": [
+        "Run `cv` through a quantizer to stay in the scale you want.",
+        "Write two phrases and use `reset` to alternate eight and sixteen step lengths.",
+        "Leave `gate` unpatched if you only want to modulate with the step CV."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `portable`: `sel/sel fp 16` entrega el CV de los dieciséis pasos con un índice entrante y un pulso de compuerta.",
+      "en": "`portable` profile: `sel/sel fp 16` delivers the CV of the sixteen steps with an incoming index and a gate pulse."
+    }
+  }
+}

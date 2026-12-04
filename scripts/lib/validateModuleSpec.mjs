@@ -17,7 +17,7 @@ import {
 } from './specRules.mjs';
 
 // Recorre una lista opcional aplicando el mismo preambulo a cada elemento.
-function eachItem(list, where, fail, check) {
+export function eachItem(list, where, fail, check) {
   if (list === undefined) return;
   if (!Array.isArray(list)) return fail(where, 'se esperaba una lista');
   list.forEach((item, index) => {
@@ -73,7 +73,7 @@ function checkBox(size, where, fail) {
   }
 }
 
-function checkUi(ui, paramIds, fail) {
+function checkUi(ui, paramIds, portsById, telemetryIds, fail) {
   if (ui === undefined) return;
   if (!isObject(ui)) return fail('ui', 'se esperaba un objeto');
   if (ui.skin !== undefined && !SKINS.includes(ui.skin)) fail('ui.skin', `valor no permitido: ${String(ui.skin)}`);
@@ -95,6 +95,8 @@ function checkUi(ui, paramIds, fail) {
   eachItem(ui.controls, 'ui.controls', fail, (control, at) => {
     if (typeof control.id !== 'string' || !ID_PATTERN.test(control.id)) fail(`${at}.id`, 'debe cumplir ^[a-z][a-z0-9_]*$');
     if (control.bind !== undefined && !paramIds.has(control.bind)) fail(`${at}.bind`, `no existe el parametro "${String(control.bind)}"`);
+    if (control.bindPort !== undefined && !portsById.has(control.bindPort)) fail(`${at}.bindPort`, `no existe el puerto "${String(control.bindPort)}"`);
+    if (control.bindTelemetry !== undefined && !telemetryIds.has(control.bindTelemetry)) fail(`${at}.bindTelemetry`, `no existe la telemetria "${String(control.bindTelemetry)}"`);
     checkPoint(control.pos, `${at}.pos`, fail);
     const presentation = control.presentation;
     if (presentation === undefined) return;
@@ -118,7 +120,8 @@ export function validateModuleSpec(spec) {
   const paramIds = checkParams(spec.params, fail);
   const portsById = checkPorts(spec.ports, fail);
   checkTelemetry(spec.telemetry, fail);
+  const telemetryIds = new Set(Array.isArray(spec.telemetry) ? spec.telemetry.map((t) => t?.id).filter(Boolean) : []);
   checkExport(spec.export, paramIds, portsById, fail);
-  checkUi(spec.ui, paramIds, fail);
+  checkUi(spec.ui, paramIds, portsById, telemetryIds, fail);
   return errors;
 }

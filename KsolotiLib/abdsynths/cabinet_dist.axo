@@ -1,0 +1,44 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="cabinet_dist" uuid="abd00012-0002-4000-8000-000000000012">
+      <sDescription>ABD MS2000 Cabinet Distortion (SSOT ABDShared DspMS2000VoiceDistortion)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in_l" description="IN L"/>
+         <frac32buffer.bipolar name="in_r" description="IN R"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out_l" description="OUT L"/>
+         <frac32buffer.bipolar name="out_r" description="OUT R"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="drive"/>
+         <frac32.u.map name="mix"/>
+      </params>
+      <attribs/>
+      <includes>
+         <include>./dsp_core/DspMS2000VoiceDistortion.h</include>
+      </includes>
+      <code.declaration><![CDATA[
+abd::dsp::DspMS2000VoiceDistortion dspL, dspR;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[dspL.prepare(48000.0f); dspR.prepare(48000.0f);]]></code.init>
+      <code.krate><![CDATA[
+float drive = clampf(q27f(param_drive), 0.0f, 1.0f);
+float mix = clampf(q27f(param_mix), 0.0f, 1.0f);
+for (int i = 0; i < BUFSIZE; i++) {
+  float dryL = q27f(inlet_in_l[i]), dryR = q27f(inlet_in_r[i]);
+  float wetL = dspL.processSample(dryL, drive), wetR = dspR.processSample(dryR, drive);
+  outlet_out_l[i] = fq27(dryL + (wetL - dryL) * mix);
+  outlet_out_r[i] = fq27(dryR + (wetR - dryR) * mix);
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

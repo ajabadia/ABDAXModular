@@ -1,0 +1,48 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="ms20_vcf" uuid="abd00001-0003-4000-8000-000000000003">
+      <sDescription>ABD MS-20 Sallen-Key Filter (float-only + Q27 wrapper)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in" description="IN"/>
+         <frac32.bipolar name="cutoff_cv" description="CV"/>
+         <frac32.bipolar name="res_cv" description="CV"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="mode"/>
+         <frac32.u.map name="cutoff"/>
+         <frac32.u.map name="resonance"/>
+         <frac32.u.map name="drive"/>
+      </params>
+      <attribs/>
+      <code.declaration><![CDATA[
+float z1 = 0.0f, z2 = 0.0f;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[z1 = z2 = 0.0f;]]></code.init>
+      <code.krate><![CDATA[
+float cutNorm = clampf(q27f(param_cutoff) * 2.0f + q27f(inlet_cutoff_cv), 0.0f, 1.0f);
+float resNorm = clampf(q27f(param_resonance) * 2.0f + q27f(inlet_res_cv), 0.0f, 0.98f);
+float drv = 1.0f + q27f(param_drive) * 4.0f;
+float fc = 25.0f * powf(2.0f, cutNorm * 9.5f);
+float g = tanf(3.14159265f * clampf(fc, 25.0f, 18000.0f) / 48000.0f);
+float G = g / (1.0f + g), k = resNorm * 2.15f;
+int mode = param_mode;
+for (int i = 0; i < BUFSIZE; i++) {
+  float x = tanhf(q27f(inlet_in[i]) * drv), fb = tanhf(k * (z1 - z2));
+  float v1 = (x + fb - z1) * G, y1 = v1 + z1; z1 = y1 + v1;
+  float v2 = (y1 - z2) * G, y2 = v2 + z2; z2 = y2 + v2;
+  outlet_out[i] = fq27(mode == 1 ? (x - y2) : y2);
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

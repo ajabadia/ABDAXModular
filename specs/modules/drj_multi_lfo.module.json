@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "id": "drj_multi_lfo",
+  "metadata": {
+    "name": "DRJ Multi LFO",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO multimodo con cinco formas, reset y modulación de fase. Sincroniza el movimiento del patch y añade sample & hold por ciclo.",
+    "tags": ["lfo", "modulation", "sample-and-hold", "axoloti"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "rate": { "label": "Rate", "min": 0.01, "max": 40, "default": 1, "exponent": 3, "units": "Hz" },
+    "shape": {
+      "label": "Shape",
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "step": 1,
+      "choices": [
+        { "label": "Sine", "value": 0 },
+        { "label": "Triangle", "value": 1 },
+        { "label": "Saw", "value": 2 },
+        { "label": "Pulse", "value": 3 },
+        { "label": "S&H", "value": 4 }
+      ]
+    },
+    "phase": { "label": "Phase", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "gate" },
+    { "id": "phase_cv", "label": "PHASE CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [
+    { "id": "rate_led", "kind": "led" }
+  ],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "drj/lfo/multi_wave",
+      "paramMap": {
+        "rate": "pitch",
+        "shape": "wave"
+      },
+      "portMap": {
+        "reset": "reset",
+        "phase_cv": "phase",
+        "out": "out"
+      }
+    },
+    "puredata": {
+      "object": "osc~"
+    }
+  }
+}

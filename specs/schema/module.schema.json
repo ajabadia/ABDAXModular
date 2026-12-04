@@ -73,7 +73,7 @@
       }
     },
     "skin": {
-      "enum": ["inherit", "moog", "doepfer", "industrial"]
+      "enum": ["inherit", "moog", "doepfer", "industrial", "juno", "ms2000", "ms2000-light", "cz101", "deepmind"]
     },
     "param": {
       "type": "object",
@@ -173,6 +173,21 @@
       "properties": {
         "skin": { "$ref": "#/definitions/skin" },
         "lockCustomSkin": { "type": "boolean" },
+        "plate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bg": { "type": "string" },
+            "ink": { "type": "string" },
+            "border": { "type": "string" },
+            "accent": { "type": "string" },
+            "texture": { "enum": ["none", "brushed", "carbon", "grain"] },
+            "font": { "type": "string" },
+            "knobStyle": { "enum": ["default", "moog", "aluminum", "davies"] },
+            "ticks": { "type": "boolean" },
+            "rails": { "type": "boolean" }
+          }
+        },
         "layout": {
           "type": "object",
           "additionalProperties": false,
@@ -209,6 +224,8 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
         "bind": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "bindPort": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "bindTelemetry": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
         "pos": { "$ref": "#/definitions/pos" },
         "presentation": { "$ref": "#/definitions/presentation" }
       }
@@ -222,6 +239,18 @@
         "component": { "type": "string", "minLength": 1 },
         "variant": { "type": "string" },
         "size": { "$ref": "#/definitions/size" },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accentColor": { "type": "string" },
+            "borderColor": { "type": "string" },
+            "fillColor": { "type": "string" },
+            "labelPos": { "enum": ["bottom", "top", "hidden"] },
+            "knobStyle": { "enum": ["default", "moog", "aluminum", "davies"] },
+            "ticks": { "type": "boolean" }
+          }
+        },
         "attachments": {
           "type": "array",
           "items": { "$ref": "#/definitions/attachment" }

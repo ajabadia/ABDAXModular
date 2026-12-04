@@ -1,0 +1,52 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="juno_vcf" uuid="abd00001-0001-4000-8000-000000000001">
+      <sDescription>ABD Juno-106 ZDF/TPT Filter (float-only + Q27 wrapper)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32buffer.bipolar name="in" description="IN"/>
+         <frac32.bipolar name="cutoff_cv" description="CV"/>
+         <frac32.bipolar name="res_cv" description="CV"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="mode"/>
+         <frac32.u.map name="cutoff"/>
+         <frac32.u.map name="resonance"/>
+         <frac32.u.map name="drive"/>
+      </params>
+      <attribs/>
+      <code.declaration><![CDATA[
+float s1 = 0.0f, s2 = 0.0f, s3 = 0.0f, s4 = 0.0f;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[s1 = s2 = s3 = s4 = 0.0f;]]></code.init>
+      <code.krate><![CDATA[
+float cutNorm = clampf(q27f(param_cutoff) * 2.0f + q27f(inlet_cutoff_cv), 0.0f, 1.0f);
+float resNorm = clampf(q27f(param_resonance) * 2.0f + q27f(inlet_res_cv), 0.0f, 0.98f);
+float drv = 1.0f + q27f(param_drive) * 4.0f;
+float fc = 20.0f * powf(2.0f, cutNorm * 9.8f);
+float g = tanf(3.14159265f * clampf(fc, 20.0f, 18000.0f) / 48000.0f);
+float G = g / (1.0f + g), k = resNorm * 3.85f;
+int mode = param_mode;
+for (int i = 0; i < BUFSIZE; i++) {
+  float x = tanhf(q27f(inlet_in[i]) * drv);
+  float S = G * G * G * s1 + G * G * s2 + G * s3 + s4;
+  float u = (x - k * S) / (1.0f + k * G * G * G * G);
+  float v1 = (u - s1) * G, y1 = v1 + s1; s1 = y1 + v1;
+  float v2 = (y1 - s2) * G, y2 = v2 + s2; s2 = y2 + v2;
+  float v3 = (y2 - s3) * G, y3 = v3 + s3; s3 = y3 + v3;
+  float v4 = (y3 - s4) * G, y4 = v4 + s4; s4 = y4 + v4;
+  outlet_out[i] = fq27(mode == 1 ? y2 : (mode == 2 ? (u - y1) : y4));
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

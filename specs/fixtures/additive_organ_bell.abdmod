@@ -1,0 +1,81 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Additive Organ Bell",
+    "author": "ABD",
+    "category": "Pad",
+    "tags": ["additive", "organ", "bell", "portable", "axoloti-ready"],
+    "notes": "Organo de campana aditivo: el midi_cv mueve sine_harmonics y loop_env abre el vca; un allpass_section difunde el ataque y el graphic_eq de cinco bandas perfila el timbre brillante. Todo el grafo es portable a Ksoloti/Axoloti.",
+    "createdAt": "2026-12-04T12:00:00Z",
+    "modifiedAt": "2026-12-04T12:00:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      {
+        "instanceId": "m_midi",
+        "moduleId": "midi_cv",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "channel": 0, "bend_range": 2, "voices": 1 }
+      },
+      {
+        "instanceId": "m_osc",
+        "moduleId": "sine_harmonics",
+        "row": 0,
+        "hpPos": 8,
+        "params": { "fund": 0.62, "sub": 0.18, "second": 0.11, "third": 0.07, "fourth": 0.03, "fifth": 0.015, "sixth": 0.0, "seventh": 0.0 }
+      },
+      {
+        "instanceId": "m_env",
+        "moduleId": "loop_env",
+        "row": 0,
+        "hpPos": 18,
+        "params": { "attack": 0.004, "decay": 1.8, "sustain": 0.0, "release": 2.4 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 28,
+        "params": { "gain": 0.82, "cv_amount": 1.0, "curve": 0 }
+      },
+      {
+        "instanceId": "m_ap",
+        "moduleId": "allpass_section",
+        "row": 0,
+        "hpPos": 36,
+        "params": { "g": 0.55, "delay": 14 }
+      },
+      {
+        "instanceId": "m_eq",
+        "moduleId": "graphic_eq",
+        "row": 0,
+        "hpPos": 44,
+        "params": { "low": 3, "low_mid": 2, "mid": 0, "high_mid": -2, "high": 4 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 54,
+        "params": { "level": 0.75, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_osc", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_midi", "port": "gate" }, "to": { "instance": "m_env", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_env", "port": "out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_osc", "port": "out" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c05", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_ap", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c06", "from": { "instance": "m_ap", "port": "out" }, "to": { "instance": "m_eq", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c07", "from": { "instance": "m_eq", "port": "out" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c08", "from": { "instance": "m_eq", "port": "out" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

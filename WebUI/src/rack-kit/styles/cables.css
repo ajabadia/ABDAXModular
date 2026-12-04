@@ -1,0 +1,8 @@
+@keyframes abdm-cable-flow { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+.cable-path { pointer-events: stroke; cursor: pointer; }
+.cable-flow { stroke-dasharray: 6 16; stroke-linecap: round; opacity: 0.85; pointer-events: none; animation: abdm-cable-flow 0.9s linear infinite; }
+.cable-path:hover { filter: brightness(1.35); }
+.cable-path:hover + .cable-flow { opacity: 1; animation-duration: 0.45s; }
+.preview-cable-svg:has(.cable-path:hover) .cable-path:not(:hover),
+.preview-cable-svg:has(.cable-path:hover) .cable-flow { opacity: 0.22; transition: opacity 0.12s ease; }
+.preview-rack-wrap[data-poly-voices]:not([data-poly-voices="1"]) .cable-path { stroke-width: 4.5; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 3px 3px var(--mod-shadow-color)); }

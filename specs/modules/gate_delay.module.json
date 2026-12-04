@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "gate_delay",
+  "metadata": {
+    "name": "Gate Delay",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Retrasa cada disparo un tiempo ajustable y decide cuanto dura el pulso resultante; un disparo nuevo antes de que llegue el anterior lo cancela. Con el retardo modulado por CV puedes adelantar o atrasar eventos, montar flams y desfasar dos voces de percusion.",
+    "tags": ["trigger", "gate", "delay", "timing", "cv", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "delay": { "label": "Delay", "min": 1, "max": 2000, "default": 10, "step": 1, "units": "ms" },
+    "length": { "label": "Length", "min": 1, "max": 2000, "default": 60, "step": 1, "units": "ms" }
+  },
+  "ports": [
+    { "id": "trig", "label": "Trig", "direction": "in", "type": "trig" },
+    { "id": "delay_cv", "label": "Delay CV", "direction": "in", "type": "cv" },
+    { "id": "length_cv", "label": "Length CV", "direction": "in", "type": "cv" },
+    { "id": "pulse", "label": "Pulse", "direction": "out", "type": "trig" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "timer/delayedpulsedurationm",
+      "portMap": {
+        "trig": "trig",
+        "delay_cv": "delay",
+        "length_cv": "pulselength",
+        "pulse": "pulse"
+      },
+      "paramMap": {
+        "delay": "delay",
+        "length": "pulselength"
+      }
+    }
+  }
+}

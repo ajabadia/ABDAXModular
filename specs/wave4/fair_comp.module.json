@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fair_comp",
+  "metadata": {
+    "name": "Fairchild 670 Comp",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Compresor/limitador Vari-Mu estéreo de doble canal al estilo Fairchild 670: seis posiciones de constante de tiempo, cuatro modos (bypass, estéreo, dual mono y mid-side) y control de polarización DC.",
+    "tags": ["compressor", "fairchild", "670", "limiter", "vari-mu", "stereo", "dyn"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "input_gain_lm":    { "label": "IN Gain L", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "threshold_lm":     { "label": "Thr L", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "time_const_lm":    { "label": "TC L", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "dc_bias_lm":       { "label": "DC Bias L", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "output_gain_lm":   { "label": "Out Gain L", "min": 0, "max": 1, "default": 0.75, "step": 0.01, "units": "" },
+    "input_gain_rs":    { "label": "IN Gain R", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "threshold_rs":     { "label": "Thr R", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "time_const_rs":    { "label": "TC R", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "dc_bias_rs":       { "label": "DC Bias R", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "output_gain_rs":   { "label": "Out Gain R", "min": 0, "max": 1, "default": 0.75, "step": 0.01, "units": "" },
+    "bias_balance":     { "label": "Bias Balance", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "mode":             { "label": "Mode", "min": 0, "max": 3, "default": 1, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "faircomp~" }
+  }
+}

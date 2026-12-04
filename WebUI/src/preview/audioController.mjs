@@ -1,16 +1,9 @@
 import { BridgeWasm } from '../bridge/BridgeWasm.mjs';
 import { BridgeNative, isNativeHostAvailable } from '../bridge/BridgeNative.mjs';
-import { buildSyncGraphPayload, createInstanceKeyRegistry, getParamEnumId } from './wasmSync.mjs';
-
-const QWERTY_OFFSETS = {
-  KeyQ: 0, Digit2: 1, KeyW: 2, Digit3: 3, KeyE: 4, KeyR: 5,
-  Digit5: 6, KeyT: 7, Digit6: 8, KeyY: 9, Digit7: 10, KeyU: 11,
-};
-
-const isTextTarget = (el) => {
-  const tag = el?.tagName;
-  return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable;
-};
+import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
+import { buildSyncGraphPayload, createInstanceKeyRegistry, getParamEnumId, getParamNameFromEnum } from './wasmSync.mjs';
+import { toNorm } from './autoFaceplate.mjs';
+import { getAbdmRoutingState } from '../ui/routingStore.mjs';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -18,30 +11,31 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
   const nativeMode = isNativeHostAvailable();
   const bridge = nativeMode ? new BridgeNative() : new BridgeWasm();
   const keyRegistry = createInstanceKeyRegistry();
-  const activeKeys = new Map();
   let state = 'idle';
-  let octave = 3;
   let midiCount = 0;
   let unsubscribeTelemetry = null;
+  let unsubscribeMidiOut = null;
+  const midiActivityTimers = new Map();
 
   const updateStatus = (textOverride = null) => {
     if (toggleBtn) {
       const on = state === 'running';
       toggleBtn.setAttribute('aria-pressed', String(on));
-      toggleBtn.textContent = nativeMode ? (on ? 'Motor: NATIVO' : 'Conectar Nativo') : (on ? 'Audio: ON' : 'Activar Audio');
+      toggleBtn.textContent = nativeMode
+        ? t(on ? 'status.nativeActive' : 'status.connectNative')
+        : t(on ? 'status.audioOn' : 'status.activateAudio');
     }
     if (!statusEl) return;
     if (textOverride) { statusEl.textContent = textOverride; return; }
     if (state === 'running') {
       if (nativeMode) {
         const srKhz = ((bridge.hostInfo?.sampleRate || 48000) / 1000).toFixed(1).replace(/\.0$/, '');
-        statusEl.textContent = `Nativo ${srKhz}k | Oct C${octave}`;
+        statusEl.textContent = t('status.nativeBadge', { sr: srKhz });
       } else {
-        const midiTag = midiCount > 0 ? `MIDI:${midiCount}` : `Oct C${octave}`;
-        statusEl.textContent = `Audio: ON (${midiTag})`;
+        statusEl.textContent = midiCount > 0 ? t('status.wasmMidiBadge', { count: midiCount }) : t('status.wasmBadge');
       }
     } else {
-      statusEl.textContent = state === 'error' ? 'Audio: ERROR' : 'Audio: OFF';
+      statusEl.textContent = state === 'error' ? t('status.audioError') : t('status.audioOff');
     }
   };
 
@@ -63,19 +57,62 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     const dbText = rms < 1e-4 ? '-inf dB' : `${(20 * Math.log10(rms)).toFixed(1)} dB`;
     for (const w of waves) if (d) w.setAttribute('d', d);
     for (const r of readouts) r.textContent = dbText;
+    mountEl.classList.toggle('is-signal-active', rms > 0.015);
+    mountEl.classList.toggle('is-clip-active', rms > 0.78);
+    for (const tel of mountEl.querySelectorAll('[data-telemetry]')) {
+      const lvl = tel.getAttribute('data-telemetry') === 'clip' ? (rms > 0.78 ? 1 : 0) : clamp(rms * 1.4, 0, 1);
+      tel.classList.toggle('is-active', lvl > 0.05); tel.style.setProperty('--led-level', lvl.toFixed(2));
+    }
   };
 
   const syncRack = () => {
     if (state !== 'running' || !bridge.ready) return;
     const rack = getRackState();
     bridge.syncGraph(buildSyncGraphPayload({
-      modules: rack.modules,
-      cables: rack.cables,
-      specsById: rack.specsById,
-      keyRegistry,
-      includeNormalled: true,
+      modules: rack.modules, cables: rack.cables, specsById: rack.specsById,
+      keyRegistry, includeNormalled: true, macroMap: rack.macroMap, getNorm01: toNorm,
+      routing: getAbdmRoutingState(),
     }));
   };
+
+  const renderMidiOutActivity = (events) => {
+    if (!mountEl || !Array.isArray(events)) return;
+    for (const ev of events) {
+      const instanceId = keyRegistry.findByKey(Number(ev.sourceKey) || 0);
+      if (!instanceId) continue;
+      const chassis = Array.from(mountEl.querySelectorAll('[data-instance-id]'))
+        .find((node) => node.getAttribute('data-instance-id') === instanceId);
+      if (!chassis) continue;
+      chassis.classList.add('is-midi-active');
+      const prev = midiActivityTimers.get(instanceId);
+      if (prev) clearTimeout(prev);
+      midiActivityTimers.set(instanceId, setTimeout(() => {
+        chassis.classList.remove('is-midi-active');
+        midiActivityTimers.delete(instanceId);
+      }, 120));
+    }
+  };
+
+  const assignMacro = (macroIndex, instanceId, moduleId, paramId, norm01 = -1) => {
+    if (!bridge.ready) return;
+    const instanceKey = instanceId ? keyRegistry.getOrAssign(instanceId) : 0;
+    const enumId = instanceId && paramId ? getParamEnumId(moduleId, paramId) : 0;
+    bridge.assignMacro?.(macroIndex, instanceKey, enumId, norm01);
+  };
+
+  const setMacroValue = (macroIndex, norm01) => {
+    if (state === 'running' && bridge.ready && macroIndex > 0) bridge.setMacroValue?.(macroIndex, norm01);
+  };
+
+  const onMacroValues = (cb) => bridge.onMacroValues?.((updates) => {
+    const mapped = updates.map((u) => {
+      const instanceId = keyRegistry.findByKey(u.instanceKey);
+      const inst = getRackState().modules?.find((m) => m.instanceId === instanceId);
+      const paramId = inst ? getParamNameFromEnum(inst.moduleId, u.paramId) : '';
+      return { ...u, instanceId, paramId };
+    }).filter((u) => u.instanceId && u.paramId);
+    if (mapped.length > 0) cb(mapped);
+  }) ?? (() => {});
 
   const setParam = (instanceId, moduleId, paramId, value) => {
     if (state !== 'running' || !bridge.ready) return;
@@ -84,10 +121,11 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     if (instanceKey > 0 && enumId > 0) bridge.setParam(instanceKey, enumId, Number(value));
   };
 
-  const panic = () => {
-    activeKeys.clear();
-    if (bridge.ready) bridge.panic();
-  };
+  const noteOn = (note, vel01 = 0.85) => { if (state === 'running' && bridge.ready) bridge.noteOn(note, vel01); };
+  const noteOff = (note) => { if (state === 'running' && bridge.ready) bridge.noteOff(note); };
+  const pitchBend = (v) => { if (state === 'running' && bridge.ready) bridge.pitchBend?.(v); };
+  const modWheel = (v) => { if (state === 'running' && bridge.ready) bridge.modWheel?.(v); };
+  const panic = () => { if (bridge.ready) bridge.panic(); };
 
   const startOrResume = async () => {
     try {
@@ -97,7 +135,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
           await bridge.ctx.suspend();
           panic();
           state = 'idle';
-          updateStatus('Audio: PAUSA');
+          updateStatus(t('status.audioPaused'));
           return;
         }
         await bridge.resume();
@@ -108,10 +146,11 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
       }
 
       if (toggleBtn) toggleBtn.disabled = true;
-      updateStatus(nativeMode ? 'Conectando Nativo...' : 'Audio: Iniciando...');
+      updateStatus(t(nativeMode ? 'status.connectingNative' : 'status.startingAudio'));
       await bridge.start('/src/wasm/abdm_dsp.wasm', '/src/wasm/abdmWorklet.js');
       await bridge.resume();
       if (!unsubscribeTelemetry) unsubscribeTelemetry = bridge.onTelemetry(renderScope);
+      if (!unsubscribeMidiOut && typeof bridge.onMidiOut === 'function') unsubscribeMidiOut = bridge.onMidiOut(renderMidiOutActivity);
       state = 'running';
       syncRack();
       bridge.enableWebMidi((names) => {
@@ -121,7 +160,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
       updateStatus();
     } catch (err) {
       state = 'error';
-      updateStatus(`Audio: ERROR (${err.message})`);
+      updateStatus(`${t('status.audioError')} (${err.message})`);
     } finally {
       if (toggleBtn) toggleBtn.disabled = false;
     }
@@ -129,27 +168,12 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
 
   toggleBtn?.addEventListener('click', startOrResume);
   panicBtn?.addEventListener('click', panic);
-
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || isTextTarget(document.activeElement)) return;
-    if (e.code === 'Escape') { panic(); return; }
-    if (e.code === 'BracketLeft' || e.code === 'Comma') { octave = Math.max(1, octave - 1); updateStatus(); return; }
-    if (e.code === 'BracketRight' || e.code === 'Period') { octave = Math.min(6, octave + 1); updateStatus(); return; }
-    if (e.repeat || !Object.hasOwn(QWERTY_OFFSETS, e.code)) return;
-    if (state !== 'running' || !bridge.ready) return;
-    const note = 12 * (octave + 1) + QWERTY_OFFSETS[e.code];
-    activeKeys.set(e.code, note);
-    bridge.noteOn(note, 0.85);
-  });
-
-  document.addEventListener('keyup', (e) => {
-    const note = activeKeys.get(e.code);
-    if (note === undefined) return;
-    activeKeys.delete(e.code);
-    if (bridge.ready) bridge.noteOff(note);
-  });
-
   window.addEventListener('blur', panic);
+  onLocaleChange(() => updateStatus());
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') panic();
+  });
+
   updateStatus();
   if (nativeMode) {
     bridge.onHostInfo(() => { syncRack(); updateStatus(); });
@@ -164,5 +188,11 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     return false;
   };
 
-  return { syncRack, setParam, panic, setDiagnostic440, isRunning: () => state === 'running', isNative: () => nativeMode };
+  const setTransport = (bpm, playing) => bridge.setTransport?.(bpm, playing);
+
+  return {
+    bridge, syncRack, setParam, assignMacro, setMacroValue, onMacroValues, setTransport, noteOn, noteOff, pitchBend, modWheel, panic, setDiagnostic440,
+    isRunning: () => state === 'running', isNative: () => nativeMode,
+    getSampleRate: () => (nativeMode ? (bridge.hostInfo?.sampleRate || 48000) : (bridge.ctx?.sampleRate || 48000)),
+  };
 }

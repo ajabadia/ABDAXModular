@@ -8,7 +8,23 @@ import { FAMILIES, PORT_DIRECTIONS, PORT_TYPES, PROFILES, SKINS, TELEMETRY_KINDS
 import { validateModuleSpec } from './lib/validateModuleSpec.mjs';
 import { REPO_ROOT, SPEC_DIR, CPP_OUTPUT, TS_OUTPUT, loadSpecs, buildOutputs, validateSpecs } from './generate_registry.mjs';
 
-const FOUNDERS = ['adsr', 'audio_in', 'audio_out', 'clock_sync', 'lfo', 'midi_cv', 'mixer', 'vca', 'vcf', 'vco', 'vu_scope'];
+const FOUNDERS = [
+  'adsr', 'allpass_section', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_out', 'auto_pan',
+  'bbd_delay_mn3207', 'bitcrusher', 'bitrazer_vcf', 'brds_saw', 'burst_gate', 'cabinet_dist', 'chorus', 'chorus_d',
+  'clock_divider', 'clock_sync', 'combulator', 'comparator_logic', 'convolution', 'crossfader', 'cz_env8',
+  'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_multi_lfo', 'ducking_delay', 'dwgs_osc', 'edrum_kick',
+  'enhancer', 'env_4l4t', 'env_ad', 'env_analog', 'env_follower', 'env_line2', 'fair_comp', 'flanger', 'freq_shifter',
+  'gate_and', 'gate_decoder', 'gate_delay', 'gate_xor', 'graphic_eq', 'impulse', 'juno_vcf', 'lfo', 'lfo_analog',
+  'lfo_sine', 'lfsr_burst', 'lfsr_seq', 'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops',
+  'midas_eq', 'midi_cv', 'midi_monitor', 'midi_out', 'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340',
+  'ms2000_ensemble', 'ms20_vcf', 'multimode_svf', 'mux8', 'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss',
+  'noise_sh', 'notch_filter', 'pan_cv', 'pattern_freeze', 'phaser4', 'pink_noise', 'pitch_shifter', 'quad_sine',
+  'quantizer', 'rand_cv', 'rectifier', 'resonator', 'reverb_fdn', 'ring_mod', 'rotary_speaker', 'sample_and_hold',
+  'sample_player', 'schmitt_trigger', 'shimmer_delay', 'signal_conv', 'sine_harmonics', 'slew_glide', 'slew_limiter',
+  'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stomp_drive', 'supersaw',
+  'supersquare', 'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_selfpm', 'toggle_ff',
+  'tri_vco', 'vca', 'vcf', 'vco', 'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc',
+];
 const SPECS = loadSpecs();
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'specs', 'schema', 'module.schema.json'), 'utf8'));
 
@@ -23,7 +39,7 @@ function walk(directory) {
   });
 }
 
-test('los 11 manifiestos de Oleada 1 validan sin errores', () => {
+test('los 121 manifiestos del catalogo validan sin errores', () => {
   assert.deepEqual(SPECS.map((spec) => spec.id).sort(), FOUNDERS);
   assert.deepEqual(validateSpecs(SPECS), []);
   for (const spec of SPECS) assert.deepEqual(validateModuleSpec(spec), [], spec.id);

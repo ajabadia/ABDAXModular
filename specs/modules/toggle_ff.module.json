@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "toggle_ff",
+  "metadata": {
+    "name": "Toggle Flip-Flop",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Cambia de estado con cada pulso que recibe: arriba, abajo, arriba, abajo. Memoriza un estado que puedes fijar o borrar a voluntad desde las entradas Set y Reset, asi que sirve de division por dos, de interruptor de seccion y de memoria de un solo bit para condicionar otros modulos.",
+    "tags": ["logic", "flipflop", "toggle", "divider", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
+    { "id": "set", "label": "SET", "direction": "in", "type": "trig" },
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "trig" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/flipflop toggle",
+      "portMap": {
+        "trig": "trig",
+        "set": "set",
+        "reset": "reset",
+        "out": "o"
+      }
+    }
+  }
+}

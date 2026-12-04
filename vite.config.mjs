@@ -55,6 +55,9 @@ export default defineConfig({
         server.middlewares.use('/src/wasm', (req, res, next) => (
           serveSafeFile(wasmSrcRoot, req.url, res) ? undefined : next()
         ));
+        server.middlewares.use('/assets/modules', (req, res, next) => (
+          serveSafeFile(path.resolve(sharedRoot, 'Assets', 'modules'), req.url, res) ? undefined : next()
+        ));
         server.middlewares.use('/assets', (req, res, next) => (
           serveSafeFile(sharedAssetsDir, req.url, res) ? undefined : next()
         ));
@@ -69,9 +72,24 @@ export default defineConfig({
         copyFiltered(
           path.join(specsRoot, 'fixtures'),
           path.join(distRoot, 'specs', 'fixtures'),
-          (n) => n.endsWith('.abdmod'),
+          (n) => n.endsWith('.abdmod') || n.endsWith('.abdmodbank'),
+        );
+        copyFiltered(
+          path.join(specsRoot, 'schema'),
+          path.join(distRoot, 'specs', 'schema'),
+          (n) => n.endsWith('.json'),
+        );
+        copyFiltered(
+          path.join(specsRoot, 'docs'),
+          path.join(distRoot, 'specs', 'docs'),
+          (n) => n.endsWith('.json'),
         );
         copyFiltered(wasmSrcRoot, path.join(distRoot, 'src', 'wasm'));
+        copyFiltered(
+          path.resolve(__dirname, '../ABDShared/Assets/modules'),
+          path.join(distRoot, 'assets', 'modules'),
+          (n) => n.endsWith('.webp'),
+        );
       },
     },
   ],
@@ -81,9 +99,12 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: {
       output: {
+        manualChunks(id) {
+          if (id.includes('monaco-editor') || id.includes('Audit') || id.includes('audit')) return 'web-audit-monaco';
+        },
         entryFileNames: 'assets/[name].js',
-        chunkFileNames: 'assets/[name].js',
-        assetFileNames: 'assets/[name][extname]',
+        chunkFileNames: (info) => (info.name === 'web-audit-monaco' ? 'web-only/[name].js' : 'assets/[name].js'),
+        assetFileNames: (info) => (/monaco|codicon|audit/i.test(info.name || '') ? 'web-only/[name][extname]' : 'assets/[name][extname]'),
       },
     },
   },

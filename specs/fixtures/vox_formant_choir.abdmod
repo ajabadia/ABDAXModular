@@ -1,0 +1,100 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Vox Formant Choir",
+    "author": "ABD",
+    "category": "Pad",
+    "tags": ["vocal", "formant", "choir", "quadrature", "reverb"],
+    "notes": "Coro de formantes: el oscilador vocal recorre vocales con el LFO, el seno en cuadratura lo desafina y la reverberacion FDN lo coloca en una sala.",
+    "createdAt": "2026-12-04T17:30:00Z",
+    "modifiedAt": "2026-12-04T17:30:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 8,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 84,
+    "modules": [
+      {
+        "instanceId": "m_midi",
+        "moduleId": "midi_cv",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "channel": 0, "bend_range": 7, "voices": 1 }
+      },
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo",
+        "row": 0,
+        "hpPos": 6,
+        "params": { "waveform": 0, "rate": 0.35, "bipolar": 0, "phase": 0.25 }
+      },
+      {
+        "instanceId": "m_quad",
+        "moduleId": "quad_sine",
+        "row": 0,
+        "hpPos": 12,
+        "params": { "pitch": 0 }
+      },
+      {
+        "instanceId": "m_adsr",
+        "moduleId": "adsr",
+        "row": 0,
+        "hpPos": 20,
+        "params": { "attack": 0.55, "decay": 0.4, "sustain": 0.75, "release": 0.65 }
+      },
+      {
+        "instanceId": "m_vox",
+        "moduleId": "vox_osc",
+        "row": 0,
+        "hpPos": 28,
+        "params": { "vowel": 0.35, "formant": 0.45, "fine": 0.12 }
+      },
+      {
+        "instanceId": "m_vcf",
+        "moduleId": "ms20_vcf",
+        "row": 0,
+        "hpPos": 36,
+        "params": { "mode": 0, "cutoff": 1250.0, "resonance": 0.28, "drive": 0.1 }
+      },
+      {
+        "instanceId": "m_vca",
+        "moduleId": "vca",
+        "row": 0,
+        "hpPos": 46,
+        "params": { "gain": 0.75, "cv_amount": 1.0, "curve": 1 }
+      },
+      {
+        "instanceId": "m_rev",
+        "moduleId": "reverb_fdn",
+        "row": 0,
+        "hpPos": 54,
+        "params": { "size": 0.55, "decay": 0.45, "diffusion": 0.5, "damping": 0.4, "mix": 0.38 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 66,
+        "params": { "level": 0.7, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_vox", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_quad", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_quad", "port": "out_0" }, "to": { "instance": "m_vox", "port": "formant_cv" }, "color": "#a855f7", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_vox", "port": "vowel_cv" }, "color": "#38bdf8", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_midi", "port": "gate" }, "to": { "instance": "m_adsr", "port": "gate" }, "color": "#ffb020", "normalled": false },
+    { "id": "c06", "from": { "instance": "m_vox", "port": "out" }, "to": { "instance": "m_vcf", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c07", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vcf", "port": "cutoff_cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c08", "from": { "instance": "m_vcf", "port": "out" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c09", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
+    { "id": "c10", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_rev", "port": "in_l" }, "color": null, "normalled": false },
+    { "id": "c11", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_rev", "port": "in_r" }, "color": null, "normalled": false },
+    { "id": "c12", "from": { "instance": "m_rev", "port": "out_l" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c13", "from": { "instance": "m_rev", "port": "out_r" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

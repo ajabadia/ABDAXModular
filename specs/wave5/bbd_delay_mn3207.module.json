@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bbd_delay_mn3207",
+  "metadata": {
+    "name": "BBD Delay MN3207",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay BBD al estilo MN3207, con modulación del tiempo (clock pitch / rate CV) y realimentación variable. El objeto echo fdbk mix de Ksoloti cubre delay, feedback y mezcla con longitud fija, pero no admite CV de tiempo; la modulación se resuelve en el módulo.",
+    "tags": ["bbd", "mn3207", "bucket brigade", "delay", "analog", "chorus/flanger base", "stereo"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "time":       { "label": "Time", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "ms" },
+    "feedback":   { "label": "Feedback", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "mix":        { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "mod_depth":  { "label": "Mod Depth", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in",     "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "time_cv","label": "TIME CV", "direction": "in", "type": "cv" },
+    { "id": "fb_cv",  "label": "FB CV", "direction": "in", "type": "cv" },
+    { "id": "out",    "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "echo fdbk mix",
+      "portMap": {
+        "in":     "in",
+        "mix":    "mix",
+        "feedback":"feedback",
+        "out":    "out"
+      }
+    },
+    "puredata": { "object": "delay~" }
+  }
+}

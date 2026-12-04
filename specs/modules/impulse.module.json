@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "impulse",
+  "metadata": {
+    "name": "Impulse",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Convierte cualquier disparo en un click de una sola muestra, el pulso mas corto posible. Con el se disparan envolventes y percusiones sin riesgo de dobles disparos, y tambien sirve para inyectar un chasquido seco en un filtro o en una reverberacion y escuchar su respuesta.",
+    "tags": ["pulse", "trigger", "click", "impulse", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "pulse/dirac",
+      "portMap": {
+        "trig": "trig",
+        "out": "out"
+      }
+    }
+  }
+}

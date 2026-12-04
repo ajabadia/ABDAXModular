@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "svf_moffatt_12db",
+  "metadata": {
+    "name": "SVF 12 dB Moffatt",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro state-variable de 12 dB/oct (LP/BP/HP) con modo de operación seleccionable y CV de corte y de resonancia recíproca. Cada modo tiene su equivalente en el catálogo de Ksoloti (bp svf, lp svf, hp svf), pero la conmutación multimodo se resuelve en el módulo.",
+    "tags": ["svf", "state variable", "moffatt", "lp", "bp", "hp", "west coast", "intellijel", "doepfer", "stereo"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "cutoff":      { "label": "Cutoff", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "V/oct" },
+    "resonance":   { "label": "Resonance", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "mode":        { "label": "Mode", "min": 0, "max": 2, "default": 0, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "in",      "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv","label": "CUTOFF CV", "direction": "in", "type": "cv" },
+    { "id": "res_cv",  "label": "RES CV", "direction": "in", "type": "cv" },
+    { "id": "lp_out",  "label": "LP", "direction": "out", "type": "audio" },
+    { "id": "bp_out",  "label": "BP", "direction": "out", "type": "audio" },
+    { "id": "hp_out",  "label": "HP", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "svf~" }
+  }
+}

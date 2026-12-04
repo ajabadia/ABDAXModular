@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filterModuleSpecs } from '../WebUI/src/preview/modulePalette.mjs';
 import { HistoryManager } from '../WebUI/src/preview/historyManager.mjs';
+import { installSharedStubs } from './lib/testSharedStubs.mjs';
+
+installSharedStubs();
+const { filterModuleSpecs } = await import('../WebUI/src/preview/modulePalette.mjs');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mods = path.join(root, 'specs', 'modules');
@@ -17,16 +20,18 @@ test('filterModuleSpecs devuelve todos con query vacio y familia all', () => {
 });
 
 test('filterModuleSpecs filtra por texto sobre nombre, id y tags', () => {
-  assert.equal(filterModuleSpecs(specs, { query: 'clock' }).length, 1);
+  assert.ok(filterModuleSpecs(specs, { query: 'clock' }).some((s) => s.id === 'clock_sync'));
   assert.equal(filterModuleSpecs(specs, { query: 'audio_in' }).length, 1);
-  assert.equal(filterModuleSpecs(specs, { query: 'input' }).length, 1);
+  assert.ok(filterModuleSpecs(specs, { query: 'input' }).length >= 1);
 });
 
-test('filterModuleSpecs filtra por familia', () => {
-  assert.equal(filterModuleSpecs(specs, { family: 'io' }).length, 3);
-  assert.equal(filterModuleSpecs(specs, { family: 'sequencer' }).length, 1);
+test('filterModuleSpecs filtra por familia y bloque', () => {
+  assert.equal(filterModuleSpecs(specs, { family: 'io' }).length, 4);
+  assert.ok(filterModuleSpecs(specs, { family: 'sequencer' }).some((s) => s.id === 'clock_sync'));
   assert.equal(filterModuleSpecs(specs, { family: 'noexiste' }).length, 0);
   assert.equal(filterModuleSpecs(specs, { family: 'all' }).length, specs.length);
+  assert.ok(filterModuleSpecs(specs, { group: 'musical' }).length > 0);
+  assert.ok(filterModuleSpecs(specs, { group: 'plumbing' }).length > 0);
 });
 
 test('filterModuleSpecs combina texto y familia', () => {

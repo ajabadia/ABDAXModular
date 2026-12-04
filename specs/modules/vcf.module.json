@@ -5,7 +5,7 @@
     "name": "ABD VCF (Ladder)",
     "family": "filter",
     "version": "1.0.0",
-    "description": "Filtro resonante multimodo con saturacion de entrada y seguimiento de teclado",
+    "description": "Filtro resonante multimodo tipo ladder con saturación de entrada y seguimiento de teclado. Es el filtro principal del rack.",
     "tags": ["filter", "ladder", "tpt"],
     "defaultSkin": "moog",
     "rack": { "hp": 10 }

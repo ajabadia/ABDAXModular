@@ -5,33 +5,76 @@
     "name": "ABD Audio Out",
     "family": "io",
     "version": "1.0.0",
-    "description": "Salida maestra estereo con nivel, panorama y limitador suave de proteccion",
-    "tags": ["output", "master", "limiter"],
+    "description": "Salida maestra estéreo con nivel, panorama y limitador suave. Acondiciona la mezcla final antes del conector físico.",
+    "tags": [
+      "output",
+      "master",
+      "limiter"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "level": { "label": "Level", "min": 0, "max": 1, "default": 0.8, "units": "" },
-    "pan": { "label": "Pan", "min": -1, "max": 1, "default": 0, "units": "" },
+    "level": {
+      "label": "Level",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "units": ""
+    },
+    "pan": {
+      "label": "Pan",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "units": ""
+    },
     "limiter": {
       "label": "Limiter",
       "min": 0,
       "max": 1,
       "default": 1,
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "On", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    }
   ],
   "telemetry": [
-    { "id": "rms_l", "kind": "scalar" },
-    { "id": "rms_r", "kind": "scalar" },
-    { "id": "clip", "kind": "led" }
+    {
+      "id": "rms_l",
+      "kind": "scalar"
+    },
+    {
+      "id": "rms_r",
+      "kind": "scalar"
+    },
+    {
+      "id": "clip",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "portable",
@@ -45,5 +88,25 @@
     "puredata": {
       "object": "dac~"
     }
+  },
+  "ui": {
+    "skin": "deepmind",
+    "plate": {
+      "texture": "brushed",
+      "knobStyle": "moog",
+      "ticks": false,
+      "rails": false
+    },
+    "layout": {
+      "gridSnap": 5
+    },
+    "controls": [
+      {"id":"level","bind":"level","pos":{"x":25,"y":45},"presentation":{"component":"knob","variant":"B_cyan","size":{"w":35,"h":35}}},
+      {"id":"pan","bind":"pan","pos":{"x":25,"y":100},"presentation":{"component":"knob","variant":"B_cyan","size":{"w":35,"h":35}}},
+      {"id":"limiter","bind":"limiter","pos":{"x":30,"y":170},"presentation":{"component":"switch","variant":"toggle","size":{"w":30,"h":40},"style":{"accentColor":"transparent","borderColor":"transparent"}}},
+      {"id":"port_in_l","bindPort":"in_l","pos":{"x":15,"y":365},"presentation":{"component":"port","variant":"audio","size":{"w":25,"h":25}}},
+      {"id":"port_in_r","bindPort":"in_r","pos":{"x":50,"y":365},"presentation":{"component":"port","variant":"audio","size":{"w":25,"h":25}}},
+      {"id":"audio_out_led_001","pos":{"x":40,"y":345},"presentation":{"component":"led","variant":"5mm_green","size":{"w":10,"h":10},"style":{"accentColor":"#ff0033","borderColor":"#8b95a7","labelPos":"hidden"}}}
+    ]
   }
 }

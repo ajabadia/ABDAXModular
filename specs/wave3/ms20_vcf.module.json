@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ms20_vcf",
+  "metadata": {
+    "name": "Korg MS-20 VCF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro paso bajo al estilo Korg MS-20, topología Sallen-Key, con respuesta agresiva y distorsión característica.",
+    "tags": ["filter", "ms20", "sallenkey", "korg"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "choices": [
+        { "label": "LP", "value": 0 },
+        { "label": "HP", "value": 1 },
+        { "label": "BP", "value": 2 }
+      ]
+    },
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 20,
+      "max": 20000,
+      "default": 1000,
+      "exponent": 3,
+      "units": "Hz"
+    },
+    "resonance": {
+      "label": "Reso",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.0,
+      "units": ""
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "res_cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "axoloti": {
+      "object": "filter/lowpass"
+    },
+    "puredata": {
+      "object": "lowpass~"
+    }
+  }
+}

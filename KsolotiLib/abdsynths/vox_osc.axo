@@ -1,0 +1,56 @@
+<objdefs appVersion="1.1.0">
+   <obj.normal id="vox_osc" uuid="abd00014-0001-4000-8000-000000000014">
+      <sDescription>ABD Vox Wave formant oscillator (float-only + Q27 wrapper)</sDescription>
+      <author>ABDSynths</author>
+      <license>BSD-3-Clause</license>
+      <inlets>
+         <frac32.bipolar name="pitch" description="PITCH"/>
+         <frac32.bipolar name="vowel_cv" description="VOWEL CV"/>
+         <frac32.bipolar name="formant_cv" description="FORMANT CV"/>
+      </inlets>
+      <outlets>
+         <frac32buffer.bipolar name="out" description="OUT"/>
+      </outlets>
+      <displays/>
+      <params>
+         <frac32.u.map name="vowel"/>
+         <frac32.u.map name="formant"/>
+         <frac32.s.map name="fine"/>
+      </params>
+      <attribs/>
+      <code.declaration><![CDATA[
+float phase = 0.0f, c1 = 0.0f, c2 = 0.0f;
+static inline float q27f(int32_t v) { return (float)v * (1.0f / 134217728.0f); }
+static inline int32_t fq27(float v) {
+  if (v > 0.9999f) v = 0.9999f; else if (v < -0.9999f) v = -0.9999f;
+  return (int32_t)(v * 134217728.0f);
+}
+static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+]]></code.declaration>
+      <code.init><![CDATA[phase = c1 = c2 = 0.0f;]]></code.init>
+      <code.krate><![CDATA[
+float vowel = clampf(q27f(param_vowel) + q27f(inlet_vowel_cv), 0.0f, 1.0f);
+float shift = clampf(q27f(param_formant) + q27f(inlet_formant_cv), 0.0f, 1.0f);
+float fineCt = q27f(param_fine) * 100.0f;
+float note = 60.0f + q27f(inlet_pitch) * 12.0f + fineCt * 0.01f;
+float hz = 440.0f * powf(2.0f, (note - 69.0f) / 12.0f);
+float inc = clampf(hz / 48000.0f, 0.0f, 0.45f);
+float eff = clampf(vowel + shift * 0.35f, 0.0f, 1.0f);
+float shaped = 2.0f * (eff * (0.384152f + eff * 0.483373f));
+float fhz = clampf(hz * (1.5f + shaped * 3.0f), 150.0f, 19000.0f);
+float f = clampf(2.0f * sinf(3.14159265f * fhz / 48000.0f), 0.01f, 0.92f);
+for (int i = 0; i < BUFSIZE; i++) {
+  float phi = 2.0f * phase - 1.0f;
+  phase += inc; if (phase >= 1.0f) phase -= 1.0f;
+  float dist = 1.0f - fabsf(phi);
+  float slope = clampf(0.25f / (inc > 0.0005f ? inc : 0.0005f), 2.0f, 64.0f);
+  float u = clampf(dist * slope, 0.0f, 1.0f);
+  float w = 1.0f - (1.0f - u) * (1.0f - u);
+  float hp = phi * w * 0.35f - c2 - 0.22f * c1;
+  c1 = clampf(c1 + f * hp, -1.0f, 1.0f);
+  c2 = clampf(c2 + f * c1, -1.0f, 1.0f);
+  outlet_out[i] = fq27(clampf(c1 * 1.4f + c2 * 0.6f, -1.0f, 1.0f));
+}
+]]></code.krate>
+   </obj.normal>
+</objdefs>

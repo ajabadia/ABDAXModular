@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "id": "multimode_svf",
+  "metadata": {
+    "name": "Multimode SVF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro de estado variable de 12 dB con salidas simultáneas de paso bajo, paso banda y paso alto. Corte y resonancia con CV para barridos y voces de filtro paralelas.",
+    "tags": ["filter", "svf", "multimode", "state-variable", "lp", "bp", "hp", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "cutoff":    { "label": "Cutoff",    "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in",        "label": "IN",     "direction": "in",  "type": "audio" },
+    { "id": "cutoff_cv", "label": "CUTOFF", "direction": "in",  "type": "cv" },
+    { "id": "reso_cv",   "label": "RESO",   "direction": "in",  "type": "cv" },
+    { "id": "out_lp",    "label": "LP",     "direction": "out", "type": "audio" },
+    { "id": "out_bp",    "label": "BP",     "direction": "out", "type": "audio" },
+    { "id": "out_hp",    "label": "HP",     "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "filter/multimode svf m",
+      "portMap": {
+        "in": "in",
+        "cutoff_cv": "pitch",
+        "reso_cv": "reso",
+        "out_lp": "lp",
+        "out_bp": "bp",
+        "out_hp": "hp"
+      },
+      "paramMap": {
+        "cutoff": "pitch",
+        "resonance": "reso"
+      }
+    },
+    "puredata": {
+      "object": "vcf~"
+    }
+  }
+}

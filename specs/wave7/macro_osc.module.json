@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "id": "macro_osc",
+  "metadata": {
+    "name": "Macro Osc (Sine Harmonics)",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador macro multiparcial con controles de suboscilador, fundamental y armónicos 2.º a 7.º, además de pitch y salida. Las variantes supersaw, dual/quad sine y sine harmonics quedan como alternativas.",
+    "tags": ["osc", "macro", "additive", "harmonics", "brds", "detune", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "sub": { "label": "Sub",     "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "fund": { "label": "Fund",   "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
+    "h2":  { "label": "2nd",     "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
+    "h3":  { "label": "3rd",     "min": 0, "max": 1, "default": 0.15, "step": 0.01, "units": "" },
+    "h4":  { "label": "4th",     "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "" },
+    "h5":  { "label": "5th",     "min": 0, "max": 1, "default": 0.05, "step": 0.01, "units": "" },
+    "h6":  { "label": "6th",     "min": 0, "max": 1, "default": 0.03, "step": 0.01, "units": "" },
+    "h7":  { "label": "7th",     "min": 0, "max": 1, "default": 0.02, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "pitch_cv", "label": "PITCH", "direction": "in",  "type": "cv" },
+    { "id": "sub_cv",   "label": "SUB",   "direction": "in",  "type": "cv" },
+    { "id": "out",      "label": "OUT",   "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/sine harmonics",
+      "paramMap": {
+        "sub": "sub",
+        "fund": "fundamental",
+        "h2": "2nd",
+        "h3": "3rd",
+        "h4": "4th",
+        "h5": "5th",
+        "h6": "6th",
+        "h7": "7th"
+      },
+      "portMap": {
+        "pitch_cv": "pitch",
+        "sub_cv": "sub",
+        "out": "out"
+      }
+    }
+  }
+}

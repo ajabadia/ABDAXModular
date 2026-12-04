@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mux8",
+  "metadata": {
+    "name": "Mux 8:1",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Ocho entradas de voltaje y una salida: el valor de Select decide cual de ellas se escucha en cada momento. Con un contador o un secuenciador delante tienes ocho melodias, ocho posiciones de filtro o ocho niveles de modulacion compartiendo un solo cable.",
+    "tags": ["mux", "switch", "selector", "cv", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 6 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "in_1", "label": "1", "direction": "in", "type": "cv" },
+    { "id": "in_2", "label": "2", "direction": "in", "type": "cv" },
+    { "id": "in_3", "label": "3", "direction": "in", "type": "cv" },
+    { "id": "in_4", "label": "4", "direction": "in", "type": "cv" },
+    { "id": "in_5", "label": "5", "direction": "in", "type": "cv" },
+    { "id": "in_6", "label": "6", "direction": "in", "type": "cv" },
+    { "id": "in_7", "label": "7", "direction": "in", "type": "cv" },
+    { "id": "in_8", "label": "8", "direction": "in", "type": "cv" },
+    { "id": "sel", "label": "SELECT", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "mux/mux 8",
+      "portMap": {
+        "in_1": "i0",
+        "in_2": "i1",
+        "in_3": "i2",
+        "in_4": "i3",
+        "in_5": "i4",
+        "in_6": "i5",
+        "in_7": "i6",
+        "in_8": "i7",
+        "sel": "s",
+        "out": "o"
+      }
+    }
+  }
+}

@@ -24,7 +24,7 @@ export const CABLE_INTERACTION = {
     CURVE_SAMPLES: 20,
     HIDDEN_OPACITY: 0,
     NORMALLED_DASH: '6 5',
-    SIGNAL_PULSE: false,
+    SIGNAL_PULSE: true,
 };
 
 export const MAX_CABLES_PER_INPUT = 1;

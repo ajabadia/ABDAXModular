@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0",
+  "id": "quantizer",
+  "metadata": {
+    "name": "Quantizer",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Cuantizador V/Oct con selección de escala musical y tónica, que ajusta la señal de entrada a las notas de la escala.",
+    "tags": ["quantizer", "scale", "note", "utility"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "tonic": {
+      "label": "Tonic",
+      "min": 0,
+      "max": 11,
+      "default": 0,
+      "choices": [
+        { "label": "C", "value": 0 },
+        { "label": "C#", "value": 1 },
+        { "label": "D", "value": 2 },
+        { "label": "D#", "value": 3 },
+        { "label": "E", "value": 4 },
+        { "label": "F", "value": 5 },
+        { "label": "F#", "value": 6 },
+        { "label": "G", "value": 7 },
+        { "label": "G#", "value": 8 },
+        { "label": "A", "value": 9 },
+        { "label": "A#", "value": 10 },
+        { "label": "B", "value": 11 }
+      ]
+    },
+    "scale": {
+      "label": "Scale",
+      "min": 0,
+      "max": 4095,
+      "default": 4095,
+      "choices": [
+        { "label": "Chromatic", "value": 4095 },
+        { "label": "Major", "value": 2703 },
+        { "label": "Minor", "value": 1911 },
+        { "label": "Pentatonic", "value": 1539 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "cv" },
+    { "id": "in2", "label": "IN2", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "harmony/note scale",
+      "paramMap": {
+        "b12": "scale"
+      },
+      "portMap": {
+        "in": "note",
+        "in2": "tonic",
+        "out": "note"
+      }
+    },
+    "puredata": {
+      "object": "harmony/note scale"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "stomp_drive",
+  "metadata": {
+    "name": "Stomp Drive",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Overdrive tipo pedal con drive, tono y nivel. Empuja la señal con saturación suave sin perder el cuerpo del instrumento.",
+    "tags": ["overdrive", "distortion", "stomp", "drive", "saturation", "fx", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "tone":  { "label": "Tone",  "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "level": { "label": "Level", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in",  "label": "IN",  "direction": "in",  "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "dist/soft",
+      "portMap": {
+        "in": "in",
+        "out": "out"
+      }
+    }
+  }
+}

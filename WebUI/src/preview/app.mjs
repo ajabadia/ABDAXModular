@@ -1,24 +1,33 @@
-import { renderModuleChassis } from './autoFaceplate.mjs';
+import { renderModuleChassis, toNorm } from './autoFaceplate.mjs';
 import { reflowRows } from './rackReflow.mjs';
+import { attachHeaderReorderDrag, reorderModules } from './moduleReorder.mjs';
 import { PatchCableManager } from '../rack-kit/cables/patchCableManager.mjs';
 import { HistoryManager } from './historyManager.mjs';
 import { renderModulePaletteModal } from './modulePalette.mjs';
 import { createAudioController } from './audioController.mjs';
 import { mountAbdmNavbar } from '../ui/abdmNavbar.mjs';
+import { createAbdmSettingsModal } from '../ui/abdmSettingsModal.mjs';
+import { applyMacroUpdatesToDom, buildModuleMacroMap, createMacroMenuHandler } from '../ui/macroContextMenu.mjs';
+import { mountRackKnobTooltip } from '../ui/rackKnobTooltip.mjs';
+import { createPatchNotesModal, createShortcutsModal } from '../ui/abdmInfoModals.mjs';
+import { mountAbdmKeyboardDock } from '../ui/keyboardDock.mjs';
+import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
 import { exportPatchText, parseAndValidateAbdmod, serializeAbdmod, stringifyAbdmod } from '../io/patchSerializer.mjs';
-import { MODULE_IDS, DEMO_EXTRAS, el, fetchJson, cloneState, nextInstanceId, normalizeModules, downloadTextFile, bindPatchFileEvents } from './rackState.mjs';
+import { MODULE_IDS, DEMO_EXTRAS, el, fetchJson, cloneState, normalizeModules, downloadTextFile, bindPatchFileEvents, installInteractionGuards, createModuleItemHandlers, openAddModuleModal, createLazyAuditController } from './rackState.mjs';
+import { traceInit, failInit } from './initTrace.mjs';
 
-export const init = async () => {
+export const init = async () => { traceInit('started');
   const $ = (id) => document.getElementById(id);
   const stageEl = document.querySelector('.preview-stage');
   const mountEl = $('rack-mount');
   const fileInput = $('patch-file-input');
+  const measureAvail = () => Math.max(360, stageEl.clientWidth - 96);
 
   const [initFixture, ...specs] = await Promise.all([
     fetchJson('/specs/fixtures/classic_mono_bass.abdmod'),
     ...MODULE_IDS.map((id) => fetchJson(`/specs/modules/${id}.module.json`)),
   ]);
-
+  traceInit('fixtures+specs', `${specs.length} specs`);
   const specsById = new Map(specs.map((s) => [s.id, s]));
   const activeJacks = new Set();
   const portTypes = new Map();
@@ -28,6 +37,7 @@ export const init = async () => {
   let suppressAudioSync = false;
   let diag440 = false;
 
+  const macroMap = {};
   const allModules = normalizeModules([...initFixture.rack.modules, ...DEMO_EXTRAS], specsById);
   const registerPorts = (inst) => { for (const p of specsById.get(inst.moduleId)?.ports ?? []) portTypes.set(`${inst.instanceId}.${p.id}`, p.type); };
   allModules.forEach(registerPorts);
@@ -39,57 +49,39 @@ export const init = async () => {
 
   const history = new HistoryManager({ maxSteps: 64, coalesceMs: 350 });
   const cableManager = new PatchCableManager({ svg, rackWrap: mountEl, onStateChange: () => { syncUi(); if (!suppressAudioSync) audioCtrl.syncRack(); } });
+  const setStatusSubtitle = () => navbar.setSubtitle(`${patchMeta.name} (${t('rack.modulesCount', { n: allModules.length })})`);
+  const openModal = () => openAddModuleModal({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl });
 
-  const openModal = () => {
-    let modal = null;
-    modal = renderModulePaletteModal([...specsById.values()], {
-      onClose: () => modal?.remove(),
-      onSelect: (spec) => {
-        if (spec) {
-          const inst = { instanceId: nextInstanceId(allModules, spec.id), moduleId: spec.id, skin: 'inherit', lockCustomSkin: false, params: {}, hp: spec.metadata.rack.hp ?? 8, pinned: false };
-          allModules.push(inst);
-          registerPorts(inst);
-          cableManager.portTypes = new Map(portTypes);
-          history.push(cloneState(allModules, cableManager.cablesArray), `agregar ${spec.id}`, { nowMs: Date.now() });
-          buildRows(measureAvail());
-          audioCtrl.syncRack();
-        }
-        modal?.remove();
-      },
-    });
-  };
-
-  const buildCurrentPatch = () => serializeAbdmod({
-    metadata: { ...patchMeta, modifiedAt: new Date().toISOString() },
-    engine: { polyphonyVoices: 1, rackSkin: cabinetSkin },
-    modules: allModules,
-    cables: cableManager.cablesArray,
-  });
+  const getPolyVoices = () => Math.min(window.__abdmMaxVoices ?? 16, Math.max(1, Math.min(16, Math.round(allModules.find((m) => m.moduleId === 'midi_cv')?.params?.voices ?? 1)))); const buildCurrentPatch = () => serializeAbdmod({ metadata: { ...patchMeta, modifiedAt: new Date().toISOString() }, engine: { polyphonyVoices: getPolyVoices(), rackSkin: cabinetSkin }, modules: allModules, cables: cableManager.cablesArray, macros: macroMap, surfaces: Object.fromEntries(Object.entries(window.__abdmSurfaces || {}).map(([k, v]) => [k, v?.exportState?.()]).filter(([, s]) => s)) });
 
   const loadPatchData = (rawText) => {
     const res = parseAndValidateAbdmod(rawText, specsById);
-    if (!res.ok) { navbar.setSubtitle(`Error: ${res.errors[0]}`); return; }
+    if (!res.ok) { navbar.setSubtitle(t('rack.patchError', { reason: res.errors[0] })); return; }
     patchMeta = { ...res.patch.metadata };
     cabinetSkin = res.patch.engine?.rackSkin || cabinetSkin;
-    applySnapshotState(res.patch);
-    history.init(cloneState(allModules, cableManager.cablesArray));
-    navbar.setSubtitle(`${patchMeta.name} (${allModules.length} modulos)`);
+    applySnapshotState(res.patch); for (const [k, s] of Object.entries(res.patch.surfaces || {})) window.__abdmSurfaces?.[k]?.importState?.(s);
+    history.init(cloneState(allModules, cableManager.cablesArray, macroMap));
+    setStatusSubtitle();
   };
 
   const exportFormat = (format) => {
-    const res = exportPatchText({ patch: buildCurrentPatch(), catalog: specsById, format });
+    const res = exportPatchText({ patch: buildCurrentPatch(), catalog: specsById, format, axpProfile: window.__abdmAxpProfile || 'stock' });
     downloadTextFile(res.filename, res.text);
-    navbar.setSubtitle(res.warnings[0] || `Exportado ${res.filename}`);
+    navbar.setSubtitle(res.warnings[0] || t('rack.exportedFile', { file: res.filename }));
   };
 
+  let settingsModal = null;
+  let notesModal = null;
+  const shortcutsModal = createShortcutsModal();
   const navbar = mountAbdmNavbar($('abdm-navbar-host'), {
     onInitPatch: () => loadPatchData(initFixture),
+    onLoadExample: (slug) => fetchJson(`/specs/fixtures/${slug}.abdmod`).then(loadPatchData).catch((e) => navbar.setSubtitle(e.message)),
     onOpenPatch: () => fileInput.click(),
     onSavePatch: () => {
       const p = buildCurrentPatch();
       const slug = (p.metadata.name || 'patch').toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'patch';
       downloadTextFile(`${slug}.abdmod`, stringifyAbdmod(p), 'application/json');
-      navbar.setSubtitle(`Guardado ${slug}.abdmod`);
+      navbar.setSubtitle(t('rack.savedFile', { file: `${slug}.abdmod` }));
     },
     onExportAxp: () => exportFormat('axp'),
     onExportPd: () => exportFormat('pd'),
@@ -102,30 +94,59 @@ export const init = async () => {
       if (raw) applySnapshotState(history.deserialize(raw));
     },
     onCopyAB: () => { if (history.copyAtoB()) syncUi(); },
+    onSettings: () => settingsModal?.toggle(),
+    onLocaleChange: (loc) => { audioCtrl.bridge?.updateSystemSettings?.({ locale: loc }); setStatusSubtitle(); },
+    onSchemeChange: (sch) => audioCtrl.bridge?.updateSystemSettings?.({ colorScheme: sch }),
     onPanic: () => audioCtrl.panic(),
     onAddModule: openModal,
+    onPatchNotes: () => notesModal?.toggle(),
+    onShortcuts: () => shortcutsModal.open(),
     onCabinetSkin: (skin) => { if (skin) { cabinetSkin = skin; syncUi(); } },
-    onToggleNormalled: () => { showNormalled = !showNormalled; cableManager.setShowNormalled(showNormalled); },
-    onToggleCables: () => cableManager.toggleCables(),
-    onToggleDiag440: () => { diag440 = !diag440; audioCtrl.setDiagnostic440(diag440); syncUi(); },
+    onToggleNormalled: () => { showNormalled = !showNormalled; cableManager.setShowNormalled(showNormalled); }, onToggleCables: () => cableManager.toggleCables(),
+    onToggleSignalPulse: () => cableManager.setSignalPulse(!cableManager.signalPulse), onCableTension: (v) => cableManager.setCableTension(v),
+    onToggleSignal: (sig) => {
+      const group = sig === 'gate' ? ['gate', 'trig', 'clock'] : [sig];
+      cableManager.setSignalVisible(group, cableManager.hiddenTypes.has(sig));
+    },
+    onToggleDiag440: () => { diag440 = !diag440; if (!audioCtrl.setDiagnostic440(diag440)) navbar.setSubtitle(t('status.diag440NativeOnly')); syncUi(); },
+    onToggleAudit: () => auditCtrl.toggle(),
   });
 
   const audioCtrl = createAudioController({
     toggleBtn: $('audio-toggle-btn'), panicBtn: $('panic-btn'), statusEl: $('audio-status'), mountEl,
-    getRackState: () => ({ modules: allModules, cables: cableManager.cablesArray, specsById }),
+    getRackState: () => ({ modules: allModules, cables: cableManager.cablesArray, specsById, macroMap }),
   });
+  const knobTooltip = mountRackKnobTooltip({ mountEl, getModules: () => allModules, getSpecsById: () => specsById, getMacroMap: () => macroMap });
+  audioCtrl.onMacroValues((updates) => applyMacroUpdatesToDom({ mountEl, allModules, updates }));
+  const onOpenMacroMenu = createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, allModules, cableManager, cloneState, buildRows, measureAvail, setNotice: (m) => navbar.setSubtitle(m), onBeforeOpen: () => knobTooltip.hide() });
+
+  settingsModal = createAbdmSettingsModal({
+    bridge: audioCtrl.bridge, getSampleRate: audioCtrl.getSampleRate, getScheme: navbar.getScheme,
+    onSchemeChange: (s) => navbar.setScheme(s), onNotice: (msg) => navbar.setSubtitle(msg),
+  });
+  audioCtrl.bridge?.onSystemSettings?.((next) => settingsModal?.syncFromHost(next));
+  const auditCtrl = createLazyAuditController({ isNative: audioCtrl.isNative, buildCurrentPatch, specsById, loadPatchData, onSpecApplied: () => buildRows(measureAvail()), onNotice: (msg) => navbar.setSubtitle(msg), loadingText: () => t('auditDrawer.loading') });
+  notesModal = createPatchNotesModal({ getMeta: () => patchMeta, onNotice: (msg) => navbar.setSubtitle(msg), onApply: (next) => {
+    patchMeta = { ...patchMeta, ...next };
+    history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta), 'notas patch', { nowMs: Date.now() });
+    setStatusSubtitle(); auditCtrl.refreshIfOpen();
+  } });
+  installInteractionGuards({ onOpenSettings: () => settingsModal?.toggle(), onPatchNotes: () => notesModal?.toggle(), onToggleAudit: () => auditCtrl.toggle() });
+  onLocaleChange(() => setStatusSubtitle());
 
   function syncUi() {
     cabinet.setAttribute('data-cabinet-skin', cabinetSkin);
-    mountEl.setAttribute('data-cables-hidden', String(cableManager.cablesHidden));
+    mountEl.setAttribute('data-cables-hidden', String(cableManager.cablesHidden)); mountEl.setAttribute('data-poly-voices', String(getPolyVoices()));
     activeJacks.clear();
-    for (const c of cableManager.cables.values()) { if (!c.normalled || cableManager.showNormalled) { activeJacks.add(c.fromId); activeJacks.add(c.toId); } }
+    for (const c of cableManager.cables.values()) {
+      const pt = portTypes.get(c.fromId) || 'audio';
+      if ((!c.normalled || cableManager.showNormalled) && !cableManager.hiddenTypes.has(pt)) { activeJacks.add(c.fromId); activeJacks.add(c.toId); }
+    }
     for (const j of mountEl.querySelectorAll('[data-jack-id]')) j.style.setProperty('--jack-activity', activeJacks.has(j.getAttribute('data-jack-id')) ? '0.92' : '0.25');
     requestAnimationFrame(() => cableManager.render(svg, mountEl));
-    navbar.updateState({ ...history.getStatus(), cabinetSkin, showNormalled, cablesHidden: cableManager.cablesHidden, diag440 });
+    navbar.updateState({ ...history.getStatus(), cabinetSkin, showNormalled, cablesHidden: cableManager.cablesHidden, signalPulse: cableManager.signalPulse, cableTension: cableManager.cableTension, hiddenSignals: cableManager.hiddenTypes, diag440, isNative: audioCtrl.isNative() });
+    auditCtrl.refreshIfOpen();
   }
-
-  const measureAvail = () => Math.max(360, stageEl.clientWidth - 96);
 
   function buildRows(availPx) {
     const rowHp = Math.max(24, Math.floor(availPx / 15));
@@ -137,29 +158,8 @@ export const init = async () => {
       for (const inst of rd.instances) {
         const spec = specsById.get(inst.moduleId);
         if (!spec) continue;
-        row.append(renderModuleChassis({
-          spec,
-          instance: { ...inst, activeJacks, skin: inst.skin !== 'inherit' ? inst.skin : undefined },
-          onParamChange: (pid, val, meta) => {
-            const key = `${inst.instanceId}.${pid}`;
-            if (meta?.phase === 'start') { history.beginGesture(key); return; }
-            if (meta?.phase === 'end') return;
-            inst.params[pid] = val;
-            audioCtrl.setParam(inst.instanceId, inst.moduleId, pid, val);
-            history.push(cloneState(allModules, cableManager.cablesArray), `param ${pid}`, { coalesceKey: meta?.phase === 'change' ? key : undefined, nowMs: Date.now() });
-            syncUi();
-          },
-          onRemove: () => {
-            const idx = allModules.findIndex((m) => m.instanceId === inst.instanceId);
-            if (idx < 0) return;
-            allModules.splice(idx, 1);
-            const kept = cableManager.cablesArray.filter((c) => c.from.instance !== inst.instanceId && c.to.instance !== inst.instanceId);
-            suppressAudioSync = true; cableManager.loadInitialState(kept, portTypes); suppressAudioSync = false;
-            history.push(cloneState(allModules, kept), `borrar ${inst.instanceId}`, { nowMs: Date.now() });
-            buildRows(measureAvail());
-            audioCtrl.syncRack();
-          },
-        }));
+        const handlers = createModuleItemHandlers({ inst, spec, macroMap, toNorm, allModules, cableManager, portTypes, history, audioCtrl, buildRows, measureAvail, syncUi, setSuppressSync: (v) => { suppressAudioSync = v; }, onOpenMacroMenu, onKnobLiveUpdate: knobTooltip.updateLive });
+        row.append(renderModuleChassis({ spec, instance: { ...inst, activeJacks, skin: inst.skin !== 'inherit' ? inst.skin : undefined }, macroByParam: buildModuleMacroMap(macroMap, inst.instanceId), ...handlers }));
       }
       row.append(el('div', 'rack-rail-bottom', { 'aria-hidden': 'true' }));
       rowsWrap.append(row);
@@ -172,25 +172,26 @@ export const init = async () => {
     if (!state?.rack?.modules) return;
     suppressAudioSync = true;
     allModules.length = 0; allModules.push(...normalizeModules(state.rack.modules, specsById)); allModules.forEach(registerPorts);
+    Object.keys(macroMap).forEach((k) => delete macroMap[k]); Object.assign(macroMap, state.macros ?? {});
+    if (state.metadata) patchMeta = { ...patchMeta, ...state.metadata };
     cableManager.loadInitialState(state.cables ?? [], portTypes);
     suppressAudioSync = false;
-    buildRows(measureAvail());
-    audioCtrl.syncRack();
+    buildRows(measureAvail()); setStatusSubtitle(); audioCtrl.syncRack();
   }
 
   cabinet.append(el('div', 'rack-cheeks', { 'aria-hidden': 'true' }), rowsWrap);
+  mountEl.__abdmModules = allModules; mountEl.__abdmLoadPatch = loadPatchData; mountEl.__abdmSpecsById = specsById; mountEl.__abdmAudioCtrl = audioCtrl;
   mountEl.append(cabinet, svg);
   cableManager.attach();
+  const pushSnap = (label) => history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta), label, { nowMs: Date.now() }); mountEl.__abdmPushHistory = pushSnap;
+  attachHeaderReorderDrag({ rowsWrap, onToggleLock: (id) => { const m = allModules.find((x) => x.instanceId === id); if (!m) return false; m.locked = !m.locked; const cEl = rowsWrap.querySelector(`[data-instance-id="${id}"]`); const rEl = cEl?.closest('.rack-row-3u'); const rIdx = rEl ? [...rowsWrap.querySelectorAll('.rack-row-3u')].indexOf(rEl) : 0; const cIdx = rEl && cEl ? [...rEl.querySelectorAll('.module-chassis')].indexOf(cEl) : 0; if (m.locked) { m.lockedRow = Math.max(0, rIdx); m.lockedCol = Math.max(0, cIdx); } else { delete m.lockedRow; delete m.lockedCol; } pushSnap(`lock ${id}`); buildRows(measureAvail()); return m.locked; }, onTogglePin: (id) => { const m = allModules.find((x) => x.instanceId === id); if (!m) return false; const rEl = rowsWrap.querySelector(`[data-instance-id="${id}"]`)?.closest('.rack-row-3u'); const rIdx = rEl ? [...rowsWrap.querySelectorAll('.rack-row-3u')].indexOf(rEl) : 0; if (m.targetRow == null) m.targetRow = rIdx + 1; else delete m.targetRow; pushSnap(`pin ${id}`); buildRows(measureAvail()); return m.targetRow != null; }, onReorder: (fromId, toId, after, dropRowIdx) => { const next = reorderModules(allModules, fromId, toId, after), fm = allModules.find((x) => x.instanceId === fromId); if ((!fm || dropRowIdx < 0 || fm.targetRow === dropRowIdx) && next.every((m, i) => m === allModules[i])) return; if (fm && dropRowIdx >= 0) fm.targetRow = dropRowIdx; allModules.length = 0; allModules.push(...next); pushSnap(`mover ${fromId}`); buildRows(measureAvail()); } });
   suppressAudioSync = true; cableManager.loadInitialState(initFixture.cables, portTypes); suppressAudioSync = false;
-  history.init(cloneState(allModules, cableManager.cablesArray));
+  history.init(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta));
   bindPatchFileEvents(stageEl, fileInput, loadPatchData);
-
-  let rafId = 0;
-  const onResize = () => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => buildRows(measureAvail())); };
-  window.addEventListener('resize', onResize);
-  new ResizeObserver(onResize).observe(stageEl);
-  buildRows(measureAvail());
-  navbar.setSubtitle(`${patchMeta.name} (${allModules.length} modulos)`);
+  mountAbdmKeyboardDock({ audioCtrl, onNotice: (msg) => navbar.setSubtitle(msg) });
+  let rafId = 0; const onResize = () => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => buildRows(measureAvail())); };
+  window.addEventListener('resize', onResize); new ResizeObserver(onResize).observe(stageEl); buildRows(measureAvail()); setStatusSubtitle(); document.body.classList.add('is-ready');
 };
-
-init().catch((err) => { console.error(err); });
+window.addEventListener('unhandledrejection', (e) => { console.error('[unhandled rejection]', e.reason); });
+window.onerror = (msg, src, line, col, err) => { console.error('[window.onerror]', msg, src, line, col, err && err.stack && err.stack.slice(0, 300)); };
+init().then(() => traceInit('completed')).catch((err) => { throw failInit(err); });

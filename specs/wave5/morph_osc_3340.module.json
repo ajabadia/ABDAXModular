@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "morph_osc_3340",
+  "metadata": {
+    "name": "CEM3340 Morphing VCO",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "VCO con morphing continuo entre formas de onda (seno, sierra, cuadrada, PWM y triangular) al estilo CEM3340, con suboscilador, entrada de hard sync y PWM por inlet. El objeto pwm de Ksoloti cubre la rama PWM; el morph, el sub y el sync se resuelven en el módulo.",
+    "tags": ["vco", "cemVCA", "morph", "pwm", "sub oscillator", "sync", "dreadbox", "intellijel", "stereo"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "coarse":      { "label": "Coarse", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "V/oct" },
+    "fine":        { "label": "Fine", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "morph":       { "label": "Morph", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "pulse_width": { "label": "Pulse Width", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "fm_amount":   { "label": "FM Amount", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "sub_ratio":   { "label": "Sub Ratio", "min": 0, "max": 1, "default": 0, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "v_oct",   "label": "V/OCT", "direction": "in", "type": "cv" },
+    { "id": "fm",      "label": "FM", "direction": "in", "type": "cv" },
+    { "id": "sync",    "label": "SYNC", "direction": "in", "type": "gate" },
+    { "id": "pw",      "label": "PW", "direction": "in", "type": "cv" },
+    { "id": "saw",     "label": "SAW", "direction": "out", "type": "audio" },
+    { "id": "tri",     "label": "TRI", "direction": "out", "type": "audio" },
+    { "id": "pulse",   "label": "PULSE", "direction": "out", "type": "audio" },
+    { "id": "sub",     "label": "SUB", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/pwm",
+      "portMap": {
+        "v_oct": "pitch",
+        "pw": "pw",
+        "saw":  "wave"
+      }
+    },
+    "puredata": { "object": "osc~" }
+  }
+}

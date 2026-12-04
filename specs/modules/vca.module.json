@@ -5,7 +5,7 @@
     "name": "ABD VCA",
     "family": "vca",
     "version": "1.0.0",
-    "description": "Amplificador controlado por voltaje con rampa interna libre de clicks",
+    "description": "Amplificador controlado por voltaje con rampa interna libre de clics. Regula amplitud de audio o profundidad de modulación.",
     "tags": ["vca", "gain", "amplifier"],
     "defaultSkin": "inherit",
     "rack": { "hp": 6 }

@@ -28,7 +28,25 @@ public:
     void setPitchBend(float normalizedMinus1To1) noexcept { pitchBend_ = normalizedMinus1To1; }
     void setModWheel(float normalized0To1) noexcept { modWheel_ = normalized0To1; }
 
+    [[nodiscard]] int activeVoiceCount() const noexcept;
+
 private:
+    struct Voice
+    {
+        int note{-1};
+        float velocity{0.0f};
+        bool gate{false};
+        bool trigger{false};
+        std::uint32_t age{0};
+    };
+
+    void setVoiceCount(int voices) noexcept;
+    void noteOnPolyphonic(int midiNote, float velocity01) noexcept;
+    void noteOffPolyphonic(int midiNote) noexcept;
+    int findVoiceForNote(int midiNote) const noexcept;
+    int findFreeVoice() const noexcept;
+    int findOldestVoice() const noexcept;
+
     float bendRangeSemitones_{2.0f};
     int lastNote_{60};
     float velocity_{0.0f};
@@ -36,6 +54,10 @@ private:
     bool pendingTrigger_{false};
     float pitchBend_{0.0f};
     float modWheel_{0.0f};
+
+    std::array<Voice, kMaxPolyVoices> voices_{};
+    int voiceCount_{1};
+    std::uint32_t voiceAge_{0};
 };
 
 class VcoModule final : public IModuleDsp
@@ -48,15 +70,16 @@ public:
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
 
 private:
-    abd::synth::OscPolyBlep osc_{};
-    abd::synth::OscPolyBlep subOsc_{};
+    std::array<abd::synth::OscPolyBlep, kMaxPolyVoices> osc_{};
+    std::array<abd::synth::OscPolyBlep, kMaxPolyVoices> subOsc_{};
     abd::synth::LinearSmoother<float> pwSmoother_{0.5f};
+    std::array<float, kMaxPolyVoices> prevGate_{};
+    std::uint32_t lastChannels_{1};
     int waveform_{2}; // Saw
     float coarseSemitones_{0.0f};
     float fineCents_{0.0f};
     float pulseWidth_{0.5f};
     float fmAmount_{0.0f};
-    float prevGate_{0.0f};
 };
 
 class VcfModule final : public IModuleDsp
@@ -69,8 +92,10 @@ public:
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
 
 private:
-    abd::dsp::MoogLadderVCF ladder_{};
+    std::array<abd::dsp::MoogLadderVCF, kMaxPolyVoices> ladder_{};
     abd::synth::LinearSmoother<float> cutoffSmoother_{800.0f};
+    std::uint32_t lastChannels_{1};
+    float cutoffHz_{800.0f};
     int mode_{0}; // 0=LP24, 1=LP12, 2=BP, 3=HP
     float resonance_{0.2f};
     float drive_{0.0f};
@@ -104,9 +129,10 @@ public:
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
 
 private:
-    abd::synth::ADSREnvelope env_{};
-    float prevGate_{0.0f};
-    float prevRetrig_{0.0f};
+    std::array<abd::synth::ADSREnvelope, kMaxPolyVoices> env_{};
+    std::array<float, kMaxPolyVoices> prevGate_{};
+    std::array<float, kMaxPolyVoices> prevRetrig_{};
+    std::uint32_t lastChannels_{1};
 };
 
 class LfoModule final : public IModuleDsp
@@ -146,8 +172,8 @@ private:
     float master_{0.8f};
     bool dcCoupled_{false};
     float dcR_{0.9993f};
-    float dcXPrev_{0.0f};
-    float dcYPrev_{0.0f};
+    std::array<float, kMaxPolyVoices> dcXPrev_{};
+    std::array<float, kMaxPolyVoices> dcYPrev_{};
 };
 
 class VuScopeModule final : public IModuleDsp

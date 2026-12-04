@@ -1,5 +1,5 @@
 import { resolveExport } from './resolveExport.mjs';
-import { emitAxp } from './emitAxp.mjs';
+import { ABD_CUSTOM_AXO_PACK, emitAxp } from './emitAxp.mjs';
 import { emitPd } from './emitPd.mjs';
 
 const asMap = (m) => (m instanceof Map ? m : new Map(Object.entries(m ?? {})));
@@ -14,7 +14,7 @@ const slugify = (name) => {
   return s || 'patch';
 };
 
-export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cables = [], rowWidthHp = 84 } = {}) {
+export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cables = [], macros = {}, rowWidthHp = 84, surfaces = null } = {}) {
   const now = new Date().toISOString();
   const normModules = modules.map((m) => ({
     instanceId: String(m.instanceId ?? ''),
@@ -24,6 +24,8 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
     skin: m.skin ?? 'inherit',
     lockCustomSkin: Boolean(m.lockCustomSkin),
     pinned: Boolean(m.pinned),
+    ...(m.locked ? { locked: true, lockedRow: Number(m.lockedRow ?? 0), lockedCol: Number(m.lockedCol ?? 0) } : {}),
+    ...(m.targetRow != null ? { targetRow: Number(m.targetRow) } : {}),
     params: { ...(m.params ?? {}) },
   }));
 
@@ -34,6 +36,14 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
     color: c.color ?? null,
     normalled: Boolean(c.normalled),
   }));
+
+  const normMacros = {};
+  for (const [k, v] of Object.entries(macros ?? {})) {
+    const idx = Number(String(k).replace(/^macro_/, ''));
+    if (Number.isInteger(idx) && idx >= 1 && idx <= 16 && v?.instanceId && v?.paramId) {
+      normMacros[`macro_${idx}`] = { instanceId: String(v.instanceId), paramId: String(v.paramId) };
+    }
+  }
 
   return {
     format: 'abdmod',
@@ -56,6 +66,8 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
       modules: normModules,
     },
     cables: normCables,
+    ...(Object.keys(normMacros).length > 0 ? { macros: normMacros } : {}),
+    ...(surfaces && typeof surfaces === 'object' ? { surfaces } : {}),
   };
 }
 
@@ -110,29 +122,40 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
 
   if (errors.length > 0) return { ok: false, errors };
 
+  const validMacros = {};
+  for (const [k, v] of Object.entries(raw.macros ?? {})) {
+    const iid = typeof v?.instanceId === 'string' ? v.instanceId : '';
+    const pid = typeof v?.paramId === 'string' ? v.paramId : '';
+    if (seenIds.has(iid) && pid) validMacros[k] = { instanceId: iid, paramId: pid };
+  }
+
   const patch = serializeAbdmod({
     metadata: raw.metadata,
     engine: raw.engine,
     modules: raw.rack.modules,
     cables: raw.cables ?? [],
+    macros: validMacros,
     rowWidthHp: raw.rack.rowWidthHp,
+    surfaces: raw.surfaces ?? null,
   });
   return { ok: true, patch, warnings };
 }
 
-export function exportPatchText({ patch, catalog, format = 'axp' }) {
+export function exportPatchText({ patch, catalog, format = 'axp', axpProfile = 'stock' }) {
   const fmt = String(format).toLowerCase();
   if (fmt !== 'axp' && fmt !== 'pd') {
     throw new Error(`Formato de exportacion no soportado: ${format}`);
   }
   const graph = resolveExport({ catalog, patch });
   const warnings = [...graph.warnings];
-  const text = fmt === 'axp' ? emitAxp(graph, warnings) : emitPd(graph, warnings);
+  const text = fmt === 'axp' ? emitAxp(graph, warnings, { axpProfile }) : emitPd(graph, warnings);
   const slug = slugify(patch?.metadata?.name);
+  const coveredCustom = fmt === 'axp' && axpProfile === 'abd_custom'
+    && graph.modules.every((m) => m.exportStatus !== 'desktop_only' || Boolean(ABD_CUSTOM_AXO_PACK[m.moduleId]));
   return {
-    ok: graph.status !== 'desktop_only',
+    ok: graph.status !== 'desktop_only' || coveredCustom,
     text,
-    status: graph.status,
+    status: coveredCustom ? 'portable' : graph.status,
     warnings,
     filename: `${slug}.${fmt}`,
   };

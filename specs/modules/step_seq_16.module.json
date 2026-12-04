@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0",
+  "id": "step_seq_16",
+  "metadata": {
+    "name": "Step Sequencer 16 (CV/Gate)",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Secuenciador de dieciséis pasos con salidas de CV y compuerta y reset por pulso. Escribe frases completas sin salir del rack.",
+    "tags": ["sequencer", "step", "cv", "gate", "counter", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "step1":  { "label": "Step 1",  "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "CV" },
+    "step2":  { "label": "Step 2",  "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "CV" },
+    "step3":  { "label": "Step 3",  "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "CV" },
+    "step4":  { "label": "Step 4",  "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "CV" },
+    "step5":  { "label": "Step 5",  "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "CV" },
+    "step6":  { "label": "Step 6",  "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "CV" },
+    "step7":  { "label": "Step 7",  "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "CV" },
+    "step8":  { "label": "Step 8",  "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "CV" },
+    "step9":  { "label": "Step 9",  "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "CV" },
+    "step10": { "label": "Step 10", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "CV" },
+    "step11": { "label": "Step 11", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "CV" },
+    "step12": { "label": "Step 12", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "CV" },
+    "step13": { "label": "Step 13", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "CV" },
+    "step14": { "label": "Step 14", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "CV" },
+    "step15": { "label": "Step 15", "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "CV" },
+    "step16": { "label": "Step 16", "min": 0, "max": 1, "default": 0,   "step": 0.01, "units": "CV" }
+  },
+  "ports": [
+    { "id": "clock", "label": "CLK",  "direction": "in",  "type": "trig" },
+    { "id": "reset", "label": "RST",  "direction": "in",  "type": "trig" },
+    { "id": "cv",    "label": "CV",   "direction": "out", "type": "cv" },
+    { "id": "gate",  "label": "GATE", "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "sel/sel fp 16",
+      "paramMap": {
+        "step1": "b0",
+        "step2": "b1",
+        "step3": "b2",
+        "step4": "b3",
+        "step5": "b4",
+        "step6": "b5",
+        "step7": "b6",
+        "step8": "b7",
+        "step9": "b8",
+        "step10": "b9",
+        "step11": "b10",
+        "step12": "b11",
+        "step13": "b12",
+        "step14": "b13",
+        "step15": "b14",
+        "step16": "b15"
+      },
+      "portMap": {
+        "cv": "o"
+      }
+    }
+  },
+  "ui": {
+    "skin": "deepmind",
+    "layout": {
+      "gridSnap": 5,
+      "containers": [
+        { "id": "bank_a", "label": "STEPS 1-8", "pos": { "x": 10, "y": 40 }, "size": { "w": 160, "h": 115 }, "variant": "section" },
+        { "id": "bank_b", "label": "STEPS 9-16", "pos": { "x": 10, "y": 165 }, "size": { "w": 160, "h": 115 }, "variant": "section" }
+      ]
+    },
+    "controls": [
+      { "id": "step1", "bind": "step1", "pos": { "x": 15, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step2", "bind": "step2", "pos": { "x": 35, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step3", "bind": "step3", "pos": { "x": 55, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step4", "bind": "step4", "pos": { "x": 75, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step5", "bind": "step5", "pos": { "x": 95, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step6", "bind": "step6", "pos": { "x": 115, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step7", "bind": "step7", "pos": { "x": 135, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step8", "bind": "step8", "pos": { "x": 155, "y": 50 }, "presentation": { "container": "bank_a", "component": "slider-v", "variant": "amber", "size": { "w": 20, "h": 80 } } },
+      { "id": "step9", "bind": "step9", "pos": { "x": 15, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step10", "bind": "step10", "pos": { "x": 35, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step11", "bind": "step11", "pos": { "x": 55, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step12", "bind": "step12", "pos": { "x": 75, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step13", "bind": "step13", "pos": { "x": 95, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step14", "bind": "step14", "pos": { "x": 115, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step15", "bind": "step15", "pos": { "x": 135, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } },
+      { "id": "step16", "bind": "step16", "pos": { "x": 155, "y": 175 }, "presentation": { "container": "bank_b", "component": "slider-v", "variant": "cyan", "size": { "w": 20, "h": 80 } } }
+    ]
+  }
+}

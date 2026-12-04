@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "id": "step_seq_16",
+  "metadata": {
+    "name": "Step Sequencer 16 (CV/Gate)",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Secuenciador CV/Gate de 16 pasos: los valores de cada paso se ajustan con los parámetros b0..b15 de la selección de Ksoloti y el índice llega desde un contador con máximo 15, que también entrega el pulso de gate.",
+    "tags": ["sequencer", "step", "cv", "gate", "counter", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "step1":  { "label": "Step 1",  "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "CV" },
+    "step2":  { "label": "Step 2",  "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "CV" },
+    "step3":  { "label": "Step 3",  "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "CV" },
+    "step4":  { "label": "Step 4",  "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "CV" },
+    "step5":  { "label": "Step 5",  "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "CV" },
+    "step6":  { "label": "Step 6",  "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "CV" },
+    "step7":  { "label": "Step 7",  "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "CV" },
+    "step8":  { "label": "Step 8",  "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "CV" },
+    "step9":  { "label": "Step 9",  "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "CV" },
+    "step10": { "label": "Step 10", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "CV" },
+    "step11": { "label": "Step 11", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "CV" },
+    "step12": { "label": "Step 12", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "CV" },
+    "step13": { "label": "Step 13", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "CV" },
+    "step14": { "label": "Step 14", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "CV" },
+    "step15": { "label": "Step 15", "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "CV" },
+    "step16": { "label": "Step 16", "min": 0, "max": 1, "default": 0,   "step": 0.01, "units": "CV" }
+  },
+  "ports": [
+    { "id": "clock", "label": "CLK",  "direction": "in",  "type": "trig" },
+    { "id": "reset", "label": "RST",  "direction": "in",  "type": "trig" },
+    { "id": "cv",    "label": "CV",   "direction": "out", "type": "cv" },
+    { "id": "gate",  "label": "GATE", "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "sel/sel fp 16",
+      "paramMap": {
+        "step1": "b0",
+        "step2": "b1",
+        "step3": "b2",
+        "step4": "b3",
+        "step5": "b4",
+        "step6": "b5",
+        "step7": "b6",
+        "step8": "b7",
+        "step9": "b8",
+        "step10": "b9",
+        "step11": "b10",
+        "step12": "b11",
+        "step13": "b12",
+        "step14": "b13",
+        "step15": "b14",
+        "step16": "b15"
+      },
+      "portMap": {
+        "cv": "o"
+      }
+    }
+  }
+}

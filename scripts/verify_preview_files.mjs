@@ -10,9 +10,12 @@ const webui = path.join(root, 'WebUI');
 
 const mjs = [
   'modulePalette.mjs',
+  'moduleReorder.mjs',
   'app.mjs',
   'historyManager.mjs',
   'autoFaceplate.mjs',
+  'uiFaceplate.mjs',
+  'uiWidgets.mjs',
   'rackReflow.mjs',
   'wasmSync.mjs',
   'audioController.mjs',
@@ -21,9 +24,22 @@ const mjs = [
 const uiMjs = [
   'abdmMenus.mjs',
   'abdmNavbar.mjs',
+  'abdmSettingsModal.mjs',
+  'keyboardDock.mjs',
+  'macroContextMenu.mjs',
+  'rackKnobTooltip.mjs',
+  'abdmInfoModals.mjs',
+];
+const extraMjs = [
+  path.join(webui, 'src', 'i18n', 'abdmI18n.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'en.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'es.mjs'),
+  path.join(webui, 'src', 'audit', 'auditSnapshot.mjs'),
+  path.join(webui, 'src', 'audit', 'monacoAuditDrawer.mjs'),
 ];
 const css = [
   'preview.css',
+  'settings.css',
 ];
 
 const EMOJI = /[\u{1F000}-\u{1FAFF}]/u;
@@ -62,7 +78,12 @@ for (const n of uiMjs) {
   execSync('node --check ' + full, { encoding: 'utf8', stdio: 'pipe' });
   checkNonCss(full);
 }
+for (const full of extraMjs) {
+  execSync('node --check ' + full, { encoding: 'utf8', stdio: 'pipe' });
+  checkNonCss(full);
+}
 for (const n of css) checkNonCss(path.join(preview, n));
+checkNonCss(path.join(webui, 'src', 'audit', 'auditDrawer.css'));
 
 const indexHtml = path.join(webui, 'index.html');
 if (fs.existsSync(indexHtml)) {

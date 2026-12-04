@@ -5,7 +5,7 @@
     "name": "ABD MIDI to CV",
     "family": "io",
     "version": "1.0.0",
-    "description": "Convierte MIDI en voltaje por octava, gate, trigger, velocidad y modulacion",
+    "description": "Convierte MIDI en voltaje por octava, compuerta, trigger, velocidad y modulación. Es el puente entre el teclado y el patch.",
     "tags": ["midi", "cv", "interface"],
     "defaultSkin": "inherit",
     "rack": { "hp": 6 }

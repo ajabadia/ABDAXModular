@@ -1,0 +1,105 @@
+{
+  "format": "abdmod",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Generative LFSR Perc",
+    "author": "ABD",
+    "category": "Percussion",
+    "tags": ["generative", "lfsr", "percussion", "portable", "axoloti-ready"],
+    "notes": "Percusion generativa: el lfo cuadrado alimenta el clock_divider y el lfsr_seq dispara gate_delay, que reparte pulsos entre edrum_kick y lfsr_burst. Un mixer interno suma ambas fuentes y el notch_filter recorta el cuerpo antes del mixer_8 final.",
+    "createdAt": "2026-12-04T12:00:00Z",
+    "modifiedAt": "2026-12-04T12:00:00Z"
+  },
+  "engine": {
+    "polyphonyVoices": 1,
+    "rackSkin": "moog"
+  },
+  "rack": {
+    "rowWidthHp": 96,
+    "modules": [
+      {
+        "instanceId": "m_lfo",
+        "moduleId": "lfo",
+        "row": 0,
+        "hpPos": 0,
+        "params": { "waveform": 1, "rate": 2.4, "bipolar": 0, "phase": 0 }
+      },
+      {
+        "instanceId": "m_clk",
+        "moduleId": "clock_divider",
+        "row": 0,
+        "hpPos": 8,
+        "params": { "div": 2 }
+      },
+      {
+        "instanceId": "m_lfsr",
+        "moduleId": "lfsr_seq",
+        "row": 0,
+        "hpPos": 14,
+        "params": {}
+      },
+      {
+        "instanceId": "m_gdelay",
+        "moduleId": "gate_delay",
+        "row": 0,
+        "hpPos": 22,
+        "params": { "delay": 20, "length": 45 }
+      },
+      {
+        "instanceId": "m_kick",
+        "moduleId": "edrum_kick",
+        "row": 0,
+        "hpPos": 30,
+        "params": { "tune": 0.3, "decay": 0.28, "punch": 0.55, "drive": 0.2 }
+      },
+      {
+        "instanceId": "m_burst",
+        "moduleId": "lfsr_burst",
+        "row": 0,
+        "hpPos": 38,
+        "params": {}
+      },
+      {
+        "instanceId": "m_sub",
+        "moduleId": "mixer",
+        "row": 0,
+        "hpPos": 46,
+        "params": { "gain_1": 0.8, "gain_2": 0.35, "gain_3": 0.5, "gain_4": 0.5, "master": 0.85, "dc_coupling": 0 }
+      },
+      {
+        "instanceId": "m_notch",
+        "moduleId": "notch_filter",
+        "row": 0,
+        "hpPos": 54,
+        "params": { "pitch": -3, "reso": 0.35 }
+      },
+      {
+        "instanceId": "m_mix",
+        "moduleId": "mixer_8",
+        "row": 0,
+        "hpPos": 62,
+        "params": { "gain_1": 0.8, "gain_2": 0.5, "gain_3": 0.5, "gain_4": 0.5, "gain_5": 0.5, "gain_6": 0.5, "gain_7": 0.5, "gain_8": 0.5 }
+      },
+      {
+        "instanceId": "m_out",
+        "moduleId": "audio_out",
+        "row": 0,
+        "hpPos": 74,
+        "params": { "level": 0.72, "pan": 0.0, "limiter": 1 }
+      }
+    ]
+  },
+  "cables": [
+    { "id": "c01", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_clk", "port": "clock" }, "color": "#40ff90", "normalled": false },
+    { "id": "c02", "from": { "instance": "m_clk", "port": "div2" }, "to": { "instance": "m_lfsr", "port": "trig" }, "color": "#40ff90", "normalled": false },
+    { "id": "c03", "from": { "instance": "m_lfsr", "port": "out" }, "to": { "instance": "m_gdelay", "port": "trig" }, "color": "#ffb020", "normalled": false },
+    { "id": "c04", "from": { "instance": "m_gdelay", "port": "pulse" }, "to": { "instance": "m_kick", "port": "trigger" }, "color": "#ffb020", "normalled": false },
+    { "id": "c05", "from": { "instance": "m_gdelay", "port": "pulse" }, "to": { "instance": "m_burst", "port": "trig" }, "color": "#ffb020", "normalled": false },
+    { "id": "c06", "from": { "instance": "m_kick", "port": "out" }, "to": { "instance": "m_sub", "port": "in_1" }, "color": null, "normalled": false },
+    { "id": "c07", "from": { "instance": "m_burst", "port": "out" }, "to": { "instance": "m_sub", "port": "in_2" }, "color": null, "normalled": false },
+    { "id": "c08", "from": { "instance": "m_sub", "port": "out" }, "to": { "instance": "m_notch", "port": "in" }, "color": null, "normalled": false },
+    { "id": "c09", "from": { "instance": "m_notch", "port": "out" }, "to": { "instance": "m_mix", "port": "in_1" }, "color": null, "normalled": false },
+    { "id": "c10", "from": { "instance": "m_mix", "port": "out" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
+    { "id": "c11", "from": { "instance": "m_mix", "port": "out" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+  ]
+}

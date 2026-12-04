@@ -1,0 +1,34 @@
+/* Cajon oculto Monaco (web-only lazy load, < 70 lineas, 0 colores literales) */
+.abdm-audit-drawer {
+  position: fixed; inset-inline: 0; inset-block-end: 0; height: min(48vh, 460px); z-index: 900;
+  display: flex; flex-direction: column; background: var(--cab-bg);
+  border-top: 2px solid var(--sig-cv); box-shadow: 0 -10px 30px var(--mod-shadow-color);
+  color: var(--mod-ink); font-family: var(--mod-font-label);
+}
+.abdm-audit-drawer[hidden] { display: none; }
+.abdm-audit-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 12px; border-bottom: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg);
+}
+.abdm-audit-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.abdm-audit-badge {
+  font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 3px;
+  border: 1px solid var(--sig-cv); color: var(--sig-cv);
+}
+.abdm-audit-title { font-family: var(--mod-font-heading); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.abdm-audit-tabs { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--cab-cheek-border); overflow-x: auto; }
+.abdm-audit-tab, .abdm-audit-btn, .abdm-audit-select {
+  appearance: none; padding: 4px 9px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--cab-cheek-border);
+  background: var(--cab-cheek-bg); color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; cursor: pointer;
+}
+.abdm-audit-tab[data-active] { border-color: var(--sig-cv); background: color-mix(in srgb, var(--sig-cv) 18%, var(--cab-cheek-bg)); }
+.abdm-audit-btn--primary { border-color: var(--sig-audio); }
+.abdm-audit-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.abdm-audit-editor { flex: 1 1 auto; min-height: 180px; width: 100%; position: relative; overflow: hidden; }
+.abdm-audit-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 4px 12px; border-top: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg);
+  font-size: 10px; color: var(--mod-ink-muted);
+}
+.abdm-audit-stat--err { color: var(--sig-audio); }
+.abdm-audit-stat--ok { color: var(--sig-cv); }

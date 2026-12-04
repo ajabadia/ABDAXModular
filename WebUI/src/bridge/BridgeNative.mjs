@@ -6,11 +6,15 @@ export class BridgeNative {
     this.isNative = true;
     this.telemetryHandlers = new Set();
     this.hostInfoHandlers = new Set();
+    this.settingsHandlers = new Set();
+    this.macroHandlers = new Set();
+    this.midiCcHandlers = new Set();
+    this.midiOutHandlers = new Set();
     this.hostInfo = { mode: 'native', sampleRate: 48000, standalone: true, apvtsMacros: 16 };
+    this.systemSettings = this.loadLocalSettingsFallback();
     this._boundTelemetry = null;
     this._boundMessage = null;
   }
-
   static isAvailable(win = typeof window !== 'undefined' ? window : null) {
     const backend = win?.__JUCE__?.backend;
     return Boolean(backend?.emitEvent || win?.chrome?.webview?.postMessage);
@@ -24,21 +28,17 @@ export class BridgeNative {
   }
 
   async resume() {}
+  async enableWebMidi() { return []; }
+  noteOn(note, velocity01 = 0.85) { this._post({ type: 'noteOn', note: Number(note), velocity: Number(velocity01) }); }
+  noteOff(note) { this._post({ type: 'noteOff', note: Number(note) }); }
+  panic() { this._post({ type: 'allNotesOff' }); }
 
-  async enableWebMidi() {
-    return [];
+  pitchBend(valueMinus1To1) {
+    this._post({ type: 'pitchBend', value: Number(valueMinus1To1) || 0 });
   }
 
-  noteOn(note, velocity01 = 0.85) {
-    this._post({ type: 'noteOn', note: Number(note), velocity: Number(velocity01) });
-  }
-
-  noteOff(note) {
-    this._post({ type: 'noteOff', note: Number(note) });
-  }
-
-  panic() {
-    this._post({ type: 'allNotesOff' });
+  modWheel(value0To1) {
+    this._post({ type: 'modWheel', value: Number(value0To1) || 0 });
   }
 
   setParam(instanceKey, paramId, value) {
@@ -61,24 +61,64 @@ export class BridgeNative {
       nodes: payload.nodes ?? [],
       wires: payload.wires ?? [],
       params: payload.params ?? [],
+      macros: payload.macros ?? [],
+      routing: payload.routing ?? null,
+      midiRoutes: payload.midiRoutes ?? [],
+      audioBuses: payload.audioBuses ?? [],
       audioInKey: Number(payload.audioInKey ?? 0),
       audioOutKey: Number(payload.audioOutKey ?? 0),
     });
+  }
+
+  assignMacro(macroIndex, instanceKey, paramId, norm01 = -1) {
+    this._post({ type: 'assignMacro', macroIndex: Number(macroIndex), instanceKey: Number(instanceKey), paramId: Number(paramId), norm01: Number(norm01) });
+  }
+
+  setMacroValue(macroIndex, norm01) {
+    this._post({ type: 'setMacroValue', macroIndex: Number(macroIndex), norm01: Number(norm01) });
   }
 
   setDiagnostic440(enabled) {
     this._post({ type: 'setDiagnostic440', enabled: Boolean(enabled) });
   }
 
-  onTelemetry(cb) {
-    this.telemetryHandlers.add(cb);
-    return () => this.telemetryHandlers.delete(cb);
+  loadLocalSettingsFallback() {
+    const defaults = { workingDirectory: '', locale: 'es', colorScheme: 'dark' };
+    try {
+      const raw = this.win?.localStorage?.getItem('abdaxmodular.settings');
+      if (raw) return { ...defaults, ...JSON.parse(raw) };
+    } catch { /* ignore */ }
+    return defaults;
   }
 
-  onHostInfo(cb) {
-    this.hostInfoHandlers.add(cb);
-    return () => this.hostInfoHandlers.delete(cb);
+  updateSystemSettings(next) {
+    this.systemSettings = { ...this.systemSettings, ...next };
+    try { this.win?.localStorage?.setItem('abdaxmodular.settings', JSON.stringify(this.systemSettings)); } catch { /* ignore */ }
+    this._post({ type: 'updateSystemSettings', ...this.systemSettings });
   }
+
+  chooseWorkingDir() {
+    this._post({ type: 'chooseWorkingDir' });
+  }
+
+  getMidiDevices() {
+    return {
+      isStandalone: Boolean(this.hostInfo?.standalone),
+      inputs: Array.isArray(this.hostInfo?.midiInputs) ? this.hostInfo.midiInputs : [],
+      outputs: Array.isArray(this.hostInfo?.midiOutputs) ? this.hostInfo.midiOutputs : [],
+    };
+  }
+
+  refreshMidiDevices() { this._post({ type: 'refreshMidiDevices' }); }
+
+  selectMidiInput(deviceId) { this._post({ type: 'selectMidiInput', deviceId: String(deviceId ?? '') }); }
+
+  onTelemetry(cb) { this.telemetryHandlers.add(cb); return () => this.telemetryHandlers.delete(cb); }
+  onHostInfo(cb) { this.hostInfoHandlers.add(cb); return () => this.hostInfoHandlers.delete(cb); }
+  onSystemSettings(cb) { this.settingsHandlers.add(cb); return () => this.settingsHandlers.delete(cb); }
+  onMacroValues(cb) { this.macroHandlers.add(cb); return () => this.macroHandlers.delete(cb); }
+  onMidiCc(cb) { this.midiCcHandlers.add(cb); return () => this.midiCcHandlers.delete(cb); }
+  onMidiOut(cb) { this.midiOutHandlers.add(cb); return () => this.midiOutHandlers.delete(cb); }
 
   dispose() {
     const backend = this.win?.__JUCE__?.backend;
@@ -90,6 +130,10 @@ export class BridgeNative {
     }
     this.telemetryHandlers.clear();
     this.hostInfoHandlers.clear();
+    this.settingsHandlers.clear();
+    this.macroHandlers.clear();
+    this.midiCcHandlers.clear();
+    this.midiOutHandlers.clear();
     this.ready = false;
   }
 
@@ -110,6 +154,31 @@ export class BridgeNative {
       if (data.type === 'hostInfo') {
         this.hostInfo = { ...this.hostInfo, ...data };
         for (const cb of this.hostInfoHandlers) cb(this.hostInfo);
+        return;
+      }
+      if (data.type === 'systemSettings') {
+        this.systemSettings = {
+          workingDirectory: String(data.workingDirectory ?? ''),
+          locale: String(data.locale ?? 'es'),
+          colorScheme: String(data.colorScheme ?? 'dark'),
+        };
+        try { this.win?.localStorage?.setItem('abdaxmodular.settings', JSON.stringify(this.systemSettings)); } catch { /* ignore */ }
+        for (const cb of this.settingsHandlers) cb(this.systemSettings);
+        return;
+      }
+      if (data.type === 'macroValues' && Array.isArray(data.updates)) {
+        for (const cb of this.macroHandlers) cb(data.updates);
+        return;
+      }
+      if (data.type === 'midiCc') {
+        const val01 = Math.max(0, Math.min(1, Number(data.value01 ?? (Number(data.value ?? 0) / 127))));
+        const ev = { channel: Number(data.channel ?? 0) & 0x0F, cc: Number(data.cc ?? 0) & 0x7F, value01: val01, portId: String(data.portId ?? ''), portName: String(data.portName ?? '') };
+        for (const cb of this.midiCcHandlers) cb(ev);
+        return;
+      }
+      if (data.type === 'midiOutActivity' && Array.isArray(data.sourceKeys)) {
+        const events = data.sourceKeys.map((sourceKey) => ({ sourceKey: Number(sourceKey) || 0 })).filter((ev) => ev.sourceKey > 0);
+        for (const cb of this.midiOutHandlers) cb(events);
         return;
       }
       if (data.type === 'telemetry') {

@@ -88,13 +88,15 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
                                 const std::vector<GraphWireSpec>& wires,
                                 const std::vector<SessionParamInit>& initialParams,
                                 std::uint32_t audioInKey,
-                                std::uint32_t audioOutKey)
+                                std::uint32_t audioOutKey,
+                                const std::vector<MidiRouteSpec>& midiRoutes,
+                                const std::vector<AudioBusPairSpec>& audioBuses,
+                                const std::vector<MidiRouteSpec>& midiOutRoutes)
 {
     std::unordered_map<std::uint32_t, std::shared_ptr<IModuleDsp>> nextMap;
     std::vector<GraphNodeSpec> nodes;
     nodes.reserve(moduleSpecs.size());
 
-    MidiCvModule* nextMidi = nullptr;
     VuScopeModule* nextScope = nullptr;
 
     for (const auto& [key, mid] : moduleSpecs)
@@ -115,8 +117,6 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
         }
 
         nextMap[key] = mod;
-        if (nextMidi == nullptr && mid == spec::ModuleId::midi_cv)
-            nextMidi = dynamic_cast<MidiCvModule*>(mod.get());
         if (nextScope == nullptr && mid == spec::ModuleId::vu_scope)
             nextScope = dynamic_cast<VuScopeModule*>(mod.get());
 
@@ -126,7 +126,7 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
         nodes.push_back(GraphNodeSpec{key, mid, numIn, numOut, mod});
     }
 
-    auto compiled = CompiledGraph::build(nodes, wires, audioInKey, audioOutKey);
+    auto compiled = CompiledGraph::build(nodes, wires, audioInKey, audioOutKey, midiRoutes, audioBuses, midiOutRoutes);
     if (!compiled) return false;
 
     for (const auto& [oldKey, oldMod] : liveInstances_)
@@ -137,7 +137,6 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
         }
     }
 
-    primaryMidi_.store(nextMidi, std::memory_order_release);
     primaryScope_.store(nextScope, std::memory_order_release);
     audioOutKey_.store(audioOutKey, std::memory_order_relaxed);
     liveInstances_ = std::move(nextMap);
@@ -186,7 +185,7 @@ void ModularSession::setDiagnostic440(bool enabled) noexcept
     diagnostic440_.store(enabled, std::memory_order_relaxed);
 }
 
-bool ModularSession::pushControlEvent(const SessionControlEvent& ev) noexcept
+bool ModularSession::pushControlEvent(const MidiEvent& ev) noexcept
 {
     const std::size_t w = controlWriteIdx_.load(std::memory_order_relaxed);
     const std::size_t r = controlReadIdx_.load(std::memory_order_acquire);
@@ -197,114 +196,136 @@ bool ModularSession::pushControlEvent(const SessionControlEvent& ev) noexcept
     return true;
 }
 
-void ModularSession::drainControlEvents(MidiCvModule* midi) noexcept
+void ModularSession::drainControlEvents() noexcept
 {
     std::size_t r = controlReadIdx_.load(std::memory_order_relaxed);
     const std::size_t w = controlWriteIdx_.load(std::memory_order_acquire);
     while (r != w)
     {
-        const SessionControlEvent& ev = controlQueue_[r & kControlQueueMask];
-        if (midi != nullptr)
-        {
-            switch (ev.kind)
-            {
-                case SessionControlEvent::Kind::noteOn:
-                    midi->noteOn(ev.note, ev.value);
-                    break;
-                case SessionControlEvent::Kind::noteOff:
-                    midi->noteOff(ev.note);
-                    break;
-                case SessionControlEvent::Kind::allNotesOff:
-                    midi->reset();
-                    break;
-                case SessionControlEvent::Kind::pitchBend:
-                    midi->setPitchBend(ev.value);
-                    break;
-                case SessionControlEvent::Kind::modWheel:
-                    midi->setModWheel(ev.value);
-                    break;
-            }
-        }
+        engine_.dispatchMidiEvent(controlQueue_[r & kControlQueueMask]);
         ++r;
     }
     controlReadIdx_.store(r, std::memory_order_release);
 }
 
-bool ModularSession::enqueueNoteOn(int midiNote, float velocity01) noexcept
+bool ModularSession::enqueueNoteOn(int midiNote, float velocity01, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    return pushControlEvent(SessionControlEvent{
-        SessionControlEvent::Kind::noteOn,
+    return pushControlEvent(MidiEvent{
+        MidiEvent::Kind::noteOn,
         std::clamp(midiNote, 0, 127),
-        std::clamp(velocity01, 0.0f, 1.0f)});
+        0,
+        std::clamp(velocity01, 0.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
-bool ModularSession::enqueueNoteOff(int midiNote) noexcept
+bool ModularSession::enqueueNoteOff(int midiNote, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    return pushControlEvent(SessionControlEvent{
-        SessionControlEvent::Kind::noteOff,
+    return pushControlEvent(MidiEvent{
+        MidiEvent::Kind::noteOff,
         std::clamp(midiNote, 0, 127),
-        0.0f});
+        0,
+        0.0f,
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
 bool ModularSession::enqueueAllNotesOff() noexcept
 {
-    return pushControlEvent(SessionControlEvent{SessionControlEvent::Kind::allNotesOff, 0, 0.0f});
+    return pushControlEvent(MidiEvent{});
 }
 
-bool ModularSession::enqueuePitchBend(float normalizedMinus1To1) noexcept
+bool ModularSession::enqueuePitchBend(float normalizedMinus1To1, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    return pushControlEvent(SessionControlEvent{
-        SessionControlEvent::Kind::pitchBend,
+    return pushControlEvent(MidiEvent{
+        MidiEvent::Kind::pitchBend,
         0,
-        std::clamp(normalizedMinus1To1, -1.0f, 1.0f)});
-}
-
-bool ModularSession::enqueueModWheel(float normalized0To1) noexcept
-{
-    return pushControlEvent(SessionControlEvent{
-        SessionControlEvent::Kind::modWheel,
         0,
-        std::clamp(normalized0To1, 0.0f, 1.0f)});
+        std::clamp(normalizedMinus1To1, -1.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
-void ModularSession::dispatchRealtimeNoteOn(int midiNote, float velocity01) noexcept
+bool ModularSession::enqueueModWheel(float normalized0To1, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    if (auto* midi = primaryMidi_.load(std::memory_order_acquire))
-    {
-        midi->noteOn(midiNote, velocity01);
-    }
+    return pushControlEvent(MidiEvent{
+        MidiEvent::Kind::modWheel,
+        0,
+        1,
+        std::clamp(normalized0To1, 0.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
-void ModularSession::dispatchRealtimeNoteOff(int midiNote) noexcept
+bool ModularSession::enqueueControlChange(int controller, float value01, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    if (auto* midi = primaryMidi_.load(std::memory_order_acquire))
-    {
-        midi->noteOff(midiNote);
-    }
+    return pushControlEvent(MidiEvent{
+        MidiEvent::Kind::controlChange,
+        0,
+        std::clamp(controller, 0, 127),
+        std::clamp(value01, 0.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
+}
+
+void ModularSession::dispatchRealtimeNoteOn(int midiNote, float velocity01, std::uint64_t portHash, std::uint16_t channel) noexcept
+{
+    engine_.dispatchMidiEvent(MidiEvent{
+        MidiEvent::Kind::noteOn,
+        std::clamp(midiNote, 0, 127),
+        0,
+        std::clamp(velocity01, 0.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
+}
+
+void ModularSession::dispatchRealtimeNoteOff(int midiNote, std::uint64_t portHash, std::uint16_t channel) noexcept
+{
+    engine_.dispatchMidiEvent(MidiEvent{
+        MidiEvent::Kind::noteOff,
+        std::clamp(midiNote, 0, 127),
+        0,
+        0.0f,
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
 void ModularSession::dispatchRealtimeAllNotesOff() noexcept
 {
-    if (auto* midi = primaryMidi_.load(std::memory_order_acquire))
-    {
-        midi->reset();
-    }
+    engine_.dispatchMidiEvent(MidiEvent{});
 }
 
-void ModularSession::dispatchRealtimePitchBend(float normalizedMinus1To1) noexcept
+void ModularSession::dispatchRealtimePitchBend(float normalizedMinus1To1, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    if (auto* midi = primaryMidi_.load(std::memory_order_acquire))
-    {
-        midi->setPitchBend(std::clamp(normalizedMinus1To1, -1.0f, 1.0f));
-    }
+    engine_.dispatchMidiEvent(MidiEvent{
+        MidiEvent::Kind::pitchBend,
+        0,
+        0,
+        std::clamp(normalizedMinus1To1, -1.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
-void ModularSession::dispatchRealtimeModWheel(float normalized0To1) noexcept
+void ModularSession::dispatchRealtimeModWheel(float normalized0To1, std::uint64_t portHash, std::uint16_t channel) noexcept
 {
-    if (auto* midi = primaryMidi_.load(std::memory_order_acquire))
-    {
-        midi->setModWheel(std::clamp(normalized0To1, 0.0f, 1.0f));
-    }
+    engine_.dispatchMidiEvent(MidiEvent{
+        MidiEvent::Kind::modWheel,
+        0,
+        1,
+        std::clamp(normalized0To1, 0.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
+}
+
+void ModularSession::dispatchRealtimeControlChange(int controller, float value01, std::uint64_t portHash, std::uint16_t channel) noexcept
+{
+    engine_.dispatchMidiEvent(MidiEvent{
+        MidiEvent::Kind::controlChange,
+        0,
+        std::clamp(controller, 0, 127),
+        std::clamp(value01, 0.0f, 1.0f),
+        portHash,
+        std::min<std::uint16_t>(channel, 16)});
 }
 
 void ModularSession::processBlock(const float* inL,
@@ -313,10 +334,25 @@ void ModularSession::processBlock(const float* inL,
                                   float* outR,
                                   std::uint32_t numFrames) noexcept
 {
-    if (outL == nullptr || outR == nullptr || numFrames == 0) return;
+    const float* inputs[2] {inL, inR};
+    float* outputs[2] {outL, outR};
+    processBlock(inputs, (inL != nullptr && inR != nullptr) ? 2u : 0u, outputs, 2u, numFrames);
+}
 
-    drainControlEvents(primaryMidi_.load(std::memory_order_acquire));
-    engine_.processBlock(inL, inR, outL, outR, numFrames);
+void ModularSession::processBlock(const float* const* inputs,
+                                  std::uint32_t numInputs,
+                                  float* const* outputs,
+                                  std::uint32_t numOutputs,
+                                  std::uint32_t numFrames) noexcept
+{
+    if (outputs == nullptr || numOutputs == 0 || numFrames == 0) return;
+
+    drainControlEvents();
+    engine_.processBlock(inputs, numInputs, outputs, numOutputs, numFrames);
+
+    float* outL = outputs[0];
+    float* outR = numOutputs > 1 ? outputs[1] : nullptr;
+    if (outL == nullptr || outR == nullptr) return;
 
     if (diagnostic440_.load(std::memory_order_relaxed))
     {

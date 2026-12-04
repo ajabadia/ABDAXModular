@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "vocoder",
+  "metadata": {
+    "name": "Vocoder",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Vocoder multibanda por bancos de filtros pasabanda al estilo EMS 2000, Roland SVC-350/VP-330 y Korg MS2000: análisis de la señal moduladora, resíntesis con la portadora, desplazamiento de formantes y ruido rosa interno.",
+    "tags": ["vocoder", "bandpass", "formant", "carrier", "modulator", "speech", "stereo"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "band_count":      { "label": "Bands", "min": 4, "max": 32, "default": 16, "step": 1, "units": "" },
+    "formant_shift":   { "label": "Formant Shift", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "attack_sec":      { "label": "Attack", "min": 0.001, "max": 1, "default": 0.01, "step": 0.001, "units": "s" },
+    "release_sec":     { "label": "Release", "min": 0.001, "max": 1, "default": 0.05, "step": 0.001, "units": "s" },
+    "min_hz":          { "label": "Min Freq", "min": 50, "max": 2000, "default": 100, "step": 1, "units": "Hz" },
+    "max_hz":          { "label": "Max Freq", "min": 2000, "max": 15000, "default": 15000, "step": 1, "units": "Hz" },
+    "use_internal":    { "label": "Internal Mod", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "carrier_l", "label": "CARRIER L", "direction": "in", "type": "audio" },
+    { "id": "carrier_r", "label": "CARRIER R", "direction": "in", "type": "audio" },
+    { "id": "mod_l",     "label": "MOD L", "direction": "in", "type": "audio" },
+    { "id": "mod_r",     "label": "MOD R", "direction": "in", "type": "audio" },
+    { "id": "out_l",     "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r",     "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": { "object": "vocoder~" }
+  }
+}

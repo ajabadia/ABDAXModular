@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0",
+  "id": "env_follower",
+  "metadata": {
+    "name": "Env Follower",
+    "family": "env",
+    "version": "1.0.0",
+    "description": "Detector de envolvente a partir de audio con tiempos de ataque y liberación. Convierte el nivel de una señal en voltaje de control.",
+    "tags": ["envelope", "follower", "envelope follower", "env"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "attack": {
+      "label": "Attack",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "exponent": 3,
+      "units": "s"
+    },
+    "release": {
+      "label": "Release",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "exponent": 3,
+      "units": "s"
+    },
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Linear", "value": 0 },
+        { "label": "Exponential", "value": 1 }
+      ]
+    }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "env/follower",
+      "paramMap": {},
+      "portMap": {
+        "in": "in",
+        "out": "amp"
+      }
+    },
+    "puredata": {
+      "object": "env/follower"
+    }
+  }
+}
