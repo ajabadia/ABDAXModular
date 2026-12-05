@@ -89,6 +89,181 @@ inline const abd::webview2::BinaryAssetsCatalog& embeddedWebUiCatalog()
 }
 #endif
 
+// Paquete de modulo de usuario. `assetDir` es la carpeta del paquete o un File vacio
+// cuando el .module.json va suelto en Modules/ (entonces no hay thumb ni help propios).
+inline juce::var readModulePackage(const juce::File& moduleJsonFile, const juce::File& assetDir)
+{
+    if (!moduleJsonFile.existsAsFile()) return {};
+    const auto spec = juce::JSON::parse(moduleJsonFile.loadFileAsString());
+    if (!spec.isObject()) return {};
+
+    juce::var thumb;  // void = sin miniatura (se serializa como null)
+    juce::var help;
+    if (assetDir.isDirectory())
+    {
+        for (const auto& candidate : { juce::String("thumb.webp"), juce::String("thumb.png") })
+        {
+            const auto file = assetDir.getChildFile(candidate);
+            juce::MemoryBlock bytes;
+            if (!file.existsAsFile() || !file.loadFileAsData(bytes) || bytes.getSize() == 0) continue;
+            const auto mime = candidate.endsWithIgnoreCase("webp") ? "webp" : "png";
+            thumb = juce::var("data:image/" + juce::String(mime) + ";base64," + juce::Base64::toBase64(bytes.getData(), bytes.getSize()));
+            break;
+        }
+        const auto helpFile = assetDir.getChildFile("help.json");
+        if (helpFile.existsAsFile()) help = juce::JSON::parse(helpFile.loadFileAsString());
+    }
+
+    juce::DynamicObject::Ptr item = new juce::DynamicObject();
+    item->setProperty("spec", spec);
+    item->setProperty("thumbDataUrl", thumb);
+    item->setProperty("help", help);
+    return juce::var(item.get());
+}
+
+// Contrato identico a /__dbg__/working-dir-modules: { ok, modules: [{ spec, thumbDataUrl, help }] }.
+// Decision: se aceptan las mismas dos formas que el dev preview server, para que Standalone/VST3
+// y el preview vean el mismo catalogo. Sin recursividad ni escapes en la ruta:
+//   - paquete en carpeta <workingDirectory>/Modules/<nombre>/<nombre>.module.json (+ thumb y help);
+//   - .module.json suelto en <workingDirectory>/Modules/ (sin miniatura ni ayuda: no tiene carpeta propia).
+inline juce::var loadWorkingDirModulesPayload(const juce::String& dirArg)
+{
+    juce::Array<juce::var> modules;
+    const auto trimmed = dirArg.trim();
+    if (trimmed.isNotEmpty() && !trimmed.contains(".."))
+    {
+        const juce::File baseDir(trimmed);
+        const juce::File modulesDir = baseDir.getChildFile("Modules");
+        if (baseDir.isDirectory() && modulesDir.isDirectory())
+        {
+            // Paquete en carpeta: <nombre>/<nombre>.module.json (+ thumb y help).
+            for (const auto& entry : juce::RangedDirectoryIterator(modulesDir, false, "*", juce::File::findDirectories))
+            {
+                const auto pkgDir = entry.getFile();
+                if (pkgDir.isSymbolicLink() || !pkgDir.isAChildOf(modulesDir)) continue;
+                const auto pkg = readModulePackage(pkgDir.getChildFile(pkgDir.getFileName() + ".module.json"), pkgDir);
+                if (!pkg.isVoid()) modules.add(pkg);
+            }
+            // .module.json suelto en Modules/, igual que el dev preview server.
+            for (const auto& entry : juce::RangedDirectoryIterator(modulesDir, false, "*.module.json", juce::File::findFiles))
+            {
+                const auto file = entry.getFile();
+                if (file.isSymbolicLink() || !file.isAChildOf(modulesDir)) continue;
+                const auto pkg = readModulePackage(file, {});
+                if (!pkg.isVoid()) modules.add(pkg);
+            }
+        }
+    }
+
+    juce::DynamicObject::Ptr root = new juce::DynamicObject();
+    root->setProperty("ok", true);
+    root->setProperty("modules", modules);
+    return juce::var(root.get());
+}
+
+// Contrato identico a /__dbg__/save-working-dir-file: { dir, path, content } -> { ok, file } | { ok:false, error }.
+// Solo rutas relativas dentro de `dir` (sin ".." ni absolutas), como el escaneo de Modules.
+inline juce::var saveWorkingDirFilePayload(const juce::String& payload)
+{
+    juce::DynamicObject::Ptr result = new juce::DynamicObject();
+    const auto parsed = juce::JSON::parse(payload);
+    auto* obj = parsed.getDynamicObject();
+    const auto fail = [&result](const juce::String& error)
+    {
+        result->setProperty("ok", false);
+        result->setProperty("error", error);
+        return juce::var(result.get());
+    };
+
+    if (obj == nullptr) return fail("invalid_payload");
+    const auto dir = obj->getProperty("dir").toString().trim();
+    const auto relative = obj->getProperty("path").toString().trim();
+    const auto content = obj->getProperty("content").toString();
+    if (dir.isEmpty() || relative.isEmpty()) return fail("missing_path");
+    if (relative.contains("..") || relative.startsWithChar('/') || relative.startsWithChar('\\'))
+        return fail("unsafe_path");
+
+    const juce::File baseDir(dir);
+    if (!baseDir.isDirectory()) return fail("missing_dir");
+    const auto target = baseDir.getChildFile(relative);
+    if (!target.isAChildOf(baseDir)) return fail("unsafe_path");
+    target.getParentDirectory().createDirectory();
+    if (!target.replaceWithText(content)) return fail("write_failed");
+
+    result->setProperty("ok", true);
+    result->setProperty("file", target.getRelativePathFrom(baseDir));
+    return juce::var(result.get());
+}
+
+// Contrato identico a /__dbg__/list-working-dir-files: { dir, suffix } -> { ok, files } | { ok:false, error }.
+// Devuelve solo nombres de fichero de `dir` (no recursivo), como el escaneo de Modules/.
+inline juce::var listWorkingDirFilesPayload(const juce::String& payload)
+{
+    juce::DynamicObject::Ptr result = new juce::DynamicObject();
+    const auto fail = [&result](const juce::String& error)
+    {
+        result->setProperty("ok", false);
+        result->setProperty("error", error);
+        return juce::var(result.get());
+    };
+
+    // El var vive en una local: el puntero de getDynamicObject() no sobrevive al temporal.
+    const auto parsed = juce::JSON::parse(payload);
+    auto* obj = parsed.getDynamicObject();
+    if (obj == nullptr) return fail("invalid_payload");
+    const auto dir = obj->getProperty("dir").toString().trim();
+    const auto suffix = obj->getProperty("suffix").toString().trim();
+    if (dir.isEmpty() || dir.contains("..")) return fail("missing_dir");
+
+    const juce::File baseDir(dir);
+    if (!baseDir.isDirectory()) return fail("missing_dir");
+    juce::Array<juce::var> files;
+    const auto pattern = suffix.isEmpty() ? juce::String("*") : "*" + suffix;
+    for (const auto& entry : juce::RangedDirectoryIterator(baseDir, false, pattern, juce::File::findFiles))
+    {
+        const auto file = entry.getFile();
+        if (file.isSymbolicLink() || !file.isAChildOf(baseDir)) continue;
+        files.add(file.getFileName());
+    }
+
+    result->setProperty("ok", true);
+    result->setProperty("files", files);
+    return juce::var(result.get());
+}
+
+// Contrato identico a /__dbg__/read-working-dir-file: { dir, path } -> { ok, file, text } | { ok:false, error }.
+// Mismo criterio de ruta que la escritura: relativa, sin ".." ni absolutas.
+inline juce::var readWorkingDirFilePayload(const juce::String& payload)
+{
+    juce::DynamicObject::Ptr result = new juce::DynamicObject();
+    const auto fail = [&result](const juce::String& error)
+    {
+        result->setProperty("ok", false);
+        result->setProperty("error", error);
+        return juce::var(result.get());
+    };
+
+    // El var vive en una local: el puntero de getDynamicObject() no sobrevive al temporal.
+    const auto parsed = juce::JSON::parse(payload);
+    auto* obj = parsed.getDynamicObject();
+    if (obj == nullptr) return fail("invalid_payload");
+    const auto dir = obj->getProperty("dir").toString().trim();
+    const auto relative = obj->getProperty("path").toString().trim();
+    if (dir.isEmpty() || relative.isEmpty()) return fail("missing_path");
+    if (relative.contains("..") || relative.startsWithChar('/') || relative.startsWithChar('\\'))
+        return fail("unsafe_path");
+
+    const juce::File baseDir(dir);
+    if (!baseDir.isDirectory()) return fail("missing_dir");
+    const auto target = baseDir.getChildFile(relative);
+    if (!target.isAChildOf(baseDir) || !target.existsAsFile()) return fail("missing_file");
+
+    result->setProperty("ok", true);
+    result->setProperty("file", target.getRelativePathFrom(baseDir));
+    result->setProperty("text", target.loadFileAsString());
+    return juce::var(result.get());
+}
+
 inline std::optional<juce::WebBrowserComponent::Resource> resolveDiskResource(const juce::String& decodedPath,
                                                                             const juce::File& root)
 {

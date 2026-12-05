@@ -22,6 +22,12 @@
 #include "Modules/Wave18KsolotiModules.h"
 #include "Modules/Wave19KsolotiModules.h"
 #include "Modules/Wave20KsolotiModules.h"
+#include "Modules/Wave21KsolotiModules.h"
+#include "Modules/Wave22KsolotiModules.h"
+#include "Modules/Wave23Modules.h"
+#include "Modules/Wave24Modules.h"
+#include "Modules/Wave25Modules.h"
+#include "Modules/Wave26KsolotiModules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -416,9 +422,51 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::bitcrusher: return std::make_shared<BitcrusherModule>();
         case spec::ModuleId::mux8: return std::make_shared<Mux8Module>();
         case spec::ModuleId::stereo_lp: return std::make_shared<StereoLpModule>();
+        case spec::ModuleId::bandpass: return std::make_shared<BandpassModule>();
+        case spec::ModuleId::highpass: return std::make_shared<HighpassModule>();
+        case spec::ModuleId::para_eq: return std::make_shared<ParaEqModule>();
+        case spec::ModuleId::phasor: return std::make_shared<PhasorModule>();
+        case spec::ModuleId::env_ahd: return std::make_shared<EnvAhdModule>();
+        case spec::ModuleId::gate_or: return std::make_shared<GateOrModule>();
+        case spec::ModuleId::cv_scenes: return std::make_shared<CvScenesModule>();
+        case spec::ModuleId::window_shape: return std::make_shared<WindowShapeModule>();
+        case spec::ModuleId::pm_sine: return std::make_shared<PmSineModule>();
+        case spec::ModuleId::note_to_hz: return std::make_shared<NoteToHzModule>();
+        case spec::ModuleId::leaky_integrator: return std::make_shared<LeakyIntegratorModule>();
+        case spec::ModuleId::cv_wrap: return std::make_shared<CvWrapModule>();
+        case spec::ModuleId::pulse_timer: return std::make_shared<PulseTimerModule>();
+        case spec::ModuleId::allpass_cv: return std::make_shared<AllpassCvModule>();
+        case spec::ModuleId::polarizer: return std::make_shared<PolarizerModule>();
+        case spec::ModuleId::pulse_stretch: return std::make_shared<PulseStretchModule>();
+        case spec::ModuleId::hd_env: return std::make_shared<HdEnvModule>();
+        case spec::ModuleId::cv_accumulator: return std::make_shared<CvAccumulatorModule>();
+        case spec::ModuleId::euclidean_seq: return std::make_shared<EuclideanSeqModule>();
+        case spec::ModuleId::turing_seq: return std::make_shared<TuringSeqModule>();
+        case spec::ModuleId::bernoulli_gate: return std::make_shared<BernoulliGateModule>();
+        case spec::ModuleId::chaos_lfo: return std::make_shared<ChaosLfoModule>();
+        case spec::ModuleId::matrix_mixer_4x4: return std::make_shared<MatrixMixer4x4Module>();
+        case spec::ModuleId::quad_vca: return std::make_shared<QuadVcaModule>();
+        case spec::ModuleId::sub_octave: return std::make_shared<SubOctaveModule>();
+        case spec::ModuleId::karplus_string: return std::make_shared<KarplusStringModule>();
+        case spec::ModuleId::const_cv: return std::make_shared<ConstCvModule>();
+        case spec::ModuleId::drum_synth: return std::make_shared<DrumSynthModule>();
+        case spec::ModuleId::braids_macro: return std::make_shared<BraidsMacroModule>();
+        case spec::ModuleId::multiladder: return std::make_shared<MultiladderModule>();
+        case spec::ModuleId::physical_bar: return std::make_shared<PhysicalBarModule>();
+        case spec::ModuleId::ana_kick: return std::make_shared<AnaKickModule>();
+        case spec::ModuleId::clock_multiplier: return std::make_shared<ClockMultiplierModule>();
+        case spec::ModuleId::precision_adder: return std::make_shared<PrecisionAdderModule>();
+        case spec::ModuleId::peak_hold: return std::make_shared<PeakHoldModule>();
+        case spec::ModuleId::stereo_width: return std::make_shared<StereoWidthModule>();
+        case spec::ModuleId::ping_pong_delay: return std::make_shared<PingPongDelayModule>();
+        case spec::ModuleId::octave_switch: return std::make_shared<OctaveSwitchModule>();
+        case spec::ModuleId::triggered_buffer: return std::make_shared<TriggeredBufferModule>();
+        case spec::ModuleId::ppq2resolution: return std::make_shared<Ppq2ResolutionModule>();
+        case spec::ModuleId::ahd_delayed: return std::make_shared<AhdDelayedModule>();
+        case spec::ModuleId::dual_multi_wave: return std::make_shared<DualMultiWaveModule>();
+        case spec::ModuleId::stereo_vol: return std::make_shared<StereoVolModule>();
         default: return std::make_shared<PassThruDspModule>(id);
     }
-    return nullptr;
 }
 
 } // namespace abd::axmod::dsp

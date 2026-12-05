@@ -39,7 +39,7 @@ export function createPatchNotesModal({ getMeta, onApply, onNotice } = {}) {
     shell.body.querySelector('#abdm-notes-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       onApply?.({
-        name: shell.body.querySelector('#abdm-note-name')?.value?.trim() || 'Untitled Patch',
+        name: shell.body.querySelector('#abdm-note-name')?.value?.trim() || t('patchNotes.untitled'),
         author: shell.body.querySelector('#abdm-note-author')?.value?.trim() || 'ABD',
         category: shell.body.querySelector('#abdm-note-cat')?.value?.trim() || 'Modular',
         notes: shell.body.querySelector('#abdm-note-body')?.value ?? '',
@@ -63,6 +63,60 @@ export function createPatchNotesModal({ getMeta, onApply, onNotice } = {}) {
   };
 
   return { open, toggle: () => (shell.isOpen() ? shell.close() : open()), destroy: () => { unsubLocale(); shell.destroy?.(); } };
+}
+
+export function createNoticeLogModal({ getLog, onClear } = {}) {
+  const shell = createModalDialog({
+    id: 'abdm-notice-log-dialog',
+    badge: t('noticeLog.badge'),
+    title: t('noticeLog.title'),
+    size: 'md',
+    mode: 'modal',
+    closedby: 'any',
+    closeLabel: t('common.close'),
+  });
+
+  const render = () => {
+    const entries = getLog?.() ?? [];
+    const ul = document.createElement('ul');
+    ul.className = 'abdm-notice-log';
+    ul.style.cssText = 'margin:0;padding:0;list-style:none;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:4px;';
+    for (const entry of entries.slice().reverse()) {
+      const li = document.createElement('li');
+      li.setAttribute('data-severity', entry.severity);
+      li.style.cssText = 'display:grid;grid-template-columns:64px 62px 1fr;gap:6px;font-size:11px;padding:3px 6px;border-radius:4px;background:var(--color-panel-surface);';
+      const time = document.createElement('span');
+      time.textContent = new Date(entry.at).toLocaleTimeString();
+      const sev = document.createElement('b');
+      sev.textContent = entry.severity;
+      const msg = document.createElement('span');
+      msg.textContent = entry.message;
+      li.append(time, sev, msg);
+      ul.appendChild(li);
+    }
+    const foot = document.createElement('div');
+    foot.className = 'abdm-notes-foot';
+    if (entries.length) {
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'abdm-settings-btn';
+      clear.textContent = t('noticeLog.clear');
+      clear.addEventListener('click', () => { onClear?.(); render(); });
+      foot.appendChild(clear);
+    }
+    shell.body.replaceChildren(...(entries.length ? [ul] : [Object.assign(document.createElement('p'), { className: 'abdm-notes-empty', textContent: t('noticeLog.empty') })]), foot);
+  };
+
+  const unsubLocale = onLocaleChange(() => {
+    shell.setTitle(t('noticeLog.title'));
+    shell.setBadge(t('noticeLog.badge'));
+    if (shell.isOpen()) render();
+  });
+
+  return {
+    open: () => { shell.dialog.removeAttribute('data-theme'); render(); shell.open(); },
+    destroy: () => { unsubLocale(); shell.destroy?.(); },
+  };
 }
 
 export function createShortcutsModal() {

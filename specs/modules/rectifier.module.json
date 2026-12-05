@@ -2,10 +2,10 @@
   "schemaVersion": "1.0",
   "id": "rectifier",
   "metadata": {
-    "name": "Rectifier (Half / Full)",
+    "name": "Rectifier (Half / Full / Pass)",
     "family": "fx",
     "version": "1.0.0",
-    "description": "Rectificador de media onda y onda completa. Duplica la frecuencia percibida y añade octavas sucias al audio.",
+    "description": "Rectificador de media onda y onda completa, con bypass. Duplica la frecuencia percibida y añade octavas sucias al audio.",
     "tags": ["rectifier", "half wave", "full wave", "octave", "waveform", "fx", "portable"],
     "defaultSkin": "industrial",
     "rack": { "hp": 4 }
@@ -14,11 +14,12 @@
     "mode": {
       "label": "Mode",
       "min": 0,
-      "max": 1,
+      "max": 2,
       "default": 0,
       "choices": [
         { "label": "Half wave", "value": 0 },
-        { "label": "Full wave", "value": 1 }
+        { "label": "Full wave", "value": 1 },
+        { "label": "Pass through", "value": 2 }
       ]
     }
   },

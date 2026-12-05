@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "phasor",
+  "metadata": {
+    "name": "Phasor",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Genera una rampa que sube de cero a uno y vuelve a empezar, la aguja que marca el ciclo de cualquier proceso periodico. Alimenta ventanas, granuladores o modulaciones que necesitan saber por donde va la vuelta, y su entrada de frecuencia acepta voltajes para empujarla fuera del tempo o frenarla hasta el rango de un LFO.",
+    "tags": ["oscillator", "phase", "ramp", "utility", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" }
+  },
+  "ports": [
+    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
+    { "id": "freq", "label": "FREQ", "direction": "in", "type": "audio" },
+    { "id": "phasor", "label": "PHASE", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/phasor",
+      "portMap": {
+        "pitch": "pitch",
+        "freq": "freq",
+        "phasor": "phasor"
+      },
+      "paramMap": {
+        "pitch": "pitch"
+      }
+    }
+  }
+}

@@ -93,7 +93,7 @@ public:
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
 
 private:
-    int mode_{0}; // 0 = Half-wave, 1 = Full-wave
+    int mode_{0}; // 0 = Half-wave, 1 = Full-wave, 2 = Pass through
 };
 
 } // namespace abd::axmod::dsp

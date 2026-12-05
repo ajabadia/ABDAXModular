@@ -1,107 +1,48 @@
+// Escribe el pack .axo de Ksoloti y abdCustomPack.gen.mjs desde specs/modules.
+// Uso: node scripts/generate_axo_pack.mjs [--check]
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT, loadSpecs } from './generate_registry.mjs';
 import { PACK_MODULES } from './lib/axoPackBodies.mjs';
+import { buildPackFiles } from './lib/axoPackFiles.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
-const SPECS_DIR = path.join(ROOT, 'specs', 'modules');
-const PRIM_DIR = path.resolve(ROOT, '..', 'ABDShared', 'Code', 'DspPrimitives');
-const CODE_DIR = path.resolve(ROOT, '..', 'ABDShared', 'Code');
-const PACK_DIR = path.join(ROOT, 'KsolotiLib', 'abdsynths');
-const INC_DIR = path.join(PACK_DIR, 'dsp_core');
-const GEN_MJS = path.join(ROOT, 'WebUI', 'src', 'io', 'abdCustomPack.gen.mjs');
-
+const ROOT = REPO_ROOT;
+const sourceDirs = {
+  prim: path.resolve(ROOT, '..', 'ABDShared', 'Code', 'DspPrimitives'),
+  code: path.resolve(ROOT, '..', 'ABDShared', 'Code'),
+};
 const checkMode = process.argv.includes('--check');
-const escapeXml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const posix = (file) => file.split(path.sep).join('/');
 
-const portAxoTag = (p) => {
-  if (p.type === 'audio') return 'frac32buffer.bipolar';
-  return 'frac32.bipolar';
-};
-
-const paramAxoInfo = (p) => {
-  if (p.type === 'choice' || p.step === 1) {
-    const maxVal = Math.max(2, Array.isArray(p.labels) ? p.labels.length : Math.round((p.max ?? 2) - (p.min ?? 0) + 1));
-    return { axoTag: `<int32.hradio name="__NAME__"><MaxValue i="${maxVal}"/></int32.hradio>`, emitType: 'int32.hradio' };
-  }
-  const signed = Number(p.min ?? 0) < 0;
-  const tag = signed ? 'frac32.s.map' : 'frac32.u.map';
-  return { axoTag: `<${tag} name="__NAME__"/>`, emitType: tag };
-};
-
-const renderAxoXml = (spec, body) => {
-  const inlets = (spec.ports ?? []).filter((p) => p.direction === 'in')
-    .map((p) => `         <${portAxoTag(p)} name="${escapeXml(p.id)}" description="${escapeXml(p.label || p.id)}"/>`);
-  const outlets = (spec.ports ?? []).filter((p) => p.direction === 'out')
-    .map((p) => `         <${portAxoTag(p)} name="${escapeXml(p.id)}" description="${escapeXml(p.label || p.id)}"/>`);
-  const params = Object.entries(spec.params ?? {}).map(([k, p]) => `         ${paramAxoInfo(p).axoTag.replace('__NAME__', escapeXml(k))}`);
-  const incBlock = body.header
-    ? ['      <includes>', `         <include>./dsp_core/${path.basename(body.header)}</include>`, '      </includes>']
-    : [];
-
-  return [
-    '<objdefs appVersion="1.1.0">',
-    `   <obj.normal id="${escapeXml(spec.id)}" uuid="${escapeXml(body.uuid)}">`,
-    `      <sDescription>${escapeXml(body.desc)}</sDescription>`,
-    '      <author>ABDSynths</author>',
-    '      <license>BSD-3-Clause</license>',
-    '      <inlets>', ...inlets, '      </inlets>',
-    '      <outlets>', ...outlets, '      </outlets>',
-    '      <displays/>',
-    '      <params>', ...params, '      </params>',
-    '      <attribs/>',
-    ...incBlock,
-    `      <code.declaration><![CDATA[\n${body.decl}\n]]></code.declaration>`,
-    `      <code.init><![CDATA[${body.init}]]></code.init>`,
-    `      <code.krate><![CDATA[\n${body.krate}\n]]></code.krate>`,
-    '   </obj.normal>',
-    '</objdefs>',
-    '',
-  ].join('\n');
-};
-
-const syncFile = (dest, content) => {
-  const prev = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8') : null;
-  if (prev === content) return false;
-  if (checkMode) throw new Error(`Desactualizado: ${path.relative(ROOT, dest)}`);
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, content, 'utf8');
-  return true;
-};
-
-const packMap = {};
-const paramTypes = {};
-let changed = 0;
-
-for (const [id, body] of Object.entries(PACK_MODULES)) {
-  const spec = JSON.parse(fs.readFileSync(path.join(SPECS_DIR, `${id}.module.json`), 'utf8'));
-  const xml = renderAxoXml(spec, body);
-  if (syncFile(path.join(PACK_DIR, `${id}.axo`), xml)) changed++;
-  if (body.header) {
-    const source = body.header.includes('/') ? path.join(CODE_DIR, body.header) : path.join(PRIM_DIR, body.header);
-    const destName = path.basename(body.header);
-    const hppText = fs.readFileSync(source, 'utf8').replace(/\r\n/g, '\n');
-    if (syncFile(path.join(INC_DIR, destName), hppText)) changed++;
-  }
-  const objName = `abdsynths/${id}`;
-  packMap[id] = {
-    object: objName,
-    uuid: body.uuid,
-    paramMap: Object.fromEntries(Object.keys(spec.params ?? {}).map((k) => [k, k])),
-    portMap: Object.fromEntries((spec.ports ?? []).map((p) => [p.id, p.id])),
-  };
-  paramTypes[objName] = Object.fromEntries(Object.entries(spec.params ?? {}).map(([k, p]) => [k, paramAxoInfo(p).emitType]));
+let files;
+try {
+  const specs = new Map(loadSpecs(ROOT).map((spec) => [spec.id, spec]));
+  files = buildPackFiles({ specs, sourceDirs });
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
 }
 
-const genJs = [
-  '// GENERATED BY scripts/generate_axo_pack.mjs -- DO NOT EDIT',
-  'export const CUSTOM_PARAM_TYPES = {',
-  ...Object.entries(paramTypes).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`),
-  '};',
-  'export const ABD_CUSTOM_AXO_PACK = {',
-  ...Object.entries(packMap).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`),
-  '};',
-  '',
-].join('\n');
+let changed = 0;
+let stale = 0;
+for (const { file, content } of files) {
+  const target = path.join(ROOT, file);
+  const prev = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
+  if (prev === content) continue;
+  if (checkMode) {
+    console.error(`Desactualizado: ${posix(file)}`);
+    stale += 1;
+    continue;
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content, 'utf8');
+  changed += 1;
+}
 
-if (syncFile(GEN_MJS, genJs)) changed++;
-console.log(checkMode ? `axo pack al dia (${Object.keys(PACK_MODULES).length} modulos)` : `axo pack generado (${Object.keys(PACK_MODULES).length} modulos, ${changed} ficheros actualizados)`);
+const total = Object.keys(PACK_MODULES).length;
+if (stale > 0) {
+  console.error(`axo pack desactualizado (${stale} de ${total + 1} ficheros); ejecuta node scripts/generate_axo_pack.mjs`);
+  process.exitCode = 1;
+} else {
+  console.log(checkMode ? `axo pack al dia (${total} modulos)` : `axo pack generado (${total} modulos, ${changed} ficheros actualizados)`);
+}

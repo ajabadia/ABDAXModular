@@ -21,7 +21,11 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 .nav-left { flex: 0 0 auto; position: relative; z-index: 35; }
 .nav-center { display: none; }
 .nav-right { flex: 1 1 0; min-width: 0; justify-content: flex-end; overflow: hidden; gap: 6px; }
-.navbar .nav-brand { display: none; }
+/* El estado del rack (avisos de drop, bancos, errores) vive en .brand-subtitle: pill fija fuera del navbar. */
+.navbar .nav-brand { display: block; }
+.navbar .nav-brand .brand-title { display: none; }
+/* Anclado a la caja del navbar (que es position: relative): asi sigue a la barra si cambia de alto. */
+.navbar .nav-brand .brand-subtitle { position: absolute; top: calc(100% + 8px); right: 14px; z-index: 30; max-width: 70vw; padding: 5px 10px; border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: color-mix(in srgb, var(--cab-cheek-bg) 92%, transparent); box-shadow: 0 6px 18px var(--mod-shadow-color); color: var(--mod-ink); font-size: 11px; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .abdm-nav-right-controls { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; justify-content: flex-end; flex: 1 1 auto; min-width: 0; }
 .abdm-nav-overflow-menu { position: fixed; z-index: 9999; display: flex; flex-direction: column; gap: 3px; min-width: 132px; padding: 5px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); box-shadow: 0 8px 24px var(--mod-shadow-color); }
 .abdm-nav-overflow-item { appearance: none; text-align: left; padding: 5px 8px; border: 1px solid transparent; border-radius: var(--radius-sm, 4px); background: transparent; color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; cursor: pointer; }
@@ -47,12 +51,23 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 .preview-toggle[aria-pressed="true"] { border-color: var(--sig-audio); background: color-mix(in srgb, var(--sig-audio) 18%, var(--cab-cheek-bg)); }
 .preview-audio-status { font-family: 'SevenSegment', var(--mod-font-label); font-size: 11px; color: var(--mod-ink-muted); padding: 4px 8px; border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: var(--cab-bg); white-space: nowrap; }
 #audio-toggle-btn[aria-pressed="true"] { border-color: var(--sig-cv); background: color-mix(in srgb, var(--sig-cv) 20%, var(--cab-cheek-bg)); color: var(--mod-ink); }
-.preview-stage { --rack-row-height: 416px; flex: 1 1 auto; min-height: 0; padding: 20px 24px; overflow: auto; }
+.abdm-notice { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; font-size: 12px; border: 1px solid var(--color-panel-border); background: var(--color-panel-surface); color: var(--color-text-main); box-shadow: var(--shadow-elevation-2); }
+.preview-stage { --rack-row-height: 416px; position: relative; flex: 1 1 auto; min-height: 0; padding: 20px 24px; overflow: auto; }
+.preview-stage[data-drop-mode="append"] { outline: 2px dashed var(--sig-gate); outline-offset: -8px; }
+.preview-stage[data-drop-mode="append"]::after { content: attr(data-drop-hint); position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 21; pointer-events: none; padding: 4px 10px; border-radius: 999px; background: var(--sig-gate); color: var(--cab-bg); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
 .preview-rack-wrap { position: relative; width: max-content; margin-inline: auto; }
+/* Zona activa al arrastrar un fichero: overlay en ::after, por encima del mueble (chasis z-index 10, cables 10) */
+.preview-rack-wrap[data-drop-active="true"]::after { content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none; border: 3px solid var(--sig-cv); border-radius: var(--radius-sm, 4px); box-shadow: inset 0 0 32px color-mix(in srgb, var(--sig-cv) 26%, transparent), 0 0 16px color-mix(in srgb, var(--sig-cv) 35%, transparent); }
+.preview-rack-wrap[data-drop-active="true"] .rack-cabinet { filter: saturate(0.8) brightness(0.96); }
+/* Alt al arrastrar: el drop suma al rack en vez de reemplazarlo, con etiqueta en el anillo */
+.preview-rack-wrap[data-drop-active="true"][data-drop-mode="append"]::after { border-color: var(--sig-gate); box-shadow: inset 0 0 32px color-mix(in srgb, var(--sig-gate) 26%, transparent), 0 0 16px color-mix(in srgb, var(--sig-gate) 35%, transparent); }
+.preview-rack-wrap[data-drop-active="true"][data-drop-mode="append"]::before { content: attr(data-drop-hint); position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 21; pointer-events: none; padding: 4px 10px; border-radius: 999px; background: var(--sig-gate); color: var(--cab-bg); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
 .preview-cable-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; overflow: visible; transition: opacity 0.15s ease; }
 .preview-rack-wrap[data-cables-hidden="true"] .preview-cable-svg { opacity: 0; }
 .cable-path { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: 0.88; filter: drop-shadow(0 3px 3px var(--mod-shadow-color)); }
 .cable-path--normalled { stroke-dasharray: 6 5; opacity: 0.68; }
+/* Cable candidato al soltar un modulo encima: se inserta en serie A -> nuevo -> B */
+.cable-path.cable-drop-target { stroke-width: 6.5; stroke-dasharray: 10 5; opacity: 1; }
 .cable-plug { stroke: var(--mod-jack-well); stroke-width: 1.5; }
 .module-chassis { overflow: hidden; }
 .mod-header { align-items: center; gap: 4px; position: relative; cursor: grab; touch-action: none; }
@@ -73,6 +88,9 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 .preview-stage .mod-jacks-bay { gap: 6px 4px; padding-top: 6px; }
 .preview-stage .mod-jack { width: 23px; height: 23px; }
 .preview-stage .mod-port-label { margin-top: 2px; font-size: 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Etiquetas de parametro: las traducciones largas se abrevian en labelsEs y, si aun no caben,
+   se recortan con puntos suspensivos dentro de la celda; nunca invaden la celda vecina. */
+.preview-stage .preview-ctrl__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .preview-stage .mod-port-label--out { padding: 1px 3px; }
 .preview-ctrl { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .preview-port { display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -100,6 +118,9 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 .mod-screw--tr { top: 5px; right: 5px; transform: rotate(45deg); }
 .mod-screw--bl { bottom: 5px; left: 5px; transform: rotate(75deg); }
 .mod-screw--br { bottom: 5px; right: 5px; transform: rotate(105deg); }
+[data-screw-style="slotted"] .mod-screw::after { display: none; }
+[data-screw-style="hex"] .mod-screw::before { width: 46%; height: 46%; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); }
+[data-screw-style="hex"] .mod-screw::after { display: none; }
 .module-chassis { position: relative; z-index: 10; padding-bottom: 20px; margin-right: -1px; box-shadow: 0 calc(var(--mod-elev-height) * 3px) calc(var(--mod-elev-height) * 8px) var(--mod-shadow-color), 0 1px 3px color-mix(in srgb, var(--mod-shadow-color) 60%, transparent); }
 .mod-jack.target-highlight { filter: drop-shadow(0 0 6px var(--sig-cv)); transform: scale(1.1); }
 .mod-header__remove { flex: 0 0 auto; border: 1px solid var(--cab-cheek-border); background: color-mix(in srgb, var(--cab-bg) 72%, transparent); color: var(--mod-ink-muted); border-radius: 3px; width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; line-height: 1; padding: 0; }
@@ -156,6 +177,19 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 .abdm-help-tips { margin: 4px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.45; }
 .abdm-help-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .abdm-help-chip { font-size: 11px; padding: 2px 7px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.85; }
+/* Minimapa del rack: overlay fijo anclado a la esquina del stage, fuera del zoom del mueble */
+.rack-minimap { position: fixed; z-index: 26; padding: 5px; border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: color-mix(in srgb, var(--cab-bg) 90%, transparent); box-shadow: 0 6px 18px var(--mod-shadow-color); cursor: crosshair; touch-action: none; }
+.rack-minimap[hidden] { display: none; }
+.rack-minimap__frame { position: relative; }
+.rack-minimap__row, .rack-minimap__module, .rack-minimap__viewport { position: absolute; }
+.rack-minimap__row { border-radius: 2px; background: color-mix(in srgb, var(--cab-cheek-bg) 88%, transparent); }
+.rack-minimap__module { border-radius: 1px; background: color-mix(in srgb, var(--mod-ink) 32%, transparent); }
+.rack-minimap__viewport { border: 1px solid var(--sig-cv); border-radius: 2px; background: color-mix(in srgb, var(--sig-cv) 16%, transparent); pointer-events: none; }
+/* Marquee de seleccion: coordenadas de cliente, asi que va fijo y no le afecta el zoom */
+.rack-marquee { position: fixed; z-index: 27; border: 1px solid var(--sig-cv); border-radius: 2px; background: color-mix(in srgb, var(--sig-cv) 14%, transparent); pointer-events: none; }
+.rack-marquee[hidden] { display: none; }
+.module-chassis[data-selected="true"] { outline: 2px solid var(--sig-cv); outline-offset: -2px; }
+.cable-path[data-rack-selected="true"] { stroke-width: 6; opacity: 1; filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 3px 3px var(--mod-shadow-color)); }
 body:not(.is-ready) .abdm-keyboard-dock { visibility: hidden; }
 .abdm-boot-splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.72; pointer-events: none; z-index: 9000; }
 body.is-ready .abdm-boot-splash { display: none; }

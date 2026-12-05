@@ -1,7 +1,7 @@
 import { t } from '../i18n/abdmI18n.mjs';
-import { RACK_SKINS } from './skinManagerModal.mjs';
+import { RACK_SKINS, skinLabel } from './skinManagerModal.mjs';
 
-export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock } = {}) {
+export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onLoadModulePreset, onSaveModulePreset } = {}) {
   if (!rowsWrap) return () => {};
   let menu = null;
   let subMenu = null;
@@ -73,6 +73,13 @@ export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onTogg
       });
     }
 
+    addItem(t('ctx.initModule'), false, () => { if (onInitModule) onInitModule(id); });
+    addItem(t('ctx.randomizeModule'), false, () => { if (onRandomizeModule) onRandomizeModule(id); });
+    addItem(t('ctx.duplicateModule'), false, () => { if (onDuplicateModule) onDuplicateModule(id); });
+    addItem(t('ctx.duplicateWithCables'), false, () => { if (onDuplicateModuleWithCables) onDuplicateModuleWithCables(id); });
+    addItem(t('ctx.saveModulePreset'), false, () => { if (onSaveModulePreset) onSaveModulePreset(id); });
+    addItem(t('ctx.loadModulePreset'), false, () => { if (onLoadModulePreset) onLoadModulePreset(id); });
+
     const modList = document.getElementById('rack-mount')?.__abdmModules;
     const mObj = modList?.find?.((x) => x.instanceId === id);
     const skinLocked = Boolean(mObj ? mObj.lockCustomSkin : mod.dataset.lockCustomSkin === 'true');
@@ -98,7 +105,7 @@ export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onTogg
       for (const [val, lbl] of RACK_SKINS) {
         const sb = document.createElement('button');
         sb.type = 'button';
-        sb.textContent = `${curSkin === val ? '* ' : '  '}${lbl}`;
+        sb.textContent = `${curSkin === val ? '* ' : '  '}${skinLabel(val, lbl)}`;
         sb.style.cssText = 'display:block;width:100%;text-align:left;padding:6px 8px;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:4px;';
         sb.addEventListener('mouseenter', () => { sb.style.background = 'var(--wf-hover,rgba(255,255,255,0.08))'; });
         sb.addEventListener('mouseleave', () => { sb.style.background = 'transparent'; });

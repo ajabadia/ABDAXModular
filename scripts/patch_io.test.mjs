@@ -93,6 +93,20 @@ test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync
   assert.equal(blocked.status, 'desktop_only');
   assert.equal(blocked.filename, 'clock-test.axp');
   assert.ok(blocked.warnings.some((w) => w.includes('desktop_only')));
+  // El modulo desktop_only se lista aparte (estructurado) y el .axp si se genera con el VCO.
+  assert.equal(blocked.blocked, false);
+  assert.deepEqual(blocked.omitted, [{ instanceId: 'clk1', moduleId: 'clock_sync' }]);
+  assert.match(blocked.text, /^<patch-1\.0 /);
+
+  // 100% incompatible: no se genera texto y se listan todos los omitidos.
+  const allDesktop = exportPatchText({
+    patch: serializeAbdmod({ metadata: { name: 'Solo desktop' }, modules: [{ instanceId: 'clk1', moduleId: 'clock_sync' }], cables: [] }),
+    catalog,
+    format: 'axp',
+  });
+  assert.equal(allDesktop.blocked, true);
+  assert.equal(allDesktop.text, '');
+  assert.deepEqual(allDesktop.omitted, [{ instanceId: 'clk1', moduleId: 'clock_sync' }]);
 });
 
 test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:*', () => {
@@ -102,9 +116,19 @@ test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:
     'axpImporter.mjs',
     'bankFormat.mjs',
     'emitAxp.mjs',
+    'emitAxpTables.mjs',
     'emitPd.mjs',
+    'noticeService.mjs',
     'patchSerializer.mjs',
+    'pchCables.mjs',
+    'pchControls.mjs',
+    'pchImporter.mjs',
+    'pchLosses.mjs',
+    'pchTables.mjs',
     'pdImporter.mjs',
+    'pdTables.mjs',
+    'presetFiles.mjs',
+    'presetStore.mjs',
     'resolveExport.mjs']);
 
   const emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;

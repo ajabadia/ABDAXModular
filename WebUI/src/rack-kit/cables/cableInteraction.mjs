@@ -1,198 +1,91 @@
-/* Interaccion con cables: arrastrar desde out a in (o viceversa),
-   desconectar con clic/doble clic, normalled con toggle, tecla H.
-   Maxima 1 cable por entrada (reemplaza o bloquea); fan-out libre desde cualquier salida. */
+/* Arrastre de cables con modificador: mover o clonar la punta ya conectada a una entrada.
+   Subclase de la CableInteraction de ABDShared: hereda preview, resaltado, cancelacion y medidas,
+   y solo anade el gesto. `app.mjs` la instala sustituyendo `cableManager.interaction` antes de
+   `attach()`, asi que es la unica que escucha y el arrastre normal sigue por `super`.
+   Ctrl/Meta + arrastrar desde una entrada conectada (o desde un cable): mueve esa punta a otra
+   entrada conservando el origen. Shift + arrastrar: clona el cable y deja la original intacta.
+   Cada gesto deja una sola entrada en HistoryManager; audioCtrl.syncRack() llega por onStateChange. */
 
-import { CABLE_PHYSICS, CABLE_INTERACTION } from './cableConstants.mjs';
-import { computeCablePath } from './cableRenderer.mjs';
+import { CableInteraction } from '../../../../../ABDShared/Components/PatchCables/cableInteraction.js';
+import { CABLE_INTERACTION } from './cableConstants.mjs';
 
-export class CableInteraction {
-    constructor(options = {}) {
-        this.manager = options.manager;
-        this.rackWrap = options.rackWrap;
-        this.svg = options.svg;
-        this.cableStates = new Map();
-        this.pendingDrag = null;
-        this.previewPath = null;
-        this.listeners = [];
+const LABELS = { move: 'mover cable', clone: 'clonar cable' };
+
+export class ModifierCableInteraction extends CableInteraction {
+  /** Cable manual (no normalled) asociado al jack de entrada o al `<path data-cable-id>` pulsado. */
+  cableAt(e) {
+    const socket = e.target?.closest?.('[data-jack-id]');
+    if (socket) {
+      if ((socket.getAttribute('data-jack-direction') || 'in') !== 'in') return null;
+      return this.usableCable(this.manager?.findCableByTo?.(socket.getAttribute('data-jack-id')));
     }
+    const path = e.target?.closest?.('.cable-path');
+    if (!path) return null;
+    return this.usableCable(this.manager?.cables?.get?.(path.getAttribute('data-cable-id')));
+  }
 
-    attach() {
-        if (!this.rackWrap) return;
-        this.rackWrap.addEventListener('pointerdown', (e) => this.onPointerDown(e));
-        this.rackWrap.addEventListener('pointermove', (e) => this.onPointerMove(e));
-        this.rackWrap.addEventListener('pointerup', (e) => this.onPointerUp(e));
-        this.rackWrap.addEventListener('pointerleave', () => this.cancelDrag());
-        this.rackWrap.addEventListener('dblclick', (e) => this.onDoubleClick(e));
-        if (this.svg) {
-            this.svg.addEventListener('pointerdown', (e) => this.selectCableAtPointer(e));
-        }
-        this.addEventListener('keydown', (e) => this.onKeyDown(e));
+  usableCable(cable) {
+    return cable && !cable.normalled ? cable : null;
+  }
+
+  jackEl(jackId) {
+    if (!jackId || !this.rackWrap?.querySelectorAll) return null;
+    for (const el of this.rackWrap.querySelectorAll('[data-jack-id]')) {
+      if (el.getAttribute('data-jack-id') === jackId) return el;
     }
+    return null;
+  }
 
-    detach() {
-        for (const { el, type, handler } of this.listeners) {
-            el.removeEventListener(type, handler);
-        }
-        this.listeners = [];
-    }
+  /** syncUi repinta el svg entero: el preview se recrea si el render se lo ha llevado por delante. */
+  revivePreview(drag) {
+    if (this.previewPath?.isConnected) return;
+    this.previewPath = this.createPreviewPath(drag.startPos.x, drag.startPos.y, drag.startPos.x, drag.startPos.y);
+  }
 
-    addEventListener(type, handler) {
-        document.addEventListener(type, handler);
-        this.listeners.push({ el: document, type, handler });
-    }
-
-    onKeyDown(e) {
-        if (e.key === 'h' || e.key === 'H') {
-            if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-                this.manager?.toggleCables();
-            }
-        }
-        if (e.key === 'Delete' || e.key === 'Backspace') {
-            if (this.manager?.selectedCable != null) {
-                this.manager.disconnectCable(this.manager.selectedCable);
-            }
-        }
-    }
-
-    onPointerDown(e) {
-        const socket = e.target.closest('[data-jack-id]');
-        if (!socket) return;
-
-        const jackId = socket.getAttribute('data-jack-id');
-        const direction = socket.getAttribute('data-jack-direction') || 'in';
-        const portType = socket.getAttribute('data-port-type') || 'audio';
-
+  onPointerDown(e) {
+    if ((e.button ?? 0) === 0 && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+      const cable = this.cableAt(e);
+      if (cable) {
+        const sourceEl = this.jackEl(cable.fromId);
         this.pendingDrag = {
-            socket,
-            jackId,
-            direction,
-            portType,
-            startX: e.clientX,
-            startY: e.clientY,
-            startPos: this.getJackCenter(socket),
-            moved: false,
+          socket: sourceEl, jackId: cable.toId, direction: 'out', portType: 'audio',
+          mode: e.shiftKey ? 'clone' : 'move',
+          cable, fromId: cable.fromId, color: cable.color ?? null,
+          startX: e.clientX, startY: e.clientY,
+          startPos: sourceEl ? this.getJackCenter(sourceEl) : this.getLocalPoint(e),
+          moved: false, detached: false,
         };
+        return;
+      }
     }
+    super.onPointerDown(e);
+  }
 
-    onDoubleClick(e) {
-        const socket = e.target.closest('[data-jack-id]');
-        if (!socket) return;
-        const jackId = socket.getAttribute('data-jack-id');
-        if (socket.getAttribute('data-jack-direction') === 'in') {
-            this.manager?.removeCableByTo(jackId);
-        }
+  onPointerMove(e) {
+    const drag = this.pendingDrag;
+    if (!drag?.mode) return super.onPointerMove(e);
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < CABLE_INTERACTION.MIN_DRAG_DISTANCE) return;
+      drag.moved = true;
+      // El cable movido se suelta de su entrada solo cuando el arrastre ya es real (no en un clic).
+      if (drag.mode === 'move') { this.manager.disconnectCable(drag.cable.id); drag.detached = true; }
     }
+    this.revivePreview(drag);
+    const local = this.getLocalPoint(e);
+    this.updatePreviewPath(this.previewPath, drag.startPos.x, drag.startPos.y, local.x, local.y);
+    this.highlightTargets(e.clientX, e.clientY, drag);
+  }
 
-    onPointerMove(e) {
-        if (!this.pendingDrag) return;
-
-        const dx = e.clientX - this.pendingDrag.startX;
-        const dy = e.clientY - this.pendingDrag.startY;
-        if (!this.pendingDrag.moved && Math.hypot(dx, dy) < CABLE_INTERACTION.MIN_DRAG_DISTANCE) return;
-
-        const local = this.getLocalPoint(e);
-        if (!this.pendingDrag.moved) {
-            this.pendingDrag.moved = true;
-            this.previewPath = this.createPreviewPath(this.pendingDrag.startPos.x, this.pendingDrag.startPos.y, local.x, local.y);
-        }
-
-        this.updatePreviewPath(this.previewPath, this.pendingDrag.startPos.x, this.pendingDrag.startPos.y, local.x, local.y);
-        this.highlightTargets(e.clientX, e.clientY, this.pendingDrag);
-    }
-
-    onPointerUp(e) {
-        if (!this.pendingDrag) return;
-        const target = e.target.closest('[data-jack-id]') || this.rackWrap.querySelector('[data-jack-id].target-highlight');
-        if (this.pendingDrag.moved && target) {
-            const targetId = target.getAttribute('data-jack-id');
-            const targetDir = target.getAttribute('data-jack-direction') || 'in';
-
-            if (this.pendingDrag.direction === 'out' && targetDir === 'in') {
-                this.manager?.createCable(this.pendingDrag.jackId, targetId);
-            } else if (this.pendingDrag.direction === 'in' && targetDir === 'out') {
-                this.manager?.createCable(targetId, this.pendingDrag.jackId);
-            }
-        }
-
-        this.cancelDrag();
-    }
-
-    selectCableAtPointer(e) {
-        const path = e.target.closest('.cable-path');
-        if (!path) return;
-        const cableId = path.getAttribute('data-cable-id') || null;
-        this.manager?.selectCable(cableId);
-    }
-
-    getLocalPoint(e) {
-        const hostRect = this.rackWrap.getBoundingClientRect();
-        return { x: e.clientX - hostRect.left, y: e.clientY - hostRect.top };
-    }
-
-    getJackCenter(socket) {
-        const rect = socket.getBoundingClientRect();
-        const hostRect = this.rackWrap.getBoundingClientRect();
-        return {
-            x: rect.left - hostRect.left + rect.width / 2,
-            y: rect.top - hostRect.top + rect.height / 2,
-        };
-    }
-
-    createPreviewPath(x1, y1, x2, y2) {
-        if (!this.svg) return null;
-        const path = this.svg.querySelector('.cable-drag-preview');
-        if (path) {
-            path.remove();
-        }
-        const newPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        newPath.setAttribute('class', 'cable-drag-preview');
-        newPath.setAttribute('stroke', 'var(--sig-cv)');
-        newPath.setAttribute('stroke-width', '3');
-        newPath.setAttribute('fill', 'none');
-        newPath.setAttribute('stroke-dasharray', '8 4');
-        this.svg.appendChild(newPath);
-        return newPath;
-    }
-
-    updatePreviewPath(path, x1, y1, x2, y2) {
-        if (!path) return;
-        const dist = Math.hypot(x2 - x1, y2 - y1);
-        const sag = Math.min(CABLE_PHYSICS.MAX_SAG, CABLE_PHYSICS.BASE_SAG + dist * CABLE_PHYSICS.SAG_FACTOR * 0.5);
-        path.setAttribute('d', computeCablePath(x1, y1, x2, y2, sag));
-    }
-
-    highlightTargets(cx, cy, drag) {
-        const jacks = this.rackWrap.querySelectorAll('[data-jack-id]');
-        for (const jack of jacks) {
-            jack.classList.remove('target-highlight');
-            const dir = jack.getAttribute('data-jack-direction') || 'in';
-            const compatible = (drag.direction === 'out' && dir === 'in') || (drag.direction === 'in' && dir === 'out');
-            if (compatible && this.isNearJack(jack, cx, cy)) {
-                jack.classList.add('target-highlight');
-            }
-        }
-    }
-
-    isNearJack(jack, cx, cy) {
-        const rect = jack.getBoundingClientRect();
-        const jx = rect.left + rect.width / 2;
-        const jy = rect.top + rect.height / 2;
-        return Math.hypot(jx - cx, jy - cy) < 30;
-    }
-
-    cancelDrag() {
-        if (this.previewPath) {
-            this.previewPath.remove();
-            this.previewPath = null;
-        }
-        if (this.pendingDrag) {
-            this.pendingDrag.socket?.classList.remove('drag-active');
-            this.pendingDrag = null;
-        }
-        this.clearHighlights();
-    }
-
-    clearHighlights() {
-        this.rackWrap.querySelectorAll('.target-highlight').forEach((el) => el.classList.remove('target-highlight'));
-    }
+  onPointerUp(e) {
+    const drag = this.pendingDrag;
+    if (!drag?.mode) return super.onPointerUp(e);
+    const target = e.target?.closest?.('[data-jack-id]') || this.rackWrap.querySelector('[data-jack-id].target-highlight');
+    this.cancelDrag();
+    if (!drag.moved) return;
+    const targetId = (target?.getAttribute('data-jack-direction') || 'in') === 'in' ? target?.getAttribute('data-jack-id') : null;
+    const made = targetId ? this.manager.createCable(drag.fromId, targetId, drag.color) : null;
+    // Soltado fuera de un jack: el cable movido vuelve a su entrada original en vez de perderse.
+    if (!made && drag.detached) this.manager.createCable(drag.cable.fromId, drag.cable.toId, drag.color);
+    if (made) this.rackWrap.__abdmPushHistory?.(LABELS[drag.mode] ?? LABELS.move);
+  }
 }

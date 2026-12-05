@@ -1,4 +1,5 @@
-import { t } from '../i18n/abdmI18n.mjs';
+import { t, paramLabel } from '../i18n/abdmI18n.mjs';
+import { moduleDisplayName } from '../preview/uiFaceplate.mjs';
 
 let activeMenu = null;
 
@@ -59,15 +60,15 @@ export function createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, a
   return ({ inst, spec, paramId, ev }) => {
     onBeforeOpen?.();
     return openMacroContextMenu({
-      x: ev.clientX, y: ev.clientY, instanceId: inst.instanceId, moduleLabel: spec.metadata.name.replace(/^ABD\s+/, ''),
-      paramId, paramLabel: spec.params[paramId]?.label || paramId, macroMap,
+      x: ev.clientX, y: ev.clientY, instanceId: inst.instanceId, moduleLabel: moduleDisplayName(spec),
+      paramId, paramLabel: paramLabel(spec.params[paramId]?.label || paramId), macroMap,
       onAssign: (n) => {
         setMacroSlot(macroMap, n, inst.instanceId, paramId);
         const def = spec.params[paramId];
         audioCtrl.assignMacro(n, inst.instanceId, inst.moduleId, paramId, def ? toNorm(def, inst.params[paramId] ?? def.default) : -1);
         history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `macro ${n}`, { nowMs: Date.now() });
         buildRows(measureAvail());
-        setNotice(t('macros.assignedToast', { label: spec.params[paramId]?.label || paramId, n }));
+        setNotice(t('macros.assignedToast', { label: paramLabel(spec.params[paramId]?.label || paramId), n }));
       },
       onUnassign: (n) => {
         delete macroMap[`macro_${n}`]; audioCtrl.assignMacro(n, '', '', '', -1);
@@ -95,7 +96,7 @@ export function openMacroContextMenu({ x, y, instanceId, moduleLabel, paramId, p
   const learnBtn = document.createElement('button');
   learnBtn.type = 'button';
   learnBtn.className = 'abdm-macro-menu__action';
-  learnBtn.textContent = existingCc ? `MIDI Learn (actual: CC ${existingCc.cc})` : 'MIDI Learn (CC)';
+  learnBtn.textContent = existingCc ? t('macros.midiLearnCurrent', { cc: existingCc.cc }) : t('macros.midiLearn');
   learnBtn.addEventListener('click', () => {
     closeMacroContextMenu();
     window.__abdmArmMidiLearn?.(learnTarget, `${moduleLabel} · ${paramLabel}`);
@@ -106,7 +107,7 @@ export function openMacroContextMenu({ x, y, instanceId, moduleLabel, paramId, p
     const unlearnBtn = document.createElement('button');
     unlearnBtn.type = 'button';
     unlearnBtn.className = 'abdm-macro-menu__action';
-    unlearnBtn.textContent = `Quitar CC ${existingCc.cc}`;
+    unlearnBtn.textContent = t('macros.removeCc', { cc: existingCc.cc });
     unlearnBtn.addEventListener('click', () => {
       closeMacroContextMenu();
       window.__abdmUnlearnMidi?.(learnTarget);

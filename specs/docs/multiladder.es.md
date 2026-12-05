@@ -1,0 +1,3 @@
+# Multi Ladder
+
+Una escalera de cuatro polos que se puede abrir en abanico. Con `spread` a cero las cuatro etapas comparten el corte y el resultado es un ladder clásico de 24 dB; al subir `spread` cada etapa se afina progresivamente más alto, así que el filtro se convierte en un banco de cuatro bandas resonantes que se separan alrededor del corte. De ahí salen las colas con formantes y el carácter metálico: los graves siguen pasando limpios mientras las etapas altas resuenan. `resonance` realimenta la escalera para el silbido habitual y las tres entradas de CV mueven corte, apertura y resonancia por separado, de modo que una envolvente puede abrir el banco mientras otra lo empuja a la autooscilación.

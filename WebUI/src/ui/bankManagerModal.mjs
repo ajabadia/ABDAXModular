@@ -1,39 +1,43 @@
 import { createModalDialog } from '@abdsynths/shared/components';
 import { serializeAbdmod } from '../io/patchSerializer.mjs';
-import { collectBankFacets, createPresetForm, downloadJsonFile, isRackPortable, loadFactoryBankText, loadShowcaseBankText } from './bankModalHelpers.mjs';
+import { bankNotice, createPresetForm, downloadJsonFile, isRackPortable, loadFactoryBankText, loadShowcaseBankText } from './bankModalHelpers.mjs';
+import { bankBtn as mkBtn, createBankList } from './bankModalList.mjs';
+import { t } from '../i18n/abdmI18n.mjs';
 
 const STORAGE_KEY = 'abdm.defaultBank.v1';
 
-const mkBtn = (txt, fn) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'btn btn-xs btn-outline';
-  b.textContent = txt;
-  b.addEventListener('click', () => fn(b));
-  return b;
-};
-
-export async function openBankManagerModal({ getRackState, onNotice } = {}) {
+export async function openBankManagerModal({ getRackState, onNotice, initialBank, persistInitial = true } = {}) {
   const api = await import('../io/bankFormat.mjs');
   let bank = null;
+  let fromInitial = false;
+  if (typeof initialBank === 'function') {
+    // Carga directa desde el menu File o un drop: banco empaquetado, sin dialogo de fichero.
+    try { bank = api.parseBank(await initialBank()); fromInitial = Boolean(bank); } catch (e) { onNotice?.(bankNotice('error', { reason: e.message }), 'error'); }
+  }
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) bank = api.parseBank(saved);
+    if (!bank) {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) bank = api.parseBank(saved);
+    }
   } catch { /* ignore */ }
+  const preloaded = Boolean(bank);
   if (!bank) bank = api.createBank({ name: 'User Bank', author: 'ABDAXModular', patches: [] });
 
   const saveLocal = () => {
     try { localStorage.setItem(STORAGE_KEY, api.serializeBank(bank)); } catch { /* ignore */ }
   };
+  // `persistInitial: false` deja el banco en memoria hasta que el usuario lo confirme
+  // (o lo edite), para que un drop no pise el banco guardado sin avisar.
+  const pendingSave = preloaded && fromInitial && !persistInitial;
+  if (preloaded) {
+    if (persistInitial) saveLocal();
+    const label = bank.metadata?.name;
+    if (fromInitial || persistInitial) onNotice?.(bankNotice(pendingSave ? 'loadedMemory' : 'loaded', { name: label }));
+  }
 
-  let query = '';
-  let activeCat = '';
-  let activeTag = '';
-  let onlyFav = false;
-  let onlyPort = false;
   let importMode = 'replace';
 
-  const shell = createModalDialog({ title: 'BANCOS (.abdmodbank)', badge: 'BANKS', size: 'lg' });
+  const shell = createModalDialog({ title: t('bank.title'), badge: t('bank.badge'), size: 'lg' });
   const wrap = document.createElement('div');
   wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
 
@@ -42,24 +46,22 @@ export async function openBankManagerModal({ getRackState, onNotice } = {}) {
   const inCss = 'padding:4px 6px;border-radius:4px;border:1px solid var(--color-panel-border);background:var(--color-panel-bg);color:var(--color-text-main);font-size:11px;';
   const bankNameIn = document.createElement('input');
   bankNameIn.value = bank.metadata?.name || 'User Bank';
-  bankNameIn.placeholder = 'Nombre del banco';
+  bankNameIn.placeholder = t('bank.namePlaceholder');
   bankNameIn.style.cssText = `${inCss}flex:1;min-width:140px;font-weight:600;`;
   const bankAuthorIn = document.createElement('input');
   bankAuthorIn.value = bank.metadata?.author || 'ABDAXModular';
-  bankAuthorIn.placeholder = 'Autor';
+  bankAuthorIn.placeholder = t('bank.authorPlaceholder');
   bankAuthorIn.style.cssText = `${inCss}width:120px;`;
-  const countEl = document.createElement('span');
-  countEl.style.cssText = 'opacity:0.7;margin-left:auto;';
 
   // Carga un banco empaquetado (fabrica o showcase) sin pasar por el selector de ficheros.
   const loadBuiltIn = async (button, load) => {
     button.disabled = true;
     try {
       bank = api.parseBank(await load());
-      activeCat = ''; activeTag = '';
-      syncMetaInputs(); saveLocal(); renderAll();
-      onNotice?.(`Banco cargado: ${bank.metadata?.name || 'sin nombre'}`);
-    } catch (e) { onNotice?.(`Error banco: ${e.message}`); }
+      view.filters.category = ''; view.filters.tag = '';
+      syncMetaInputs(); saveLocal(); view.renderAll();
+      onNotice?.(bankNotice('loaded', { name: bank.metadata?.name }));
+    } catch (e) { onNotice?.(bankNotice('error', { reason: e.message }), 'error'); }
     button.disabled = false;
   };
 
@@ -85,44 +87,64 @@ export async function openBankManagerModal({ getRackState, onNotice } = {}) {
       const incoming = api.parseBank(await f.text());
       if (importMode === 'merge') {
         for (const p of incoming.patches) bank = api.upsertBankPatch(bank, p, { axolotiPortable: p.axolotiPortable });
-        onNotice?.(`Fusionados ${incoming.patches.length} presets`);
+        onNotice?.(bankNotice('merged', { n: incoming.patches.length }));
       } else {
         bank = incoming;
         syncMetaInputs();
-        onNotice?.(`Banco cargado: ${bank.metadata?.name || f.name}`);
+        onNotice?.(bankNotice('loaded', { name: bank.metadata?.name || f.name }));
       }
       saveLocal();
-      renderAll();
-    } catch (e) { onNotice?.(`Error banco: ${e.message}`); }
+      view.renderAll();
+    } catch (e) { onNotice?.(bankNotice('error', { reason: e.message }), 'error'); }
     fileIn.value = '';
+  });
+
+  // Solo aparece cuando el banco llego de fuera y aun no se ha guardado.
+  const saveDefaultBtn = pendingSave ? [mkBtn(t('bank.saveDefault'), () => {
+    saveLocal();
+    onNotice?.(bankNotice('saved', { name: bank.metadata?.name }));
+  })] : [];
+
+  const view = createBankList({
+    api,
+    getBank: () => bank,
+    onAction: (kind, p) => {
+      if (kind === 'favorite') { bank = api.toggleFavorite(bank, p.id); saveLocal(); view.renderList(); }
+      else if (kind === 'edit') openSaveForm(p);
+      else if (kind === 'export') downloadJsonFile(`${p.id}.abdmod`, JSON.stringify(p.patch, null, 2));
+      else if (kind === 'remove') { bank = api.removeBankPatch(bank, p.id); saveLocal(); view.renderAll(); }
+      else if (kind === 'load') {
+        const loader = document.getElementById('rack-mount')?.__abdmLoadPatch;
+        if (loader && p.patch) { loader(JSON.stringify(p.patch)); shell.close(); }
+      }
+    },
   });
 
   metaRow.append(
     bankNameIn, bankAuthorIn,
-    mkBtn('Nuevo', () => {
+    mkBtn(t('bank.newBank'), () => {
       bank = api.createBank({ name: 'New Bank', author: bankAuthorIn.value.trim() || 'User', patches: [] });
-      activeCat = ''; activeTag = '';
-      syncMetaInputs(); saveLocal(); renderAll();
+      view.filters.category = ''; view.filters.tag = '';
+      syncMetaInputs(); saveLocal(); view.renderAll();
     }),
-    mkBtn('Abrir', () => { importMode = 'replace'; fileIn.click(); }),
-    mkBtn('Fusionar', () => { importMode = 'merge'; fileIn.click(); }),
-    mkBtn('Banco de fabrica', (b) => loadBuiltIn(b, loadFactoryBankText)),
-    mkBtn('Banco Ksoloti Portable', (b) => loadBuiltIn(b, loadShowcaseBankText)),
-    mkBtn('Exportar .abdmodbank', () => {
+    mkBtn(t('bank.open'), () => { importMode = 'replace'; fileIn.click(); }),
+    mkBtn(t('bank.merge'), () => { importMode = 'merge'; fileIn.click(); }),
+    ...saveDefaultBtn,
+    mkBtn(t('bank.factory'), (b) => loadBuiltIn(b, loadFactoryBankText)),
+    mkBtn(t('bank.portable'), (b) => loadBuiltIn(b, loadShowcaseBankText)),
+    mkBtn(t('bank.exportBank'), () => {
       const slug = (bank.metadata?.name || 'bank').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       downloadJsonFile(`${slug}.abdmodbank`, api.serializeBank(bank));
     }),
-    countEl,
+    view.countEl,
   );
 
   const filterRow = document.createElement('div');
   filterRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;';
   const search = document.createElement('input');
   search.type = 'search';
-  search.placeholder = 'Buscar preset, categoria o tag...';
+  search.placeholder = t('bank.searchPlaceholder');
   search.style.cssText = `${inCss}flex:1;min-width:150px;`;
-  const catSel = document.createElement('select');
-  catSel.style.cssText = inCss;
   const formHost = document.createElement('div');
 
   const openSaveForm = (existing = null) => {
@@ -140,89 +162,23 @@ export async function openBankManagerModal({ getRackState, onNotice } = {}) {
           bank = api.upsertBankPatch(bank, patch, { category, tags, axolotiPortable: isRackPortable(st.modules, st.specsById) });
         }
         formHost.replaceChildren();
-        saveLocal(); renderAll();
+        saveLocal(); view.renderAll();
       },
     });
     formHost.appendChild(form);
   };
 
   filterRow.append(
-    search, catSel,
-    mkBtn('Favoritos', (b) => { onlyFav = !onlyFav; b.classList.toggle('is-active', onlyFav); renderList(); }),
-    mkBtn('Axoloti', (b) => { onlyPort = !onlyPort; b.classList.toggle('is-active', onlyPort); renderList(); }),
-    mkBtn('+ Guardar actual', () => openSaveForm(null)),
+    search, view.catSelect,
+    mkBtn(t('bank.favorites'), (b) => { view.filters.onlyFavorites = !view.filters.onlyFavorites; b.classList.toggle('is-active', view.filters.onlyFavorites); view.renderList(); }),
+    mkBtn(t('bank.axoloti'), (b) => { view.filters.onlyPortable = !view.filters.onlyPortable; b.classList.toggle('is-active', view.filters.onlyPortable); view.renderList(); }),
+    mkBtn(t('bank.saveCurrent'), () => openSaveForm(null)),
   );
 
-  const tagsRow = document.createElement('div');
-  tagsRow.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;align-items:center;';
-  const list = document.createElement('div');
-  list.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:46vh;min-height:150px;overflow-y:auto;';
-
-  const renderFacets = () => {
-    const { categories, tags } = collectBankFacets(bank);
-    catSel.replaceChildren();
-    const allOpt = document.createElement('option');
-    allOpt.value = ''; allOpt.textContent = 'Todas las categorias';
-    catSel.appendChild(allOpt);
-    for (const c of categories) {
-      const o = document.createElement('option');
-      o.value = c; o.textContent = c; o.selected = c === activeCat;
-      catSel.appendChild(o);
-    }
-    tagsRow.replaceChildren();
-    tagsRow.hidden = tags.length === 0;
-    for (const tag of tags) {
-      const b = mkBtn(`#${tag}`, () => { activeTag = activeTag === tag ? '' : tag; renderFacets(); renderList(); });
-      b.classList.toggle('is-active', activeTag === tag);
-      tagsRow.appendChild(b);
-    }
-  };
-
-  const renderList = () => {
-    list.replaceChildren();
-    const items = api.queryBank(bank, { query, category: activeCat || null, tag: activeTag || null, onlyFavorites: onlyFav, onlyPortable: onlyPort });
-    countEl.textContent = `${items.length} / ${(bank.patches || []).length}`;
-    if (!items.length) {
-      const emp = document.createElement('div');
-      emp.textContent = 'Sin presets que coincidan.';
-      emp.style.cssText = 'padding:16px;text-align:center;opacity:0.6;font-size:12px;';
-      list.appendChild(emp);
-      return;
-    }
-    for (const p of items) {
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--color-panel-border-dim);border-radius:4px;background:var(--color-panel-surface);';
-      const info = document.createElement('div');
-      info.style.cssText = 'flex:1;font-size:12px;display:flex;flex-direction:column;gap:2px;';
-      const title = document.createElement('span');
-      title.textContent = `${p.name} [${p.category || 'User'}]${p.axolotiPortable ? ' · AXP' : ''}`;
-      info.appendChild(title);
-      if (p.tags?.length) {
-        const sub = document.createElement('span');
-        sub.style.cssText = 'font-size:10px;opacity:0.7;';
-        sub.textContent = p.tags.map((t) => `#${t}`).join(' ');
-        info.appendChild(sub);
-      }
-      row.append(
-        info,
-        mkBtn(p.favorite ? 'Fav *' : 'Fav', () => { bank = api.toggleFavorite(bank, p.id); saveLocal(); renderList(); }),
-        mkBtn('Editar', () => openSaveForm(p)),
-        mkBtn('Cargar', () => {
-          const loader = document.getElementById('rack-mount')?.__abdmLoadPatch;
-          if (loader && p.patch) { loader(JSON.stringify(p.patch)); shell.close(); }
-        }),
-        mkBtn('.abdmod', () => downloadJsonFile(`${p.id}.abdmod`, JSON.stringify(p.patch, null, 2))),
-        mkBtn('Quitar', () => { bank = api.removeBankPatch(bank, p.id); saveLocal(); renderAll(); }),
-      );
-      list.appendChild(row);
-    }
-  };
-
-  const renderAll = () => { renderFacets(); renderList(); };
-  search.addEventListener('input', () => { query = search.value; renderList(); });
-  catSel.addEventListener('change', () => { activeCat = catSel.value; renderList(); });
-  renderAll();
-  wrap.append(fileIn, metaRow, filterRow, tagsRow, formHost, list);
+  search.addEventListener('input', () => { view.filters.query = search.value; view.renderList(); });
+  view.catSelect.addEventListener('change', () => { view.filters.category = view.catSelect.value; view.renderList(); });
+  view.renderAll();
+  wrap.append(fileIn, metaRow, filterRow, view.tagsRow, formHost, view.list);
   shell.setContent(wrap);
   shell.open();
 }

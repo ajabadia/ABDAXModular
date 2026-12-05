@@ -1,0 +1,3 @@
+# Peak Hold
+
+Se queda con el valor más alto de una tensión y lo baja poco a poco. Mientras `in` sube, la salida le sigue al instante; cuando la entrada cae, el valor retenido se desvanece con una constante que fija `decay`, desde dos milisegundos hasta tres segundos. `threshold` corta la cola: en cuanto el valor retenido baja de ese umbral se pone a cero, así que no deja un residuo flotante modulando un VCA o un filtro de forma invisible. `reset` limpia el pico de golpe, útil para reiniciar la lectura en cada compás. Es la forma de convertir un golpe de disparo o un barrido rápido en una tensión estable que se puede usar como envolvente de modulación.

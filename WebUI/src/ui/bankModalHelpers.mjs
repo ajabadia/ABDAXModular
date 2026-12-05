@@ -1,3 +1,5 @@
+import { t } from '../i18n/abdmI18n.mjs';
+
 export const BANK_CATEGORIES = ['User', 'Bass', 'Lead', 'Pad', 'Pluck', 'Perc', 'FX', 'Seq', 'Drone'];
 // Relativas al index.html para funcionar en vite dev, preview estatico y builds empaquetados.
 export const FACTORY_BANK_URL = './specs/fixtures/factory_essentials.abdmodbank';
@@ -16,6 +18,9 @@ export const loadFactoryBankText = (fetchImpl) => loadBankText(FACTORY_BANK_URL,
 
 /** Coleccion 100 % portable de las oleadas 15-19 (5 patches Axoloti/Ksoloti). */
 export const loadShowcaseBankText = (fetchImpl) => loadBankText(SHOWCASE_BANK_URL, fetchImpl);
+
+/** Aviso de banco traducido (kind: error | loadedMemory | loaded | merged | saved). */
+export const bankNotice = (kind, params = {}) => t(`bank.${kind}`, { ...params, name: params.name || t('bank.unnamed') });
 
 export function collectBankFacets(bank) {
   const cats = new Set();
@@ -58,7 +63,7 @@ export function createPresetForm({ initial = {}, onSubmit, onCancel }) {
 
   const nameIn = document.createElement('input');
   nameIn.type = 'text';
-  nameIn.placeholder = 'Nombre del preset';
+  nameIn.placeholder = t('bank.presetName');
   nameIn.value = initial.name || 'My Rack Patch';
   nameIn.style.cssText = `${inputCss}flex:1;min-width:130px;`;
 
@@ -75,14 +80,14 @@ export function createPresetForm({ initial = {}, onSubmit, onCancel }) {
 
   const tagsIn = document.createElement('input');
   tagsIn.type = 'text';
-  tagsIn.placeholder = 'tags (ej: analog, bass)';
+  tagsIn.placeholder = t('bank.presetTags');
   tagsIn.value = (initial.tags || []).join(', ');
   tagsIn.style.cssText = `${inputCss}flex:1;min-width:130px;`;
 
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
   saveBtn.className = 'btn btn-xs btn-primary';
-  saveBtn.textContent = 'Guardar';
+  saveBtn.textContent = t('bank.formSave');
   saveBtn.addEventListener('click', () => {
     const name = nameIn.value.trim();
     if (!name) return;
@@ -92,7 +97,7 @@ export function createPresetForm({ initial = {}, onSubmit, onCancel }) {
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
   cancelBtn.className = 'btn btn-xs btn-outline';
-  cancelBtn.textContent = 'Cancelar';
+  cancelBtn.textContent = t('bank.formCancel');
   cancelBtn.addEventListener('click', () => onCancel?.());
 
   box.append(nameIn, catSel, tagsIn, saveBtn, cancelBtn);

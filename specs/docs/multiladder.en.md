@@ -1,0 +1,3 @@
+# Multi Ladder
+
+A four-pole ladder you can pull apart. With `spread` at zero the four stages share the same cutoff and the result is a classic 24 dB ladder; raising `spread` tunes each stage progressively higher, so the filter turns into a bank of four resonant bands that fan out around the cutoff. That is where the formant and metallic tails come from: the low end still passes cleanly while the upper stages ring. `resonance` feeds the ladder back for the usual whistle and the three CV inputs move cutoff, spread and resonance independently, so one envelope can open the bank while another pushes it into self-oscillation.

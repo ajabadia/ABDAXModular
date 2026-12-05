@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "braids_macro",
+  "metadata": {
+    "name": "Braids Macro",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador macro que cambia de carácter sin cambiar de módulo: shape recorre de la senoidal al diente de sierra pasando por el triángulo y el pulso, timbre empuja la modulación interna y color inclina el reparto de armónicos hacia lo dulce o lo metálico. Entiende 1V/oct y acepta CV en timbre y color, así que una sola envolvente puede abrir el espectro de golpe. Está inspirado en el banco braidsA de la escena Axoloti, reescrito como oscilador propio.",
+    "tags": ["braids", "macro", "oscillator", "digital", "timbre", "wavetable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "timbre": { "label": "Timbre", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "color": { "label": "Color", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "shape": { "label": "Shape", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
+    { "id": "timbre_cv", "label": "TIMBRE", "direction": "in", "type": "cv" },
+    { "id": "color_cv", "label": "COLOR", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

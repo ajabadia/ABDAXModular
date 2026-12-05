@@ -148,12 +148,25 @@ export function exportPatchText({ patch, catalog, format = 'axp', axpProfile = '
   }
   const graph = resolveExport({ catalog, patch });
   const warnings = [...graph.warnings];
-  const text = fmt === 'axp' ? emitAxp(graph, warnings, { axpProfile }) : emitPd(graph, warnings);
   const slug = slugify(patch?.metadata?.name);
-  const coveredCustom = fmt === 'axp' && axpProfile === 'abd_custom'
-    && graph.modules.every((m) => m.exportStatus !== 'desktop_only' || Boolean(ABD_CUSTOM_AXO_PACK[m.moduleId]));
+  // Compatibilidad Axoloti: los `desktop_only` se omiten del .axp; si el perfil abd_custom
+  // aporta su .axo, siguen siendo exportables. El resto se lista en los avisos.
+  const portable = fmt === 'axp'
+    ? graph.modules.filter((m) => m.exportStatus !== 'desktop_only'
+      || (axpProfile === 'abd_custom' && Boolean(ABD_CUSTOM_AXO_PACK[m.moduleId])))
+    : graph.modules;
+  // La lista sale estructurada (no como texto) para que la UI la traduzca en los avisos.
+  const omitted = fmt === 'axp'
+    ? graph.modules.filter((m) => !portable.includes(m)).map((m) => ({ instanceId: m.instanceId, moduleId: m.moduleId }))
+    : [];
+  // Sin ningun modulo portable no hay .axp posible: se avisa con `blocked` y no se genera texto.
+  const blocked = fmt === 'axp' && graph.modules.length > 0 && portable.length === 0;
+  const coveredCustom = fmt === 'axp' && portable.length === graph.modules.length;
+  const text = blocked ? '' : fmt === 'axp' ? emitAxp(graph, warnings, { axpProfile }) : emitPd(graph, warnings);
   return {
-    ok: graph.status !== 'desktop_only' || coveredCustom,
+    ok: !blocked && (graph.status !== 'desktop_only' || coveredCustom),
+    blocked,
+    omitted,
     text,
     status: coveredCustom ? 'portable' : graph.status,
     warnings,

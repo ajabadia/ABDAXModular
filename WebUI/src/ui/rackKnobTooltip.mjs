@@ -1,6 +1,7 @@
 import { attachUnitKitTooltip } from '@abdsynths/shared/components';
-import { t } from '../i18n/abdmI18n.mjs';
+import { t, paramLabel } from '../i18n/abdmI18n.mjs';
 import { formatParamValue } from '../preview/autoFaceplate.mjs';
+import { moduleDisplayName } from '../preview/uiFaceplate.mjs';
 import { findMacroForParam } from './macroContextMenu.mjs';
 import { createModuleHelpModal } from './moduleHelpModal.mjs';
 
@@ -16,7 +17,7 @@ export function mountRackKnobTooltip({ mountEl, getModules, getSpecsById, getMac
     if (!def) return null;
 
     const current = inst.params?.[paramId] ?? def.default;
-    const modName = spec.metadata.name.replace(/^ABD\s+/, '');
+    const modName = moduleDisplayName(spec);
     const macroNum = findMacroForParam(getMacroMap?.(), instanceId, paramId);
     const rows = [
       { key: t('macros.range'), val: `${formatParamValue(def, def.min)} .. ${formatParamValue(def, def.max)}` },
@@ -25,7 +26,7 @@ export function mountRackKnobTooltip({ mountEl, getModules, getSpecsById, getMac
     if (macroNum > 0) rows.push({ key: t('macros.vst3Macro'), val: `M${macroNum}`, tone: 'accent' });
 
     return {
-      title: `${modName} · ${def.label}`,
+      title: `${modName} · ${paramLabel(def.label)}`,
       value: formatParamValue(def, current),
       rows,
     };
@@ -43,7 +44,7 @@ export function mountRackKnobTooltip({ mountEl, getModules, getSpecsById, getMac
       const pKey = `palette.profiles.${spec.export.profile}`;
       const pTxt = t(pKey);
       return {
-        title: spec.metadata.name,
+        title: moduleDisplayName(spec),
         image: `/assets/modules/${spec.id}.webp`,
         rows: [{ key: `${spec.metadata.rack.hp} HP`, val: pTxt === pKey ? spec.export.profile : pTxt }],
         description: spec.metadata.description ?? '',

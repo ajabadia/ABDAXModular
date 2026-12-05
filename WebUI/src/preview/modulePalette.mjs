@@ -1,5 +1,6 @@
 import { createModalDialog } from '@abdsynths/shared/components';
 import { t } from '../i18n/abdmI18n.mjs';
+import { customModuleThumbs, refreshWorkingDirModules } from './workingDirModules.mjs';
 
 const MUSICAL_FAMILIES = new Set(['osc', 'filter', 'env', 'lfo', 'vca', 'fx', 'sequencer']);
 
@@ -47,7 +48,7 @@ function createCardButton(spec, onPick) {
 
   const thumb = document.createElement('img');
   thumb.className = 'mp-card__thumb';
-  thumb.src = `/assets/modules/${spec.id}.webp`;
+  thumb.src = customModuleThumbs.get(spec.id) || `/assets/modules/${spec.id}.webp`;
   thumb.alt = '';
   thumb.loading = 'lazy';
   thumb.addEventListener('error', () => {
@@ -69,8 +70,8 @@ function createCardButton(spec, onPick) {
   return card;
 }
 
-export function renderModulePaletteModal(specs, { onClose, onSelect } = {}) {
-  const specList = Array.isArray(specs) ? specs : [];
+export function renderModulePaletteModal(specs, { onClose, onSelect, getSpecs } = {}) {
+  let specList = Array.isArray(specs) ? specs : [];
   const shell = createModalDialog({
     title: t('palette.title'),
     width: 'min(920px, 92vw)',
@@ -95,7 +96,7 @@ export function renderModulePaletteModal(specs, { onClose, onSelect } = {}) {
   grid.className = 'mp-grid';
 
   let activeGroup = 'all';
-  const groupBtns = [['all', 'Todos'], ['musical', 'Musical'], ['plumbing', 'Utilidades CV']].map(([gid, label]) => {
+  const groupBtns = [['all', t('palette.groupAll')], ['musical', t('palette.groupMusical')], ['plumbing', t('palette.groupPlumbing')]].map(([gid, label]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mp-chip';
@@ -127,6 +128,19 @@ export function renderModulePaletteModal(specs, { onClose, onSelect } = {}) {
     chips.append(btn);
     return btn;
   });
+
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.className = 'mp-chip';
+  refreshBtn.textContent = t('palette.refresh');
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.disabled = true;
+    await refreshWorkingDirModules();
+    specList = typeof getSpecs === 'function' ? getSpecs() : specList;
+    refreshBtn.disabled = false;
+    renderCards();
+  });
+  groupBar.append(refreshBtn);
 
   function renderCards() {
     const results = filterModuleSpecs(specList, { query: input.value, family: activeFamily, group: activeGroup });

@@ -1,3 +1,5 @@
+import { portLabel } from '../i18n/abdmI18n.mjs';
+
 export const el = (tag, cls, attrs = {}) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -89,10 +91,10 @@ export function renderWidgetBody(o) {
         const active = instance.activeJacks?.has(`${instance.instanceId}.${portId}`);
         const jack = el('div', 'mod-jack', {
             'data-jack-id': `${instance.instanceId}.${portId}`, 'data-jack-direction': dir, 'data-port-type': pType,
-            title: `${port?.label || ctrl.label || portId} (${dir.toUpperCase()} - ${pType})`,
+            title: `${portLabel(port?.label || ctrl.label || portId)} (${dir.toUpperCase()} - ${pType})`,
             style: `--jack-signal-color: var(--sig-${pType}); --jack-activity: ${active ? '0.92' : '0.25'};`,
         });
-        if (!label.textContent) label.textContent = port?.label || portId;
+        if (!label.textContent) label.textContent = portLabel(port?.label || portId);
         if (dir === 'out') label.classList.add('mod-port-label--out');
         wrap.append(jack, label);
     }

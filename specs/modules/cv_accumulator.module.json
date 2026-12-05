@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "cv_accumulator",
+  "metadata": {
+    "name": "CV Accumulator",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Cada disparo suma lo que valga la entrada a un total que se queda guardado, y el reinicio lo borra de golpe. Es una escalera de voltajes hecha a mano: con un valor fijo sube un peldano por pulso y con un CV cambiante dibuja secuencias que se desplazan solas, util para arpegios ascendentes, crescendos largos o barridos que no vuelven solos.",
+    "tags": ["accumulator", "cv", "staircase", "ratchet", "counter", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "in",    "label": "IN",    "direction": "in",  "type": "cv" },
+    { "id": "trig",  "label": "ADD",   "direction": "in",  "type": "trig" },
+    { "id": "reset", "label": "RESET", "direction": "in",  "type": "trig" },
+    { "id": "out",   "label": "OUT",   "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "math/accu_sat",
+      "portMap": {
+        "in": "i",
+        "trig": "trig",
+        "reset": "rst",
+        "out": "o"
+      }
+    }
+  }
+}

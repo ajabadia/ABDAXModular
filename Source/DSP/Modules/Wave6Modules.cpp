@@ -151,7 +151,8 @@ void CrossfaderModule::process(const ProcessContext& ctx, const PortBus* inputs,
 
 void RectifierModule::setParam(spec::ParamId param, float value) noexcept
 {
-    if (param == spec::ParamId::rectifier_mode) mode_ = (value >= 0.5f) ? 1 : 0;
+    // 0 = Half-wave, 1 = Full-wave, 2 = Pass through (bypass), igual que el Diode del G1.
+    if (param == spec::ParamId::rectifier_mode) mode_ = std::clamp(static_cast<int>(std::lround(value)), 0, 2);
 }
 
 void RectifierModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
@@ -162,7 +163,8 @@ void RectifierModule::process(const ProcessContext& ctx, const PortBus* inputs, 
     for (std::uint32_t i = 0; i < n; ++i)
     {
         const float in = inputs ? PortBus::sanitizeSample(inputs[0].data[0][i]) : 0.0f;
-        outputs[0].data[0][i] = (mode_ == 1) ? std::fabs(in) : (in > 0.0f ? in : 0.0f);
+        if (mode_ == 2) outputs[0].data[0][i] = in;
+        else outputs[0].data[0][i] = (mode_ == 1) ? std::fabs(in) : (in > 0.0f ? in : 0.0f);
     }
 }
 

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "id": "cv_scenes",
+  "metadata": {
+    "name": "CV Scenes",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Ocho voltajes guardados que se eligen desde fuera con un solo cable. Con un LFO muy lento, un contador o un paso de secuenciador delante tienes ocho posiciones de filtro, ocho niveles de modulacion o una melodia corta que cambia de escena sin tocar nada mas.",
+    "tags": ["cv", "preset", "selector", "scene", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "preset_1": { "label": "1", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "preset_2": { "label": "2", "min": 0, "max": 1, "default": 0.14, "step": 0.01, "units": "" },
+    "preset_3": { "label": "3", "min": 0, "max": 1, "default": 0.28, "step": 0.01, "units": "" },
+    "preset_4": { "label": "4", "min": 0, "max": 1, "default": 0.43, "step": 0.01, "units": "" },
+    "preset_5": { "label": "5", "min": 0, "max": 1, "default": 0.57, "step": 0.01, "units": "" },
+    "preset_6": { "label": "6", "min": 0, "max": 1, "default": 0.71, "step": 0.01, "units": "" },
+    "preset_7": { "label": "7", "min": 0, "max": 1, "default": 0.86, "step": 0.01, "units": "" },
+    "preset_8": { "label": "8", "min": 0, "max": 1, "default": 1, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "sel", "label": "SELECT", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "sel/sel dial 8",
+      "portMap": {
+        "sel": "s",
+        "out": "o"
+      },
+      "paramMap": {
+        "preset_1": "v0",
+        "preset_2": "v1",
+        "preset_3": "v2",
+        "preset_4": "v3",
+        "preset_5": "v4",
+        "preset_6": "v5",
+        "preset_7": "v6",
+        "preset_8": "v7"
+      }
+    }
+  }
+}

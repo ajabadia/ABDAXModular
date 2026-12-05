@@ -1,0 +1,3 @@
+# Stereo Width
+
+Opens or closes the stereo image from the centre out. The module splits the signal into sum and difference: the centre stays untouched and only the side component is scaled by `width`, so at 0 both outputs are identical (mono), at 1 everything is as it came in, and above that the image widens up to twice the original spread. `bass_mono` holds that widening back below roughly 120 Hz by folding the low side content into the centre, which is what keeps the kick and bass from losing weight or drifting out of phase on a two-speaker system. `level` trims the gain at the end and `width_cv` lets an LFO or an envelope move the width without touching the knob.

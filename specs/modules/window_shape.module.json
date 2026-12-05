@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "window_shape",
+  "metadata": {
+    "name": "Window Shaper",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Convierte una fase que recorre la vuelta entera en una campana suave que sube y baja sin esquinas. Puesta detras de un LFO lento da vaivenes que respiran en vez de rebotar, y con la fase de un grano recorta cada porcion para que no chasquee al entrar ni al salir.",
+    "tags": ["window", "hann", "phase", "smoothing", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "phase", "label": "PHASE", "direction": "in", "type": "cv" },
+    { "id": "win", "label": "WINDOW", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "math/window",
+      "portMap": {
+        "phase": "phase",
+        "win": "win"
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Braids Macro
+
+Un oscilador que se comporta como una pequeña voz de sintetizador. `shape` recorre la forma base desde la senoidal hasta el pulso pasando por el triángulo y el diente de sierra, de modo que un solo mando cubre todo el rango clásico. `timbre` añade una modulación de fase interna sobre el núcleo y lo engorda al estilo de un oscilador macro tipo Braids, mientras que `color` inclina el balance armónico de lo dulce y redondo a lo brillante y metálico. `v_oct` sigue un voltio por octava y `timbre_cv` y `color_cv` aceptan modulación, así que un barrido de filtro o una envolvente también sirven como movimiento tímbrico.

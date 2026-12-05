@@ -12,13 +12,24 @@ const TECH_PARAM_IDS = new Set([
 
 const buildRackDeckSpec = () => {
   const parameters = [];
+  const mods = [...document.querySelectorAll('.module-chassis[data-instance-id]')];
+  const counts = {};
+  for (const m of mods) counts[m.dataset.moduleId || ''] = (counts[m.dataset.moduleId || ''] || 0) + 1;
+  const seen = {};
+  const groupNames = new Map();
+  for (const m of mods) {
+    const mid = m.dataset.moduleId || '';
+    const base = m.querySelector('.mod-header__name, .mod-header-title, .mod-title')?.textContent?.trim() || m.dataset.instanceId || 'Rack';
+    seen[mid] = (seen[mid] || 0) + 1;
+    groupNames.set(m.dataset.instanceId, counts[mid] > 1 ? `${base} #${seen[mid]}` : base);
+  }
   for (const el of document.querySelectorAll('.preview-ctrl[data-param-id]')) {
     const id = el.dataset.paramId;
     if (!id) continue;
     const paramKey = id.split(':')[1] || id;
     if (TECH_PARAM_IDS.has(paramKey) || el.querySelector('select, input[type="checkbox"]')) continue;
     const mod = el.closest('[data-instance-id]');
-    const group = mod?.querySelector('.mod-header__name, .mod-header-title, .mod-title')?.textContent?.trim() || mod?.dataset.instanceId || 'Rack';
+    const group = groupNames.get(mod?.dataset.instanceId) || mod?.dataset.instanceId || 'Rack';
     const moduleId = mod?.dataset.moduleId || '';
     const name = el.querySelector('.preview-ctrl__label, label')?.textContent?.trim() || paramKey;
     parameters.push({ id, name, shortName: name.slice(0, 12).toUpperCase(), group, moduleId, type: 'continuous', automatable: true, min: 0, max: 1, default: 0.5 });
@@ -48,7 +59,6 @@ export function mountAbdmDeckSurface({ audioCtrl } = {}) {
   let deck = null;
   let lastSpec = null;
   let pendingState = null;
-  let pageOffset = 0;
   const syncEditPulse = () => {
     const editBtn = deck?.el?.querySelector('[data-act="edit"]');
     if (!editBtn || !deck?.map) return;
@@ -60,23 +70,21 @@ export function mountAbdmDeckSurface({ audioCtrl } = {}) {
 
   const syncMacros = (map) => {
     if (!map?.macros) return;
-    const limit = pageOffset === 0 ? 10 : 6;
-    for (let i = 0; i < Math.min(limit, map.macros.length); i++) {
+    for (let i = 0; i < Math.min(16, map.macros.length); i++) {
       const m = map.macros[i];
       const fullId = m?.enabled ? m.targets?.[0]?.paramId : '';
       const [instanceId, paramId] = String(fullId || '').split(':');
       const pSpec = lastSpec?.parameters?.find((p) => p.id === fullId);
-      const macroIdx = pageOffset + i + 1;
-      if (instanceId && paramId) audioCtrl?.assignMacro?.(macroIdx, instanceId, pSpec?.moduleId || '', paramId);
-      else audioCtrl?.assignMacro?.(macroIdx, '', '', '');
+      if (instanceId && paramId) audioCtrl?.assignMacro?.(i + 1, instanceId, pSpec?.moduleId || '', paramId);
+      else audioCtrl?.assignMacro?.(i + 1, '', '', '');
     }
   };
 
   audioCtrl?.onMacroValues?.((updates) => {
     if (!deck || !Array.isArray(updates)) return;
     for (const u of updates) {
-      const idx = Number(u.macroIndex) - 1 - pageOffset;
-      if (idx >= 0 && idx < 10) deck.setSlotValue?.(idx, Number(u.value ?? 0));
+      const idx = Number(u.macroIndex) - 1;
+      if (idx >= 0 && idx < 22) deck.setSlotValue?.(idx, Number(u.value ?? 0));
     }
   });
 
@@ -96,31 +104,24 @@ export function mountAbdmDeckSurface({ audioCtrl } = {}) {
         layout: 'modeless',
         domPrefix: 'abdm-deck',
         inlineEdit: true,
+        expandableRows: true,
         hasVoiceLimit: false,
         hasStickToolbar: true,
         stickOptions: { variant: 'nuke-orb', size: 200, hasRecorder: false, showHeader: false, showLayers: false, readout: true },
         onMapChange: (nextMap) => { syncMacros(nextMap); requestAnimationFrame(syncEditPulse); },
-        onParamChange: (fullId, raw, slotIdx) => {
-          const limit = pageOffset === 0 ? 10 : 6;
-          if (slotIdx >= 0 && slotIdx < limit) {
-            audioCtrl?.setMacroValue?.(pageOffset + slotIdx + 1, raw);
+        onParamChange: (fullId, normVal, slotIdx) => {
+          const domCtrl = document.querySelector(`[data-param-id="${fullId}"]`);
+          const phys = domCtrl?._fromNorm ? domCtrl._fromNorm(normVal) : normVal;
+          domCtrl?._syncExternal?.(phys);
+          if (slotIdx >= 0 && slotIdx < 16 && (deck?.map?.macros?.[slotIdx]?.targets?.length ?? 0) <= 1) {
+            audioCtrl?.setMacroValue?.(slotIdx + 1, normVal);
             if (audioCtrl?.isNative?.()) return;
           }
           const [instanceId, paramId] = String(fullId || '').split(':');
           const pSpec = lastSpec?.parameters?.find((p) => p.id === fullId);
-          if (instanceId && paramId) audioCtrl?.setParam?.(instanceId, pSpec?.moduleId || '', paramId, raw);
+          if (instanceId && paramId) audioCtrl?.setParam?.(instanceId, pSpec?.moduleId || '', paramId, phys);
         },
       });
-      const pageBtn = document.createElement('button');
-      pageBtn.type = 'button';
-      pageBtn.className = 'btn btn-xs btn-outline';
-      pageBtn.textContent = 'Pag A (M1-10)';
-      pageBtn.addEventListener('click', () => {
-        pageOffset = pageOffset === 0 ? 10 : 0;
-        pageBtn.textContent = pageOffset === 0 ? 'Pag A (M1-10)' : 'Pag B (M11-16)';
-        syncMacros(deck.map);
-      });
-      deck.stickToolbarSlot?.appendChild(pageBtn);
       deck.el.addEventListener('contextmenu', (ev) => {
         const card = ev.target?.closest?.('[data-slot-card]');
         if (!card) return;
@@ -143,7 +144,10 @@ export function mountAbdmDeckSurface({ audioCtrl } = {}) {
     exportState: () => (deck?.map ? { map: deck.map, values: deck.values || {} } : pendingState),
     importState: (s) => {
       pendingState = s || null;
-      if (s?.map && deck) deck.setEngineContext?.({ map: s.map, values: s.values || {} });
+      if (!deck) return;
+      if (s?.map) deck.setEngineContext?.({ map: s.map, values: s.values || {} });
+      else { lastSpec = buildRackDeckSpec(); deck.setEngineContext?.({ spec: lastSpec, map: null, values: {} }); }
+      requestAnimationFrame(syncEditPulse);
     },
     setSlotValue: (idx, v) => deck?.setSlotValue?.(idx, v),
   };

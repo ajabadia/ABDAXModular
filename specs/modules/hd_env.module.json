@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "hd_env",
+  "metadata": {
+    "name": "Hold Decay Envelope",
+    "family": "env",
+    "version": "1.0.0",
+    "description": "Mientras la compuerta esta arriba la salida se queda en el maximo, sin ataque; al soltar cae en linea recta durante el tiempo que marques. Es la envolvente del organo y de las cuerdas que se apagan sin chasquido, y con el CV de decaimiento el mismo patch puede acortar el final al tocar fuerte o alargarlo con una mano en el mando.",
+    "tags": ["envelope", "hold", "decay", "gate", "release", "portable"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "decay": { "label": "Decay", "min": 0.005, "max": 8, "default": 0.4, "step": 0.001, "units": "s" }
+  },
+  "ports": [
+    { "id": "gate",     "label": "GATE",  "direction": "in",  "type": "gate" },
+    { "id": "decay_cv", "label": "DECAY", "direction": "in",  "type": "cv" },
+    { "id": "env",      "label": "ENV",   "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "env/hd lin m",
+      "portMap": {
+        "gate": "trig",
+        "decay_cv": "d",
+        "env": "env"
+      },
+      "paramMap": {
+        "decay": "d"
+      }
+    }
+  }
+}

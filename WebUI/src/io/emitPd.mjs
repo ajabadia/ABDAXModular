@@ -1,9 +1,9 @@
 /**
  * Emisor de texto Pure Data (.pd) sin dependencias Node.
- * Los nombres de objeto y los indices de puerto comparten tabla con pdImporter
- * para que `importPdToAbdmod(emitPd(graph))` recupere modulos y cables.
+ * Los nombres de objeto y los indices de puerto salen de pdTables, compartidas con
+ * pdImporter, para que `importPdToAbdmod(emitPd(graph))` recupere modulos y cables.
  */
-import { pdNameForModule, pdPortIndex } from './pdImporter.mjs';
+import { pdNameForModule, pdPortIndex } from './pdTables.mjs';
 
 const COLUMNS = 4;
 const COL_WIDTH = 190;

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "karplus_string",
+  "metadata": {
+    "name": "Karplus String",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Una cuerda pulsada hecha de memoria y filtros: cada disparo la excita con un soplo de ruido y el eco que vuelve por el bucle se afina hasta sonar a guitarra, arpa o laúd. Damping controla cuanto se apaga el brillo en cada vuelta, brightness decide si el ataque es duro o dulce y decay alarga la nota hasta dejarla resonando. Responde a 1V/oct, asi que puedes tocarla desde un teclado o un secuenciador.",
+    "tags": ["karplus", "strong", "string", "physical-modeling", "pluck", "juno"],
+    "defaultSkin": "juno",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "tune": { "label": "Tune", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "damping": { "label": "Damping", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "brightness": { "label": "Brightness", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "" },
+    "decay": { "label": "Decay", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "v_oct", "label": "V/OCT", "direction": "in",  "type": "cv" },
+    { "id": "trig",  "label": "TRIG",  "direction": "in",  "type": "trig" },
+    { "id": "out",   "label": "OUT",   "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

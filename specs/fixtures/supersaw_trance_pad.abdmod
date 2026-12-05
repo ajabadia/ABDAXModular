@@ -5,7 +5,13 @@
     "name": "Supersaw Trance Pad",
     "author": "ABD",
     "category": "Pad",
-    "tags": ["pad", "supersaw", "trance", "stereo", "portable"],
+    "tags": [
+      "pad",
+      "supersaw",
+      "trance",
+      "stereo",
+      "portable"
+    ],
     "notes": "Pad trance de superonda desafinada: la envolvente abre el filtro de estado variable y el VCA, el delay BBD modulado por el LFO anade el vibrato de cinta y el paneo CV ensancha la imagen estereo.",
     "createdAt": "2026-12-04T17:00:00Z",
     "modifiedAt": "2026-12-04T18:30:00Z"
@@ -22,78 +28,244 @@
         "moduleId": "midi_cv",
         "row": 0,
         "hpPos": 0,
-        "params": { "channel": 0, "bend_range": 2, "voices": 1 }
+        "params": {
+          "channel": 0,
+          "bend_range": 2,
+          "voices": 1
+        }
       },
       {
         "instanceId": "m_adsr",
         "moduleId": "adsr",
         "row": 0,
         "hpPos": 6,
-        "params": { "attack": 0.45, "decay": 0.35, "sustain": 0.7, "release": 0.6 }
+        "params": {
+          "attack": 0.45,
+          "decay": 0.35,
+          "sustain": 0.7,
+          "release": 0.6
+        }
       },
       {
         "instanceId": "m_supersaw",
         "moduleId": "supersaw",
         "row": 0,
         "hpPos": 14,
-        "params": { "pitch": 0, "detune": 0.42 }
+        "params": {
+          "pitch": 0,
+          "detune": 0.42
+        }
       },
       {
         "instanceId": "m_svf",
         "moduleId": "multimode_svf",
         "row": 0,
         "hpPos": 22,
-        "params": { "cutoff": 0.52, "resonance": 0.28 }
+        "params": {
+          "cutoff": 0.52,
+          "resonance": 0.28
+        }
       },
       {
         "instanceId": "m_vca",
         "moduleId": "vca",
         "row": 0,
         "hpPos": 30,
-        "params": { "gain": 0.8, "cv_amount": 1.0, "curve": 1 }
+        "params": {
+          "gain": 0.8,
+          "cv_amount": 1,
+          "curve": 1
+        }
       },
       {
         "instanceId": "m_lfo",
         "moduleId": "lfo",
         "row": 0,
         "hpPos": 38,
-        "params": { "waveform": 0, "rate": 0.28, "bipolar": 1, "phase": 0 }
+        "params": {
+          "waveform": 0,
+          "rate": 0.28,
+          "bipolar": 1,
+          "phase": 0
+        }
       },
       {
         "instanceId": "m_bbd",
         "moduleId": "bbd_delay_mn3207",
         "row": 0,
         "hpPos": 46,
-        "params": { "time": 0.24, "feedback": 0.3, "mix": 0.35, "mod_depth": 0.45 }
+        "params": {
+          "time": 0.24,
+          "feedback": 0.3,
+          "mix": 0.35,
+          "mod_depth": 0.45
+        }
       },
       {
         "instanceId": "m_pan",
         "moduleId": "pan_cv",
         "row": 0,
         "hpPos": 54,
-        "params": { "pan": 0.5 }
+        "params": {
+          "pan": 0.5
+        }
       },
       {
         "instanceId": "m_out",
         "moduleId": "audio_out",
         "row": 0,
         "hpPos": 60,
-        "params": { "level": 0.75, "pan": 0.0, "limiter": 1 }
+        "params": {
+          "level": 0.75,
+          "pan": 0,
+          "limiter": 1
+        }
       }
     ]
   },
   "cables": [
-    { "id": "c01", "from": { "instance": "m_midi", "port": "v_oct" }, "to": { "instance": "m_supersaw", "port": "pitch" }, "color": "#00f0ff", "normalled": false },
-    { "id": "c02", "from": { "instance": "m_midi", "port": "gate" }, "to": { "instance": "m_adsr", "port": "gate" }, "color": "#ffb020", "normalled": false },
-    { "id": "c03", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_svf", "port": "cutoff_cv" }, "color": "#ffb020", "normalled": false },
-    { "id": "c04", "from": { "instance": "m_supersaw", "port": "out" }, "to": { "instance": "m_svf", "port": "in" }, "color": null, "normalled": false },
-    { "id": "c05", "from": { "instance": "m_svf", "port": "out_lp" }, "to": { "instance": "m_vca", "port": "in" }, "color": null, "normalled": false },
-    { "id": "c06", "from": { "instance": "m_adsr", "port": "env_out" }, "to": { "instance": "m_vca", "port": "cv" }, "color": "#ffb020", "normalled": false },
-    { "id": "c07", "from": { "instance": "m_vca", "port": "out" }, "to": { "instance": "m_bbd", "port": "in" }, "color": null, "normalled": false },
-    { "id": "c08", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_bbd", "port": "time_cv" }, "color": "#8cff6a", "normalled": false },
-    { "id": "c09", "from": { "instance": "m_bbd", "port": "out" }, "to": { "instance": "m_pan", "port": "in" }, "color": null, "normalled": false },
-    { "id": "c10", "from": { "instance": "m_lfo", "port": "out" }, "to": { "instance": "m_pan", "port": "cv" }, "color": "#8cff6a", "normalled": false },
-    { "id": "c11", "from": { "instance": "m_pan", "port": "left" }, "to": { "instance": "m_out", "port": "in_l" }, "color": "#ffffff", "normalled": false },
-    { "id": "c12", "from": { "instance": "m_pan", "port": "right" }, "to": { "instance": "m_out", "port": "in_r" }, "color": "#ffffff", "normalled": false }
+    {
+      "id": "c01",
+      "from": {
+        "instance": "m_midi",
+        "port": "v_oct"
+      },
+      "to": {
+        "instance": "m_supersaw",
+        "port": "pitch"
+      },
+      "color": "#00f0ff",
+      "normalled": false
+    },
+    {
+      "id": "c02",
+      "from": {
+        "instance": "m_midi",
+        "port": "gate"
+      },
+      "to": {
+        "instance": "m_adsr",
+        "port": "gate"
+      },
+      "color": "#ffb020",
+      "normalled": false
+    },
+    {
+      "id": "c03",
+      "from": {
+        "instance": "m_adsr",
+        "port": "env_out"
+      },
+      "to": {
+        "instance": "m_svf",
+        "port": "cutoff_cv"
+      },
+      "color": "#ffb020",
+      "normalled": false
+    },
+    {
+      "id": "c04",
+      "from": {
+        "instance": "m_supersaw",
+        "port": "out"
+      },
+      "to": {
+        "instance": "m_svf",
+        "port": "in"
+      },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c05",
+      "from": {
+        "instance": "m_svf",
+        "port": "out_lp"
+      },
+      "to": {
+        "instance": "m_vca",
+        "port": "in"
+      },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c06",
+      "from": {
+        "instance": "m_adsr",
+        "port": "env_out"
+      },
+      "to": {
+        "instance": "m_vca",
+        "port": "cv"
+      },
+      "color": "#ffb020",
+      "normalled": false
+    },
+    {
+      "id": "c07",
+      "from": {
+        "instance": "m_vca",
+        "port": "out"
+      },
+      "to": {
+        "instance": "m_bbd",
+        "port": "in"
+      },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c09",
+      "from": {
+        "instance": "m_bbd",
+        "port": "out"
+      },
+      "to": {
+        "instance": "m_pan",
+        "port": "in"
+      },
+      "color": null,
+      "normalled": false
+    },
+    {
+      "id": "c10",
+      "from": {
+        "instance": "m_lfo",
+        "port": "out"
+      },
+      "to": {
+        "instance": "m_pan",
+        "port": "cv"
+      },
+      "color": "#8cff6a",
+      "normalled": false
+    },
+    {
+      "id": "c11",
+      "from": {
+        "instance": "m_pan",
+        "port": "left"
+      },
+      "to": {
+        "instance": "m_out",
+        "port": "in_l"
+      },
+      "color": "#ffffff",
+      "normalled": false
+    },
+    {
+      "id": "c12",
+      "from": {
+        "instance": "m_pan",
+        "port": "right"
+      },
+      "to": {
+        "instance": "m_out",
+        "port": "in_r"
+      },
+      "color": "#ffffff",
+      "normalled": false
+    }
   ]
 }

@@ -1,0 +1,3 @@
+# Clock Multiplier
+
+Turns one clock into a burst of pulses. Every edge on `clock` emits `mult` hits spread across the measured period: the module times the samples between two clocks and divides them, so it follows the source tempo with nothing to set. `swing` makes the spacing uneven by alternating a long and a short interval whose sum always stays the same: at 0.5 the pulses are straight, and towards the extremes the first one stretches while the second shrinks, the classic eighth-note shuffle. The first hit leaves with the incoming clock and the rest are scheduled internally as one-millisecond pulses. `reset` clears the count and waits for the next clock, so the burst starts again on the downbeat.

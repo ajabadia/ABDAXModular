@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "gate_or",
+  "metadata": {
+    "name": "OR Gate",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Abre la salida cuando cualquiera de las dos entradas esta arriba. Es la pieza que une dos fuentes de disparo en una sola: el teclado y el secuenciador empujando el mismo bombo, dos patrones de acorde que se suman o un boton manual que se anade a la puerta automatica.",
+    "tags": ["logic", "or", "gate", "trigger", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "a", "label": "A", "direction": "in", "type": "trig" },
+    { "id": "b", "label": "B", "direction": "in", "type": "trig" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "trig" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "logic/or 2",
+      "portMap": {
+        "a": "i1",
+        "b": "i2",
+        "out": "o"
+      }
+    }
+  }
+}

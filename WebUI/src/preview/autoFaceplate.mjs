@@ -1,4 +1,5 @@
-import { renderUiControls, buildPlateVars } from './uiFaceplate.mjs';
+import { renderUiControls, buildPlateVars, moduleDisplayName } from './uiFaceplate.mjs';
+import { paramLabel, portLabel, choiceLabel } from '../i18n/abdmI18n.mjs';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -30,7 +31,7 @@ const fromNorm = (def, norm) => {
 export const formatParamValue = (def, val) => {
     if (def.choices?.length) {
         const hit = def.choices.find((c) => c.value === Math.round(val));
-        if (hit) return hit.label;
+        if (hit) return choiceLabel(hit.label);
     }
     const num = Math.abs(val) >= 100 || (def.step && def.step >= 1) || def.choices?.length
         ? String(Math.round(val))
@@ -60,8 +61,7 @@ const buildKnobControl = (instanceId, paramId, def, initialVal, macroIndex, onPa
     const marker = el('div', 'mod-knob__marker');
     knob.append(marker);
 
-    const label = el('span', 'preview-ctrl__label');
-    label.textContent = def.label;
+    const label = el('span', 'preview-ctrl__label'); label.textContent = paramLabel(def.label);
 
     const syncUi = () => {
         const norm = toNorm(def, current);
@@ -124,7 +124,7 @@ const buildKnobControl = (instanceId, paramId, def, initialVal, macroIndex, onPa
         box.addEventListener('blur', () => finish(true));
     });
 
-    ctrl._fromNorm = (n) => fromNorm(def, n);
+    ctrl._fromNorm = (n) => fromNorm(def, n); ctrl._syncUi = syncUi;
     ctrl._syncExternal = (v) => { current = v; syncUi(); };
     knob.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); onParamContextMenu?.(paramId, current, e); });
     ctrl.append(knob, label);
@@ -143,11 +143,11 @@ export function renderModuleChassis({ spec, instance, macroByParam, onParamChang
         style: `--module-hp: ${hp};${plateVars ? ` ${plateVars}` : ''}`,
     });
     if (instance.lockCustomSkin) chassis.setAttribute('data-lock-custom-skin', 'true');
-
-    for (const corner of ['tl', 'tr', 'bl', 'br']) chassis.append(el('span', `mod-screw mod-screw--${corner}`, { 'aria-hidden': 'true' }));
+    if (spec.ui?.plate?.screwStyle && spec.ui.plate.screwStyle !== 'phillips') chassis.setAttribute('data-screw-style', spec.ui.plate.screwStyle);
+    for (const corner of (spec.ui?.plate?.screws === 0 ? [] : spec.ui?.plate?.screws === 2 ? ['tl', 'br'] : ['tl', 'tr', 'bl', 'br'])) chassis.append(el('span', `mod-screw mod-screw--${corner}`, { 'aria-hidden': 'true' }));
     const header = el('header', 'mod-header');
     const title = el('span', 'mod-header__name');
-    title.textContent = spec.metadata.name.replace(/^ABD\s+/, '');
+    title.textContent = moduleDisplayName(spec);
     const hpTag = el('span', 'mod-header__hp');
     hpTag.textContent = `${hp}HP`;
     header.append(title);
@@ -183,12 +183,12 @@ export function renderModuleChassis({ spec, instance, macroByParam, onParamChang
             'data-jack-id': `${instance.instanceId}.${port.id}`,
             'data-jack-direction': port.direction,
             'data-port-type': port.type,
-            title: `${port.label} (${port.direction.toUpperCase()} · ${port.type})`,
+            title: `${portLabel(port.label)} (${port.direction.toUpperCase()} · ${port.type})`,
             style: `--jack-signal-color: var(--sig-${port.type}); --jack-activity: ${active ? '0.92' : '0.25'};`,
         });
-        const portLabel = el('span', port.direction === 'out' ? 'mod-port-label mod-port-label--out' : 'mod-port-label');
-        portLabel.textContent = port.label;
-        portWrap.append(jack, portLabel);
+        const portText = el('span', port.direction === 'out' ? 'mod-port-label mod-port-label--out' : 'mod-port-label');
+        portText.textContent = portLabel(port.label);
+        portWrap.append(jack, portText);
         jacksBay.append(portWrap);
     }
 

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pm_sine",
+  "metadata": {
+    "name": "PM Sine",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Seno puro con una entrada que desplaza su fase muestra a muestra. Ahi esta la gracia: mover la fase de golpe produce los armonicos metalicos de la FM sin perder la afinacion, y con un ataque corto en esa entrada aparecen campanas, bajos electricos y leads que muerden.",
+    "tags": ["oscillator", "sine", "phase-modulation", "fm", "portable"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "freq": { "label": "Frequency", "min": 0, "max": 0.5, "default": 0.01, "step": 0.0001, "units": "" }
+  },
+  "ports": [
+    { "id": "freq_cv", "label": "FREQ", "direction": "in", "type": "cv" },
+    { "id": "phase_pm", "label": "PM", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/sine lin",
+      "portMap": {
+        "freq_cv": "freq",
+        "phase_pm": "phase",
+        "out": "wave"
+      },
+      "paramMap": {
+        "freq": "freq"
+      }
+    }
+  }
+}

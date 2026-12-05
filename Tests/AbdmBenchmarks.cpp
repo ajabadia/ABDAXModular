@@ -564,6 +564,373 @@ bool wave20ZeroAllocProbe()
     return true;
 }
 
+bool wave21ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::bandpass,
+        spec::ModuleId::highpass,
+        spec::ModuleId::para_eq,
+        spec::ModuleId::phasor,
+        spec::ModuleId::env_ahd,
+        spec::ModuleId::gate_or,
+        spec::ModuleId::cv_scenes,
+        spec::ModuleId::window_shape,
+        spec::ModuleId::pm_sine,
+        spec::ModuleId::note_to_hz,
+    };
+    const char* const names[] = { "bandpass", "highpass", "para_eq", "phasor", "env_ahd",
+                                  "gate_or", "cv_scenes", "window_shape", "pm_sine", "note_to_hz" };
+
+    for (std::size_t m = 0; m < 10; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE21_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE21_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE21_ZERO_ALLOC probe=ok modules=10\n";
+    return true;
+}
+
+bool wave22ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::leaky_integrator,
+        spec::ModuleId::cv_wrap,
+        spec::ModuleId::pulse_timer,
+        spec::ModuleId::allpass_cv,
+        spec::ModuleId::polarizer,
+        spec::ModuleId::pulse_stretch,
+        spec::ModuleId::hd_env,
+        spec::ModuleId::cv_accumulator,
+    };
+    const char* const names[] = { "leaky_integrator", "cv_wrap", "pulse_timer", "allpass_cv",
+                                  "polarizer", "pulse_stretch", "hd_env", "cv_accumulator" };
+
+    for (std::size_t m = 0; m < 8; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE22_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE22_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE22_ZERO_ALLOC probe=ok modules=8\n";
+    return true;
+}
+
+bool wave23ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::euclidean_seq,
+        spec::ModuleId::turing_seq,
+        spec::ModuleId::bernoulli_gate,
+        spec::ModuleId::chaos_lfo,
+        spec::ModuleId::matrix_mixer_4x4,
+        spec::ModuleId::quad_vca,
+        spec::ModuleId::sub_octave,
+        spec::ModuleId::karplus_string,
+    };
+    const char* const names[] = { "euclidean_seq", "turing_seq", "bernoulli_gate", "chaos_lfo",
+                                  "matrix_mixer_4x4", "quad_vca", "sub_octave", "karplus_string" };
+
+    for (std::size_t m = 0; m < 8; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE23_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE23_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE23_ZERO_ALLOC probe=ok modules=8\n";
+    return true;
+}
+
+bool wave24ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::const_cv,
+        spec::ModuleId::drum_synth,
+        spec::ModuleId::braids_macro,
+        spec::ModuleId::multiladder,
+        spec::ModuleId::physical_bar,
+        spec::ModuleId::ana_kick,
+    };
+    const char* const names[] = { "const_cv", "drum_synth", "braids_macro",
+                                  "multiladder", "physical_bar", "ana_kick" };
+
+    for (std::size_t m = 0; m < 6; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE24_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE24_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE24_ZERO_ALLOC probe=ok modules=6\n";
+    return true;
+}
+
+bool wave25ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::clock_multiplier,
+        spec::ModuleId::precision_adder,
+        spec::ModuleId::peak_hold,
+        spec::ModuleId::stereo_width,
+        spec::ModuleId::ping_pong_delay,
+        spec::ModuleId::octave_switch,
+    };
+    const char* const names[] = { "clock_multiplier", "precision_adder", "peak_hold",
+                                  "stereo_width", "ping_pong_delay", "octave_switch" };
+
+    for (std::size_t m = 0; m < 6; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE25_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE25_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE25_ZERO_ALLOC probe=ok modules=6\n";
+    return true;
+}
+
+bool wave26ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::triggered_buffer,
+        spec::ModuleId::ppq2resolution,
+        spec::ModuleId::ahd_delayed,
+        spec::ModuleId::dual_multi_wave,
+        spec::ModuleId::stereo_vol,
+    };
+    const char* const names[] = { "triggered_buffer", "ppq2resolution", "ahd_delayed",
+                                  "dual_multi_wave", "stereo_vol" };
+
+    for (std::size_t m = 0; m < 5; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE26_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE26_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE26_ZERO_ALLOC probe=ok modules=5\n";
+    return true;
+}
+
 } // namespace
 
 int main()
@@ -580,6 +947,12 @@ int main()
     if (!wave18ZeroAllocProbe()) return 1;
     if (!wave19ZeroAllocProbe()) return 1;
     if (!wave20ZeroAllocProbe()) return 1;
+    if (!wave21ZeroAllocProbe()) return 1;
+    if (!wave22ZeroAllocProbe()) return 1;
+    if (!wave23ZeroAllocProbe()) return 1;
+    if (!wave24ZeroAllocProbe()) return 1;
+    if (!wave25ZeroAllocProbe()) return 1;
+    if (!wave26ZeroAllocProbe()) return 1;
 
     auto midi = std::dynamic_pointer_cast<MidiCvModule>(createWave1Module(spec::ModuleId::midi_cv));
     auto vco = createWave1Module(spec::ModuleId::vco);

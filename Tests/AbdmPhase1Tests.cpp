@@ -2562,6 +2562,1207 @@ void testWave20DspBehavior()
     }
 }
 
+void testWave21ModulesRuntimeFinite()
+{
+    checkModuleRuntimeFinite(spec::ModuleId::bandpass, "bandpass");
+    checkModuleRuntimeFinite(spec::ModuleId::highpass, "highpass");
+    checkModuleRuntimeFinite(spec::ModuleId::para_eq, "para_eq");
+    checkModuleRuntimeFinite(spec::ModuleId::phasor, "phasor");
+    checkModuleRuntimeFinite(spec::ModuleId::env_ahd, "env_ahd");
+    checkModuleRuntimeFinite(spec::ModuleId::gate_or, "gate_or");
+    checkModuleRuntimeFinite(spec::ModuleId::cv_scenes, "cv_scenes");
+    checkModuleRuntimeFinite(spec::ModuleId::window_shape, "window_shape");
+    checkModuleRuntimeFinite(spec::ModuleId::pm_sine, "pm_sine");
+    checkModuleRuntimeFinite(spec::ModuleId::note_to_hz, "note_to_hz");
+}
+
+void testWave21DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    constexpr int kBlocks = 300; // 4800 muestras = 0,1 s
+
+    // Paso banda: deja pasar la banda del corte y rechaza lo que queda lejos.
+    {
+        auto filter = createWave1Module(spec::ModuleId::bandpass);
+        check(filter != nullptr, "bandpass adapter must exist");
+        filter->prepare(48000.0, 64);
+        const auto rmsAt = [&](float pitch, float hz) {
+            filter->reset();
+            filter->setParam(spec::ParamId::bandpass_pitch, pitch);
+            filter->setParam(spec::ParamId::bandpass_reso, 0.3f);
+            PortBus in[3]{};
+            PortBus out[1]{};
+            int sample = 0;
+            double sum = 0.0;
+            double count = 0.0;
+            for (int block = 0; block < kBlocks; ++block)
+            {
+                for (std::size_t i = 0; i < kSubBlockSize; ++i, ++sample)
+                    in[0].data[0][i] = std::sin(6.2831853f * hz * static_cast<float>(sample) / 48000.0f);
+                filter->process(ctx, in, out);
+                for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    const float value = out[0].data[0][i];
+                    check(std::isfinite(value), "bandpass output must be finite");
+                    if (block > 40)
+                    {
+                        sum += static_cast<double>(value) * value;
+                        count += 1.0;
+                    }
+                }
+            }
+            return std::sqrt(sum / count);
+        };
+        // El corte vive en 1 kHz con pitch 0: la banda pasa y dos octavas abajo no.
+        const double atCut = rmsAt(0.0f, 1000.0f);
+        const double farBelow = rmsAt(0.0f, 100.0f);
+        check(atCut > 0.4, "bandpass must pass the band around the cutoff");
+        check(farBelow < atCut * 0.3, "bandpass must reject bands far from the cutoff");
+    }
+
+    // Paso alto: corta los graves y abre cuando el corte baja por debajo.
+    {
+        auto filter = createWave1Module(spec::ModuleId::highpass);
+        check(filter != nullptr, "highpass adapter must exist");
+        filter->prepare(48000.0, 64);
+        const auto rmsAt = [&](float pitch, float hz) {
+            filter->reset();
+            filter->setParam(spec::ParamId::highpass_pitch, pitch);
+            filter->setParam(spec::ParamId::highpass_reso, 0.2f);
+            PortBus in[3]{};
+            PortBus out[1]{};
+            int sample = 0;
+            double sum = 0.0;
+            double count = 0.0;
+            for (int block = 0; block < kBlocks; ++block)
+            {
+                for (std::size_t i = 0; i < kSubBlockSize; ++i, ++sample)
+                    in[0].data[0][i] = std::sin(6.2831853f * hz * static_cast<float>(sample) / 48000.0f);
+                filter->process(ctx, in, out);
+                for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    const float value = out[0].data[0][i];
+                    check(std::isfinite(value), "highpass output must be finite");
+                    if (block > 40)
+                    {
+                        sum += static_cast<double>(value) * value;
+                        count += 1.0;
+                    }
+                }
+            }
+            return std::sqrt(sum / count);
+        };
+        // Con el corte en 250 Hz (pitch -24) pasan los 400 Hz; con el corte en 1 kHz no.
+        const double open = rmsAt(-24.0f, 400.0f);
+        const double shut = rmsAt(0.0f, 400.0f);
+        check(open > 0.4, "highpass must pass what sits above the cutoff");
+        check(shut < open * 0.3, "highpass must cut what sits below the cutoff");
+    }
+
+    // Ecualizador parametrico: realza la banda y el interruptor devuelve la senal seca.
+    {
+        auto eq = createWave1Module(spec::ModuleId::para_eq);
+        check(eq != nullptr, "para_eq adapter must exist");
+        eq->prepare(48000.0, 64);
+        const auto rmsAt = [&](float gain) {
+            eq->reset();
+            eq->setParam(spec::ParamId::para_eq_pitch, 0.0f);
+            eq->setParam(spec::ParamId::para_eq_reso, 0.3f);
+            eq->setParam(spec::ParamId::para_eq_on, 1.0f);
+            eq->setParam(spec::ParamId::para_eq_gain, gain);
+            PortBus in[2]{};
+            PortBus out[2]{};
+            int sample = 0;
+            double sum = 0.0;
+            double count = 0.0;
+            for (int block = 0; block < kBlocks; ++block)
+            {
+                for (std::size_t i = 0; i < kSubBlockSize; ++i, ++sample)
+                    in[0].data[0][i] = std::sin(6.2831853f * 1000.0f * static_cast<float>(sample) / 48000.0f);
+                eq->process(ctx, in, out);
+                for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    check(std::isfinite(out[0].data[0][i]) && std::isfinite(out[1].data[0][i]),
+                          "para_eq output must be finite");
+                    if (block > 40)
+                    {
+                        sum += static_cast<double>(out[0].data[0][i]) * out[0].data[0][i];
+                        count += 1.0;
+                    }
+                }
+            }
+            return std::sqrt(sum / count);
+        };
+        const double flat = rmsAt(0.0f);
+        const double boosted = rmsAt(1.0f);
+        check(flat > 0.4, "para_eq must pass the band untouched at unity gain");
+        check(boosted > flat * 1.5, "para_eq must boost when the gain rises");
+
+        eq->setParam(spec::ParamId::para_eq_on, 0.0f);
+        PortBus dryIn[2]{};
+        PortBus dryOut[2]{};
+        for (std::size_t i = 0; i < kSubBlockSize; ++i)
+        {
+            dryIn[0].data[0][i] = 0.5f;
+            dryIn[1].data[0][i] = -0.25f;
+        }
+        eq->process(ctx, dryIn, dryOut);
+        check(std::abs(dryOut[0].data[0][3] - 0.5f) < 0.001f, "para_eq must let the dry signal through when off");
+        check(std::abs(dryOut[1].data[0][3] + 0.25f) < 0.001f, "para_eq must keep both channels when off");
+    }
+
+    // Phasor: la rampa avanza al ritmo de la nota y admite frecuencia extra por CV.
+    {
+        auto phasor = createWave1Module(spec::ModuleId::phasor);
+        check(phasor != nullptr, "phasor adapter must exist");
+        phasor->prepare(48000.0, 64);
+        phasor->reset();
+        phasor->setParam(spec::ParamId::phasor_pitch, 0.0f); // nota 60: 261,6 Hz
+        PortBus in[2]{};
+        PortBus out[1]{};
+        phasor->process(ctx, in, out);
+        // El objeto original suma el incremento antes de entregar la fase.
+        const float expected = static_cast<float>(16.0 * 261.6256 / 48000.0);
+        check(std::abs(out[0].data[0][15] - expected) < 0.002f, "phasor must advance at the played note");
+        for (std::size_t i = 1; i < kSubBlockSize; ++i)
+        {
+            check(std::isfinite(out[0].data[0][i]), "phasor output must be finite");
+            check(out[0].data[0][i] >= 0.0f && out[0].data[0][i] < 1.0f, "phasor must stay inside 0..1");
+            check(out[0].data[0][i] > out[0].data[0][i - 1], "phasor must ramp upwards");
+        }
+
+        phasor->reset();
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[1].data[0][i] = 0.02f;
+        phasor->process(ctx, in, out);
+        const float expectedFast = static_cast<float>(16.0 * (261.6256 / 48000.0 + 0.02));
+        check(std::abs(out[0].data[0][15] - expectedFast) < 0.002f, "phasor must add the frequency inlet");
+    }
+
+    // Envolvente AHD: sube con la puerta, se mantiene arriba y baja al soltarla.
+    {
+        auto env = createWave1Module(spec::ModuleId::env_ahd);
+        check(env != nullptr, "env_ahd adapter must exist");
+        env->prepare(48000.0, 64);
+        env->setParam(spec::ParamId::env_ahd_attack, 0.01f);
+        env->setParam(spec::ParamId::env_ahd_decay, 0.05f);
+        PortBus in[3]{};
+        PortBus out[1]{};
+        const auto runBlocks = [&](float gate, int blocks) {
+            for (int block = 0; block < blocks; ++block)
+            {
+                for (std::size_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = gate;
+                env->process(ctx, in, out);
+            }
+            return out[0].data[0][kSubBlockSize - 1];
+        };
+        const float rising = runBlocks(1.0f, 90); // 0,03 s, tres veces el ataque
+        check(rising > 0.98f, "env_ahd must reach the top while the gate is high");
+        const float held = runBlocks(1.0f, 90);
+        check(held > 0.98f, "env_ahd must hold on top while the gate stays high");
+        const float falling = runBlocks(0.0f, 300); // 0,1 s, dos veces la caida
+        check(falling < 0.02f, "env_ahd must decay once the gate goes low");
+    }
+
+    // Puerta OR: abre con cualquiera de las dos entradas.
+    {
+        auto gate = createWave1Module(spec::ModuleId::gate_or);
+        check(gate != nullptr, "gate_or adapter must exist");
+        gate->prepare(48000.0, 64);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        const auto runBlock = [&](float a, float b) {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                in[0].data[0][i] = a;
+                in[1].data[0][i] = b;
+            }
+            gate->process(ctx, in, out);
+            return out[0].data[0][kSubBlockSize - 1];
+        };
+        check(runBlock(0.0f, 0.0f) < 0.5f, "gate_or must stay closed with both inputs low");
+        check(runBlock(1.0f, 0.0f) > 0.5f, "gate_or must open with the first input high");
+        check(runBlock(0.0f, 1.0f) > 0.5f, "gate_or must open with the second input high");
+    }
+
+    // Escenas de CV: SELECT elige uno de los ocho voltajes guardados.
+    {
+        auto scenes = createWave1Module(spec::ModuleId::cv_scenes);
+        check(scenes != nullptr, "cv_scenes adapter must exist");
+        scenes->prepare(48000.0, 64);
+        scenes->setParam(spec::ParamId::cv_scenes_preset_1, 0.2f);
+        scenes->setParam(spec::ParamId::cv_scenes_preset_2, 0.9f);
+        PortBus in[1]{};
+        PortBus out[1]{};
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = 0.0f;
+        scenes->process(ctx, in, out);
+        check(std::abs(out[0].data[0][2] - 0.2f) < 0.001f, "cv_scenes must deliver the first scene at select 0");
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = 0.2f;
+        scenes->process(ctx, in, out);
+        check(std::abs(out[0].data[0][2] - 0.9f) < 0.001f, "cv_scenes must follow SELECT");
+    }
+
+    // Ventana: cero en los extremos de la fase y maximo en el centro.
+    {
+        auto window = createWave1Module(spec::ModuleId::window_shape);
+        check(window != nullptr, "window_shape adapter must exist");
+        window->prepare(48000.0, 64);
+        PortBus in[1]{};
+        PortBus out[1]{};
+        in[0].data[0][0] = 0.0f;
+        in[0].data[0][1] = 0.5f;
+        in[0].data[0][2] = 1.0f;
+        in[0].data[0][3] = 0.25f;
+        window->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0]) < 0.001f, "window_shape must start at zero");
+        check(std::abs(out[0].data[0][1] - 1.0f) < 0.001f, "window_shape must peak at half phase");
+        check(std::abs(out[0].data[0][2]) < 0.001f, "window_shape must close at the end");
+        check(std::abs(out[0].data[0][3] - 0.5f) < 0.001f, "window_shape must follow the raised cosine");
+    }
+
+    // Seno PM: la entrada de fase desplaza la lectura y la frecuencia mueve el ciclo.
+    {
+        auto sine = createWave1Module(spec::ModuleId::pm_sine);
+        check(sine != nullptr, "pm_sine adapter must exist");
+        sine->prepare(48000.0, 64);
+        sine->setParam(spec::ParamId::pm_sine_freq, 0.0f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[1].data[0][i] = 0.25f;
+        sine->process(ctx, in, out);
+        check(out[0].data[0][0] > 0.99f, "pm_sine must read the phase offset without advancing");
+
+        sine->reset();
+        sine->setParam(spec::ParamId::pm_sine_freq, 0.01f);
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[1].data[0][i] = 0.0f;
+        int crossings = 0;
+        float previous = 0.0f;
+        for (int block = 0; block < kBlocks; ++block)
+        {
+            sine->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                const float value = out[0].data[0][i];
+                check(std::isfinite(value), "pm_sine output must be finite");
+                check(value >= -1.0f && value <= 1.0f, "pm_sine must stay bipolar");
+                if (block > 1 && (value > 0.0f) != (previous > 0.0f)) ++crossings;
+                previous = value;
+            }
+        }
+        check(crossings > 40, "pm_sine must oscillate at its frequency");
+    }
+
+    // Nota a frecuencia: cada octava dobla el valor entregado.
+    {
+        auto conv = createWave1Module(spec::ModuleId::note_to_hz);
+        check(conv != nullptr, "note_to_hz adapter must exist");
+        conv->prepare(48000.0, 64);
+        PortBus in[1]{};
+        PortBus out[1]{};
+        conv->process(ctx, in, out);
+        const float base = out[0].data[0][0];
+        check(std::isfinite(base) && base > 0.0f, "note_to_hz must deliver a frequency at note zero");
+        check(std::abs(base - static_cast<float>(261.6256 / 48000.0)) < 1e-5f, "note_to_hz must map C4 to its frequency");
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = 1.0f;
+        conv->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - base * 2.0f) < 1e-5f, "note_to_hz must double one octave up");
+    }
+}
+
+void testWave22ModulesRuntimeFinite()
+{
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::leaky_integrator,
+        spec::ModuleId::cv_wrap,
+        spec::ModuleId::pulse_timer,
+        spec::ModuleId::allpass_cv,
+        spec::ModuleId::polarizer,
+        spec::ModuleId::pulse_stretch,
+        spec::ModuleId::hd_env,
+        spec::ModuleId::cv_accumulator,
+    };
+    const char* const names[] = { "leaky_integrator", "cv_wrap", "pulse_timer", "allpass_cv",
+                                  "polarizer", "pulse_stretch", "hd_env", "cv_accumulator" };
+
+    for (std::size_t m = 0; m < 8; ++m)
+        checkModuleRuntimeFinite(ids[m], names[m]);
+}
+
+void testWave22DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    const auto setInput = [](PortBus& bus, float value) {
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) bus.data[0][i] = value;
+    };
+
+    // Integrador con fuga: acumula el pulso y luego se descarga despacio.
+    {
+        auto integrator = createWave1Module(spec::ModuleId::leaky_integrator);
+        check(integrator != nullptr, "leaky_integrator adapter must exist");
+        integrator->prepare(48000.0, 64);
+        integrator->reset();
+        PortBus in[1]{};
+        PortBus out[1]{};
+        setInput(in[0], 0.5f);
+        integrator->process(ctx, in, out);
+        const float peak = out[0].data[0][0];
+        check(peak > 0.4f && peak <= 1.0f, "leaky_integrator must accumulate the input");
+        setInput(in[0], 0.0f);
+        integrator->process(ctx, in, out);
+        const float leaked = out[0].data[0][0];
+        check(leaked < peak && leaked > 0.4f, "leaky_integrator must leak slowly, not snap to zero");
+    }
+
+    // CV wrap: multiplica por 2^bits y se queda con la parte fraccionaria.
+    {
+        auto wrapper = createWave1Module(spec::ModuleId::cv_wrap);
+        check(wrapper != nullptr, "cv_wrap adapter must exist");
+        wrapper->prepare(48000.0, 64);
+        wrapper->setParam(spec::ParamId::cv_wrap_bits, 2.0f);
+        PortBus in[1]{};
+        PortBus out[1]{};
+        setInput(in[0], 0.3f);
+        wrapper->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - 0.2f) < 1e-4f, "cv_wrap must wrap 0.3 by 2^2 bits into 0.2");
+        check(out[0].data[0][0] >= 0.0f && out[0].data[0][0] < 1.0f, "cv_wrap must stay inside 0..1");
+    }
+
+    // Temporizador: mide los bloques entre el disparo de inicio y el de fin.
+    {
+        auto timer = createWave1Module(spec::ModuleId::pulse_timer);
+        check(timer != nullptr, "pulse_timer adapter must exist");
+        timer->prepare(48000.0, 64);
+        timer->reset();
+        PortBus in[2]{};
+        PortBus out[1]{};
+        setInput(in[0], 1.0f);
+        timer->process(ctx, in, out);
+        setInput(in[0], 0.0f);
+        for (int block = 0; block < 9; ++block) timer->process(ctx, in, out);
+        setInput(in[1], 1.0f);
+        timer->process(ctx, in, out);
+        const float measured = out[0].data[0][0];
+        const float expected = 10.0f * static_cast<float>(kSubBlockSize) / 48000.0f;
+        check(std::abs(measured - expected) < 1e-4f, "pulse_timer must report the measured interval");
+    }
+
+    // Allpass modulado: el primer valor ya llega invertido y la energia aparece tras el retardo.
+    {
+        auto allpass = createWave1Module(spec::ModuleId::allpass_cv);
+        check(allpass != nullptr, "allpass_cv adapter must exist");
+        allpass->prepare(48000.0, 64);
+        allpass->reset();
+        allpass->setParam(spec::ParamId::allpass_cv_delay, 20.0f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        setInput(in[0], 0.0f);
+        setInput(in[1], 1.0f);
+        in[0].data[0][0] = 1.0f;
+        allpass->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] + 0.95f) < 0.02f, "allpass_cv must scale the first sample by minus the coefficient");
+        setInput(in[0], 0.0f);
+        float energy = 0.0f;
+        for (int block = 0; block < 80; ++block)
+        {
+            allpass->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i) energy += std::abs(out[0].data[0][i]);
+        }
+        check(energy > 0.01f, "allpass_cv must return the delayed signal through its feedback path");
+    }
+
+    // Polarizador: el CV lleva la ganancia de +1 a -1.
+    {
+        auto polar = createWave1Module(spec::ModuleId::polarizer);
+        check(polar != nullptr, "polarizer adapter must exist");
+        polar->prepare(48000.0, 64);
+        polar->reset();
+        PortBus in[2]{};
+        PortBus out[1]{};
+        setInput(in[0], 0.5f);
+        setInput(in[1], 1.0f);
+        polar->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - 0.5f) < 1e-5f, "polarizer at +1 must pass the signal");
+        setInput(in[1], -1.0f);
+        polar->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] + 0.5f) < 1e-5f, "polarizer at -1 must invert the signal");
+    }
+
+    // Alargador de compuerta: el disparo abre una compuerta que dura el tiempo pedido.
+    {
+        auto stretch = createWave1Module(spec::ModuleId::pulse_stretch);
+        check(stretch != nullptr, "pulse_stretch adapter must exist");
+        stretch->prepare(48000.0, 64);
+        stretch->reset();
+        stretch->setParam(spec::ParamId::pulse_stretch_length, 0.01f);
+        PortBus in[1]{};
+        PortBus out[1]{};
+        setInput(in[0], 1.0f);
+        stretch->process(ctx, in, out);
+        check(out[0].data[0][0] > 0.5f, "pulse_stretch must open the gate on a trigger");
+        setInput(in[0], 0.0f);
+        for (int block = 0; block < 8; ++block) stretch->process(ctx, in, out);
+        check(out[0].data[0][0] > 0.5f, "pulse_stretch must hold the gate after the trigger");
+        for (int block = 0; block < 40; ++block) stretch->process(ctx, in, out);
+        check(out[0].data[0][0] < 0.5f, "pulse_stretch must close the gate when the length is over");
+    }
+
+    // Envolvente hold/decay: sigue a la compuerta y cae en linea recta al soltarla.
+    {
+        auto env = createWave1Module(spec::ModuleId::hd_env);
+        check(env != nullptr, "hd_env adapter must exist");
+        env->prepare(48000.0, 64);
+        env->reset();
+        env->setParam(spec::ParamId::hd_env_decay, 0.01f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        setInput(in[0], 1.0f);
+        env->process(ctx, in, out);
+        check(std::abs(out[0].data[0][kSubBlockSize - 1] - 1.0f) < 1e-4f, "hd_env must sit at full level while the gate is high");
+        setInput(in[0], 0.0f);
+        env->process(ctx, in, out);
+        const float falling = out[0].data[0][0];
+        check(falling > 0.9f && falling < 1.0f, "hd_env must start falling as soon as the gate drops");
+        for (int block = 0; block < 40; ++block) env->process(ctx, in, out);
+        check(out[0].data[0][0] < 1e-4f, "hd_env must reach zero when the decay time is over");
+    }
+
+    // Acumulador de CV: cada disparo suma la entrada y el reinicio lo borra.
+    {
+        auto accumulator = createWave1Module(spec::ModuleId::cv_accumulator);
+        check(accumulator != nullptr, "cv_accumulator adapter must exist");
+        accumulator->prepare(48000.0, 64);
+        accumulator->reset();
+        PortBus in[3]{};
+        PortBus out[1]{};
+        setInput(in[0], 0.25f);
+        for (int step = 0; step < 3; ++step)
+        {
+            setInput(in[1], 1.0f);
+            accumulator->process(ctx, in, out);
+            setInput(in[1], 0.0f);
+            accumulator->process(ctx, in, out);
+        }
+        check(std::abs(out[0].data[0][0] - 0.75f) < 1e-5f, "cv_accumulator must add the input on every trigger");
+        setInput(in[2], 1.0f);
+        accumulator->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0]) < 1e-6f, "cv_accumulator must clear on reset");
+    }
+}
+
+void testWave23ModulesRuntimeFinite()
+{
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::euclidean_seq,
+        spec::ModuleId::turing_seq,
+        spec::ModuleId::bernoulli_gate,
+        spec::ModuleId::chaos_lfo,
+        spec::ModuleId::matrix_mixer_4x4,
+        spec::ModuleId::quad_vca,
+        spec::ModuleId::sub_octave,
+        spec::ModuleId::karplus_string,
+    };
+    const char* const names[] = { "euclidean_seq", "turing_seq", "bernoulli_gate", "chaos_lfo",
+                                  "matrix_mixer_4x4", "quad_vca", "sub_octave", "karplus_string" };
+
+    for (std::size_t m = 0; m < 8; ++m)
+        checkModuleRuntimeFinite(ids[m], names[m]);
+}
+
+void testWave23DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    const auto setInput = [](PortBus& bus, float value) {
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) bus.data[0][i] = value;
+    };
+
+    // Euclides: 8 pasos con 5 golpes dan 10110110; el reset prepara el paso 0.
+    {
+        auto seq = createWave1Module(spec::ModuleId::euclidean_seq);
+        check(seq != nullptr, "euclidean_seq adapter must exist");
+        seq->prepare(48000.0, 64);
+        seq->reset();
+        seq->setParam(spec::ParamId::euclidean_seq_steps, 8.0f);
+        seq->setParam(spec::ParamId::euclidean_seq_pulses, 5.0f);
+        PortBus in[2]{};
+        PortBus out[2]{};
+        std::array<float, 8> hits{};
+        int accents = 0;
+        for (std::size_t step = 0; step < hits.size(); ++step)
+        {
+            setInput(in[0], 1.0f);
+            seq->process(ctx, in, out);
+            hits[step] = out[0].data[0][0];
+            if (out[1].data[0][0] > 0.5f) ++accents;
+            setInput(in[0], 0.0f);
+            seq->process(ctx, in, out);
+        }
+        const std::array<float, 8> expected{1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f};
+        for (std::size_t step = 0; step < hits.size(); ++step)
+            check(hits[step] == expected[step], "euclidean_seq must follow the 8/5 Euclidean pattern");
+        check(accents == 3, "euclidean_seq must accent the first hit of every group");
+
+        setInput(in[1], 1.0f);
+        seq->process(ctx, in, out);
+        setInput(in[1], 0.0f);
+        seq->process(ctx, in, out);
+        setInput(in[0], 1.0f);
+        seq->process(ctx, in, out);
+        check(out[0].data[0][0] > 0.5f, "euclidean_seq must restart the cycle on reset");
+    }
+
+    // Turing: con probabilidad cero el registro rota y repite el bucle.
+    {
+        auto seq = createWave1Module(spec::ModuleId::turing_seq);
+        check(seq != nullptr, "turing_seq adapter must exist");
+        seq->prepare(48000.0, 64);
+        seq->reset();
+        seq->setParam(spec::ParamId::turing_seq_prob, 0.0f);
+        seq->setParam(spec::ParamId::turing_seq_length, 8.0f);
+        seq->setParam(spec::ParamId::turing_seq_range, 2.0f);
+        PortBus in[2]{};
+        PortBus out[2]{};
+        std::array<float, 16> values{};
+        for (std::size_t step = 0; step < values.size(); ++step)
+        {
+            setInput(in[0], 1.0f);
+            seq->process(ctx, in, out);
+            values[step] = out[0].data[0][0];
+            check(out[1].data[0][0] > 0.5f, "turing_seq must pulse on every clock");
+            setInput(in[0], 0.0f);
+            seq->process(ctx, in, out);
+        }
+        for (std::size_t step = 0; step < 8; ++step)
+            check(std::abs(values[step] - values[step + 8]) < 1e-5f, "turing_seq must loop when probability is zero");
+        check(values[0] != values[1], "turing_seq must change note while the register rotates");
+    }
+
+    // Bernoulli: probabilidad 0 y 1 mandan el disparo a una salida fija.
+    {
+        auto gate = createWave1Module(spec::ModuleId::bernoulli_gate);
+        check(gate != nullptr, "bernoulli_gate adapter must exist");
+        gate->prepare(48000.0, 64);
+        gate->reset();
+        gate->setParam(spec::ParamId::bernoulli_gate_prob, 1.0f);
+        PortBus in[2]{};
+        PortBus out[2]{};
+        setInput(in[0], 1.0f);
+        gate->process(ctx, in, out);
+        check(out[0].data[0][0] > 0.5f && out[1].data[0][0] < 0.5f, "bernoulli_gate at probability 1 must use output A");
+        setInput(in[0], 0.0f);
+        gate->process(ctx, in, out);
+        gate->setParam(spec::ParamId::bernoulli_gate_prob, 0.0f);
+        setInput(in[0], 1.0f);
+        gate->process(ctx, in, out);
+        check(out[0].data[0][0] < 0.5f && out[1].data[0][0] > 0.5f, "bernoulli_gate at probability 0 must use output B");
+    }
+
+    // Caos: tres voltajes acotados que se mueven sin volverse NaN.
+    {
+        auto chaos = createWave1Module(spec::ModuleId::chaos_lfo);
+        check(chaos != nullptr, "chaos_lfo adapter must exist");
+        chaos->prepare(48000.0, 64);
+        chaos->reset();
+        chaos->setParam(spec::ParamId::chaos_lfo_rate, 2.0f);
+        PortBus in[1]{};
+        PortBus out[3]{};
+        float previous = 0.0f;
+        bool moved = false;
+        float maxAbs = 0.0f;
+        for (int block = 0; block < 200; ++block)
+        {
+            chaos->process(ctx, in, out);
+            const float x = out[0].data[0][0];
+            check(std::isfinite(x), "chaos_lfo must stay finite");
+            check(std::abs(x) <= 1.0f, "chaos_lfo must stay inside one volt");
+            if (block > 0 && std::abs(x - previous) > 1e-4f) moved = true;
+            maxAbs = std::max(maxAbs, std::abs(x));
+            previous = x;
+        }
+        check(moved, "chaos_lfo must keep moving");
+        check(maxAbs > 0.05f, "chaos_lfo must cover a useful range");
+    }
+
+    // Matriz 4x4: cada cruce multiplica la entrada por su atenuador bipolar.
+    {
+        auto matrix = createWave1Module(spec::ModuleId::matrix_mixer_4x4);
+        check(matrix != nullptr, "matrix_mixer_4x4 adapter must exist");
+        matrix->prepare(48000.0, 64);
+        matrix->reset();
+        matrix->setParam(spec::ParamId::matrix_mixer_4x4_g12, 0.5f);
+        matrix->setParam(spec::ParamId::matrix_mixer_4x4_g21, -1.0f);
+        PortBus in[4]{};
+        PortBus out[4]{};
+        setInput(in[0], 0.5f);
+        setInput(in[1], 0.2f);
+        matrix->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - 0.3f) < 1e-5f, "matrix_mixer_4x4 must sum bipolar contributions");
+        check(std::abs(out[1].data[0][0] - 0.45f) < 1e-5f, "matrix_mixer_4x4 must scale crossings independently");
+    }
+
+    // Cuadruple VCA: nivel, CV y respuesta, con mezcla de los cuatro canales.
+    {
+        auto quad = createWave1Module(spec::ModuleId::quad_vca);
+        check(quad != nullptr, "quad_vca adapter must exist");
+        quad->prepare(48000.0, 64);
+        quad->reset();
+        quad->setParam(spec::ParamId::quad_vca_level_1, 0.8f);
+        quad->setParam(spec::ParamId::quad_vca_response, 1.0f);
+        PortBus in[8]{};
+        PortBus out[5]{};
+        setInput(in[0], 0.8f);
+        setInput(in[1], 0.8f);
+        setInput(in[4], 1.0f);
+        setInput(in[5], 0.5f);
+        quad->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - 0.64f) < 1e-5f, "quad_vca must apply level and full CV");
+        check(std::abs(out[1].data[0][0] - 0.16f) < 1e-5f, "quad_vca exponential response must square the CV");
+        check(std::abs(out[4].data[0][0] - 0.4f) < 1e-5f, "quad_vca must sum the channels on the mix output");
+    }
+
+    // Suboctavas: una onda cuadrada de 100 Hz produce una sub de 50 Hz.
+    {
+        auto sub = createWave1Module(spec::ModuleId::sub_octave);
+        check(sub != nullptr, "sub_octave adapter must exist");
+        sub->prepare(48000.0, 64);
+        sub->reset();
+        PortBus in[1]{};
+        PortBus out[3]{};
+        int transitions = 0;
+        float previous = out[0].data[0][0];
+        for (int block = 0; block < 1500; ++block)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                const int phase = static_cast<int>((block * static_cast<int>(kSubBlockSize) + static_cast<int>(i)) / 240);
+                in[0].data[0][i] = (phase % 2 == 0) ? 0.5f : -0.5f;
+            }
+            sub->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                const float value = out[0].data[0][i];
+                check(std::isfinite(value), "sub_octave must stay finite");
+                if ((value > 0.0f) != (previous > 0.0f)) ++transitions;
+                previous = value;
+            }
+        }
+        check(transitions >= 35 && transitions <= 65, "sub_octave must halve the input frequency");
+    }
+
+    // Cuerda Karplus-Strong: suena tras el disparo, a la altura pedida y se apaga sola.
+    {
+        auto string = createWave1Module(spec::ModuleId::karplus_string);
+        check(string != nullptr, "karplus_string adapter must exist");
+        string->prepare(48000.0, 64);
+        string->reset();
+        PortBus in[2]{};
+        PortBus out[1]{};
+        string->process(ctx, in, out);
+        float silence = 0.0f;
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) silence += std::abs(out[0].data[0][i]);
+        check(silence < 1e-6f, "karplus_string must stay silent until triggered");
+
+        setInput(in[1], 1.0f);
+        string->process(ctx, in, out);
+        setInput(in[1], 0.0f);
+        std::array<float, 1600> samples{};
+        float peak = 0.0f;
+        for (int block = 0; block < 100; ++block)
+        {
+            string->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                const float value = out[0].data[0][i];
+                check(std::isfinite(value), "karplus_string must stay finite");
+                peak = std::max(peak, std::abs(value));
+                samples[static_cast<std::size_t>(block) * kSubBlockSize + i] = value;
+            }
+        }
+        check(peak > 0.01f, "karplus_string must ring after the trigger");
+        // A 261.6 Hz string repeats every ~184 samples: ese retardo correlaciona
+        // mucho mejor que medio periodo, aunque el ataque aun tenga ruido.
+        const auto meanDiff = [&samples](std::size_t lag) {
+            float sum = 0.0f;
+            for (std::size_t i = 0; i + lag < 1000; ++i) sum += std::abs(samples[i] - samples[i + lag]);
+            return sum / static_cast<float>(1000 - lag);
+        };
+        const float periodDiff = meanDiff(184);
+        const float halfDiff = meanDiff(92);
+        check(periodDiff < halfDiff * 0.7f, "karplus_string must ring near the requested pitch");
+    }
+}
+
+void testWave24ModulesRuntimeFinite()
+{
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::const_cv,
+        spec::ModuleId::drum_synth,
+        spec::ModuleId::braids_macro,
+        spec::ModuleId::multiladder,
+        spec::ModuleId::physical_bar,
+        spec::ModuleId::ana_kick,
+    };
+    const char* const names[] = { "const_cv", "drum_synth", "braids_macro",
+                                  "multiladder", "physical_bar", "ana_kick" };
+
+    for (std::size_t m = 0; m < 6; ++m)
+        checkModuleRuntimeFinite(ids[m], names[m]);
+}
+
+void testWave24DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    const auto fill = [](PortBus& bus, float value) {
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) bus.data[0][i] = value;
+    };
+    const auto blockPeak = [](const PortBus& bus) {
+        float peak = 0.0f;
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) peak = std::max(peak, std::abs(bus.data[0][i]));
+        return peak;
+    };
+    const auto risingCrossings = [](const float* samples, std::size_t count) {
+        int crossings = 0;
+        for (std::size_t i = 1; i < count; ++i)
+            if (samples[i - 1] <= 0.0f && samples[i] > 0.0f) ++crossings;
+        return crossings;
+    };
+
+    // CV constante: bipolar pasa el valor tal cual y unipolar reescala -1..1 a 0..1.
+    {
+        auto cv = createWave1Module(spec::ModuleId::const_cv);
+        check(cv != nullptr, "const_cv adapter must exist");
+        cv->prepare(48000.0, 64);
+        cv->reset();
+        cv->setParam(spec::ParamId::const_cv_value, 0.5f);
+        cv->setParam(spec::ParamId::const_cv_mode, 0.0f);
+        PortBus out[1]{};
+        cv->process(ctx, nullptr, out);
+        check(std::abs(out[0].data[0][0] - 0.5f) < 1e-6f, "const_cv must output the bipolar value");
+        cv->setParam(spec::ParamId::const_cv_mode, 1.0f);
+        cv->setParam(spec::ParamId::const_cv_value, -0.2f);
+        cv->process(ctx, nullptr, out);
+        check(std::abs(out[0].data[0][0] - 0.4f) < 1e-6f, "const_cv must rescale into the unipolar range");
+    }
+
+    // Bombo: el disparo suena y decae; la saturación recorta el pico.
+    {
+        auto clean = createWave1Module(spec::ModuleId::ana_kick);
+        auto driven = createWave1Module(spec::ModuleId::ana_kick);
+        check(clean != nullptr && driven != nullptr, "ana_kick adapter must exist");
+        clean->prepare(48000.0, 64);
+        driven->prepare(48000.0, 64);
+        clean->reset();
+        driven->reset();
+        clean->setParam(spec::ParamId::ana_kick_decay, 0.2f);
+        driven->setParam(spec::ParamId::ana_kick_decay, 0.2f);
+        clean->setParam(spec::ParamId::ana_kick_drive, 0.8f);
+        driven->setParam(spec::ParamId::ana_kick_drive, 0.8f);
+        driven->setParam(spec::ParamId::ana_kick_sat, 0.9f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        const auto runHit = [&](const std::shared_ptr<IModuleDsp>& module) {
+            float energy = 0.0f;
+            std::array<PortBus, 1> out{};
+            for (int block = 0; block < 64; ++block)
+            {
+                fill(in[0], block == 0 ? 1.0f : 0.0f);
+                module->process(ctx, in, out.data());
+                for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                    energy += out[0].data[0][i] * out[0].data[0][i];
+            }
+            return energy;
+        };
+        const float cleanEnergy = runHit(clean);
+        const float drivenEnergy = runHit(driven);
+        check(cleanEnergy > 0.0f, "ana_kick must thump on a trigger");
+        check(drivenEnergy < cleanEnergy * 0.8f, "ana_kick saturation must tame the output level");
+        fill(in[0], 0.0f);
+        clean->setParam(spec::ParamId::ana_kick_decay, 0.0f);
+        fill(in[0], 1.0f);
+        clean->process(ctx, in, out);
+        fill(in[0], 0.0f);
+        for (int block = 0; block < 1600; ++block) clean->process(ctx, in, out);
+        check(blockPeak(out[0]) < 0.01f, "ana_kick must fall silent after the decay");
+    }
+
+    // Oscilador macro: 1V/oct dobla la frecuencia y el color cambia el timbre.
+    {
+        auto osc = createWave1Module(spec::ModuleId::braids_macro);
+        check(osc != nullptr, "braids_macro adapter must exist");
+        osc->prepare(48000.0, 64);
+        osc->reset();
+        osc->setParam(spec::ParamId::braids_macro_shape, 0.33f);
+        osc->setParam(spec::ParamId::braids_macro_timbre, 0.0f);
+        PortBus in[3]{};
+        PortBus out[1]{};
+        std::array<float, 320 * kSubBlockSize> buffer{};
+        fill(in[0], 0.0f);
+        for (int block = 0; block < 320; ++block)
+        {
+            osc->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i) buffer[static_cast<std::size_t>(block) * kSubBlockSize + i] = out[0].data[0][i];
+        }
+        const int lowCrossings = risingCrossings(buffer.data(), buffer.size());
+        fill(in[0], 1.0f);
+        for (int block = 0; block < 320; ++block)
+        {
+            osc->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i) buffer[static_cast<std::size_t>(block) * kSubBlockSize + i] = out[0].data[0][i];
+        }
+        const int highCrossings = risingCrossings(buffer.data(), buffer.size());
+        check(lowCrossings > 10, "braids_macro must oscillate at audio rate");
+        check(highCrossings > lowCrossings * 3 / 2, "braids_macro must track one volt per octave");
+
+        fill(in[0], 0.0f);
+        osc->setParam(spec::ParamId::braids_macro_color, 0.0f);
+        osc->process(ctx, in, out);
+        const float dark = blockPeak(out[0]);
+        osc->setParam(spec::ParamId::braids_macro_color, 1.0f);
+        osc->process(ctx, in, out);
+        const float bright = blockPeak(out[0]);
+        check(bright > dark, "braids_macro color must tilt the spectrum towards the raw shape");
+    }
+
+    // Ladder: a corte bajo ahoga un tono agudo, a corte alto lo deja pasar.
+    {
+        auto filter = createWave1Module(spec::ModuleId::multiladder);
+        check(filter != nullptr, "multiladder adapter must exist");
+        filter->prepare(48000.0, 64);
+        filter->reset();
+        filter->setParam(spec::ParamId::multiladder_cutoff, 0.1f);
+        filter->setParam(spec::ParamId::multiladder_spread, 0.0f);
+        filter->setParam(spec::ParamId::multiladder_resonance, 0.1f);
+        PortBus in[4]{};
+        PortBus out[1]{};
+        const auto runTone = [&](float cutoff) {
+            filter->reset();
+            filter->setParam(spec::ParamId::multiladder_cutoff, cutoff);
+            float phase = 0.0f;
+            float sum = 0.0f;
+            for (int block = 0; block < 64; ++block)
+            {
+                for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    in[0].data[0][i] = std::sin(6.2831853f * phase) * 0.5f;
+                    phase += 1000.0f / 48000.0f;
+                    if (phase >= 1.0f) phase -= 1.0f;
+                }
+                filter->process(ctx, in, out);
+                if (block >= 48)
+                    for (std::size_t i = 0; i < kSubBlockSize; ++i) sum += out[0].data[0][i] * out[0].data[0][i];
+            }
+            return std::sqrt(sum / static_cast<float>(16 * kSubBlockSize));
+        };
+        const float lowRms = runTone(0.1f);
+        const float openRms = runTone(1.0f);
+        check(openRms > 0.05f, "multiladder must pass a tone with the cutoff open");
+        check(lowRms < openRms * 0.5f, "multiladder must attenuate a tone below the cutoff");
+    }
+
+    // Barra modal: el golpe resuena y se apaga con damping alto.
+    {
+        auto bar = createWave1Module(spec::ModuleId::physical_bar);
+        check(bar != nullptr, "physical_bar adapter must exist");
+        bar->prepare(48000.0, 64);
+        bar->reset();
+        bar->setParam(spec::ParamId::physical_bar_decay, 0.0f);
+        bar->setParam(spec::ParamId::physical_bar_damping, 1.0f);
+        PortBus in[3]{};
+        PortBus out[1]{};
+        fill(in[0], 1.0f);
+        bar->process(ctx, in, out);
+        const float strike = blockPeak(out[0]);
+        check(strike > 0.02f, "physical_bar must ring after the trigger");
+        fill(in[0], 0.0f);
+        for (int block = 0; block < 120; ++block) bar->process(ctx, in, out);
+        check(blockPeak(out[0]) < strike * 0.1f, "physical_bar must decay with heavy damping");
+    }
+
+    // Bateria: membrana y ruido conviven y la cola se apaga.
+    {
+        auto drum = createWave1Module(spec::ModuleId::drum_synth);
+        check(drum != nullptr, "drum_synth adapter must exist");
+        drum->prepare(48000.0, 64);
+        drum->reset();
+        drum->setParam(spec::ParamId::drum_synth_m_decay, 0.0f);
+        drum->setParam(spec::ParamId::drum_synth_s_decay, 0.0f);
+        drum->setParam(spec::ParamId::drum_synth_mix, 0.5f);
+        PortBus in[3]{};
+        PortBus out[1]{};
+        fill(in[0], 1.0f);
+        fill(in[1], 1.0f);
+        drum->process(ctx, in, out);
+        check(blockPeak(out[0]) > 0.1f, "drum_synth must sound on a trigger");
+        fill(in[0], 0.0f);
+        for (int block = 0; block < 1600; ++block) drum->process(ctx, in, out);
+        check(blockPeak(out[0]) < 0.02f, "drum_synth must fall silent after the decay");
+    }
+}
+
+void testWave26ModulesRuntimeFinite()
+{
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::triggered_buffer,
+        spec::ModuleId::ppq2resolution,
+        spec::ModuleId::ahd_delayed,
+        spec::ModuleId::dual_multi_wave,
+        spec::ModuleId::stereo_vol,
+    };
+    const char* const names[] = { "triggered_buffer", "ppq2resolution", "ahd_delayed",
+                                  "dual_multi_wave", "stereo_vol" };
+
+    for (std::size_t m = 0; m < 5; ++m)
+        checkModuleRuntimeFinite(ids[m], names[m]);
+}
+
+void testWave26DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    const auto fill = [](PortBus& bus, float value) {
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) bus.data[0][i] = value;
+    };
+
+    // triggered_buffer: finite output
+    {
+        auto m = createWave1Module(spec::ModuleId::triggered_buffer);
+        check(m != nullptr, "triggered_buffer adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        PortBus in[2]{}; PortBus out[1]{};
+        fill(in[0], 0.1f); fill(in[1], 0.0f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]), "triggered_buffer must produce finite output");
+    }
+    // ppq2resolution: finite output
+    {
+        auto m = createWave1Module(spec::ModuleId::ppq2resolution);
+        check(m != nullptr, "ppq2resolution adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        PortBus in[2]{}; PortBus out[1]{};
+        fill(in[0], 24.0f); fill(in[1], 0.0f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]), "ppq2resolution must produce finite output");
+    }
+    // ahd_delayed: finite output
+    {
+        auto m = createWave1Module(spec::ModuleId::ahd_delayed);
+        check(m != nullptr, "ahd_delayed adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::ahd_delayed_delay, 0.2f);
+        m->setParam(spec::ParamId::ahd_delayed_a, 0.1f);
+        m->setParam(spec::ParamId::ahd_delayed_d, 0.3f);
+        PortBus in[1]{}; PortBus out[1]{};
+        fill(in[0], 1.0f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]), "ahd_delayed must produce finite output");
+    }
+    // dual_multi_wave: finite output
+    {
+        auto m = createWave1Module(spec::ModuleId::dual_multi_wave);
+        check(m != nullptr, "dual_multi_wave adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::dual_multi_wave_pitch, 0.0f);
+        m->setParam(spec::ParamId::dual_multi_wave_pw, 0.5f);
+        m->setParam(spec::ParamId::dual_multi_wave_amp, 1.0f);
+        m->setParam(spec::ParamId::dual_multi_wave_unipolar, 0.0f);
+        m->setParam(spec::ParamId::dual_multi_wave_wave, 2.0f);
+        PortBus in[6]{}; PortBus out[2]{};
+        for (int i=0;i<6;i++) fill(in[i], 0.0f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]) && std::isfinite(out[1].data[0][0]), "dual_multi_wave must produce finite output");
+    }
+    // stereo_vol: finite output
+    {
+        auto m = createWave1Module(spec::ModuleId::stereo_vol);
+        check(m != nullptr, "stereo_vol adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        PortBus in[3]{}; PortBus out[2]{};
+        fill(in[0], 0.5f); fill(in[1], -0.5f); fill(in[2], 0.8f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]) && std::isfinite(out[1].data[0][0]), "stereo_vol must produce finite output");
+    }
+}
+
+void testWave25DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    const auto fill = [](PortBus& bus, float value) {
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) bus.data[0][i] = value;
+    };
+    const auto blockPeak = [](const PortBus& bus) {
+        float peak = 0.0f;
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) peak = std::max(peak, std::abs(bus.data[0][i]));
+        return peak;
+    };
+    const auto countRisingEdges = [](const PortBus& bus) {
+        int edges = 0;
+        for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            if (bus.data[0][i] > 0.5f && (i == 0 || bus.data[0][i - 1] <= 0.5f)) ++edges;
+        return edges;
+    };
+
+    // Multiplicador de reloj: un reloj medido a 64 samples sale como cuatro pulsos.
+    {
+        auto clock = createWave1Module(spec::ModuleId::clock_multiplier);
+        check(clock != nullptr, "clock_multiplier adapter must exist");
+        clock->prepare(48000.0, 64);
+        clock->reset();
+        clock->setParam(spec::ParamId::clock_multiplier_mult, 2.0f);
+        clock->setParam(spec::ParamId::clock_multiplier_swing, 0.5f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        fill(in[0], 0.0f);
+        in[0].data[0][0] = 1.0f;
+        clock->process(ctx, in, out);
+        fill(in[0], 0.0f);
+        // Siete bloques en silencio fijan un periodo de 512 samples.
+        for (int block = 0; block < 7; ++block) clock->process(ctx, in, out);
+        in[0].data[0][0] = 1.0f;
+        int pulses = 0;
+        float previous = 0.0f;
+        for (int block = 0; block < 8; ++block)
+        {
+            clock->process(ctx, in, out);
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (out[0].data[0][i] > 0.5f && previous <= 0.5f) ++pulses;
+                previous = out[0].data[0][i];
+            }
+            fill(in[0], 0.0f);
+        }
+        check(pulses == 2, "clock_multiplier must halve the measured period");
+        fill(in[1], 1.0f);
+        clock->process(ctx, in, out);
+        check(blockPeak(out[0]) < 1e-6f, "clock_multiplier reset must clear the burst");
+        fill(in[1], 0.0f);
+    }
+
+    // Sumador de precision: cada ganancia pesa su entrada y offset desplaza la suma.
+    {
+        auto adder = createWave1Module(spec::ModuleId::precision_adder);
+        check(adder != nullptr, "precision_adder adapter must exist");
+        adder->prepare(48000.0, 64);
+        adder->reset();
+        adder->setParam(spec::ParamId::precision_adder_gain_a, 1.0f);
+        adder->setParam(spec::ParamId::precision_adder_gain_b, 0.5f);
+        adder->setParam(spec::ParamId::precision_adder_gain_c, -1.0f);
+        adder->setParam(spec::ParamId::precision_adder_offset, 0.25f);
+        PortBus in[3]{};
+        PortBus out[1]{};
+        fill(in[0], 0.1f);
+        fill(in[1], 0.2f);
+        fill(in[2], 0.3f);
+        adder->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - 0.15f) < 1e-5f, "precision_adder must weight and offset the sum");
+    }
+
+    // Retencion de pico: guarda el maximo, lo deja caer y reset lo pone a cero.
+    {
+        auto hold = createWave1Module(spec::ModuleId::peak_hold);
+        check(hold != nullptr, "peak_hold adapter must exist");
+        hold->prepare(48000.0, 64);
+        hold->reset();
+        hold->setParam(spec::ParamId::peak_hold_decay, 0.0f);
+        hold->setParam(spec::ParamId::peak_hold_threshold, 0.0f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        fill(in[0], 0.0f);
+        in[0].data[0][0] = 0.8f;
+        hold->process(ctx, in, out);
+        check(out[0].data[0][0] > 0.79f, "peak_hold must capture the peak");
+        fill(in[0], 0.0f);
+        for (int block = 0; block < 8; ++block) hold->process(ctx, in, out);
+        check(blockPeak(out[0]) < 0.79f, "peak_hold must let the peak fall");
+        fill(in[1], 1.0f);
+        hold->process(ctx, in, out);
+        check(blockPeak(out[0]) < 1e-6f, "peak_hold reset must clear the value");
+        fill(in[1], 0.0f);
+    }
+
+    // Ancho estereo: a 0 las dos salidas coinciden, por encima de 1 se separan.
+    {
+        auto width = createWave1Module(spec::ModuleId::stereo_width);
+        check(width != nullptr, "stereo_width adapter must exist");
+        width->prepare(48000.0, 64);
+        width->reset();
+        width->setParam(spec::ParamId::stereo_width_width, 0.0f);
+        width->setParam(spec::ParamId::stereo_width_bass_mono, 0.0f);
+        width->setParam(spec::ParamId::stereo_width_level, 1.0f);
+        PortBus in[3]{};
+        PortBus out[2]{};
+        fill(in[0], 1.0f);
+        fill(in[1], 0.0f);
+        width->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - out[1].data[0][0]) < 1e-6f, "stereo_width 0 must fold to mono");
+        width->setParam(spec::ParamId::stereo_width_width, 2.0f);
+        width->process(ctx, in, out);
+        check(out[0].data[0][0] > 1.2f && out[1].data[0][0] < 0.0f, "stereo_width must widen the side component");
+    }
+
+    // Ping pong: el impulso sale por un canal y vuelve por el otro.
+    {
+        auto delay = createWave1Module(spec::ModuleId::ping_pong_delay);
+        check(delay != nullptr, "ping_pong_delay adapter must exist");
+        delay->prepare(48000.0, 64);
+        delay->reset();
+        delay->setParam(spec::ParamId::ping_pong_delay_time, 0.0f);
+        delay->setParam(spec::ParamId::ping_pong_delay_feedback, 0.6f);
+        delay->setParam(spec::ParamId::ping_pong_delay_mix, 1.0f);
+        PortBus in[2]{};
+        PortBus out[2]{};
+        fill(in[0], 0.0f);
+        fill(in[1], 0.0f);
+        in[0].data[0][0] = 1.0f;
+        float peakL = 0.0f;
+        float peakR = 0.0f;
+        for (int block = 0; block < 40; ++block)
+        {
+            delay->process(ctx, in, out);
+            peakL = std::max(peakL, blockPeak(out[0]));
+            peakR = std::max(peakR, blockPeak(out[1]));
+            fill(in[0], 0.0f);
+        }
+        check(peakL > 0.1f && peakR > 0.1f, "ping_pong_delay must bounce the tail across channels");
+    }
+
+    // Conmutador de octavas: transporta en octavas enteras y el CV se cuantiza.
+    {
+        auto octave = createWave1Module(spec::ModuleId::octave_switch);
+        check(octave != nullptr, "octave_switch adapter must exist");
+        octave->prepare(48000.0, 64);
+        octave->reset();
+        octave->setParam(spec::ParamId::octave_switch_up, 1.0f);
+        octave->setParam(spec::ParamId::octave_switch_down, 0.0f);
+        octave->setParam(spec::ParamId::octave_switch_smooth, 0.0f);
+        PortBus in[2]{};
+        PortBus out[1]{};
+        fill(in[0], 0.25f);
+        fill(in[1], 0.0f);
+        octave->process(ctx, in, out);
+        check(std::abs(out[0].data[0][0] - 1.25f) < 1e-5f, "octave_switch must add whole octaves");
+        octave->setParam(spec::ParamId::octave_switch_down, 2.0f);
+        octave->process(ctx, in, out);
+        check(std::abs(out[0].data[0][kSubBlockSize - 1] + 0.75f) < 1e-5f, "octave_switch must subtract whole octaves");
+        fill(in[1], 1.4f);
+        octave->process(ctx, in, out);
+        check(std::abs(out[0].data[0][kSubBlockSize - 1] - 0.25f) < 1e-5f, "octave_switch must quantize the CV shift");
+    }
+}
+
 int main()
 {
     try
@@ -2610,7 +3811,18 @@ int main()
         testWave19DspBehavior();
         testWave20ModulesRuntimeFinite();
         testWave20DspBehavior();
-        std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (42/42)\n";
+        testWave21ModulesRuntimeFinite();
+        testWave21DspBehavior();
+        testWave22ModulesRuntimeFinite();
+        testWave22DspBehavior();
+        testWave23ModulesRuntimeFinite();
+        testWave23DspBehavior();
+        testWave24ModulesRuntimeFinite();
+        testWave24DspBehavior();
+        testWave25DspBehavior();
+        testWave26ModulesRuntimeFinite();
+        testWave26DspBehavior();
+        std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (53/53)\n";
         return 0;
     }
     catch (const std::exception& ex)

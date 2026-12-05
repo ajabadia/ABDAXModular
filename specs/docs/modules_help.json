@@ -181,6 +181,32 @@
       "en": "`desktop_only` profile: available on desktop only (VST3/Standalone); declares no Axoloti object of its own."
     }
   },
+  "bandpass": {
+    "summary": {
+      "es": "Filtro de banda de 12 dB que deja pasar solo la franja marcada por Frequency y apaga lo que queda por encima y por debajo; la resonancia decide si suena ancho o afinado como un formante.",
+      "en": "A 12 dB band filter that passes only the strip marked by Frequency and silences what lies above and below; resonance decides whether it sounds wide or tuned like a formant."
+    },
+    "signalFlow": {
+      "es": "La señal entra por `in`, el corte se mueve con `pitch` o con voltajes en `pitch_cv`, la estrechez con `reso` y `reso_cv`, y la banda elegida sale por `out`.",
+      "en": "The signal enters at `in`, the cutoff moves with `pitch` or with voltages on `pitch_cv`, the width with `reso` and `reso_cv`, and the chosen band leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Con ruido blanco en `in` y una envolvente en `pitch_cv` salen tambores afinados sin ningún oscilador.",
+        "Resonancia alta y un LFO lento en `pitch_cv` producen vocales que se abren y se cierran.",
+        "En serie con un paso bajo deja solo el cuerpo central de un pad y quita el aire de los extremos."
+      ],
+      "en": [
+        "With white noise on `in` and an envelope on `pitch_cv` you get tuned drums without any oscillator.",
+        "High resonance and a slow LFO on `pitch_cv` produce vowels that open and close.",
+        "In series with a lowpass it keeps only the central body of a pad and removes the air at both ends."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `filter/bp m` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `filter/bp m` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
   "bbd_delay_mn3207": {
     "summary": {
       "es": "Delay de bucket brigade con modulación de tiempo y realimentación variable. Reproduce el desenfoque y el vibrato de cinta de un BBD analógico.",
@@ -545,6 +571,32 @@
       "en": "`portable` profile: `mix/xfade` handles the whole crossfade; the manual position enters as positive CV on the same inlet."
     }
   },
+  "cv_scenes": {
+    "summary": {
+      "es": "Ocho voltajes guardados que se eligen desde fuera con un solo cable: gira el selector con un LFO lento, un contador o un paso de secuenciador y obtienes ocho escenas de modulación.",
+      "en": "Eight stored voltages picked from outside with a single cable: drive the selector with a slow LFO, a counter or a sequencer step and you get eight modulation scenes."
+    },
+    "signalFlow": {
+      "es": "La señal de selección entra por `sel` y elige uno de los ocho controles `preset_1` a `preset_8`, cuyo valor sale por `out`.",
+      "en": "The selection signal enters at `sel` and picks one of the eight controls `preset_1` to `preset_8`, whose value leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Ajusta `preset_1` y `preset_8` a los extremos y deja los intermedios para las posiciones que más uses.",
+        "Con un contador en `sel` la salida se convierte en una melodía corta de ocho notas.",
+        "Lleva `out` al corte de un filtro y tendrás ocho posiciones de timbre sin cables extra."
+      ],
+      "en": [
+        "Set `preset_1` and `preset_8` to the extremes and keep the middle ones for the positions you use most.",
+        "With a counter on `sel` the output becomes a short eight-note melody.",
+        "Send `out` to a filter cutoff and you get eight timbre positions with no extra cables."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `sel/sel dial 8` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `sel/sel dial 8` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
   "cz_env8": {
     "summary": {
       "es": "Envolvente de ocho etapas con velocidad y nivel independientes, punto de sostenido y punto final. Permite dibujar ataques dobles, caidas escalonadas y liberaciones de varios tramos, como en los sintetizadores CZ.",
@@ -857,6 +909,32 @@
       "en": "portable profile, exports as `env/ad` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
+  "env_ahd": {
+    "summary": {
+      "es": "Envolvente de ataque, meseta y caída: sube mientras la puerta está apretada, se mantiene arriba mientras la sostengas y baja sola al soltarla, con los dos tiempos ajustables por voltaje.",
+      "en": "Attack, hold and decay envelope: it rises while the gate is held, stays on top for as long as you keep it there and falls on release, with both times adjustable by voltage."
+    },
+    "signalFlow": {
+      "es": "La compuerta entra por `trig`, los tiempos se ajustan con `attack` y `decay` o con voltajes en `attack_cv` y `decay_cv`, y la curva sale por `env`.",
+      "en": "The gate enters at `trig`, the times are set with `attack` and `decay` or with voltages on `attack_cv` and `decay_cv`, and the curve leaves at `env`."
+    },
+    "tips": {
+      "es": [
+        "Con `trig` desde el teclado y `env` a un VCA tienes un órgano que sostiene mientras aprietas.",
+        "Ataque largo en `attack` y caída corta en `decay` dan pads que entran despacio y se apagan secos.",
+        "Una envolvente lenta en `decay_cv` alarga la cola de un acorde sin tocar el módulo."
+      ],
+      "en": [
+        "With `trig` from the keyboard and `env` into a VCA you get an organ that sustains while you hold.",
+        "A long `attack` and a short `decay` give pads that come in slowly and shut down dry.",
+        "A slow envelope on `decay_cv` lengthens the tail of a chord without touching the module."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `env/ahd lin m` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `env/ahd lin m` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
   "env_analog": {
     "summary": {
       "es": "Envolvente ADSR analógica con curvatura independiente por etapa, modulación dinámica y modo loop. Da al patch el contorno clásico con más control que un ADSR básico.",
@@ -1089,6 +1167,32 @@
       "en": "portable profile, exports as `timer/delayedpulsedurationm` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
+  "gate_or": {
+    "summary": {
+      "es": "Puerta lógica OR: abre la salida mientras cualquiera de las dos entradas esté arriba, para unir dos fuentes de disparo en un solo cable sin que se peleen.",
+      "en": "OR logic gate: it opens the output while either input stays high, joining two trigger sources into a single cable without them fighting."
+    },
+    "signalFlow": {
+      "es": "Las dos fuentes entran por `a` y `b` y la salida `out` se queda arriba mientras alguna de las dos siga alta.",
+      "en": "Both sources enter at `a` and `b` and the `out` remains high while either of them stays high."
+    },
+    "tips": {
+      "es": [
+        "Une el teclado y el secuenciador en `a` y `b` para que el mismo bombo suene con los dos.",
+        "Un botón manual en `b` añade golpes sueltos al patrón automático sin borrarlo.",
+        "Encadenado con una puerta AND construye condiciones del tipo una cosa u otra pero nunca las dos."
+      ],
+      "en": [
+        "Join the keyboard and the sequencer on `a` and `b` so the same kick fires from both.",
+        "A manual button on `b` adds loose hits to the automatic pattern without erasing it.",
+        "Chained with an AND gate it builds either-or conditions, never both at once."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `logic/or 2` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `logic/or 2` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
   "gate_xor": {
     "summary": {
       "es": "Puerta lógica exclusiva: entrega pulso cuando solo una de las entradas está arriba. Alterna dos patrones de disparo sin que se pisen.",
@@ -1137,6 +1241,32 @@
     "ksolotiNote": {
       "es": "Perfil portable: se exporta como `filter/eq5hq` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
       "en": "portable profile, exports as `filter/eq5hq` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "highpass": {
+    "summary": {
+      "es": "Filtro de paso alto de 12 dB que corta los graves por debajo del punto marcado y deja intacto lo que hay por encima; la resonancia convierte el corte en un pico que silba en el borde.",
+      "en": "A 12 dB highpass that cuts the lows below the chosen point and leaves what sits above untouched; resonance turns the cutoff into a peak that whistles at the edge."
+    },
+    "signalFlow": {
+      "es": "La señal entra por `in`, el punto de corte se elige con `pitch` o se mueve con voltajes en `pitch_cv`, la resonancia llega por `reso` y `reso_cv`, y el resultado sale por `out`.",
+      "en": "The signal enters at `in`, the cutoff is chosen with `pitch` or moved with voltages on `pitch_cv`, resonance arrives through `reso` and `reso_cv`, and the result leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Sube `pitch` hasta que el bombo deje de pisar al bajo y el kick siga teniendo peso.",
+        "Una envolvente en `pitch_cv` que baja en cada nota abre el ataque y cierra el cuerpo.",
+        "Con `reso` alta y un LFO muy lento el borde silba como una flauta."
+      ],
+      "en": [
+        "Raise `pitch` until the kick stops stepping on the bass while still keeping weight.",
+        "An envelope on `pitch_cv` that falls on every note opens the attack and closes the body.",
+        "With `reso` high and a very slow LFO the edge whistles like a flute."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `filter/hp m` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `filter/hp m` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
   "impulse": {
@@ -1941,6 +2071,32 @@
       "en": "portable profile, exports as `jho/filter/notch` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
+  "note_to_hz": {
+    "summary": {
+      "es": "Traduce una nota, la misma que llega del teclado o del secuenciador, al valor de frecuencia que necesitan los bloques que no piensan en notas; cada octava dobla la salida.",
+      "en": "Translates a note, the same one arriving from the keyboard or the sequencer, into the frequency value that blocks which do not think in notes need; each octave doubles the output."
+    },
+    "signalFlow": {
+      "es": "La nota entra por `pitch` y la frecuencia normalizada sale por `hz`, lista para alimentar una entrada de frecuencia.",
+      "en": "The note enters at `pitch` and the normalized frequency leaves at `hz`, ready to feed a frequency inlet."
+    },
+    "tips": {
+      "es": [
+        "Une `hz` a la entrada de frecuencia del seno PM para que siga la melodía que tocas.",
+        "Con un secuenciador en `pitch` el modulador se afina solo con la escala del patch.",
+        "Sirve para comprobar de oído la afinación: `hz` dobla exactamente en cada octava."
+      ],
+      "en": [
+        "Join `hz` to the frequency inlet of the PM sine so it follows the melody you play.",
+        "With a sequencer on `pitch` the modulator tunes itself to the scale of the patch.",
+        "It is handy for checking tuning by ear: `hz` doubles exactly on every octave."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `conv/mtof` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `conv/mtof` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
   "pan_cv": {
     "summary": {
       "es": "Paneo estéreo controlado por CV a partir de una sola señal de entrada. Reparte la señal entre izquierda y derecha sin módulos extra.",
@@ -1965,6 +2121,32 @@
     "ksolotiNote": {
       "es": "Perfil `portable`: `spat/pan m` recibe la posición como CV en el inlet c; la variante con posición fija queda como alternativa.",
       "en": "`portable` profile: `spat/pan m` takes the position as CV on inlet c; the fixed-position variant remains as an alternative."
+    }
+  },
+  "para_eq": {
+    "summary": {
+      "es": "Banda de ecualización paramétrica estéreo: eliges frecuencia, estrechez y cuánto sube o baja, con un conmutador que dobla el punto de corte y un interruptor para comparar con la señal seca.",
+      "en": "A stereo parametric EQ band: you pick frequency, width and how much it rises or falls, with a switch that doubles the centre and a bypass to compare against the dry signal."
+    },
+    "signalFlow": {
+      "es": "Los dos canales entran por `in_l` e `in_r`, se procesan con `pitch`, `reso` y `gain`, el conmutador `fx2` dobla la frecuencia y el interruptor `on` devuelve la señal seca por `out_l` y `out_r`.",
+      "en": "Both channels enter at `in_l` and `in_r`, they are processed with `pitch`, `reso` and `gain`, the `fx2` switch doubles the frequency and the `on` switch returns the dry signal at `out_l` and `out_r`."
+    },
+    "tips": {
+      "es": [
+        "Con `gain` a cero y `on` encendido puedes mover `pitch` para descubrir el punto que molesta antes de tocarlo.",
+        "Sube `gain` con `reso` alta para dibujar un pico que se mueva con una envolvente en el rack.",
+        "Apaga `on` para comparar: si la señal seca suena mejor, el ajuste sobraba."
+      ],
+      "en": [
+        "With `gain` at zero and `on` engaged you can sweep `pitch` to find the offending spot before touching it.",
+        "Raise `gain` with a high `reso` to draw a peak that moves with an envelope elsewhere in the rack.",
+        "Turn `on` off to compare: if the dry signal sounds better, the setting was not needed."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `jho/filter/para x2` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `jho/filter/para x2` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
   "pattern_freeze": {
@@ -2019,6 +2201,32 @@
       "en": "`desktop_only` profile: there is no four-stage phaser in the index and export is blocked."
     }
   },
+  "phasor": {
+    "summary": {
+      "es": "Generador de rampa de fase que sube de cero a uno y vuelve a empezar, con la nota como referencia y una entrada de frecuencia para empujarla fuera del tempo o bajarla al rango de un LFO.",
+      "en": "A phase ramp generator that climbs from zero to one and restarts, referenced to the played note and with a frequency inlet to push it off tempo or drop it into LFO range."
+    },
+    "signalFlow": {
+      "es": "La nota se marca con `pitch` o con voltajes en la entrada `pitch`, la entrada `freq` suma incremento de fase y la rampa resultante sale por `phasor`.",
+      "en": "The note is set with `pitch` or with voltages on the `pitch` inlet, the `freq` inlet adds phase increment and the resulting ramp leaves at `phasor`."
+    },
+    "tips": {
+      "es": [
+        "Lleva `phasor` a la entrada de fase de una ventana para que cada vuelta se abra y se cierre sola.",
+        "Con voltajes negativos en `freq` la rampa se frena hasta convertirse en un LFO lento.",
+        "Dos instancias con la misma nota y `freq` opuesta dan dos fases que se cruzan."
+      ],
+      "en": [
+        "Send `phasor` to a window phase inlet so every turn opens and closes by itself.",
+        "With negative voltages on `freq` the ramp slows down until it becomes a lazy LFO.",
+        "Two instances on the same note with opposite `freq` give two phases that cross each other."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `osc/phasor` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `osc/phasor` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
   "pink_noise": {
     "summary": {
       "es": "Fuente de ruido rosa de siete octavas con la misma energia por octava. Base para aire, lavados de reverb, texturas de percusion y para excitar filtros y resonadores.",
@@ -2069,6 +2277,32 @@
     "ksolotiNote": {
       "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no se exporta a Axoloti.",
       "en": "`desktop_only` profile: available on desktop only (VST3/Standalone); not exported to Axoloti."
+    }
+  },
+  "pm_sine": {
+    "summary": {
+      "es": "Seno puro con una entrada que desplaza su fase muestra a muestra: mover la fase de golpe añade armónicos metálicos sin perder la afinación, y la frecuencia se controla desde fuera.",
+      "en": "A pure sine with an inlet that shifts its phase sample by sample: moving the phase abruptly adds metallic harmonics without losing tuning, and the frequency is controlled from outside."
+    },
+    "signalFlow": {
+      "es": "La frecuencia base se pone con `freq` o con voltajes en `freq_cv`, la entrada `phase_pm` desplaza la fase y el seno sale por `out`.",
+      "en": "The base frequency is set with `freq` or with voltages on `freq_cv`, the `phase_pm` inlet shifts the phase and the sine leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Un ataque corto de envolvente en `phase_pm` convierte el seno en una campana.",
+        "Con dos senos modulándose entre sí por `phase_pm` salen timbres de FM clásicos.",
+        "Lleva la salida de otro oscilador a `phase_pm` para FM lineal sin perder el tono base."
+      ],
+      "en": [
+        "A short envelope attack on `phase_pm` turns the sine into a bell.",
+        "Two sines modulating each other through `phase_pm` give classic FM timbres.",
+        "Feed another oscillator into `phase_pm` for linear FM that keeps the base pitch."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `osc/sine lin` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `osc/sine lin` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
   "quad_sine": {
@@ -2151,12 +2385,12 @@
   },
   "rectifier": {
     "summary": {
-      "es": "Rectificador de media onda y de onda completa. Duplica la frecuencia percibida y añade octavas sucias al audio.",
-      "en": "Half-wave and full-wave rectifier. It doubles the perceived frequency and adds dirty octaves to audio."
+      "es": "Rectificador de media onda y de onda completa, con bypass. Duplica la frecuencia percibida y añade octavas sucias al audio.",
+      "en": "Half-wave and full-wave rectifier with bypass. It doubles the perceived frequency and adds dirty octaves to audio."
     },
     "signalFlow": {
-      "es": "Entra audio por `in` y sale por `out`; `mode` elige media onda u onda completa. La media onda recorta el semiciclo negativo y la completa lo invierte.",
-      "en": "Feed audio into `in` and take `out`; `mode` selects half wave or full wave. Half wave clips the negative half cycle and full wave flips it."
+      "es": "Entra audio por `in` y sale por `out`; `mode` elige media onda, onda completa o paso directo. La media onda recorta el semiciclo negativo, la completa lo invierte y el paso directo no toca la señal.",
+      "en": "Feed audio into `in` and take `out`; `mode` selects half wave, full wave or pass through. Half wave clips the negative half cycle, full wave flips it and pass through leaves the signal untouched."
     },
     "tips": {
       "es": [
@@ -3135,6 +3369,890 @@
     "ksolotiNote": {
       "es": "Perfil `portable`: sintetiza los bancos en memoria a partir de la idea de wavetables de Axoloti, sin depender de una tabla externa.",
       "en": "`portable` profile: the banks are synthesized in memory from Axoloti's wavetable idea, without depending on an external table."
+    }
+  },
+  "window_shape": {
+    "summary": {
+      "es": "Convierte una fase que recorre la vuelta completa en una campana suave que sube y baja sin esquinas, con cero en los extremos y el máximo justo en la mitad.",
+      "en": "Turns a phase that runs the whole turn into a soft bell that rises and falls with no corners, zero at both ends and the maximum right in the middle."
+    },
+    "signalFlow": {
+      "es": "La fase entra por `phase` y la campana resultante sale por `win`, siempre entre cero y uno.",
+      "en": "The phase enters at `phase` and the resulting bell leaves at `win`, always between zero and one."
+    },
+    "tips": {
+      "es": [
+        "Pon un LFO lento en `phase` y usa `win` para vaivenes que respiran en vez de rebotar.",
+        "En la fase de un grano, `win` recorta la entrada y la salida para que no chasquee.",
+        "Multiplicado por una envolvente da acentos con forma de campana en cada golpe."
+      ],
+      "en": [
+        "Put a slow LFO on `phase` and use `win` for swells that breathe instead of bouncing.",
+        "On the phase of a grain, `win` trims the entry and the exit so it does not click.",
+        "Multiplied by an envelope it gives bell-shaped accents on every hit."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `math/window` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `math/window` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "allpass_cv": {
+    "summary": {
+      "es": "Celda allpass de retardo corto con el coeficiente en movimiento: dispersa el sonido sin cambiar el balance tonal y, cuando la modulación se mueve, la fase gira y el aire se abre como un phaser lento o se vuelve vidrioso.",
+      "en": "A short-delay allpass cell with a moving coefficient: it scatters the sound without changing the tonal balance, and as the modulation moves the phase rotates so the air opens like a slow phaser or turns glassy."
+    },
+    "signalFlow": {
+      "es": "El audio entra por `in`, el coeficiente se mueve con `mod` y la salida dispersa sale por `out`; `delay` fija el largo de la celda.",
+      "en": "Audio enters at `in`, `mod` moves the coefficient and the scattered output leaves at `out`; `delay` sets the length of the cell."
+    },
+    "tips": {
+      "es": [
+        "Encadena dos o tres celdas con `delay` distinto para difuminar una reverb corta.",
+        "Mueve `mod` con un LFO lento y tendrás un phaser sin etapas de filtro.",
+        "Con `mod` a cero la celda sólo retarda: úsala como primera reflexión de un difusor."
+      ],
+      "en": [
+        "Chain two or three cells with a different `delay` to blur a short reverb.",
+        "Move `mod` with a slow LFO and you get a phaser with no filter stages.",
+        "With `mod` at zero the cell only delays: use it as the first reflection of a diffuser."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `jho/filter/allpass m` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `jho/filter/allpass m` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "cv_accumulator": {
+    "summary": {
+      "es": "Cada disparo suma el valor de la entrada a un total guardado y el reinicio lo borra de golpe: una escalera de voltajes que sube un peldaño por pulso, perfecta para arpegios ascendentes y crescendos que no vuelven.",
+      "en": "Every trigger adds the input value to a stored total and the reset wipes it in one go: a voltage staircase that climbs one step per pulse, perfect for rising arpeggios and crescendos that never come back."
+    },
+    "signalFlow": {
+      "es": "El voltaje entra por `in`, cada pulso en `trig` lo acumula y un pulso en `reset` vuelve a cero; el total sale por `out`.",
+      "en": "The voltage enters at `in`, every pulse on `trig` accumulates it and a pulse on `reset` returns to zero; the total leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Alimenta `in` con un valor fijo y tendrás un arpegio que sube una nota por pulso.",
+        "Manda un `reset` al cambiar de compás para que la escalera vuelva a empezar.",
+        "Con un CV cambiante en `in` la escalera dibuja secuencias que se desplazan solas."
+      ],
+      "en": [
+        "Feed `in` with a fixed value and you get an arpeggio that climbs one note per pulse.",
+        "Send a `reset` at every bar change so the staircase starts over.",
+        "With a moving CV on `in` the staircase draws sequences that shift on their own."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `math/accu_sat` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `math/accu_sat` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "cv_wrap": {
+    "summary": {
+      "es": "Enrolla el voltaje de entrada en dientes de sierra cada vez más finos: convierte un LFO lento en una secuencia de notas, en un barrido de filtro repetido o en un cuantizador escalonado cuando los peldaños son pequeños.",
+      "en": "Wraps the incoming voltage into ever finer sawtooths: it turns a slow LFO into a note sequence, into a repeating filter sweep or into a stepped quantizer when the steps are small."
+    },
+    "signalFlow": {
+      "es": "El CV entra por `in`, `bits` decide cuántos escalones caben en el recorrido y la salida enrollada sale por `out`.",
+      "en": "The CV enters at `in`, `bits` decides how many steps fit in the travel and the wrapped output leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Con un LFO de subida lenta en `in` la salida se vuelve una melodía que repite.",
+        "Sube `bits` para escalones más finos y bájalos para saltos de semitono amplios.",
+        "Colócalo antes de un cuantizador de escala y el resultado siempre estará afinado."
+      ],
+      "en": [
+        "With a slow rising LFO on `in` the output becomes a melody that repeats.",
+        "Raise `bits` for finer steps and lower them for wide semitone jumps.",
+        "Put it before a scale quantizer and the result is always in tune."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `math/wrap` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `math/wrap` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "hd_env": {
+    "summary": {
+      "es": "Mientras la compuerta está arriba la salida se queda en el máximo y al soltar cae en línea recta durante el tiempo marcado: la envolvente del órgano y de las cuerdas que se apagan sin chasquido.",
+      "en": "While the gate is high the output stays at maximum and when you let go it falls in a straight line for the time dialled in: the envelope of the organ and of strings that fade without a click."
+    },
+    "signalFlow": {
+      "es": "La compuerta entra por `gate`, el tiempo de caída se fija con `decay` y se mueve por `decay_cv`, y la envolvente sale por `env`.",
+      "en": "The gate enters at `gate`, the fall time is set with `decay` and moved by `decay_cv`, and the envelope leaves at `env`."
+    },
+    "tips": {
+      "es": [
+        "Llévala a la entrada de un VCA para acordes que se apagan como un órgano de iglesia.",
+        "Con `decay` muy corto se comporta como una compuerta con anti-pop.",
+        "Mueve `decay_cv` con la velocidad para que las notas fuertes duren más."
+      ],
+      "en": [
+        "Send it to the input of a VCA for chords that fade like a church organ.",
+        "With a very short `decay` it behaves like a gate with anti-pop.",
+        "Move `decay_cv` with velocity so harder notes last longer."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `env/hd lin m` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `env/hd lin m` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "leaky_integrator": {
+    "summary": {
+      "es": "Acumula lo que entra y pierde un poco en cada paso: un pulso breve se vuelve una rampa larga y, cuando la entrada se queda a cero, la salida regresa sola al centro como si tuviera un muelle.",
+      "en": "Adds up what arrives and loses a little on every step: a short pulse becomes a long ramp and, when the input stays at zero, the output returns to the centre on its own as if it had a spring."
+    },
+    "signalFlow": {
+      "es": "El CV entra por `in` y la suma con fuga sale por `out`, lista para un corte de filtro, una altura o una profundidad.",
+      "en": "The CV enters at `in` and the leaking sum leaves at `out`, ready for a filter cutoff, a pitch or a depth."
+    },
+    "tips": {
+      "es": [
+        "Con una compuerta muy corta en `in` obtienes un glissando que sube y se apaga.",
+        "Úsalo como seguidor lento: un pulso de envolvente se convierte en un gesto largo.",
+        "Dos integradores en cascada dan rampas curvas y aceleradas."
+      ],
+      "en": [
+        "A very short gate on `in` gives you a glissando that rises and fades.",
+        "Use it as a slow follower: an envelope pulse becomes one long gesture.",
+        "Two integrators in a chain give curved, accelerating ramps."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `filter/integrator leaky` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `filter/integrator leaky` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "polarizer": {
+    "summary": {
+      "es": "Deja pasar la señal con una ganancia de -1 a +1 y mueve ese balance con CV, así un modulador puede invertir su propia polaridad sin rehacer el patch ni cambiar de cable.",
+      "en": "Passes the signal with a gain from -1 to +1 and moves that balance with CV, so a modulator can flip its own polarity without rebuilding the patch or moving a cable."
+    },
+    "signalFlow": {
+      "es": "La señal entra por `in`, `inv` fija la ganancia y `cv` la mueve; el resultado, ya invertido o no, sale por `out`.",
+      "en": "The signal enters at `in`, `inv` sets the gain and `cv` moves it; the result, inverted or not, leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Con `inv` a cero el CV decide solo entre señal original e invertida.",
+        "Úsalo para que una envolvente abra el filtro en una nota y lo cierre en la siguiente.",
+        "En el centro la salida se apaga: sirve como mute suave sin cortes."
+      ],
+      "en": [
+        "With `inv` at zero the CV alone decides between the original and the inverted signal.",
+        "Use it so an envelope opens the filter on one note and closes it on the next.",
+        "At the centre the output mutes: it works as a smooth mute with no cuts."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `phi/mix/inv cf1cv` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `phi/mix/inv cf1cv` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "pulse_stretch": {
+    "summary": {
+      "es": "Cada disparo abre una compuerta del largo que marques y la alarga si llega otro antes de cerrarse, así que convierte chispas de un secuenciador en notas con cuerpo y, con tiempos largos, en una manta continua.",
+      "en": "Every trigger opens a gate of the length you dial in and lengthens it if another one arrives before it closes, so it turns sequencer sparks into notes with body and, with long times, into a continuous blanket."
+    },
+    "signalFlow": {
+      "es": "El disparo entra por `trig`, `length` decide cuánto dura la compuerta y la compuerta resultante sale por `pulse`.",
+      "en": "The trigger enters at `trig`, `length` decides how long the gate lasts and the resulting gate leaves at `pulse`."
+    },
+    "tips": {
+      "es": [
+        "Con `length` largo y disparos seguidos obtienes legato sin huecos.",
+        "Entre un detector de flancos y un ADSR evita notas de una sola muestra.",
+        "Ajusta `length` al compás para que cada golpe dure justo un tiempo."
+      ],
+      "en": [
+        "With a long `length` and closely spaced triggers you get legato with no gaps.",
+        "Between an edge detector and an ADSR it avoids one-sample notes.",
+        "Match `length` to the bar so every hit lasts exactly one beat."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `timer/pulselength` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `timer/pulselength` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "pulse_timer": {
+    "summary": {
+      "es": "Mide el tiempo que pasa entre dos disparos y lo deja en la salida: sirve para seguir un reloj externo, afinar un tempo tocado a mano o convertir un ritmo en un voltaje que mueva filtros y delays.",
+      "en": "Measures the time that passes between two triggers and leaves it on the output: it follows an external clock, tunes a tempo played by hand or turns a rhythm into a voltage that drives filters and delays."
+    },
+    "signalFlow": {
+      "es": "Un disparo en `start` abre la medida, otro en `stop` la cierra y la duración medida queda disponible en `time`.",
+      "en": "A trigger on `start` opens the measurement, another on `stop` closes it and the measured length is available at `time`."
+    },
+    "tips": {
+      "es": [
+        "Dale el mismo reloj a `start` y `stop` y la salida será el periodo de cada pulso.",
+        "Con la duración en `time` puedes mover un delay para que siga el tempo tocado.",
+        "Toca dos golpes seguidos en `start` y `stop` para medir tu propio pulso."
+      ],
+      "en": [
+        "Feed the same clock to `start` and `stop` and the output becomes the period of each pulse.",
+        "With the length on `time` you can move a delay so it follows the tempo you play.",
+        "Tap two hits in a row on `start` and `stop` to measure your own pulse."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: se exporta como `timer/timeri` en Ksoloti 1.1.0 y suena igual en el rack de escritorio.",
+      "en": "portable profile, exports as `timer/timeri` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
+    }
+  },
+  "euclidean_seq": {
+    "summary": {
+      "es": "Reparte los golpes de un ciclo de forma regular y los dispara con el reloj, con un acento que marca el comienzo de cada grupo rítmico.",
+      "en": "Spreads the hits of a cycle evenly and fires them from the clock, with an accent that marks the start of each rhythmic group."
+    },
+    "signalFlow": {
+      "es": "Cada flanco de `clock` avanza un paso; `reset` vuelve al principio y `trig` dispara el golpe del paso actual mientras `accent` marca los inicios de grupo.",
+      "en": "Every rising edge at `clock` advances one step; `reset` returns to the start and `trig` fires the current step while `accent` marks the group starts."
+    },
+    "tips": {
+      "es": [
+        "Con `steps` a ocho y `pulses` a cinco aparece el ritmo euclídeo clásico; prueba `rotation` para moverlo de sitio.",
+        "Lleva `accent` a un segundo canal de batería o a un VCA para que los golpes fuertes suenen más altos.",
+        "Baja `pulses` a dos o tres para patrones de campana y sube a siete para densidades de techno."
+      ],
+      "en": [
+        "With `steps` at eight and `pulses` at five you get the classic Euclidean rhythm; try `rotation` to move it around.",
+        "Send `accent` to a second drum channel or a VCA so the strong hits play louder.",
+        "Drop `pulses` to two or three for bell patterns and raise it to seven for techno density."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "turing_seq": {
+    "summary": {
+      "es": "Registro de desplazamiento probabilístico que convierte un reloj en una melodía que se repite y muta poco a poco, con escala y rango ajustables.",
+      "en": "Probabilistic shift register that turns a clock into a melody which repeats and slowly mutates, with adjustable scale and range."
+    },
+    "signalFlow": {
+      "es": "`clock` empuja el registro y el contenido decide la nota de `cv`; `prob_cv` inclina la probabilidad de que un bit cambie y `pulse` marca cada paso.",
+      "en": "`clock` advances the register and its contents pick the note at `cv`; `prob_cv` tilts the chance of a bit flipping and `pulse` marks every step."
+    },
+    "tips": {
+      "es": [
+        "Deja `prob` a cero para fijar un riff y súbelo en directo cuando quieras que la melodía empiece a moverse.",
+        "Con `length` corto el bucle es más evidente; a dieciséis pasos suena casi aleatorio.",
+        "Elige `scale` antes de subir `range`: con pentatónica y dos octavas es difícil sacar una nota fea."
+      ],
+      "en": [
+        "Keep `prob` at zero to lock a riff and raise it live when you want the melody to start moving.",
+        "A short `length` makes the loop obvious; at sixteen steps it sounds almost random.",
+        "Pick `scale` before raising `range`: pentatonic over two octaves rarely produces a bad note."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "bernoulli_gate": {
+    "summary": {
+      "es": "Router de disparos que lanza una moneda con cada pulso y lo manda a una de sus dos salidas, con la probabilidad ajustable a mano o por CV.",
+      "en": "Trigger router that flips a coin on every pulse and sends it to one of two outputs, with the probability set by hand or by CV."
+    },
+    "signalFlow": {
+      "es": "Un flanco en `trig` decide entre `out_a` y `out_b` según `prob` más `prob_cv`; solo una de las dos salidas se activa en cada disparo.",
+      "en": "A rising edge at `trig` chooses between `out_a` and `out_b` from `prob` plus `prob_cv`; only one of the two outputs fires on each trigger."
+    },
+    "tips": {
+      "es": [
+        "Con `prob` a 0,5 el reparto es casi mitad y mitad: úsalo para alternar dos sonidos sin patrón fijo.",
+        "Sube `prob` por encima de 0,8 para que la salida B solo aparezca como sorpresa ocasional.",
+        "Un LFO lento en `prob_cv` hace que la densidad cambie sola a lo largo del tema."
+      ],
+      "en": [
+        "With `prob` at 0.5 the split is nearly even: use it to alternate two sounds without a fixed pattern.",
+        "Raise `prob` above 0.8 so output B only appears as an occasional surprise.",
+        "A slow LFO into `prob_cv` lets the density change by itself through the track."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "chaos_lfo": {
+    "summary": {
+      "es": "Tres voltajes de control generados por un atractor caótico, siempre distintos, para modulaciones orgánicas que nunca se repiten igual.",
+      "en": "Three control voltages from a chaotic attractor, always different, for organic modulation that never repeats the same way."
+    },
+    "signalFlow": {
+      "es": "`rate` fija la velocidad del recorrido y `chaos` su imprevisibilidad; `damp` suaviza los saltos y los tres voltajes salen por `x`, `y` y `z`.",
+      "en": "`rate` sets how fast the path runs and `chaos` how unpredictable it is; `damp` smooths the jumps and the three voltages leave at `x`, `y` and `z`."
+    },
+    "tips": {
+      "es": [
+        "Manda `x` al corte de un filtro y `y` al ancho de pulso para que dos parámetros se muevan juntos pero nunca igual.",
+        "Con `rate` muy bajo y `chaos` alto consigues deriva lenta con microcambios, ideal para drones.",
+        "Sube `damp` si quieres un movimiento más redondo y menos nervioso."
+      ],
+      "en": [
+        "Send `x` to a filter cutoff and `y` to pulse width so two parameters move together but never identically.",
+        "A very low `rate` with high `chaos` gives slow drift with tiny changes, ideal for drones.",
+        "Raise `damp` when you want a rounder, less twitchy movement."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "matrix_mixer_4x4": {
+    "summary": {
+      "es": "Matriz de cuatro entradas por cuatro salidas con dieciséis atenuadores bipolares para repartir, mezclar e invertir señales por cualquier ruta.",
+      "en": "Four-input by four-output matrix with sixteen bipolar attenuators to route, mix and invert signals along any path."
+    },
+    "signalFlow": {
+      "es": "Cada mando `g11`..`g44` decide cuánto de una entrada llega a una salida: en el centro corta, hacia la derecha pasa y hacia la izquierda invierte.",
+      "en": "Each `g11`..`g44` control sets how much of an input reaches an output: centre cuts, right passes and left inverts."
+    },
+    "tips": {
+      "es": [
+        "Deja solo la diagonal a uno para usarlo como cuatro canales independientes con mute y fase.",
+        "Abre una ruta de `out_1` a `in_2` con un cable externo para crear realimentaciones controladas.",
+        "Los valores negativos son la forma más rápida de restar una señal de otra y limpiar un bajo."
+      ],
+      "en": [
+        "Leave only the diagonal at one to use it as four independent channels with mute and phase.",
+        "Patch `out_1` back into `in_2` to create controlled feedback.",
+        "Negative values are the quickest way to subtract one signal from another and clean up a bass."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "quad_vca": {
+    "summary": {
+      "es": "Cuatro VCAs independientes con nivel y respuesta lineal o exponencial, más una salida de mezcla que suma los cuatro canales.",
+      "en": "Four independent VCAs with level and linear or exponential response, plus a mix output that sums all four channels."
+    },
+    "signalFlow": {
+      "es": "Cada `in_1`..`in_4` se multiplica por su `level_1`..`level_4` y por `cv_1`..`cv_4`; el resultado sale por `out_1`..`out_4` y la suma por `mix_out`.",
+      "en": "Each `in_1`..`in_4` is multiplied by its `level_1`..`level_4` and by `cv_1`..`cv_4`; the result leaves at `out_1`..`out_4` and the sum at `mix_out`."
+    },
+    "tips": {
+      "es": [
+        "Usa `response` en exponencial con envolventes: el volumen sube de forma más natural al oído.",
+        "Con `mix_out` puedes montar una batería de cuatro piezas y mandarla a un solo canal.",
+        "Deja `level_1`..`level_4` al máximo y deja que el CV decida el nivel final de cada canal."
+      ],
+      "en": [
+        "Set `response` to exponential with envelopes: level rises in a way that feels natural to the ear.",
+        "With `mix_out` you can build a four-piece drum kit and send it to a single channel.",
+        "Leave `level_1`..`level_4` at maximum and let CV decide the final level of each channel."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "sub_octave": {
+    "summary": {
+      "es": "Divisor de frecuencia que escucha la nota de entrada y genera copias cuadradas una y dos octavas más graves, con mezcla ajustable.",
+      "en": "Frequency divider that follows the input note and generates square copies one and two octaves down, with an adjustable blend."
+    },
+    "signalFlow": {
+      "es": "`in` alimenta el detector de cruces; `sub_1` y `sub_2` salen una y dos octavas abajo y `mix` junta el original con las dos según `blend`.",
+      "en": "`in` feeds the zero-crossing detector; `sub_1` and `sub_2` come out one and two octaves down and `mix` joins the original with both according to `blend`."
+    },
+    "tips": {
+      "es": [
+        "Con `blend` a cero `mix` entrega solo la señal original, útil como control de mezcla sin cambiar cables.",
+        "Funciona mejor con una sola nota a la vez: los acordes hacen que el detector salte de tono.",
+        "Filtra `sub_1` con un paso bajo para quitarle los armónicos y dejar solo el peso del bajo."
+      ],
+      "en": [
+        "With `blend` at zero `mix` delivers only the original signal, handy as a mix control without repatching.",
+        "It works best with one note at a time: chords make the detector jump between pitches.",
+        "Low-pass `sub_1` to remove its harmonics and leave only the weight of the bass."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "karplus_string": {
+    "summary": {
+      "es": "Cuerda pulsada por modelado físico: cada disparo la excita con ruido y el bucle de retardo filtrado la afina hasta sonar a instrumento acústico.",
+      "en": "Physically modelled plucked string: each trigger excites it with noise and the filtered delay loop tunes it until it sounds acoustic."
+    },
+    "signalFlow": {
+      "es": "`trig` pulsa la cuerda, `v_oct` fija la afinación y `damping`, `brightness` y `decay` moldean el timbre y la duración de `out`.",
+      "en": "`trig` plucks the string, `v_oct` sets the pitch and `damping`, `brightness` and `decay` shape the timbre and length of `out`."
+    },
+    "tips": {
+      "es": [
+        "Toca con `v_oct` desde un teclado o un secuenciador: responde a un voltio por octava como un oscilador.",
+        "Sube `damping` para notas cortas tipo laúd y bájalo para dejar que la cuerda resuene.",
+        "Con `brightness` bajo el ataque es suave y redondo; súbelo para púa y cuerdas metálicas."
+      ],
+      "en": [
+        "Play `v_oct` from a keyboard or sequencer: it tracks one volt per octave like an oscillator.",
+        "Raise `damping` for short lute-like notes and lower it to let the string ring.",
+        "Low `brightness` gives a soft, round attack; raise it for picks and steel strings."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "const_cv": {
+    "summary": {
+      "es": "Tensión fija bipolar o unipolar, ajustable a mano: la referencia que faltaba para afinar, abrir un VCA o clavar un cutoff sin teclado.",
+      "en": "Bipolar or unipolar fixed voltage, dialled by hand: the reference the rack was missing to tune, open a VCA or pin a cutoff without a keyboard."
+    },
+    "signalFlow": {
+      "es": "`value` fija el nivel y `mode` elige el rango (bipolar -1..+1 o unipolar 0..1); la salida `out` es constante y no depende de ningún reloj.",
+      "en": "`value` sets the level and `mode` the range (bipolar -1..+1 or unipolar 0..1); `out` is constant and does not depend on any clock."
+    },
+    "tips": {
+      "es": [
+        "Conéctalo a la entrada 1V/oct de un VCO y mueve `value` en pasos pequeños: cada 1/12 es un semitono.",
+        "En modo unipolar sirve como nivel de referencia exacto para comparar dos VCAs del mismo parche.",
+        "Combínalo con un atenuador para tener dos offsets independientes sin duplicar el módulo."
+      ],
+      "en": [
+        "Feed a VCO 1V/oct input and move `value` in small steps: every 1/12 is one semitone.",
+        "In unipolar mode it gives an exact reference level for comparing two VCAs in the same patch.",
+        "Pair it with an attenuverter for two independent offsets without duplicating the module."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "drum_synth": {
+    "summary": {
+      "es": "Percusión analógica de dos canales: membrana con caída de tono y ruido filtrado que se mezclan para pasar de bombo a caja.",
+      "en": "Two-channel analog percussion: a membrane with pitch drop and filtered noise blended together to go from kick to snare."
+    },
+    "signalFlow": {
+      "es": "`trig` dispara ambas envolventes, `vel` escala el golpe, `pitch` transporta el golpe entero; `mix` cruza membrana (`m_tune`, `m_decay`) y ruido (`s_tune`, `s_decay`) hacia `out`.",
+      "en": "`trig` fires both envelopes, `vel` scales the hit, `pitch` transposes everything; `mix` crossfades membrane (`m_tune`, `m_decay`) and noise (`s_tune`, `s_decay`) into `out`."
+    },
+    "tips": {
+      "es": [
+        "Para bombo: `mix` a cero, `m_tune` bajo y `m_decay` corto; deja `s_decay` casi apagado.",
+        "Para caja: sube `mix` hasta 0.7 y alarga `s_decay`; el cuerpo de la membrana aporta el peso.",
+        "Modula `pitch` con un secuenciador para que cada golpe acompañe la armonía del tema."
+      ],
+      "en": [
+        "For a kick: `mix` at zero, low `m_tune` and a short `m_decay`; keep `s_decay` almost off.",
+        "For a snare: raise `mix` to about 0.7 and lengthen `s_decay`; the membrane body supplies the weight.",
+        "Modulate `pitch` from a sequencer so every hit follows the harmony of the track."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "braids_macro": {
+    "summary": {
+      "es": "Oscilador macro multi-algoritmo inspirado en el banco braidsA: forma continua, timbre con modulación interna y color armónico.",
+      "en": "Multi-algorithm macro oscillator inspired by the braidsA bank: continuous shape, internally modulated timbre and harmonic color."
+    },
+    "signalFlow": {
+      "es": "`pitch` y `v_oct` fijan la frecuencia; `shape` recorre seno-triángulo-sierra-pulso, `timbre` (con `timbre_cv`) añade modulación de fase y `color` (con `color_cv`) inclina los armónicos hacia `out`.",
+      "en": "`pitch` and `v_oct` set the frequency; `shape` sweeps sine-triangle-saw-pulse, `timbre` (with `timbre_cv`) adds phase modulation and `color` (with `color_cv`) tilts the harmonics into `out`."
+    },
+    "tips": {
+      "es": [
+        "Deja `shape` fijo y barre `timbre` con una envolvente: el ataque se abre sin cambiar de nota.",
+        "`color` bajo con `shape` en pulso da bajos redondos; súbelo para leads con filo.",
+        "Alimenta `v_oct` desde un cuantizador para arpegios siempre afinados."
+      ],
+      "en": [
+        "Keep `shape` fixed and sweep `timbre` with an envelope: the attack opens without changing note.",
+        "Low `color` with `shape` on pulse gives round basses; raise it for edgy leads.",
+        "Feed `v_oct` from a quantizer for arpeggios that stay in tune."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "multiladder": {
+    "summary": {
+      "es": "Ladder de cuatro etapas con spread que separa el corte de cada polo: de 24 dB clásico a banco de cuatro bandas resonantes.",
+      "en": "Four-stage ladder whose spread detunes each pole cutoff: from a classic 24 dB slope to a four-band resonant bank."
+    },
+    "signalFlow": {
+      "es": "`in` entra en la escalera; `cutoff` (más `cutoff_cv`) fija el corte, `spread` (más `spread_cv`) abre las etapas y `resonance` (más `res_cv`) realimenta el conjunto hacia `out`.",
+      "en": "`in` enters the ladder; `cutoff` (plus `cutoff_cv`) sets the cutoff, `spread` (plus `spread_cv`) opens the stages and `resonance` (plus `res_cv`) feeds the whole back into `out`."
+    },
+    "tips": {
+      "es": [
+        "Con `spread` a cero suena a ladder de 24 dB: úsalo como punto de partida seguro.",
+        "Sube `spread` y baja `resonance` para voces con formantes sin que silbe.",
+        "Modula `spread_cv` con un LFO lento para un filtro que respira en vez de barrer."
+      ],
+      "en": [
+        "With `spread` at zero it behaves as a 24 dB ladder: use that as the safe starting point.",
+        "Raise `spread` and lower `resonance` for formant voices that do not whistle.",
+        "Modulate `spread_cv` with a slow LFO for a filter that breathes instead of sweeping."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "physical_bar": {
+    "summary": {
+      "es": "Barra resonante por modelado físico modal: cuatro parciales inarmónicos excitados por un golpe de ruido.",
+      "en": "Physically modelled resonant bar: four inharmonic partials excited by a noise burst."
+    },
+    "signalFlow": {
+      "es": "`trig` excita los modos, `v_oct` afina el fundamental, `damping` y `damp_cv` controlan la pérdida de energía y `decay` la cola; `material` cambia las proporciones modales de `out`.",
+      "en": "`trig` excites the modes, `v_oct` tunes the fundamental, `damping` and `damp_cv` control the energy loss and `decay` the tail; `material` changes the modal ratios of `out`."
+    },
+    "tips": {
+      "es": [
+        "Para marimba usa `material` 0 con `damping` medio y `decay` corto.",
+        "Con `material` en cristal y `decay` largo aparecen campanas que no chocan con la cuerda Karplus.",
+        "Secuencia `v_oct` para percusión melódica: responde a un voltio por octava."
+      ],
+      "en": [
+        "For a marimba use `material` 0 with medium `damping` and a short `decay`.",
+        "With `material` on glass and a long `decay` you get bells that do not collide with the Karplus string.",
+        "Sequence `v_oct` for melodic percussion: it tracks one volt per octave."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "ana_kick": {
+    "summary": {
+      "es": "Bombo analógico de una voz con caída de tono, envolvente y saturación polinómica: pegada de caja de ritmos clásica.",
+      "en": "Single-voice analog kick with pitch drop, envelope and polynomial saturation: the thump of a classic drum machine."
+    },
+    "signalFlow": {
+      "es": "`trig` reinicia el seno, `pitch_cv` transporta cada golpe, `tune` fija la nota, `punch` la caída de tono y `decay` la cola; `drive` y `sat` moldean la saturación antes de `out`.",
+      "en": "`trig` restarts the sine, `pitch_cv` transposes each hit, `tune` sets the note, `punch` the pitch drop and `decay` the tail; `drive` and `sat` shape the saturation before `out`."
+    },
+    "tips": {
+      "es": [
+        "Con `punch` alto y `decay` corto tienes un bombo de techno; baja `punch` para un kick más redondo.",
+        "Sube `sat` antes que `drive` si quieres el golpe pegado sin perder cuerpo.",
+        "Un pequeño offset de tensión fija en `pitch_cv` permite afinar el kit al vuelo."
+      ],
+      "en": [
+        "High `punch` with a short `decay` gives a techno kick; lower `punch` for a rounder one.",
+        "Raise `sat` before `drive` if you want the hit glued without losing body.",
+        "A small fixed offset into `pitch_cv` lets you tune the kit on the fly."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "clock_multiplier": {
+    "summary": {
+      "es": "Multiplica un reloj de entrada en ráfagas de hasta dieciséis pulsos, con balanceo ajustable en el reparto.",
+      "en": "Multiplies an incoming clock into bursts of up to sixteen pulses, with adjustable swing on the spacing."
+    },
+    "signalFlow": {
+      "es": "Lleva el reloj de la fuente a `clock` y usa `out` para disparar envolventes o secuenciadores; `reset` reinicia la ráfaga en el primer tiempo.",
+      "en": "Feed the source clock into `clock` and use `out` to fire envelopes or sequencers; `reset` restarts the burst on the downbeat."
+    },
+    "tips": {
+      "es": [
+        "Sube `mult` a 3 o 4 para llenar de golpes un tiempo lento.",
+        "Con `swing` por encima de 0.6 el primer pulso se alarga y el segundo se pega: el balanceo de corcheas.",
+        "Si la ráfaga queda desfasada del compás, manda una compuerta a `reset`."
+      ],
+      "en": [
+        "Raise `mult` to 3 or 4 to fill a slow beat with hits.",
+        "With `swing` above 0.6 the first pulse stretches and the second crowds in: the eighth-note shuffle.",
+        "If the burst drifts against the bar, send a gate into `reset`."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "precision_adder": {
+    "summary": {
+      "es": "Suma tres tensiones de control con ganancia independiente y desplazamiento fijo: la mezcla exacta para afinación y modulación.",
+      "en": "Adds three control voltages with independent gain and a fixed offset: the exact mix for tuning and modulation."
+    },
+    "signalFlow": {
+      "es": "Entra con hasta tres CV en `in_a`, `in_b` e `in_c` y recoge la suma en `sum`; cada ganancia pesa su entrada y `offset` desplaza el resultado.",
+      "en": "Feed up to three CVs into `in_a`, `in_b` and `in_c` and take the total from `sum`; each gain weighs its input and `offset` shifts the result."
+    },
+    "tips": {
+      "es": [
+        "Suma `in_a` y `in_b` con ganancias opuestas para comparar dos CV.",
+        "Invierte una entrada con ganancia negativa para restar dos envolventes.",
+        "Usa `offset` para calibrar la nota base antes de repartir a varios osciladores."
+      ],
+      "en": [
+        "Add `in_a` and `in_b` with opposite gains to compare two CVs.",
+        "Invert an input with negative gain to subtract two envelopes.",
+        "Use `offset` to calibrate the base note before feeding several oscillators."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "peak_hold": {
+    "summary": {
+      "es": "Retiene el pico de una tensión de control y lo deja caer lentamente, con umbral de corte y reinicio por compuerta.",
+      "en": "Holds the peak of a control voltage and lets it fall slowly, with a cut threshold and a gate reset."
+    },
+    "signalFlow": {
+      "es": "`in` recibe la tensión a medir, `out` entrega el pico retenido y `reset` lo pone a cero al instante; `decay` fija la caída y `threshold` la corta.",
+      "en": "`in` takes the voltage to measure, `out` carries the held peak and `reset` clears it at once; `decay` sets the fall and `threshold` cuts it."
+    },
+    "tips": {
+      "es": [
+        "Con `decay` largo y `threshold` bajo tienes una memoria de altura para seguir un secuenciador.",
+        "Manda un LFO rápido para convertirlo en un seguidor de picos suave.",
+        "Pon `decay` a cero para usarlo como detector de máxima instantánea."
+      ],
+      "en": [
+        "A long `decay` with a low `threshold` gives you pitch memory to follow a sequencer.",
+        "Send a fast LFO to turn it into a smooth peak follower.",
+        "Set `decay` to zero to use it as an instant maximum detector."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "stereo_width": {
+    "summary": {
+      "es": "Ensancha o cierra la imagen estéreo con plegado de graves al centro y compensación de nivel.",
+      "en": "Widens or narrows the stereo image with bass fold-down to the centre and output level trim."
+    },
+    "signalFlow": {
+      "es": "Conecta el par estéreo en `in_l` e `in_r` y recoge el resultado en `out_l` y `out_r`; `width` y `width_cv` mueven la anchura y `bass_mono` mantiene el centro firme.",
+      "en": "Patch the stereo pair into `in_l` and `in_r` and take the result from `out_l` and `out_r`; `width` and `width_cv` move the spread and `bass_mono` keeps the centre solid."
+    },
+    "tips": {
+      "es": [
+        "Deja `bass_mono` alto si el bajo desaparece al ensanchar.",
+        "Anima `width_cv` con una envolvente lenta para abrir el estéreo en el estribillo.",
+        "Con `width` a cero tienes un plegado a mono para comprobar la fase."
+      ],
+      "en": [
+        "Keep `bass_mono` high if the bass vanishes when you widen.",
+        "Animate `width_cv` with a slow envelope to open the stereo on the chorus.",
+        "With `width` at zero you get a mono fold-down to check phase."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "ping_pong_delay": {
+    "summary": {
+      "es": "Delay estéreo que rebota cada repetición entre canales, con tono progresivo y mezcla seco/efecto.",
+      "en": "Stereo delay that bounces every repeat between channels, with progressive tone and a dry/wet mix."
+    },
+    "signalFlow": {
+      "es": "Entra por `in_l` e `in_r` y recoge el eco en `out_l` y `out_r`; `time` fija la distancia, `feedback` las repeticiones, `tone` la oscuridad de la cola y `mix` el equilibrio.",
+      "en": "Go in on `in_l` and `in_r` and take the echo from `out_l` and `out_r`; `time` sets the distance, `feedback` the repeats, `tone` how dark the tail turns and `mix` the balance."
+    },
+    "tips": {
+      "es": [
+        "Con una sola entrada ya consigues el rebote estéreo.",
+        "Baja `tone` para que la cola se apague sola sin acumular agudos.",
+        "Acerca `feedback` a 0.9 para repeticiones largas y mantén `mix` por debajo de la mitad."
+      ],
+      "en": [
+        "A single input is enough to get the stereo bounce.",
+        "Lower `tone` so the tail fades by itself without piling up highs.",
+        "Push `feedback` towards 0.9 for long repeats and keep `mix` below halfway."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "octave_switch": {
+    "summary": {
+      "es": "Transporta una señal 1V/oct en octavas enteras, a mano o por CV, con deslizamiento opcional.",
+      "en": "Transposes a 1V/oct signal by whole octaves, by hand or from CV, with optional glide."
+    },
+    "signalFlow": {
+      "es": "`v_oct` recibe la afinación, `out` la entrega transportada y `shift_cv` suma octavas cuantizadas; `up` y `down` fijan el desplazamiento y `smooth` el deslizamiento.",
+      "en": "`v_oct` takes the pitch, `out` carries it transposed and `shift_cv` adds quantised octaves; `up` and `down` set the shift and `smooth` the glide."
+    },
+    "tips": {
+      "es": [
+        "Sube `smooth` para un glissando entre registros al cambiar de octava.",
+        "Manda una compuerta convertida en CV a `shift_cv` para saltar de octava con el patrón.",
+        "Deja `down` a cero si solo quieres abrir el registro hacia arriba."
+      ],
+      "en": [
+        "Raise `smooth` for a glissando between registers when you change octave.",
+        "Send a gate turned into CV into `shift_cv` to jump octaves with the pattern.",
+        "Leave `down` at zero if you only want to open the register upwards."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "triggered_buffer": {
+    "summary": {
+      "es": "Micro-bucle disparado por trigger que promedia la entrada entre disparos y la entrega suavizada desde un buffer circular de 1024 muestras.",
+      "en": "Triggered micro-loop that averages the input between triggers and delivers it smoothed from a 1024-sample circular buffer."
+    },
+    "signalFlow": {
+      "es": "`in` recibe la señal, `trigger` dispara la captura y `out` entrega la muestra promediada y suavizada.",
+      "en": "`in` takes the signal, `trigger` fires the capture and `out` delivers the averaged, smoothed sample."
+    },
+    "tips": {
+      "es": [
+        "Usa un impulso corto en `trigger` para disparar la captura sin rebotes.",
+        "Encadena varios para fabricar un delay de cinta por pasos.",
+        "Modula la amplitud de entrada para variar el contenido del buffer."
+      ],
+      "en": [
+        "Use a short pulse on `trigger` to fire the capture without bouncing.",
+        "Chain several to build a step-tape delay.",
+        "Modulate the input amplitude to vary the buffer content."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Objeto `cpwitz/delay/triggered buffer` (perfil `portable`).",
+      "en": "`cpwitz/delay/triggered buffer` object (`portable` profile)."
+    }
+  },
+  "ppq2resolution": {
+    "summary": {
+      "es": "Convierte un reloj a 24 pulsos por negra en una compuerta rítmica según la resolución elegida.",
+      "en": "Converts a 24-pulses-per-quarter-note clock into a rhythmic gate according to the chosen resolution."
+    },
+    "signalFlow": {
+      "es": "`24ppq` recibe el reloj, `quant` selecciona la subdivisión y `out` entrega el pulso resultante.",
+      "en": "`24ppq` takes the clock, `quant` selects the subdivision and `out` delivers the resulting pulse."
+    },
+    "tips": {
+      "es": [
+        "Cambia `quant` en tiempo real para alterar la subdivisión sin perder el reloj.",
+        "Combínalo con un secuenciador para sincronizar patrones externos.",
+        "Deja `quant` a cero para pasar el reloj sin cuantizar."
+      ],
+      "en": [
+        "Change `quant` in real time to alter the subdivision without losing the clock.",
+        "Combine with a sequencer to sync external patterns.",
+        "Leave `quant` at zero to pass the clock unquantised."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Objeto `phi/clock/ppq2quant` (perfil `portable`).",
+      "en": "`phi/clock/ppq2quant` object (`portable` profile)."
+    }
+  },
+  "ahd_delayed": {
+    "summary": {
+      "es": "Envolvente AHD con un retardo inicial antes del ataque, sostenimiento mientras la compuerta está arriba y caída al soltarla.",
+      "en": "AHD envelope with an initial delay before attack, sustain while the gate is high and decay on release."
+    },
+    "signalFlow": {
+      "es": "`gate` dispara la envolvente y `env` entrega el nivel; `delay`, `a` y `d` controlan retardo, ataque y caída.",
+      "en": "`gate` triggers the envelope and `env` delivers the level; `delay`, `a` and `d` control delay, attack and decay."
+    },
+    "tips": {
+      "es": [
+        "Sube `delay` para que el efecto arranque un poco después del disparo.",
+        "Acorta `a` para ataques percutivos y alarga `d` para colas largas.",
+        "Modula `delay` desde un LFO para ritmos de envolvente variables."
+      ],
+      "en": [
+        "Raise `delay` so the effect starts slightly after the trigger.",
+        "Shorten `a` for percussive attacks and lengthen `d` for long tails.",
+        "Modulate `delay` from an LFO for varying envelope rhythms."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Objeto `cpwitz/env/ahd-delayed` (perfil `portable`).",
+      "en": "`cpwitz/env/ahd-delayed` object (`portable` profile)."
+    }
+  },
+  "dual_multi_wave": {
+    "summary": {
+      "es": "LFO en cuadratura con dos salidas a 0 y 90 grados y cinco formas de onda, con modulación de tono, fase, ancho de pulso, amplitud y forma.",
+      "en": "Quadrature LFO with two outputs at 0 and 90 degrees and five waveforms, with pitch, phase, pulse-width, amplitude and waveform modulation."
+    },
+    "signalFlow": {
+      "es": "`pitch`, `phase`, `pwm`, `am` y `wave` modulan el LFO; `reset` reinicia la fase; `out_0` y `out_90` entregan las dos cuadraturas.",
+      "en": "`pitch`, `phase`, `pwm`, `am` and `wave` modulate the LFO; `reset` restarts the phase; `out_0` and `out_90` deliver the two quadratures."
+    },
+    "tips": {
+      "es": [
+        "Usa `out_0` y `out_90` para paneo o modulación en cuadratura.",
+        "Activa `unipolar` para señales de control de 0 a 1.",
+        "Modula `wave` para morphing entre formas de onda."
+      ],
+      "en": [
+        "Use `out_0` and `out_90` for panning or quadrature modulation.",
+        "Enable `unipolar` for 0-to-1 control signals.",
+        "Modulate `wave` for morphing between waveforms."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Objeto `drj/lfo/multi_wave` (perfil `portable`).",
+      "en": "`drj/lfo/multi_wave` object (`portable` profile)."
+    }
+  },
+  "stereo_vol": {
+    "summary": {
+      "es": "Control de volumen estéreo con entrada de volumen por CV que escala las dos entradas.",
+      "en": "Stereo volume control with a CV volume input that scales both inputs."
+    },
+    "signalFlow": {
+      "es": "`left` y `right` reciben la señal, `volume` fija el nivel y `out_l`/`out_r` entregan el resultado.",
+      "en": "`left` and `right` take the signal, `volume` sets the level and `out_l`/`out_r` deliver the result."
+    },
+    "tips": {
+      "es": [
+        "Manda un LFO a `volume` para tremolo estéreo.",
+        "Deja `volume` a 1 para paso directo sin atenuación.",
+        "Combínalo con un VCA para control de ganancia por CV."
+      ],
+      "en": [
+        "Send an LFO to `volume` for stereo tremolo.",
+        "Leave `volume` at 1 for unity pass-through.",
+        "Combine with a VCA for CV gain control."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Objeto `drj/audio/stereo_vol` (perfil `portable`).",
+      "en": "`drj/audio/stereo_vol` object (`portable` profile)."
     }
   }
 }

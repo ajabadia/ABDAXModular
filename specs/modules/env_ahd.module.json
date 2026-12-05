@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "env_ahd",
+  "metadata": {
+    "name": "AHD Envelope",
+    "family": "env",
+    "version": "1.0.0",
+    "description": "Envolvente de subida, meseta y caida que sigue a la puerta: mientras la nota esta apretada crece y se queda arriba, y al soltarla baja sola. La meseta es lo que la separa de una AD, y por eso sirve para sostener acordes largos, abrir un filtro durante todo el acorde y cerrarlo con un golpe seco al final.",
+    "tags": ["envelope", "ahd", "hold", "gated", "portable"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "attack": { "label": "Attack", "min": 0.001, "max": 10, "default": 0.02, "exponent": 3, "units": "s" },
+    "decay": { "label": "Decay", "min": 0.001, "max": 10, "default": 0.4, "exponent": 3, "units": "s" }
+  },
+  "ports": [
+    { "id": "trig", "label": "GATE", "direction": "in", "type": "gate" },
+    { "id": "attack_cv", "label": "A TIME", "direction": "in", "type": "cv" },
+    { "id": "decay_cv", "label": "D TIME", "direction": "in", "type": "cv" },
+    { "id": "env", "label": "ENV", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "env/ahd lin m",
+      "portMap": {
+        "trig": "trig",
+        "attack_cv": "a",
+        "decay_cv": "d",
+        "env": "env"
+      },
+      "paramMap": {
+        "attack": "a",
+        "decay": "d"
+      }
+    }
+  }
+}

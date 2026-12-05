@@ -75,6 +75,20 @@ test('parseAxo: <attribs/> autocerrado antes de <params> no se come los params',
   assert.deepStrictEqual(portKinds(item.inlets), [['frac32', 'in']]);
 });
 
+test('parseAxo: un fichero con CR suelto o CRLF devuelve los mismos objetos que en LF', () => {
+  const lf = parseAxo(SELF_CLOSING_ATTRIBS_FIXTURE, 'test-fixture-lib');
+  const cr = parseAxo(SELF_CLOSING_ATTRIBS_FIXTURE.replace(/\n/g, '\r'), 'test-fixture-lib');
+  const crlf = parseAxo(SELF_CLOSING_ATTRIBS_FIXTURE.replace(/\n/g, '\r\n'), 'test-fixture-lib');
+  assert.ok(Array.isArray(cr), 'CR suelto no debe devolver null');
+  assert.ok(Array.isArray(crlf), 'CRLF no debe devolver null');
+  assert.deepStrictEqual(cr, lf);
+  assert.deepStrictEqual(crlf, lf);
+  assert.deepStrictEqual(portKinds(cr[0].params), [
+    ['frac32.s.map', 'pitch'],
+    ['frac32.u.map', 'level'],
+  ]);
+});
+
 test('scripts/ksoloti_axo_parser.mjs cumple reglas LF/BOM/lineas (<200)', () => {
   bomCheck('scripts/ksoloti_axo_parser.mjs');
   lfCheck('scripts/ksoloti_axo_parser.mjs');

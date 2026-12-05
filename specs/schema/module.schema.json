@@ -185,7 +185,9 @@
             "font": { "type": "string" },
             "knobStyle": { "enum": ["default", "moog", "aluminum", "davies"] },
             "ticks": { "type": "boolean" },
-            "rails": { "type": "boolean" }
+            "rails": { "type": "boolean" },
+            "screws": { "type": "integer", "enum": [0, 2, 4] },
+            "screwStyle": { "enum": ["phillips", "hex", "slotted"] }
           }
         },
         "layout": {

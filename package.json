@@ -12,7 +12,9 @@
     "generate:registry": "node scripts/generate_registry.mjs && node scripts/generate_axo_pack.mjs",
     "generate:axo": "node scripts/generate_axo_pack.mjs",
     "verify:preview": "node scripts/verify_preview_files.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "pretest": "node --test scripts/generated_sync.test.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "test:e2e": "node --test scripts/e2e/*.e2e.mjs"
   },
   "dependencies": {
     "@abdsynths/midi-keyb": "workspace:*",
@@ -20,6 +22,7 @@
     "monaco-editor": "^0.58.0"
   },
   "devDependencies": {
+    "playwright": "^1.63.0",
     "vite": "^5.4.0"
   }
 }

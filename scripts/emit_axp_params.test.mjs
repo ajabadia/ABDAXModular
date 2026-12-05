@@ -78,6 +78,7 @@ const CON_PARAMS = [...catalog.entries()]
   .sort();
 const SIN_PARAMS = [
   'pink_noise', 'lfsr_burst', 'gate_and', 'gate_xor', 'toggle_ff', 'impulse', 'bitcrusher', 'mux8',
+  'gate_or', 'window_shape', 'note_to_hz',
 ];
 
 test('emitAxp: los modulos con parametros emiten <params> con el tipo del .axo', () => {

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ppq2resolution",
+  "metadata": {
+    "name": "PPQ to Resolution",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Convierte un reloj a 24 pulsos por negra en una compuerta rítmica según la resolución elegida (de negra a semicorchea con tresillo). La entrada 24ppq recibe el reloj, quant selecciona la subdivisión y la salida o1 entrega el pulso resultante.",
+    "tags": ["clock", "ppq", "quantize", "rhythm", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "ppq", "label": "24PPQ", "direction": "in", "type": "cv" },
+    { "id": "quant", "label": "QUANT", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "gate" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "phi/clock/ppq2quant",
+      "portMap": { "ppq": "24ppq", "quant": "quant", "out": "o1" },
+      "paramMap": {}
+    }
+  }
+}

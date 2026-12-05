@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bandpass",
+  "metadata": {
+    "name": "Bandpass",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Deja pasar solo una franja de frecuencias y apaga lo que queda por encima y por debajo. Con la resonancia baja suena ancho y vocal; subiendola se estrecha hasta silbar como un formante. Es el filtro que convierte ruido en tambores afinados, voces susurradas o cuerdas que respiran.",
+    "tags": ["filter", "bandpass", "sweep", "formant", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "pitch": { "label": "Frequency", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "reso": { "label": "Resonance", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "In", "direction": "in", "type": "audio" },
+    { "id": "pitch_cv", "label": "FREQ", "direction": "in", "type": "cv" },
+    { "id": "reso_cv", "label": "RESO", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "filter/bp m",
+      "portMap": {
+        "in": "in",
+        "pitch_cv": "pitch",
+        "reso_cv": "reso",
+        "out": "out"
+      },
+      "paramMap": {
+        "pitch": "pitch",
+        "reso": "reso"
+      }
+    }
+  }
+}

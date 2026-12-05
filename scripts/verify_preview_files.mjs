@@ -16,10 +16,14 @@ const mjs = [
   'autoFaceplate.mjs',
   'uiFaceplate.mjs',
   'uiWidgets.mjs',
+  'workingDirModules.mjs',
+  'rackDropHandler.mjs',
   'rackReflow.mjs',
   'wasmSync.mjs',
   'audioController.mjs',
   'rackState.mjs',
+  'fileDropPipeline.mjs',
+  'pchImportFlow.mjs',
 ];
 const uiMjs = [
   'abdmMenus.mjs',
@@ -29,11 +33,23 @@ const uiMjs = [
   'macroContextMenu.mjs',
   'rackKnobTooltip.mjs',
   'abdmInfoModals.mjs',
+  'noticeService.mjs',
+  'bankModalList.mjs',
 ];
 const extraMjs = [
   path.join(webui, 'src', 'i18n', 'abdmI18n.mjs'),
   path.join(webui, 'src', 'i18n', 'locales', 'en.mjs'),
   path.join(webui, 'src', 'i18n', 'locales', 'es.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'modulesEs.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'modulesEn.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'labelsEs.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'labelsEn.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'noticesEs.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'noticesEn.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'menusEs.mjs'),
+  path.join(webui, 'src', 'i18n', 'locales', 'menusEn.mjs'),
+  path.join(webui, 'src', 'audit', 'loadErrorsPanel.mjs'),
+  path.join(webui, 'src', 'io', 'emitAxpTables.mjs'),
   path.join(webui, 'src', 'audit', 'auditSnapshot.mjs'),
   path.join(webui, 'src', 'audit', 'monacoAuditDrawer.mjs'),
 ];

@@ -1,5 +1,6 @@
 import { createModalDialog } from '@abdsynths/shared/components';
 import { attachPianoRollResize } from '../../../../ABDShared/Components/PianoRoll/pianoRollResize.js';
+import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
 
 const SIG_COLOR = { audio: 'var(--sig-audio)', cv: 'var(--sig-cv)', gate: 'var(--sig-gate)', trig: 'var(--sig-gate)', clock: 'var(--sig-clock, var(--sig-gate))' };
 
@@ -27,6 +28,7 @@ export function mountAbdmPatchbayMatrix() {
   let shell = null;
   let filterSig = 'all';
   let query = '';
+  let unsubLocale = () => {};
 
   const renderGrid = () => {
     const mgr = document.getElementById('rack-mount')?.__abdmCableManager;
@@ -46,7 +48,7 @@ export function mountAbdmPatchbayMatrix() {
     bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;';
     const search = document.createElement('input');
     search.type = 'search';
-    search.placeholder = 'Filtrar modulo / puerto...';
+    search.placeholder = t('patchbay.filter');
     search.value = query;
     search.style.cssText = 'flex:1;min-width:160px;padding:4px 8px;border-radius:4px;border:1px solid var(--color-panel-border);background:var(--color-panel-bg);color:var(--color-text-main);font-size:11px;';
     search.addEventListener('input', () => { query = search.value; renderGrid(); });
@@ -70,7 +72,7 @@ export function mountAbdmPatchbayMatrix() {
     const thead = document.createElement('thead');
     const hr = document.createElement('tr');
     const corner = document.createElement('th');
-    corner.textContent = `OUT \\ IN (${mgr.cables.size})`;
+    corner.textContent = t('patchbay.corner', { n: mgr.cables.size });
     corner.style.cssText = 'position:sticky;left:0;top:0;z-index:3;background:var(--color-bg-base);padding:4px 8px;border:1px solid var(--color-panel-border-dim);text-align:left;';
     hr.appendChild(corner);
 
@@ -121,16 +123,23 @@ export function mountAbdmPatchbayMatrix() {
   btn.addEventListener('click', () => {
     if (shell) { shell.close(); return; }
     shell = createModalDialog({
-      title: 'PATCHBAY MATRIX',
-      badge: 'ROUTING',
+      title: t('patchbay.title'),
+      badge: t('patchbay.badge'),
       size: 'xl',
       mode: 'modeless',
-      onClose: () => { shell = null; },
+      onClose: () => { unsubLocale(); shell = null; },
     });
     shell.dialog.style.cssText += ';display:flex;flex-direction:column;min-width:520px;min-height:380px;';
     const body = shell.dialog.querySelector('.abd-modal-body');
     if (body) body.style.cssText += ';display:flex;flex-direction:column;flex:1;min-height:0;';
     attachPianoRollResize(shell.dialog, null, 520, 380);
+    unsubLocale = onLocaleChange(() => {
+      if (!shell) return;
+      shell.setTitle(t('patchbay.title'));
+      shell.setBadge(t('patchbay.badge'));
+      shell.closeBtn?.setAttribute('aria-label', t('common.close'));
+      renderGrid();
+    });
     renderGrid();
     shell.open();
     requestAnimationFrame(() => {

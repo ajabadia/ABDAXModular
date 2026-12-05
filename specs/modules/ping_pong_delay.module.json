@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ping_pong_delay",
+  "metadata": {
+    "name": "Ping Pong Delay",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Delay estéreo en el que cada repetición salta al canal contrario, de forma que el eco va y viene de izquierda a derecha en vez de quedarse pegado a un lado. time fija la distancia entre repeticiones, feedback cuántas veces vuelve, tone oscurece cada vuelta para que la cola se apague con naturalidad y mix equilibra seco y efecto. Con una entrada en mono el resultado ya es estéreo, y con una fuente estéreo el rebote mantiene la anchura.",
+    "tags": ["delay", "ping-pong", "stereo", "echo", "fx", "space"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "time": { "label": "Time", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "feedback": { "label": "Feedback", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "tone": { "label": "Tone", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "R", "direction": "in", "type": "audio" },
+    { "id": "out_l", "label": "L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

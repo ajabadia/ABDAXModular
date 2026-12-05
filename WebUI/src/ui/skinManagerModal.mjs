@@ -1,4 +1,5 @@
 import { createModalDialog } from '@abdsynths/shared/components';
+import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
 
 export const RACK_SKINS = [
   ['inherit', 'Heredar del rack'],
@@ -11,6 +12,9 @@ export const RACK_SKINS = [
   ['deepmind', 'DeepMind 12'],
 ];
 const SKINS = RACK_SKINS;
+
+/** Solo la entrada heredada necesita traduccion; el resto son nombres propios de skin. */
+export const skinLabel = (val, txt) => (val === 'inherit' ? t('skins.inherit') : txt);
 
 const applyDomSkin = (m, defaultSkin) => {
   const el = document.querySelector(`.module-chassis[data-instance-id="${m.instanceId}"]`);
@@ -31,21 +35,45 @@ export function openSkinManagerModal({ getRackState } = {}) {
   }));
   const modules = state.modules?.length ? state.modules : domModules;
 
-  const shell = createModalDialog({ title: 'CARATULAS / SKINS', badge: 'RACK', size: 'lg' });
+  let unsubLocale = () => {};
+  const shell = createModalDialog({
+    title: t('skins.title'),
+    badge: t('skins.badge'),
+    size: 'lg',
+    onClose: () => unsubLocale(),
+  });
   const wrap = document.createElement('div');
   wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
   const top = document.createElement('div');
   top.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--color-panel-border-dim);';
   const lbl = document.createElement('span');
-  lbl.textContent = 'Aplicar a desbloqueados:';
+  lbl.textContent = t('skins.applyToUnlocked');
   lbl.style.cssText = 'font-size:11px;opacity:0.8;';
-  top.appendChild(lbl);
 
   const list = document.createElement('div');
   list.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:55vh;min-height:140px;overflow-y:auto;padding-right:4px;';
 
   const getSpec = (mid) => (typeof specs?.get === 'function' ? specs.get(mid) : specs?.[mid]);
+
+  const renderTop = () => {
+    top.replaceChildren(lbl);
+    for (const [val, txt] of SKINS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-xs btn-outline';
+      b.textContent = skinLabel(val, txt);
+      b.addEventListener('click', () => {
+        for (const m of modules) {
+          if (m.lockCustomSkin) continue;
+          m.skin = val;
+          applyDomSkin(m, getSpec(m.moduleId)?.metadata?.defaultSkin);
+        }
+        renderRows();
+      });
+      top.appendChild(b);
+    }
+  };
 
   const renderRows = () => {
     list.replaceChildren();
@@ -64,7 +92,7 @@ export function openSkinManagerModal({ getRackState } = {}) {
       for (const [val, txt] of SKINS) {
         const opt = document.createElement('option');
         opt.value = val;
-        opt.textContent = txt;
+        opt.textContent = skinLabel(val, txt);
         opt.selected = (m.skin || 'inherit') === val;
         sel.appendChild(opt);
       }
@@ -76,29 +104,22 @@ export function openSkinManagerModal({ getRackState } = {}) {
       chk.type = 'checkbox';
       chk.checked = Boolean(m.lockCustomSkin);
       chk.addEventListener('change', () => { m.lockCustomSkin = chk.checked; applyDomSkin(m, spec?.metadata?.defaultSkin); });
-      lockLbl.append(chk, document.createTextNode('Proteger'));
+      lockLbl.append(chk, document.createTextNode(t('skins.protect')));
 
       row.append(name, sel, lockLbl);
       list.appendChild(row);
     }
   };
 
-  for (const [val, txt] of SKINS) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn btn-xs btn-outline';
-    b.textContent = txt;
-    b.addEventListener('click', () => {
-      for (const m of modules) {
-        if (m.lockCustomSkin) continue;
-        m.skin = val;
-        applyDomSkin(m, getSpec(m.moduleId)?.metadata?.defaultSkin);
-      }
-      renderRows();
-    });
-    top.appendChild(b);
-  }
+  unsubLocale = onLocaleChange(() => {
+    shell.setTitle(t('skins.title'));
+    shell.setBadge(t('skins.badge'));
+    shell.closeBtn?.setAttribute('aria-label', t('common.close'));
+    lbl.textContent = t('skins.applyToUnlocked');
+    if (shell.isOpen()) { renderTop(); renderRows(); }
+  });
 
+  renderTop();
   renderRows();
   wrap.append(top, list);
   shell.setContent(wrap);

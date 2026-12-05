@@ -1,5 +1,6 @@
 import { createModalDialog } from '@abdsynths/shared/components';
 import { getLocale, onLocaleChange, setLocale, t } from '../i18n/abdmI18n.mjs';
+import { presetDir } from '../io/presetStore.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -14,7 +15,7 @@ function renderMidiCol(list, heading, interactive = false) {
   return `<div class="abdm-midi-col"><span class="abdm-midi-col__title">${esc(heading)}</span>${rows}</div>`;
 }
 
-export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSchemeChange, onNotice } = {}) {
+export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSchemeChange, onNotice, onCommitted } = {}) {
   let state = bridge?.loadLocalSettingsFallback?.() ?? { workingDirectory: '', locale: getLocale(), colorScheme: getScheme?.() || 'dark' };
   const shell = createModalDialog({
     id: 'abdm-settings-dialog',
@@ -30,6 +31,7 @@ export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSc
   const commit = (nextPartial = {}) => {
     state = { ...state, ...nextPartial };
     bridge?.updateSystemSettings?.(state);
+    onCommitted?.(state);
     onNotice?.(t('abdmSettings.savedNotice'));
   };
 
@@ -51,6 +53,12 @@ export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSc
             <button type="button" class="abdm-settings-btn" id="abdm-btn-browse">${esc(t('abdmSettings.browseBtn'))}</button>
           </div>
           <span class="abdm-settings-hint">${esc(t('abdmSettings.workDirHint'))}</span>
+        </div>
+        <div class="abdm-settings-field abdm-settings-field--full">
+          <span class="abdm-settings-label">${esc(t('abdmSettings.presetDirsSection'))}</span>
+          <div class="abdm-settings-row"><span class="abdm-settings-hint">${esc(t('abdmSettings.presetModulesDir'))}: ${esc(presetDir('module', state.workingDirectory) || '-')}</span></div>
+          <div class="abdm-settings-row"><span class="abdm-settings-hint">${esc(t('abdmSettings.presetPatchesDir'))}: ${esc(presetDir('patch', state.workingDirectory) || '-')}</span></div>
+          <span class="abdm-settings-hint">${esc(t('abdmSettings.presetDirsHint'))}</span>
         </div>
         <label class="abdm-settings-field">
           <span class="abdm-settings-label">${esc(t('abdmSettings.localeLabel'))}</span>
@@ -82,7 +90,7 @@ export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSc
           <span class="abdm-settings-hint">${esc(midiHint)}</span>
         </div>
         <div class="abdm-settings-field abdm-settings-field--full">
-          <span class="abdm-settings-label">Librerias Ksoloti / Axoloti (opcional)</span>
+          <span class="abdm-settings-label">${esc(t('abdmSettings.ksolotiSection'))}</span>
           <div class="abdm-midi-grid">
             <input type="text" class="abdm-settings-input" data-ksoloti-path="axolotiFactory" value="${esc(state.ksolotiPaths?.axolotiFactory || '')}" placeholder="Ruta axoloti-factory..." />
             <input type="text" class="abdm-settings-input" data-ksoloti-path="axolotiContrib" value="${esc(state.ksolotiPaths?.axolotiContrib || '')}" placeholder="Ruta axoloti-contrib..." />

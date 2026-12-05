@@ -61,3 +61,6 @@
 .abdm-shortcuts-list { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
 .abdm-shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 8px; border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: var(--cab-bg); font-size: 11px; }
 .abdm-kbd-pill { padding: 2px 6px; border: 1px solid var(--cab-cheek-border); border-radius: 3px; background: var(--cab-cheek-bg); color: var(--sig-cv); font-size: 10px; white-space: nowrap; }
+.abdm-preset-list-wrap { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+.abdm-preset-list { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.abdm-preset-item { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

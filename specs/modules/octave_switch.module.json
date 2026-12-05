@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "octave_switch",
+  "metadata": {
+    "name": "Octave Switch",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Transporta una señal 1V/oct en octavas enteras sin desafinar nada: up y down eligen cuántas octavas se suman o se restan y shift_cv permite cambiarlas desde otro módulo, redondeando a la octava más cercana para que el transporte nunca quede a medio tono. smooth añade un deslizamiento al cambio, útil para glissandos entre registros, y con smooth a cero el salto es instantáneo.",
+    "tags": ["cv", "octave", "transpose", "1v/oct", "pitch", "utility"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "up": { "label": "Octave Up", "min": 0, "max": 3, "default": 1, "step": 1, "units": "oct" },
+    "down": { "label": "Octave Down", "min": 0, "max": 3, "default": 0, "step": 1, "units": "oct" },
+    "smooth": { "label": "Smooth", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
+    { "id": "shift_cv", "label": "SHIFT", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

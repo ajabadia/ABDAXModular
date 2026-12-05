@@ -8,6 +8,7 @@ import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
 import { createOverlayFocus } from '@abdsynths/shared/components';
 import { buildAuditTabs } from './auditSnapshot.mjs';
 import { saveModuleSpecJson } from './specEditorActions.mjs';
+import { consumePendingShow, onShowLoadErrors, renderLoadErrors } from './loadErrorsPanel.mjs';
 
 let monacoInitDone = false;
 async function ensureMonacoSchema() {
@@ -54,11 +55,12 @@ export async function createMonacoAuditDrawer({ getPatch, getSpecsById, onApplyP
 
   const tabsBar = mk('div', 'abdm-audit-tabs');
   const editorHost = mk('div', 'abdm-audit-editor');
+  const errorsHost = mk('div', 'abdm-audit-errors'); errorsHost.hidden = true;
   const foot = mk('div', 'abdm-audit-foot');
   const statusEl = mk('span');
   const markersEl = mk('span');
   foot.append(statusEl, markersEl);
-  root.append(head, tabsBar, editorHost, foot);
+  root.append(head, tabsBar, errorsHost, editorHost, foot);
   document.body.append(root);
 
   let activeTab = 'patch';
@@ -101,6 +103,7 @@ export async function createMonacoAuditDrawer({ getPatch, getSpecsById, onApplyP
       ['axp', 'auditDrawer.tabAxp'],
       ['pd', 'auditDrawer.tabPd'],
       ['diag', 'auditDrawer.tabDiag'],
+      ['errors', 'auditDrawer.tabErrors'],
     ];
     for (const [id, key] of labels) {
       const btn = mk('button', 'abdm-audit-tab', t(key));
@@ -112,6 +115,8 @@ export async function createMonacoAuditDrawer({ getPatch, getSpecsById, onApplyP
   };
 
   const refreshContent = () => {
+    if (activeTab === 'errors') { renderLoadErrors(errorsHost, { title: t('auditDrawer.tabErrors'), empty: t('noticeLog.empty') }); editorHost.hidden = true; errorsHost.hidden = false; specSel.hidden = true; applyBtn.hidden = true; specSel.hidden = true; saveSpecBtn.hidden = true; renderTabButtons(); return; }
+    editorHost.hidden = false; errorsHost.hidden = true;
     const patch = getPatch?.();
     const specsById = getSpecsById?.();
     if (!patch || !specsById) return;
@@ -170,10 +175,12 @@ export async function createMonacoAuditDrawer({ getPatch, getSpecsById, onApplyP
   focusContract.setInert();
   const close = () => { root.hidden = true; focusContract.setInert(); focusContract.restoreFocus(); };
   const open = () => {
+    if (consumePendingShow()) activeTab = 'errors';
     focusContract.rememberTrigger(); root.hidden = false; focusContract.releaseInert(); refreshContent();
     requestAnimationFrame(() => { editor?.layout(); editor?.focus(); });
   };
   closeBtn.addEventListener('click', close);
+  const unsubErrors = onShowLoadErrors(() => { activeTab = 'errors'; if (root.hidden) open(); else refreshContent(); });
   const unsubLocale = onLocaleChange(() => {
     badge.textContent = t('auditDrawer.badge'); title.textContent = t('auditDrawer.title');
     applyBtn.textContent = t('auditDrawer.applyPatch'); refreshBtn.textContent = t('auditDrawer.refresh');
@@ -186,6 +193,6 @@ export async function createMonacoAuditDrawer({ getPatch, getSpecsById, onApplyP
     openSpec: (moduleId) => { activeTab = 'spec'; if (moduleId) selectedSpecId = moduleId; open(); },
     isOpen: () => !root.hidden,
     refreshIfOpen: () => { if (!root.hidden) refreshContent(); },
-    destroy: () => { unsubLocale(); focusContract.detach(); editor?.dispose(); models.forEach((m) => m.dispose()); root.remove(); },
+    destroy: () => { unsubLocale(); unsubErrors(); focusContract.detach(); editor?.dispose(); models.forEach((m) => m.dispose()); root.remove(); },
   };
 }

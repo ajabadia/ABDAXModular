@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sub_octave",
+  "metadata": {
+    "name": "Sub Octave",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Escucha la nota que tocas y genera una copia una octava mas grave y otra dos octavas mas grave, limpias y cuadradas, sin desafinar aunque la entrada cambie de tono. La salida de mezcla junta la señal original con las dos suboctavas en el equilibrio que marque blend, ideal para engordar bajos, crear lineas de bajo a partir de una guitarra o dar cuerpo a un oscilador fino.",
+    "tags": ["sub", "octave", "divider", "bass", "square", "moog"],
+    "defaultSkin": "moog",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "blend": { "label": "Blend", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in",    "label": "IN",    "direction": "in",  "type": "audio" },
+    { "id": "sub_1", "label": "-1 OCT", "direction": "out", "type": "audio" },
+    { "id": "sub_2", "label": "-2 OCT", "direction": "out", "type": "audio" },
+    { "id": "mix",   "label": "MIX",   "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

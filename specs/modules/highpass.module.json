@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "highpass",
+  "metadata": {
+    "name": "Highpass",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Corta los graves y deja limpio lo que hay por encima del punto de corte. Quita el barro de un pad, separa un bombo de un bajo que se pisan o afila una percusion hasta dejarla seca. Con la resonancia alta el corte se convierte en un pico que silba justo en el borde.",
+    "tags": ["filter", "highpass", "cut", "sweep", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "pitch": { "label": "Frequency", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "reso": { "label": "Resonance", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "In", "direction": "in", "type": "audio" },
+    { "id": "pitch_cv", "label": "FREQ", "direction": "in", "type": "cv" },
+    { "id": "reso_cv", "label": "RESO", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "filter/hp m",
+      "portMap": {
+        "in": "in",
+        "pitch_cv": "pitch",
+        "reso_cv": "reso",
+        "out": "out"
+      },
+      "paramMap": {
+        "pitch": "pitch",
+        "reso": "reso"
+      }
+    }
+  }
+}

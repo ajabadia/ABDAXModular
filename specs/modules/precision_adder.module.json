@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "precision_adder",
+  "metadata": {
+    "name": "Precision Adder",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Suma exacta de tres tensiones de control con una ganancia propia por entrada y un desplazamiento fijo a la salida. Sirve para unir 1V/oct con transposiciones, sumar dos envolventes antes de un filtro o calibrar un offset sin perder resolución: cada entrada se escala entre -2 y 2 y la mezcla se recorta solo si hace falta, de modo que la afinación se mantiene estable en todo el rango.",
+    "tags": ["cv", "adder", "mixer", "offset", "precision", "utility"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "gain_a": { "label": "Gain A", "min": -2, "max": 2, "default": 0.5, "step": 0.01, "units": "" },
+    "gain_b": { "label": "Gain B", "min": -2, "max": 2, "default": 0.5, "step": 0.01, "units": "" },
+    "gain_c": { "label": "Gain C", "min": -2, "max": 2, "default": 0.5, "step": 0.01, "units": "" },
+    "offset": { "label": "Offset", "min": -2, "max": 2, "default": 0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_a", "label": "A", "direction": "in", "type": "cv" },
+    { "id": "in_b", "label": "B", "direction": "in", "type": "cv" },
+    { "id": "in_c", "label": "C", "direction": "in", "type": "cv" },
+    { "id": "sum", "label": "SUM", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

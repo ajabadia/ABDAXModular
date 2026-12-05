@@ -1,0 +1,3 @@
+# Precision Adder
+
+Suma tres tensiones de control sin sorpresas. Cada entrada tiene su propia ganancia (`gain_a`, `gain_b`, `gain_c`) entre -2 y 2, así que se puede atenuar, invertir o duplicar antes de sumar, y `offset` añade una tensión fija a la salida. Es la herramienta para juntar un 1V/oct con una transposición, unir dos envolventes antes de un filtro o inyectar una calibración exacta en una cadena de afinación: la operación es una suma directa sobre los samples y solo se recorta al final, de modo que lo que entra en rango sale con la precisión con la que entró. En `sum` aparece A + B + C + offset.

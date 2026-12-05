@@ -1,4 +1,5 @@
 import { bindModuleContextMenu } from '../ui/moduleContextMenu.mjs';
+import { pickCableUnderPointer } from './cableInsert.mjs';
 
 export function reorderModules(modules, fromId, toId, insertAfter = false) {
   if (!Array.isArray(modules) || !fromId || !toId || fromId === toId) return modules ? [...modules] : [];
@@ -14,8 +15,8 @@ export function reorderModules(modules, fromId, toId, insertAfter = false) {
   return next;
 }
 
-const syncCablesDuringMs = (rowsWrap, ms = 290) => {
-  const mgr = rowsWrap.closest('#rack-mount')?.__abdmCableManager;
+const syncCablesDuringMs = (rackEl, ms = 290) => {
+  const mgr = rackEl?.__abdmCableManager;
   if (!mgr) return;
   const end = performance.now() + ms;
   const step = () => {
@@ -25,9 +26,13 @@ const syncCablesDuringMs = (rowsWrap, ms = 290) => {
   requestAnimationFrame(step);
 };
 
-export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onToggleLock } = {}) {
+export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onInsertOnCable, onLoadModulePreset, onSaveModulePreset } = {}) {
   if (!rowsWrap) return () => {};
+  // El manager de cables lo publica ABDShared en el propio rack: se resuelve una sola vez.
+  const rackEl = rowsWrap.closest('#rack-mount') ?? null;
+  const mgrOf = () => rackEl?.__abdmCableManager ?? null;
   let drag = null;
+  let markedPath = null;
 
   const clearDropMarks = () => {
     for (const el of rowsWrap.querySelectorAll('.module-chassis')) {
@@ -36,8 +41,13 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
     }
   };
 
+  // Los `.cable-path` reciben punteros (`pointer-events: stroke`): sin saltar el svg, un cable que
+  // cruza por encima de un chasis anularia el destino del arrastre.
+  const elementAt = (x, y) => (document.elementsFromPoint?.(x, y) ?? [document.elementFromPoint(x, y)])
+    .find((el) => el && !el.closest?.('.preview-cable-svg')) ?? null;
+
   const resolveDropTarget = (x, y) => {
-    const elAt = document.elementFromPoint(x, y);
+    const elAt = elementAt(x, y);
     const rowEl = elAt?.closest?.('.rack-row-3u');
     const allRows = [...rowsWrap.querySelectorAll('.rack-row-3u')];
     const rowIdx = rowEl ? allRows.indexOf(rowEl) : -1;
@@ -56,6 +66,13 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
     if (!toId || toId === drag?.fromId) return null;
     const hitRow = hit.closest('.rack-row-3u');
     return { el: hit, toId, insertAfter, rowIdx: hitRow ? allRows.indexOf(hitRow) : rowIdx };
+  };
+
+  // El trazo marcado se recuerda: recorrer el svg en cada pointermove sobraba.
+  const markCable = (cableId) => {
+    markedPath?.classList.remove('cable-drop-target');
+    markedPath = cableId ? mgrOf()?.rendered?.find((entry) => entry.path?.getAttribute?.('data-cable-id') === cableId)?.path ?? null : null;
+    markedPath?.classList.add('cable-drop-target');
   };
 
   const onPointerDown = (e) => {
@@ -83,22 +100,25 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
     }
     e.preventDefault();
     drag.chassis.style.transform = `translate(${Math.round(dx)}px, -10px) scale(1.03)`;
-    rowsWrap.closest('#rack-mount')?.__abdmCableManager?.render();
+    mgrOf()?.render();
     const drop = resolveDropTarget(e.clientX, e.clientY);
     for (const el of rowsWrap.querySelectorAll('.module-chassis[data-drop-side]')) el.removeAttribute('data-drop-side');
     if (drop) drop.el.setAttribute('data-drop-side', drop.insertAfter ? 'after' : 'before');
     drag.drop = drop;
+    drag.cableId = drop ? null : pickCableUnderPointer(mgrOf(), rackEl, e.clientX, e.clientY);
+    markCable(drag.cableId);
   };
 
   const onPointerUp = () => {
     if (!drag) return;
-    const { active, fromId, drop, chassis } = drag;
+    const { active, fromId, drop, cableId, chassis } = drag;
     drag = null;
     chassis.style.pointerEvents = '';
     chassis.style.transform = '';
     chassis.style.zIndex = '';
     chassis.style.boxShadow = '';
     clearDropMarks();
+    markCable(null);
     if (active && drop) {
       const prevLeft = new Map([...rowsWrap.querySelectorAll('.module-chassis[data-instance-id]')].map((el) => [el.dataset.instanceId, el.getBoundingClientRect().left]));
       onReorder?.(fromId, drop.toId, drop.insertAfter, drop.rowIdx);
@@ -115,10 +135,12 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
             el.style.transform = '';
           });
         }
-        syncCablesDuringMs(rowsWrap, 290);
+        syncCablesDuringMs(rackEl, 290);
       });
     } else if (active) {
-      rowsWrap.closest('#rack-mount')?.__abdmCableManager?.render();
+      // Soltar sobre un cable inserta el modulo en serie: A -> nuevo -> B en un solo paso de historial.
+      if (cableId) onInsertOnCable?.(fromId, cableId);
+      mgrOf()?.render();
     }
   };
 
@@ -126,7 +148,7 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
-  const unbindCtx = bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock });
+  const unbindCtx = bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onLoadModulePreset, onSaveModulePreset });
 
   return () => {
     rowsWrap.removeEventListener('pointerdown', onPointerDown);

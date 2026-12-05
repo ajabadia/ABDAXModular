@@ -1,22 +1,23 @@
 import { openAxpImportConfirmModal } from '../ui/axpImportModal.mjs';
+import { detectDropFormat } from './rackDropHandler.mjs'; // unico sitio con el sniffing de formatos
 
 export const MODULE_IDS = [
-  'adsr', 'allpass_section', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_out', 'auto_pan', 'bbd_delay_mn3207',
-  'bitcrusher', 'bitrazer_vcf', 'brds_saw', 'burst_gate', 'cabinet_dist', 'chorus', 'chorus_d', 'clock_divider',
-  'clock_sync', 'combulator', 'comparator_logic', 'convolution', 'crossfader', 'cz_env8', 'decim_delay', 'delta',
-  'demux_8', 'drift_hub', 'drj_multi_lfo', 'ducking_delay', 'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t',
-  'env_ad', 'env_analog', 'env_follower', 'env_line2', 'fair_comp', 'flanger', 'freq_shifter', 'gate_and',
-  'gate_decoder', 'gate_delay', 'gate_xor', 'graphic_eq', 'impulse', 'juno_vcf', 'lfo', 'lfo_analog',
-  'lfo_sine', 'lfsr_burst', 'lfsr_seq', 'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops',
-  'midas_eq', 'midi_cv', 'midi_monitor', 'midi_out', 'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16',
-  'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'multimode_svf', 'mux8', 'mux_4', 'nimbus_granular', 'noise_gate',
-  'noise_gauss', 'noise_sh', 'notch_filter', 'pan_cv', 'pattern_freeze', 'phaser4', 'pink_noise', 'pitch_shifter',
-  'quad_sine', 'quantizer', 'rand_cv', 'rectifier', 'resonator', 'reverb_fdn', 'ring_mod', 'rotary_speaker',
-  'sample_and_hold', 'sample_player', 'schmitt_trigger', 'shimmer_delay', 'signal_conv', 'sine_harmonics', 'slew_glide', 'slew_limiter',
-  'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stomp_drive', 'supersaw', 'supersquare',
-  'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_selfpm', 'toggle_ff', 'tri_vco',
-  'vca', 'vcf', 'vco', 'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder',
-  'wavetable_osc',
+  'adsr', 'allpass_cv', 'allpass_section', 'ana_kick', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_out', 'auto_pan', 'bandpass',
+  'bbd_delay_mn3207', 'bernoulli_gate', 'bitcrusher', 'bitrazer_vcf', 'braids_macro', 'brds_saw', 'burst_gate', 'cabinet_dist', 'chaos_lfo', 'chorus',
+  'chorus_d', 'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'const_cv', 'convolution', 'crossfader', 'cv_accumulator',
+  'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_multi_lfo', 'drum_synth', 'ducking_delay',
+  'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower', 'env_line2', 'euclidean_seq',
+  'fair_comp', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay', 'gate_or', 'gate_xor', 'graphic_eq', 'hd_env',
+  'highpass', 'impulse', 'juno_vcf', 'karplus_string', 'leaky_integrator', 'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq',
+  'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops', 'matrix_mixer_4x4', 'midas_eq', 'midi_cv', 'midi_monitor', 'midi_out',
+  'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'multiladder', 'multimode_svf', 'mux8',
+  'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss', 'noise_sh', 'notch_filter', 'note_to_hz', 'octave_switch', 'pan_cv', 'para_eq',
+  'pattern_freeze', 'peak_hold', 'phaser4', 'phasor', 'physical_bar', 'ping_pong_delay', 'pink_noise', 'pitch_shifter', 'pm_sine', 'polarizer',
+  'precision_adder', 'pulse_stretch', 'pulse_timer', 'quad_sine', 'quad_vca', 'quantizer', 'rand_cv', 'rectifier', 'resonator', 'reverb_fdn',
+  'ring_mod', 'rotary_speaker', 'sample_and_hold', 'sample_player', 'schmitt_trigger', 'shimmer_delay', 'signal_conv', 'sine_harmonics', 'slew_glide', 'slew_limiter',
+  'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stereo_width', 'stomp_drive', 'sub_octave', 'supersaw', 'supersquare',
+  'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_selfpm', 'toggle_ff', 'tri_vco', 'turing_seq', 'vca',
+  'vcf', 'vco', 'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc', 'window_shape',
 ];
 
 export const DEMO_EXTRAS = ['lfo', 'vco', 'vcf'].map((mid, i) => ({
@@ -84,18 +85,17 @@ export const downloadTextFile = (filename, content, mimeType = 'text/plain;chars
 export const bindPatchFileEvents = (stageEl, fileInput, onText) => {
   const loadAny = async (f) => {
     if (!f) return;
-    const txt = await f.text();
-    const specs = document.getElementById('rack-mount')?.__abdmSpecsById;
-    if (/\.(axp|axs)$/i.test(f.name) || /^\s*<(patch|axolotl)/i.test(txt)) { openAxpImportConfirmModal({ xmlText: txt, specsById: specs, onConfirm: (res) => onText(JSON.stringify(res.patch)) }); return; }
-    if (/\.pd$/i.test(f.name) || /^\s*#N\s+canvas\b/i.test(txt)) { openAxpImportConfirmModal({ pdText: txt, specsById: specs, onConfirm: (res) => onText(JSON.stringify(res.patch)) }); return; }
-    onText(txt);
+    const text = await f.text();
+    const format = detectDropFormat(f.name, text);
+    if (format !== 'axp' && format !== 'pd') return onText(text);
+    openAxpImportConfirmModal({ ...(format === 'pd' ? { pdText: text } : { xmlText: text }), specsById: document.getElementById('rack-mount')?.__abdmSpecsById, onConfirm: (res) => onText(JSON.stringify(res.patch)) });
   };
   fileInput?.addEventListener('change', async () => { const f = fileInput.files?.[0]; fileInput.value = ''; await loadAny(f); });
   stageEl?.addEventListener('dragover', (e) => e.preventDefault());
   stageEl?.addEventListener('drop', async (e) => { e.preventDefault(); await loadAny(e.dataTransfer?.files?.[0]); });
 };
 
-export const installInteractionGuards = ({ onOpenSettings, onToggleAudit, onPatchNotes } = {}) => {
+export const installInteractionGuards = ({ onOpenSettings, onToggleAudit, onPatchNotes, onDuplicateModule, onDuplicateModuleWithCables } = {}) => {
   const isEditable = (node) => Boolean(node?.closest?.('input, textarea, select, [contenteditable="true"], .monaco-editor'));
   document.addEventListener('contextmenu', (e) => { if (!isEditable(e.target)) e.preventDefault(); });
   document.addEventListener('keydown', (e) => {
@@ -108,7 +108,7 @@ export const installInteractionGuards = ({ onOpenSettings, onToggleAudit, onPatc
     } else if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 'm' || e.key === 'M')) {
       e.preventDefault();
       onToggleAudit?.();
-    }
+    } else if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'd' || e.key === 'D')) { if (!isEditable(e.target)) { e.preventDefault(); (e.shiftKey ? onDuplicateModuleWithCables : onDuplicateModule)?.(); } }
   });
 };
 
@@ -152,14 +152,16 @@ export const createModuleItemHandlers = ({ inst, spec, macroMap, toNorm, allModu
   },
 });
 
-export const openAddModuleModal = ({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl }) => {
+export const openAddModuleModal = ({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl, insertAt = null }) => {
   let modal = null;
   modal = renderModulePaletteModal([...specsById.values()], {
     onClose: () => modal?.remove(),
+    getSpecs: () => [...specsById.values()],
     onSelect: (spec) => {
       if (spec) {
         const inst = { instanceId: nextInstanceId(allModules, spec.id), moduleId: spec.id, skin: 'inherit', lockCustomSkin: false, params: {}, hp: spec.metadata.rack.hp ?? 8, pinned: false };
-        allModules.push(inst);
+        // Insercion en hueco: el indice llega desde el rack; sin el, el modulo va al final.
+        allModules.splice(Number.isInteger(insertAt) ? Math.max(0, Math.min(allModules.length, insertAt)) : allModules.length, 0, inst);
         registerPorts(inst);
         cableManager.portTypes = new Map(portTypes);
         history.push(cloneState(allModules, cableManager.cablesArray), `agregar ${spec.id}`, { nowMs: Date.now() });

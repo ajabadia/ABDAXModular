@@ -1,0 +1,3 @@
+# Stereo Width
+
+Abre o cierra la imagen estéreo desde el centro. El módulo separa la señal en suma y diferencia: la parte central se queda intacta y solo la lateral se escala con `width`, de forma que en 0 las dos salidas son idénticas (mono), en 1 todo queda como entró y por encima del doble la imagen se ensancha hasta el límite. `bass_mono` frena ese ensanche por debajo de unos 120 Hz plegando la parte lateral grave al centro, que es lo que evita que el bombo y el bajo pierdan cuerpo o se vayan de fase en un sistema de dos altavoces. `level` compensa la ganancia al final y `width_cv` permite mover la anchura con una LFO o una envolvente sin tocar el mando.

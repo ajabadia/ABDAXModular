@@ -43,12 +43,15 @@ function childrenOf(lines, startLine, endLine) {
 }
 
 export function parseAxo(raw, libKey) {
-  const defStart = raw.indexOf('<objdefs>');
+  // Las bibliotecas externas llegan con CR suelto (Mac clasico) o CRLF: sin normalizar, todo el
+  // bloque queda en una sola linea, ninguna coincide con el patron de nodo y el parser devuelve null.
+  const text = String(raw ?? '').replace(/\r\n?/g, '\n');
+  const defStart = text.indexOf('<objdefs>');
   if (defStart === -1) return null;
-  const defEnd = raw.indexOf('</objdefs>', defStart);
+  const defEnd = text.indexOf('</objdefs>', defStart);
   if (defEnd === -1) return null;
 
-  const defBlock = raw.slice(defStart, defEnd + 11);
+  const defBlock = text.slice(defStart, defEnd + 11);
   const lineSep = String.fromCharCode(10);
   const lines = defBlock.split(lineSep)
     .map((l) => (l.endsWith(lineSep) && l.length > 1 ? l.slice(0, -1) : l))

@@ -18,6 +18,7 @@ const createMockJuceWindow = () => {
       for (const cb of set) cb(payload);
     },
     __JUCE__: {
+      initialisationData: { __juce__functions: ['abdmLoadWorkingDirModules'] },
       backend: {
         emitEvent(eventId, payload) {
           emitted.push({ eventId, payload });
@@ -115,6 +116,32 @@ test('BridgeNative sincroniza systemSettings y chooseWorkingDir', async () => {
   assert.equal(win.emitted[2]?.payload?.type, 'chooseWorkingDir');
   assert.deepEqual(synced, { workingDirectory: 'D:/Audio/Picked', locale: 'es', colorScheme: 'dark' });
   bridge.dispose();
+});
+
+test('loadWorkingDirModules invoca la NativeFunction de JUCE y resuelve su resultado', async () => {
+  const win = createMockJuceWindow();
+  const bridge = new BridgeNative(win);
+  const pending = bridge.loadWorkingDirModules('D:/ABD');
+
+  const invoke = win.emitted.at(-1);
+  assert.equal(invoke.eventId, '__juce__invoke', 'debe usar el protocolo de NativeFunction de JUCE');
+  assert.equal(invoke.payload.name, 'abdmLoadWorkingDirModules');
+  assert.deepEqual(invoke.payload.params, ['D:/ABD']);
+
+  // Una respuesta de otra invocacion se ignora.
+  win.dispatchFromNative('__juce__complete', { promiseId: invoke.payload.resultId + 1, result: { ok: false } });
+  win.dispatchFromNative('__juce__complete', { promiseId: invoke.payload.resultId, result: { ok: true, modules: [{ spec: { id: 'custom_lfo' } }] } });
+  assert.deepEqual(await pending, { ok: true, modules: [{ spec: { id: 'custom_lfo' } }] });
+  bridge.dispose();
+});
+
+test('loadWorkingDirModules devuelve null si la NativeFunction no esta registrada', async () => {
+  assert.equal(await new BridgeNative({}).loadWorkingDirModules('D:/ABD'), null);
+  const win = createMockJuceWindow();
+  win.__JUCE__.initialisationData.__juce__functions = ['otraCosa'];
+  const bridge = new BridgeNative(win);
+  assert.equal(await bridge.loadWorkingDirModules('D:/ABD'), null);
+  assert.equal(win.emitted.length, 0, 'no debe emitir una invocacion que nadie contestaria');
 });
 
 test('BridgeNative.mjs cumple <200 lineas, LF, sin BOM, 0 emojis y 0 colores literales', () => {

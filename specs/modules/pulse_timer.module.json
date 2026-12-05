@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pulse_timer",
+  "metadata": {
+    "name": "Pulse Timer",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Mide el tiempo que pasa entre dos disparos: uno marca el inicio, otro el final y la salida guarda la duracion del ultimo tramo. Con ella se sigue un reloj externo, se afina un tempo o se convierte un ritmo tocado a mano en un voltaje que mueve filtros, delays y profundidades de modulacion.",
+    "tags": ["timer", "tempo", "clock", "interval", "measure", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 4 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "start", "label": "START", "direction": "in",  "type": "trig" },
+    { "id": "stop",  "label": "STOP",  "direction": "in",  "type": "trig" },
+    { "id": "time",  "label": "TIME",  "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "timer/timeri",
+      "portMap": {
+        "start": "start",
+        "stop": "stop",
+        "time": "t"
+      }
+    }
+  }
+}

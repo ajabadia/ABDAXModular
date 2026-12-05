@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "dual_multi_wave",
+  "metadata": {
+    "name": "Dual Multi Wave",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO cuadratura con dos salidas a 0 y 90 grados y cinco formas de onda (triángulo, seno, sierra ascendente, sierra descendente, cuadrada), con entradas de modulación de tono, fase, ancho de pulso, amplitud y forma de onda, además de reinicio de fase.",
+    "tags": ["lfo", "oscillator", "quadrature", "multi", "portable"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "pw": { "label": "Pulse Width", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "amp": { "label": "Amplitude", "min": -2, "max": 2, "default": 1, "step": 0.01, "units": "" },
+    "unipolar": { "label": "Unipolar", "min": 0, "max": 1, "default": 0, "step": 1, "units": "" },
+    "wave": { "label": "Wave", "min": 1, "max": 5, "default": 2, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
+    { "id": "phase", "label": "PHASE", "direction": "in", "type": "cv" },
+    { "id": "pwm", "label": "PWM", "direction": "in", "type": "cv" },
+    { "id": "am", "label": "AM", "direction": "in", "type": "cv" },
+    { "id": "wave", "label": "WAVE", "direction": "in", "type": "cv" },
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "gate" },
+    { "id": "out_0", "label": "0", "direction": "out", "type": "audio" },
+    { "id": "out_90", "label": "90", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "drj/lfo/multi_wave",
+      "portMap": { "pitch": "pitch", "phase": "phase", "pwm": "pwm", "am": "am", "wave": "wave", "reset": "reset", "out_0": "0", "out_90": "90" },
+      "paramMap": { "pitch": "pitch", "pw": "pw", "amp": "amp", "unipolar": "unipolar", "wave": "wave" }
+    }
+  }
+}

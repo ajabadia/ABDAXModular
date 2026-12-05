@@ -11,11 +11,31 @@ AbdmAudioProcessorEditor::AbdmAudioProcessorEditor(AbdmAudioProcessor& processor
     abd::webview2::JuceWebView2Component::EventListeners listeners;
     listeners["abdmEvent"] = [this](const juce::var& msg) { handleJsEvent(msg); };
 
+    // NativeFunction que consume el bridge (WebUI/src/bridge/BridgeNative.mjs).
+    abd::webview2::JuceWebView2Component::NativeFunctions nativeFunctions;
+    nativeFunctions["abdmLoadWorkingDirModules"] = [](const juce::Array<juce::var>& args,
+                                                      juce::WebBrowserComponent::NativeFunctionCompletion complete) {
+        complete(webview::loadWorkingDirModulesPayload(args.isEmpty() ? juce::String() : args[0].toString()));
+    };
+    nativeFunctions["abdmSaveWorkingDirFile"] = [](const juce::Array<juce::var>& args,
+                                                 juce::WebBrowserComponent::NativeFunctionCompletion complete) {
+        complete(webview::saveWorkingDirFilePayload(args.isEmpty() ? juce::String() : args[0].toString()));
+    };
+    // Listado y lectura de presets del directorio de trabajo (Presets/Modules y Presets/Patches).
+    nativeFunctions["abdmListWorkingDirFiles"] = [](const juce::Array<juce::var>& args,
+                                                   juce::WebBrowserComponent::NativeFunctionCompletion complete) {
+        complete(webview::listWorkingDirFilesPayload(args.isEmpty() ? juce::String() : args[0].toString()));
+    };
+    nativeFunctions["abdmReadWorkingDirFile"] = [](const juce::Array<juce::var>& args,
+                                                  juce::WebBrowserComponent::NativeFunctionCompletion complete) {
+        complete(webview::readWorkingDirFilePayload(args.isEmpty() ? juce::String() : args[0].toString()));
+    };
+
     webComponent_ = std::make_unique<abd::webview2::JuceWebView2Component>(
         webview::abdmResourceProvider,
         std::move(listeners),
         "moog",
-        abd::webview2::JuceWebView2Component::NativeFunctions{},
+        std::move(nativeFunctions),
         abd::webview2::webView2UserDataFolder("ABDAXModular"),
         webview::resolveInitialUrl());
 

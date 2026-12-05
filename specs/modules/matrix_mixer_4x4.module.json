@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix_mixer_4x4",
+  "metadata": {
+    "name": "Matrix Mixer 4x4",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Cuatro entradas que pueden ir a cualquiera de las cuatro salidas con su propia ganancia, de menos uno a mas uno. Es la pieza que convierte un rack en un instrumento: reparte una misma fuente a varios destinos, mezcla senales para crear realimentaciones y abre o cierra rutas con un solo mando. Los dieciseis atenuadores permiten tambien invertir la fase de una señal en un destino concreto.",
+    "tags": ["matrix", "mixer", "routing", "feedback", "attenuverter", "doepfer"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "g11": { "label": "IN 1 > OUT 1", "min": -1, "max": 1, "default": 1, "step": 0.01, "units": "" },
+    "g12": { "label": "IN 1 > OUT 2", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g13": { "label": "IN 1 > OUT 3", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g14": { "label": "IN 1 > OUT 4", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g21": { "label": "IN 2 > OUT 1", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g22": { "label": "IN 2 > OUT 2", "min": -1, "max": 1, "default": 1, "step": 0.01, "units": "" },
+    "g23": { "label": "IN 2 > OUT 3", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g24": { "label": "IN 2 > OUT 4", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g31": { "label": "IN 3 > OUT 1", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g32": { "label": "IN 3 > OUT 2", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g33": { "label": "IN 3 > OUT 3", "min": -1, "max": 1, "default": 1, "step": 0.01, "units": "" },
+    "g34": { "label": "IN 3 > OUT 4", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g41": { "label": "IN 4 > OUT 1", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g42": { "label": "IN 4 > OUT 2", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g43": { "label": "IN 4 > OUT 3", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "g44": { "label": "IN 4 > OUT 4", "min": -1, "max": 1, "default": 1, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_1",  "label": "IN 1",  "direction": "in",  "type": "audio" },
+    { "id": "in_2",  "label": "IN 2",  "direction": "in",  "type": "audio" },
+    { "id": "in_3",  "label": "IN 3",  "direction": "in",  "type": "audio" },
+    { "id": "in_4",  "label": "IN 4",  "direction": "in",  "type": "audio" },
+    { "id": "out_1", "label": "OUT 1", "direction": "out", "type": "audio" },
+    { "id": "out_2", "label": "OUT 2", "direction": "out", "type": "audio" },
+    { "id": "out_3", "label": "OUT 3", "direction": "out", "type": "audio" },
+    { "id": "out_4", "label": "OUT 4", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

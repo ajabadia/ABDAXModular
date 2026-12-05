@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { importPdToAbdmod, parsePdText, pdNameForModule, verifyPdTables } from '../WebUI/src/io/pdImporter.mjs';
+import { PD_PORTS, importPdToAbdmod, parsePdText, pdNameForModule, verifyPdTables } from '../WebUI/src/io/pdImporter.mjs';
 import { parseAndValidateAbdmod } from '../WebUI/src/io/patchSerializer.mjs';
 import { emitPd } from '../WebUI/src/io/emitPd.mjs';
 import { resolveExport } from '../WebUI/src/io/resolveExport.mjs';
@@ -121,6 +121,55 @@ test('round-trip .abdmod -> .pd -> .abdmod conserva modulos y cables del pad por
   assert.equal(checked.ok, true, `Errores: ${checked.errors?.join('; ')}`);
 });
 
+test('PD_PORTS cubre los modulos showcase en el orden exacto del manifiesto', () => {
+  const catalog = loadCatalog();
+  const modules = ['midi_cv', 'sine_harmonics', 'loop_env', 'vca', 'allpass_section', 'graphic_eq', 'audio_out', 'tri_vco', 'sync_square', 'mixer_8', 'multimode_svf', 'stomp_drive', 'bbd_delay_mn3207', 'lfo_sine', 'clock_divider', 'lfsr_seq', 'gate_delay', 'edrum_kick', 'lfsr_burst', 'notch_filter', 'pink_noise', 'noise_gauss', 'quad_sine', 'pan_cv', 'step_counter', 'burst_gate', 'gate_decoder', 'slew_limiter', 'supersaw', 'adsr', 'mixer', 'lfo', 'slew_glide', 'bandpass', 'highpass', 'para_eq', 'phasor', 'env_ahd', 'gate_or', 'cv_scenes', 'window_shape', 'pm_sine', 'note_to_hz'];
+  for (const id of modules) {
+    const spec = catalog.get(id);
+    for (const dir of ['in', 'out']) {
+      const expected = spec.ports.filter((port) => port.direction === dir).map((port) => port.id);
+      assert.deepEqual(PD_PORTS[id]?.[dir], expected, `${id}: orden de ${dir} distinto del manifiesto`);
+    }
+  }
+});
+
+test('round-trip .pd de los cinco patches showcase sin perder modulos ni cables', () => {
+  const catalog = loadCatalog();
+  const slugs = ['additive_organ_bell', 'sync_duet_lead', 'generative_lfsr_perc', 'ambient_pink_notch', 'polyrhythm_counter_seq'];
+  const endpoints = (modules, cables) => {
+    const at = new Map(modules.map((mod, index) => [mod.instanceId, index]));
+    return cables.map((cable) => `${at.get(cable.from.instance)}.${cable.from.port}>${at.get(cable.to.instance)}.${cable.to.port}`).sort();
+  };
+  for (const slug of slugs) {
+    const patch = JSON.parse(fs.readFileSync(path.resolve(`specs/fixtures/${slug}.abdmod`), 'utf8'));
+    const graph = resolveExport({ catalog, patch });
+    assert.equal(graph.status, 'compatible', `${slug}: no es portable`);
+    const warnings = [];
+    const res = importPdToAbdmod(emitPd(graph, warnings), catalog);
+    assert.deepEqual(warnings, [], `${slug}: la emision perdio puertos`);
+    assert.deepEqual(res.unsupportedObjects, [], `${slug}: objetos sin mapear`);
+    assert.deepEqual(res.warnings, [], `${slug}: cables sin puerto equivalente`);
+    assert.deepEqual(res.patch.rack.modules.map((mod) => mod.moduleId), graph.modules.map((mod) => mod.moduleId), `${slug}: modulos alterados`);
+    assert.deepEqual(endpoints(res.patch.rack.modules, res.patch.cables), endpoints(graph.modules, graph.cables), `${slug}: cables alterados`);
+    assert.equal(parseAndValidateAbdmod(res.patch, catalog).ok, true, `${slug}: invalido`);
+  }
+});
+
+test('un .pd con CR suelto separa las sentencias igual que con LF', () => {
+  const lf = [
+    '#N canvas 0 0 450 300 12;',
+    '#X obj 40 40 osc~ 440;',
+    '#X obj 160 40 dac~;',
+    '#X connect 0 0 1 0;',
+  ].join('\n');
+  const cr = lf.replace(/\n/g, '\r');
+  const parsed = parsePdText(cr);
+  assert.deepEqual(parsed, parsePdText(lf));
+  assert.equal(parsed.objects.length, 2);
+  assert.equal(parsed.connects.length, 1);
+  assert.equal(importPdToAbdmod(cr, loadCatalog()).mappedCount, 2);
+});
+
 test('pdNameForModule devuelve el alias que reimporta al mismo modulo', () => {
   const catalog = loadCatalog();
   const aliased = new Set();
@@ -132,5 +181,8 @@ test('pdNameForModule devuelve el alias que reimporta al mismo modulo', () => {
   }
   for (const id of ['supersaw', 'multimode_svf', 'quad_sine', 'schmitt_trigger', 'sync_saw', 'macro_osc', 'edrum_kick', 'pan_cv', 'quantizer', 'clock_divider', 'crossfader', 'step_seq_16', 'bbd_delay_mn3207']) {
     assert.ok(aliased.has(`${id}>${id}`), `${id} no vuelve a importarse como si mismo`);
+  }
+  for (const id of ['bandpass', 'highpass', 'para_eq', 'phasor', 'env_ahd', 'gate_or', 'cv_scenes', 'window_shape', 'pm_sine', 'note_to_hz']) {
+    assert.ok(aliased.has(`${id}>${id}`), `${id} (oleada 21) no vuelve a importarse como si mismo`);
   }
 });

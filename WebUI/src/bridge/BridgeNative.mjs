@@ -1,4 +1,4 @@
-/* Puente nativo JUCE 9 WebView2 para ABDAXModular (< 140 lineas). */
+/* Puente nativo JUCE 9 WebView2 para ABDAXModular (< 200 lineas). */
 export class BridgeNative {
   constructor(win = typeof window !== 'undefined' ? window : null) {
     this.win = win;
@@ -12,8 +12,7 @@ export class BridgeNative {
     this.midiOutHandlers = new Set();
     this.hostInfo = { mode: 'native', sampleRate: 48000, standalone: true, apvtsMacros: 16 };
     this.systemSettings = this.loadLocalSettingsFallback();
-    this._boundTelemetry = null;
-    this._boundMessage = null;
+    this._invokeId = 0; this._boundTelemetry = null; this._boundMessage = null;
   }
   static isAvailable(win = typeof window !== 'undefined' ? window : null) {
     const backend = win?.__JUCE__?.backend;
@@ -32,28 +31,14 @@ export class BridgeNative {
   noteOn(note, velocity01 = 0.85) { this._post({ type: 'noteOn', note: Number(note), velocity: Number(velocity01) }); }
   noteOff(note) { this._post({ type: 'noteOff', note: Number(note) }); }
   panic() { this._post({ type: 'allNotesOff' }); }
-
-  pitchBend(valueMinus1To1) {
-    this._post({ type: 'pitchBend', value: Number(valueMinus1To1) || 0 });
-  }
-
-  modWheel(value0To1) {
-    this._post({ type: 'modWheel', value: Number(value0To1) || 0 });
-  }
+  pitchBend(v) { this._post({ type: 'pitchBend', value: Number(v) || 0 }); }
+  modWheel(v) { this._post({ type: 'modWheel', value: Number(v) || 0 }); }
 
   setParam(instanceKey, paramId, value) {
-    this._post({
-      type: 'setParam',
-      instanceKey: Number(instanceKey),
-      paramId: Number(paramId),
-      value: Number(value),
-    });
+    this._post({ type: 'setParam', instanceKey: Number(instanceKey), paramId: Number(paramId), value: Number(value) });
   }
 
-  setTransport(bpm, playing) {
-    this._post({ type: 'setTransport', bpm: Number(bpm), playing: Boolean(playing) });
-  }
-
+  setTransport(bpm, playing) { this._post({ type: 'setTransport', bpm: Number(bpm), playing: Boolean(playing) }); }
   syncGraph(payload) {
     if (!payload) return;
     this._post({
@@ -97,21 +82,43 @@ export class BridgeNative {
     this._post({ type: 'updateSystemSettings', ...this.systemSettings });
   }
 
-  chooseWorkingDir() {
-    this._post({ type: 'chooseWorkingDir' });
-  }
+  chooseWorkingDir() { this._post({ type: 'chooseWorkingDir' }); }
 
   getMidiDevices() {
-    return {
-      isStandalone: Boolean(this.hostInfo?.standalone),
-      inputs: Array.isArray(this.hostInfo?.midiInputs) ? this.hostInfo.midiInputs : [],
-      outputs: Array.isArray(this.hostInfo?.midiOutputs) ? this.hostInfo.midiOutputs : [],
-    };
+    const inputs = this.hostInfo?.midiInputs;
+    const outputs = this.hostInfo?.midiOutputs;
+    return { isStandalone: Boolean(this.hostInfo?.standalone), inputs: Array.isArray(inputs) ? inputs : [], outputs: Array.isArray(outputs) ? outputs : [] };
   }
 
   refreshMidiDevices() { this._post({ type: 'refreshMidiDevices' }); }
 
   selectMidiInput(deviceId) { this._post({ type: 'selectMidiInput', deviceId: String(deviceId ?? '') }); }
+
+  // NativeFunctions de JUCE (Source/Plugin/PluginEditor.cpp): Modules/ y presets del directorio.
+  loadWorkingDirModules(dir) { return this._invokeNative('abdmLoadWorkingDirModules', dir); }
+  saveWorkingDirFile(dir, relativePath, content) { return this._invokeNative('abdmSaveWorkingDirFile', JSON.stringify({ dir: String(dir ?? ''), path: String(relativePath ?? ''), content: String(content ?? '') })); }
+  listWorkingDirFiles(dir, suffix) { return this._invokeNative('abdmListWorkingDirFiles', JSON.stringify({ dir: String(dir ?? ''), suffix: String(suffix ?? '') })); }
+  readWorkingDirFile(dir, relativePath) { return this._invokeNative('abdmReadWorkingDirFile', JSON.stringify({ dir: String(dir ?? ''), path: String(relativePath ?? '') })); }
+
+  // Protocolo de JUCE: se emite __juce__invoke y la respuesta llega como __juce__complete.
+  // Se comprueba el registro antes de invocar: sin el, la promesa no se completaria nunca.
+  _invokeNative(name, param) {
+    const juce = this.win?.__JUCE__;
+    const registered = juce?.initialisationData?.__juce__functions;
+    const backend = juce?.backend;
+    if (!backend?.emitEvent || !Array.isArray(registered) || !registered.includes(name)) return Promise.resolve(null);
+    const resultId = ++this._invokeId;
+    return new Promise((resolve) => {
+      const onDone = (payload) => {
+        const data = payload?.data ?? payload;
+        if (Number(data?.promiseId) !== resultId) return;
+        backend.removeEventListener?.('__juce__complete', onDone);
+        resolve(data.result ?? null);
+      };
+      backend.addEventListener?.('__juce__complete', onDone);
+      backend.emitEvent('__juce__invoke', { name, params: [String(param ?? '')], resultId });
+    });
+  }
 
   onTelemetry(cb) { this.telemetryHandlers.add(cb); return () => this.telemetryHandlers.delete(cb); }
   onHostInfo(cb) { this.hostInfoHandlers.add(cb); return () => this.hostInfoHandlers.delete(cb); }
@@ -122,12 +129,8 @@ export class BridgeNative {
 
   dispose() {
     const backend = this.win?.__JUCE__?.backend;
-    if (this._boundTelemetry && backend?.removeEventListener) {
-      backend.removeEventListener('onNativeTelemetry', this._boundTelemetry);
-    }
-    if (this._boundMessage && this.win?.chrome?.webview?.removeEventListener) {
-      this.win.chrome.webview.removeEventListener('message', this._boundMessage);
-    }
+    if (this._boundTelemetry) backend?.removeEventListener?.('onNativeTelemetry', this._boundTelemetry);
+    if (this._boundMessage) this.win?.chrome?.webview?.removeEventListener?.('message', this._boundMessage);
     this.telemetryHandlers.clear();
     this.hostInfoHandlers.clear();
     this.settingsHandlers.clear();
@@ -139,10 +142,7 @@ export class BridgeNative {
 
   _post(msg) {
     const backend = this.win?.__JUCE__?.backend;
-    if (backend?.emitEvent) {
-      backend.emitEvent('abdmEvent', msg);
-      return;
-    }
+    if (backend?.emitEvent) { backend.emitEvent('abdmEvent', msg); return; }
     this.win?.chrome?.webview?.postMessage?.(msg);
   }
 

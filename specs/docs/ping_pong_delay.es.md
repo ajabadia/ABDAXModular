@@ -1,0 +1,3 @@
+# Ping Pong Delay
+
+Un delay en el que cada repetición cambia de canal. La entrada derecha alimenta la línea izquierda y la izquierda alimenta la derecha, de modo que el eco rebota de un altavoz al otro en lugar de repetirse en el mismo sitio. `time` recorre desde cinco milisegundos hasta casi siete décimas de segundo, `feedback` decide cuántas vueltas da la cola (hasta 0.95, cerca del límite de realimentación) y `tone` oscurece cada vuelta con un filtro suave para que la cola se apague como una cinta. `mix` cruza seco y efecto; en el centro escuchas la señal original con la cola estéreo a la par.

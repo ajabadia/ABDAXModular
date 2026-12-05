@@ -63,9 +63,43 @@ test('los 5 patches de ejemplo validan y exportan XML .axp valido contra Ksoloti
   }
 });
 
+test('el menu File carga el banco Ksoloti Portable sin dialogo de fichero', async () => {
+  const { buildAbdmMenus } = await import('../WebUI/src/ui/abdmMenus.mjs');
+  const item = buildAbdmMenus(false, {}).find((m) => Array.isArray(m.items) && m.items.some((i) => i.action === 'openPatch')).items.find((i) => i.action === 'openShowcaseBank');
+  assert.ok(item, 'falta la entrada del banco Ksoloti Portable en File');
+  assert.equal(item.label, 'Banco Ksoloti Portable');
+  assert.equal(item.value, undefined, 'la carga debe ser directa, sin selector de fichero');
+});
+
+test('el menu File carga el banco de fabrica junto al Ksoloti Portable', async () => {
+  const { buildAbdmMenus } = await import('../WebUI/src/ui/abdmMenus.mjs');
+  const items = buildAbdmMenus(false, {}).find((m) => Array.isArray(m.items) && m.items.some((i) => i.action === 'openPatch')).items;
+  const factory = items.find((i) => i.action === 'openFactoryBank');
+  assert.ok(factory, 'falta la entrada del banco de fabrica en File');
+  assert.equal(factory.id, 1109);
+  assert.equal(factory.label, 'Banco de fabrica');
+  assert.equal(factory.value, undefined, 'la carga debe ser directa, sin selector de fichero');
+  assert.equal(items.indexOf(factory), items.findIndex((i) => i.action === 'openShowcaseBank') + 1, 'debe ir junto a openShowcaseBank');
+  const navbar = fs.readFileSync(path.join(root, 'WebUI', 'src', 'ui', 'abdmNavbar.mjs'), 'utf8');
+  assert.match(navbar, /openFactoryBank: \(\) => openBankManagerModal\(\{[^}]*initialBank: loadFactoryBankText/, 'abdmNavbar: openFactoryBank sin loadFactoryBankText');
+});
+
+test('las entradas de banco del menu File cargan en memoria sin pisar el banco guardado', async () => {
+  const navbar = fs.readFileSync(path.join(root, 'WebUI', 'src', 'ui', 'abdmNavbar.mjs'), 'utf8');
+  for (const [action, loader] of [['openFactoryBank', 'loadFactoryBankText'], ['openShowcaseBank', 'loadShowcaseBankText']]) {
+    const call = navbar.match(new RegExp(`${action}: \\(\\) => openBankManagerModal\\(\\{[^}]*\\}`));
+    assert.ok(call, `abdmNavbar: falta ${action}`);
+    assert.match(call[0], new RegExp(`initialBank: ${loader}\\b`), `${action}: no carga ${loader}`);
+    assert.match(call[0], /persistInitial: false/, `${action}: no debe guardar el banco al cargarlo`);
+  }
+  // El gestor abierto por el usuario (sin banco inicial) sigue guardando con el valor por defecto.
+  assert.match(navbar, /openBankManager: \(\) => openBankManagerModal\(\{[^}]*\}\)/, 'abdmNavbar: falta openBankManager');
+  assert.equal(/openBankManager: \(\) => openBankManagerModal\(\{[^}]*persistInitial/.test(navbar), false, 'openBankManager no debe pasar persistInitial');
+});
+
 test('el submenu de patches de ejemplo expone los 15 slugs reales', async () => {
   const { buildAbdmMenus } = await import('../WebUI/src/ui/abdmMenus.mjs');
-  const fileMenu = buildAbdmMenus(false, {}).find((m) => m.name === 'File');
+  const fileMenu = buildAbdmMenus(false, {}).find((m) => Array.isArray(m.items) && m.items.some((i) => i.action === 'openPatch'));
   const examples = fileMenu.items.find((i) => i.submenu);
   assert.ok(examples, 'falta submenu de patches de ejemplo');
   assert.deepEqual(examples.submenu.map((s) => s.value), [

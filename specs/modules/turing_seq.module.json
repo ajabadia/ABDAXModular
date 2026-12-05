@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "turing_seq",
+  "metadata": {
+    "name": "Turing Sequence",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Un registro que va rotando sus bits con cada reloj: con la probabilidad a cero repite el mismo bucle para siempre y al subirla va cambiando una nota de vez en cuando, como una maquina de Turing musical. Ajusta la longitud del bucle, elige escala y rango y deja que el CV de probabilidad convierta un riff fijo en una melodia que evoluciona sola sin perder el hilo.",
+    "tags": ["turing", "shift-register", "sequencer", "random", "melody", "industrial"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "prob": { "label": "Probability", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "length": { "label": "Length", "min": 2, "max": 16, "default": 8, "step": 1, "units": "" },
+    "scale": {
+      "label": "Scale",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        { "label": "Chromatic", "value": 0 },
+        { "label": "Major", "value": 1 },
+        { "label": "Minor", "value": 2 },
+        { "label": "Pentatonic", "value": 3 }
+      ]
+    },
+    "range": { "label": "Range", "min": 1, "max": 4, "default": 2, "step": 1, "units": "oct" }
+  },
+  "ports": [
+    { "id": "clock",   "label": "CLOCK",   "direction": "in",  "type": "gate" },
+    { "id": "prob_cv", "label": "PROB CV", "direction": "in",  "type": "cv" },
+    { "id": "cv",      "label": "CV",      "direction": "out", "type": "cv" },
+    { "id": "pulse",   "label": "PULSE",   "direction": "out", "type": "trig" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

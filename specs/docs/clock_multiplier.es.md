@@ -1,0 +1,3 @@
+# Clock Multiplier
+
+Convierte un reloj en una ráfaga de pulsos. Cada flanco de `clock` emite `mult` disparos repartidos a lo largo del periodo medido: el módulo cronometra los samples entre dos relojes y los divide, así que sigue el tempo de la fuente sin que haya que indicarlo. `swing` desiguala el reparto alternando un intervalo largo y uno corto cuya suma siempre vale lo mismo: a 0.5 los pulsos quedan rectos y al acercarse a los extremos el primero se alarga y el segundo se acorta, el balanceo clásico de corcheas. El primer disparo sale con el reloj de entrada y el resto se programa por dentro, con un pulso de un milisegundo de ancho. `reset` reinicia la cuenta y espera al siguiente reloj, de modo que la ráfaga vuelve a empezar en el primer tiempo.

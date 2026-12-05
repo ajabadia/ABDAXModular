@@ -17,6 +17,8 @@ export function buildAuditDiagnostics({ patch, specsById }) {
     valid: valid.ok,
     errors: valid.errors ?? [],
     warnings: axpRes.warnings ?? [],
+    // La lista de omitidos viaja aparte del texto de avisos desde el serializer.
+    axpOmitted: axpRes.omitted ?? [],
     axpBlocked: !axpRes.ok,
     axpStatus: axpRes.status,
     axpText: axpRes.text,
@@ -41,6 +43,7 @@ export function buildAuditTabs({ patch, specsById, specId }) {
       valid: diag.valid,
       errors: diag.errors,
       warnings: diag.warnings,
+      axpOmitted: diag.axpOmitted,
       axpBlocked: diag.axpBlocked,
       modules: diag.modulesReport,
     }, null, 2)}\n` }],
