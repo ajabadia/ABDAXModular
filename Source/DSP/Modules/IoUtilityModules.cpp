@@ -28,6 +28,7 @@
 #include "Modules/Wave24Modules.h"
 #include "Modules/Wave25Modules.h"
 #include "Modules/Wave26KsolotiModules.h"
+#include "Modules/Wave27Modules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -465,6 +466,12 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::ahd_delayed: return std::make_shared<AhdDelayedModule>();
         case spec::ModuleId::dual_multi_wave: return std::make_shared<DualMultiWaveModule>();
         case spec::ModuleId::stereo_vol: return std::make_shared<StereoVolModule>();
+        case spec::ModuleId::vocal_filter: return std::make_shared<VocalFilterModule>();
+        case spec::ModuleId::pattern_gen: return std::make_shared<PatternGenModule>();
+        case spec::ModuleId::partial_gen: return std::make_shared<PartialGenModule>();
+        case spec::ModuleId::filter_bank: return std::make_shared<FilterBankModule>();
+        case spec::ModuleId::note_detect: return std::make_shared<NoteDetectModule>();
+        case spec::ModuleId::keyb_split: return std::make_shared<KeybSplitModule>();
         default: return std::make_shared<PassThruDspModule>(id);
     }
 }

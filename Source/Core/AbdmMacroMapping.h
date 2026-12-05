@@ -10,7 +10,7 @@
 
 namespace abd::axmod::core {
 
-inline constexpr std::size_t kMacroCount = 16;
+inline constexpr std::size_t kMacroCount = 20;
 
 [[nodiscard]] inline const spec::ParamSpec* findParamSpec(spec::ParamId id) noexcept
 {

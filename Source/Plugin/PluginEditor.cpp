@@ -90,7 +90,7 @@ void AbdmAudioProcessorEditor::emitHostInfo()
     obj->setProperty("mode", "native");
     obj->setProperty("standalone", processor_.isStandaloneApp());
     obj->setProperty("sampleRate", processor_.getSampleRate() > 0.0 ? processor_.getSampleRate() : 48000.0);
-    obj->setProperty("apvtsMacros", 16);
+    obj->setProperty("apvtsMacros", 20);
 
     juce::Array<juce::var> midiInputs;
     juce::Array<juce::var> midiOutputs;

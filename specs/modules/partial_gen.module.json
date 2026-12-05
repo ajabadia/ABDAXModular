@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "partial_gen",
+  "metadata": {
+    "name": "Partial Gen",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Multiplicador armónico de tono en 1V/oct: desplaza la señal de pitch de entrada al parcial entero seleccionado (1..32) para síntesis aditiva o FM armónica.",
+    "tags": ["partial", "harmonic", "pitch", "cv", "g1"],
+    "defaultSkin": "doepfer",
+    "rack": { "hp": 4 }
+  },
+  "params": {
+    "partials": { "label": "Partials", "min": 1, "max": 32, "default": 1, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

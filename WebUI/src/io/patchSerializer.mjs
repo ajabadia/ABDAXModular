@@ -40,7 +40,7 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
   const normMacros = {};
   for (const [k, v] of Object.entries(macros ?? {})) {
     const idx = Number(String(k).replace(/^macro_/, ''));
-    if (Number.isInteger(idx) && idx >= 1 && idx <= 16 && v?.instanceId && v?.paramId) {
+    if (Number.isInteger(idx) && idx >= 1 && idx <= 20 && v?.instanceId && v?.paramId) {
       normMacros[`macro_${idx}`] = { instanceId: String(v.instanceId), paramId: String(v.paramId) };
     }
   }

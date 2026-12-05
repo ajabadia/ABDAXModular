@@ -78,4 +78,10 @@ export const MODULE_NAMES = {
     triggered_buffer: 'Triggered Buffer', ppq2resolution: 'PPQ to Resolution', ahd_delayed: 'AHD Delayed', dual_multi_wave: 'Dual Multi Wave', stereo_vol: 'Stereo Vol',
     peak_hold: 'Peak Hold', ping_pong_delay: 'Ping Pong Delay',
     precision_adder: 'Precision Adder', stereo_width: 'Stereo Width',
-  };
+    vocal_filter: 'Vocal Filter',
+  pattern_gen: 'Pattern Gen',
+  partial_gen: 'Partial Gen',
+  filter_bank: 'Filter Bank',
+  note_detect: 'Note Detect',
+  keyb_split: 'Keyb Split',
+};

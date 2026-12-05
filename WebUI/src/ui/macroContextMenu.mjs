@@ -11,7 +11,7 @@ export function closeMacroContextMenu() {
 }
 
 export function findMacroForParam(macroMap, instanceId, paramId) {
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 20; i++) {
     const entry = macroMap?.[`macro_${i}`];
     if (entry?.instanceId === instanceId && entry?.paramId === paramId) return i;
   }
@@ -20,7 +20,7 @@ export function findMacroForParam(macroMap, instanceId, paramId) {
 
 export function buildModuleMacroMap(macroMap, instanceId) {
   const out = {};
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 20; i++) {
     const entry = macroMap?.[`macro_${i}`];
     if (entry?.instanceId === instanceId && entry?.paramId) out[entry.paramId] = i;
   }
@@ -28,7 +28,7 @@ export function buildModuleMacroMap(macroMap, instanceId) {
 }
 
 export function setMacroSlot(macroMap, macroIndex, instanceId, paramId) {
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 20; i++) {
     const k = `macro_${i}`;
     if (macroMap[k]?.instanceId === instanceId && macroMap[k]?.paramId === paramId) delete macroMap[k];
   }
@@ -39,7 +39,7 @@ export function setMacroSlot(macroMap, macroIndex, instanceId, paramId) {
 
 export function pruneMacrosForInstance(macroMap, instanceId) {
   const removed = [];
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 20; i++) {
     const k = `macro_${i}`;
     if (macroMap?.[k]?.instanceId === instanceId) { delete macroMap[k]; removed.push(i); }
   }
@@ -125,7 +125,7 @@ export function openMacroContextMenu({ x, y, instanceId, moduleLabel, paramId, p
   }
 
   let firstFree = 0;
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 20; i++) {
     const slot = macroMap?.[`macro_${i}`];
     if (!slot?.instanceId) { firstFree = i; break; }
   }
@@ -140,7 +140,7 @@ export function openMacroContextMenu({ x, y, instanceId, moduleLabel, paramId, p
 
   const grid = document.createElement('div');
   grid.className = 'abdm-macro-menu__grid';
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 20; i++) {
     const slot = macroMap?.[`macro_${i}`];
     const btn = document.createElement('button');
     btn.type = 'button';

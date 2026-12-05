@@ -63,8 +63,8 @@ export function extractPchControls(pchText, keyToInstance, paramsByKey = null) {
     const t = resolveTarget(area, modIdx, paramIdx, keyToInstance, paramsByKey);
     if (!t) continue;
 
-    if (sec === '[KnobMapDump]' && hwIdx >= 0 && hwIdx <= 17) {
-      if (hwIdx <= 15 && !macros[`macro_${hwIdx + 1}`]) macros[`macro_${hwIdx + 1}`] = { instanceId: t.instanceId, paramId: t.paramId };
+    if (sec === '[KnobMapDump]' && hwIdx >= 0 && hwIdx <= 19) {
+      if (hwIdx <= 19 && !macros[`macro_${hwIdx + 1}`]) macros[`macro_${hwIdx + 1}`] = { instanceId: t.instanceId, paramId: t.paramId };
       const slotIdx = 4 + hwIdx;
       const slot = deckSlots[slotIdx];
       if (!slot.enabled) {

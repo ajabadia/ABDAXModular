@@ -10,7 +10,7 @@ export class BridgeNative {
     this.macroHandlers = new Set();
     this.midiCcHandlers = new Set();
     this.midiOutHandlers = new Set();
-    this.hostInfo = { mode: 'native', sampleRate: 48000, standalone: true, apvtsMacros: 16 };
+    this.hostInfo = { mode: 'native', sampleRate: 48000, standalone: true, apvtsMacros: 20 };
     this.systemSettings = this.loadLocalSettingsFallback();
     this._invokeId = 0; this._boundTelemetry = null; this._boundMessage = null;
   }

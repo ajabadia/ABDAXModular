@@ -93,12 +93,12 @@
         }
       }
     },
-    "macros": {
+        "macros": {
       "type": "object",
       "patternProperties": {
-        "^macro_([1-9]|1[0-6])$": {
+        "^macro_([1-9]|1[0-9]|20)$": {
           "type": "object",
-          "required": ["instanceId", "paramId"],
+          "required": [ "instanceId", "paramId" ],
           "properties": {
             "instanceId": { "type": "string" },
             "paramId": { "type": "string" }

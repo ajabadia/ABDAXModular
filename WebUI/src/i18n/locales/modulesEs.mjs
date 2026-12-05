@@ -78,4 +78,10 @@ export const MODULE_NAMES = {
     triggered_buffer: 'Buffer Disparado', ppq2resolution: 'PPQ a Resolucion', ahd_delayed: 'AHD con Retardo', dual_multi_wave: 'Onda Dual Multi', stereo_vol: 'Volumen Estereo',
     peak_hold: 'Retencion de Pico', ping_pong_delay: 'Delay Ping Pong',
     precision_adder: 'Sumador de Precision', stereo_width: 'Ancho Estereo',
-  };
+    vocal_filter: 'Filtro Vocal',
+  pattern_gen: 'Gen. Patrones',
+  partial_gen: 'Gen. Parciales',
+  filter_bank: 'Banco Filtros',
+  note_detect: 'Detector Nota',
+  keyb_split: 'Divisor Teclado',
+};

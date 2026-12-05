@@ -242,9 +242,9 @@ AbdmAudioProcessor::~AbdmAudioProcessor()
 juce::AudioProcessorValueTreeState::ParameterLayout AbdmAudioProcessor::createParameterLayout()
 {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
-    params.reserve(20);
+    params.reserve(24);
 
-    for (int i = 1; i <= 16; ++i)
+    for (int i = 1; i <= 20; ++i)
     {
         params.push_back(std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID("macro_" + juce::String(i), 1),
@@ -277,7 +277,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AbdmAudioProcessor::createPa
         false));
 
     return {params.begin(), params.end()};
-}
+
 
 void AbdmAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {

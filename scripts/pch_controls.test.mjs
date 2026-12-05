@@ -20,7 +20,7 @@ test('importPchToAbdmod mapea [KnobMapDump] al Deck (macros) y [CtrlMapDump] a m
   assert.ok(Object.keys(macros).length > 0, 'debe poblar macro_1..16 desde [KnobMapDump]');
   const modIds = new Set(res.patch.rack.modules.map((m) => m.instanceId));
   for (const [k, m] of Object.entries(macros)) {
-    assert.match(k, /^macro_([1-9]|1[0-6])$/);
+    assert.match(k, /^macro_([1-9]|1[0-9]|20)$/);
     assert.ok(modIds.has(m.instanceId), `${k} apunta a instancia existente`);
   }
   const cc = res.patch.surfaces?.midiLearn?.bindings || [];

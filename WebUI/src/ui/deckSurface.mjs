@@ -70,7 +70,7 @@ export function mountAbdmDeckSurface({ audioCtrl } = {}) {
 
   const syncMacros = (map) => {
     if (!map?.macros) return;
-    for (let i = 0; i < Math.min(16, map.macros.length); i++) {
+    for (let i = 0; i < Math.min(20, map.macros.length); i++) {
       const m = map.macros[i];
       const fullId = m?.enabled ? m.targets?.[0]?.paramId : '';
       const [instanceId, paramId] = String(fullId || '').split(':');

@@ -27,6 +27,7 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/Wave24Modules.cpp
     Source/DSP/Modules/Wave25Modules.cpp
     Source/DSP/Modules/Wave26KsolotiModules.cpp
+    Source/DSP/Modules/Wave27Modules.cpp
     Source/DSP/Modules/UtilityModules.cpp
     Source/DSP/Modules/Wave2Modules.cpp
     Source/DSP/Modules/Wave6Modules.cpp

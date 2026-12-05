@@ -4157,8 +4157,8 @@
       "en": "Converts a 24-pulses-per-quarter-note clock into a rhythmic gate according to the chosen resolution."
     },
     "signalFlow": {
-      "es": "`24ppq` recibe el reloj, `quant` selecciona la subdivisión y `out` entrega el pulso resultante.",
-      "en": "`24ppq` takes the clock, `quant` selects the subdivision and `out` delivers the resulting pulse."
+      "es": "24ppq recibe el reloj, `quant` selecciona la subdivisión y `out` entrega el pulso resultante.",
+      "en": "24ppq takes the clock, `quant` selects the subdivision and `out` delivers the resulting pulse."
     },
     "tips": {
       "es": [
@@ -4253,6 +4253,150 @@
     "ksolotiNote": {
       "es": "Objeto `drj/audio/stereo_vol` (perfil `portable`).",
       "en": "`drj/audio/stereo_vol` object (`portable` profile)."
+    }
+  },
+  "vocal_filter": {
+    "summary": {
+      "es": "Filtro formántico de tres vocales seleccionables con morphing continuo entre izquierda, centro y derecha.",
+      "en": "Three-vowel formant filter with continuous morphing across left, middle and right vowels."
+    },
+    "signalFlow": {
+      "es": "`in` pasa por tres filtros formánticos modulados por `vowel_sel` (`vowel_cv`) y `freq` (`freq_cv`) hasta `out`.",
+      "en": "`in` passes through three formant filters modulated by `vowel_sel` (`vowel_cv`) and `freq` (`freq_cv`) to `out`."
+    },
+    "tips": {
+      "es": [
+        "Modula `vowel_cv` con un LFO lento para hacer hablar a un oscilador rico en armónicos.",
+        "Ajusta `resonance` para acentuar el carácter nasal o vocal del timbre."
+      ],
+      "en": [
+        "Modulate `vowel_cv` with a slow LFO to make a harmonic-rich oscillator talk.",
+        "Adjust `resonance` to emphasize the vocal formants."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "pattern_gen": {
+    "summary": {
+      "es": "Generador determinista de patrones CV sincronizado por reloj y banco.",
+      "en": "Deterministic CV pattern generator clocked by trigger and bank selection."
+    },
+    "signalFlow": {
+      "es": "Cada flanco en `clock` avanza el patrón `pattern` dentro de `bank` (`bank_cv`) y actualiza `out`; `reset` reinicia la secuencia.",
+      "en": "Each rising edge on `clock` advances `pattern` within `bank` (`bank_cv`) and updates `out`; `reset` restarts the sequence."
+    },
+    "tips": {
+      "es": [
+        "Cambia `pattern` y `bank` para obtener secuencias rítmicas o melódicas repetibles.",
+        "Usa `mono` para elegir salida bipolar o unipolar."
+      ],
+      "en": [
+        "Sweep `pattern` and `bank` to dial repeatable melodic or rhythmic sequences.",
+        "Use `mono` to switch between bipolar and unipolar output."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "partial_gen": {
+    "summary": {
+      "es": "Desplaza una señal de tono 1V/oct al parcial armónico entero seleccionado (1..32).",
+      "en": "Shifts a 1V/oct pitch signal to the selected integer harmonic partial (1..32)."
+    },
+    "signalFlow": {
+      "es": "Suma log2(`partials`) en octavas al pitch recibido en `in` y lo entrega en `out`.",
+      "en": "Adds log2(`partials`) octaves to the incoming pitch at `in` and outputs it on `out`."
+    },
+    "tips": {
+      "es": [
+        "Úsalo entre un teclado y un segundo VCO para afinar armónicos exactos.",
+        "Prueba valores 2, 3, 4 o 5 para intervalos justos de octava, quinta y tercera."
+      ],
+      "en": [
+        "Patch between keyboard CV and a second VCO to lock exact harmonic partials.",
+        "Try values 2, 3, 4 or 5 for pure octave, fifth and third intervals."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "filter_bank": {
+    "summary": {
+      "es": "Banco fijo de 14 filtros pasa banda resonantes (50 Hz a 8.3 kHz) para esculpir formantes y cuerpo espectral.",
+      "en": "Fixed 14-band resonant bandpass filter bank (50 Hz to 8.3 kHz) for spectral and formant shaping."
+    },
+    "signalFlow": {
+      "es": "`in` se reparte por 14 bandas fijas (`b50`..`b8300`) sumadas hacia `out`, con `bypass` directo.",
+      "en": "`in` splits across 14 fixed bands (`b50`..`b8300`) summed to `out`, with direct `bypass`."
+    },
+    "tips": {
+      "es": [
+        "Realza las bandas medias (`b570`..`b1900`) sobre ruido o sierras para texturas acústicas.",
+        "Usa `bypass` para comparar el antes y el después al instante."
+      ],
+      "en": [
+        "Boost mid bands (`b570`..`b1900`) on noise or saws for acoustic-like resonances.",
+        "Use `bypass` to A/B compare the dry and shaped signal."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "note_detect": {
+    "summary": {
+      "es": "Detector de nota concreta: compara la entrada de tono y gate contra una nota MIDI objetivo.",
+      "en": "Single-note detector: compares incoming pitch and gate against a target MIDI note."
+    },
+    "signalFlow": {
+      "es": "Cuando `pitch_in` coincide con `note` y `gate_in` está activo, dispara `gate`, `vel` y `rel_vel`.",
+      "en": "When `pitch_in` matches `note` and `gate_in` is high, outputs `gate`, `vel` and `rel_vel`."
+    },
+    "tips": {
+      "es": [
+        "Úsalo para disparar percusión o efectos solo al pulsar una tecla concreta.",
+        "Combina varios en paralelo para dividir un teclado tecla a tecla."
+      ],
+      "en": [
+        "Trigger a drum or FX voice only when a specific key is pressed.",
+        "Chain several in parallel for per-key routing."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
+  "keyb_split": {
+    "summary": {
+      "es": "Divisor de zona de teclado: deja pasar nota, gate y velocidad solo dentro del rango [Lower, Upper].",
+      "en": "Keyboard zone splitter: passes note, gate and velocity only within [Lower, Upper]."
+    },
+    "signalFlow": {
+      "es": "Lee `note_in`, `gate_in` y `vel_in`; si la nota está entre `lower` y `upper`, los reenvía a `note_out`, `gate_out` y `vel_out`.",
+      "en": "Reads `note_in`, `gate_in` and `vel_in`; if within `lower`..`upper`, forwards them to `note_out`, `gate_out` and `vel_out`."
+    },
+    "tips": {
+      "es": [
+        "Pon dos en paralelo para tocar bajo con la mano izquierda y lead con la derecha.",
+        "Ajusta `lower` y `upper` en notas MIDI (60 = C4)."
+      ],
+      "en": [
+        "Use two in parallel for left-hand bass and right-hand lead splits.",
+        "Set `lower` and `upper` in MIDI note numbers (60 = C4)."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   }
 }

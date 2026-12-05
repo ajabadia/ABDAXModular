@@ -78,7 +78,7 @@ test('BridgeNative recibe hostInfo y telemetry desde onNativeTelemetry', async (
     mode: 'native',
     standalone: false,
     sampleRate: 96000,
-    apvtsMacros: 16,
+    apvtsMacros: 20,
   });
   win.dispatchFromNative('onNativeTelemetry', {
     type: 'telemetry',
