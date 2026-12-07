@@ -1,0 +1,1461 @@
+{
+  "format": "abdmodbank",
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Mutable Showcase",
+    "author": "ABD Showcase",
+    "description": "Six original patches for Mutable Instruments and recent ABD modules",
+    "createdAt": "2026-12-07T00:00:00.000Z",
+    "modifiedAt": "2026-12-07T00:00:00.000Z"
+  },
+  "patches": [
+    {
+      "id": "mi_grids_rhythmic",
+      "name": "Mi Grids Rhythmic",
+      "category": "Rhythm",
+      "tags": [
+        "mutable",
+        "mi_grids",
+        "mi_plaits",
+        "drum_synth",
+        "accent",
+        "percussion"
+      ],
+      "favorite": false,
+      "sha256": "8a41a4206bb69dbf068305e858479d42dbe467634d647fa64e797fb9949105fc",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Mi Grids Rhythmic Percussion",
+          "author": "ABD Showcase",
+          "category": "Rhythm",
+          "tags": [
+            "mutable",
+            "rhythm",
+            "percussion"
+          ],
+          "notes": "",
+          "createdAt": "2026-12-07T10:30:56.385Z",
+          "modifiedAt": "2026-12-07T10:30:56.385Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "voices": 1,
+                "channel": 0,
+                "bend_range": 2
+              }
+            },
+            {
+              "instanceId": "grids",
+              "moduleId": "mi_grids",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "x": 58,
+                "y": 42,
+                "chaos": 22,
+                "dens_1": 76,
+                "dens_2": 64,
+                "dens_3": 52
+              }
+            },
+            {
+              "instanceId": "plaits",
+              "moduleId": "mi_plaits",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "model": 21,
+                "harmonics": 64,
+                "timbre": 72,
+                "morph": 48,
+                "lpg_decay": 42,
+                "voices": 1
+              }
+            },
+            {
+              "instanceId": "drums",
+              "moduleId": "drum_synth",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "m_tune": 0,
+                "s_tune": 3,
+                "m_decay": 0.38,
+                "s_decay": 0.26,
+                "mix": 0.45
+              }
+            },
+            {
+              "instanceId": "mixer",
+              "moduleId": "mixer",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "gain_1": 0.7,
+                "gain_2": 0.65,
+                "gain_3": 0,
+                "gain_4": 0,
+                "master": 0.8,
+                "dc_coupling": 0
+              }
+            },
+            {
+              "instanceId": "out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "grids",
+              "port": "clock"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "grids",
+              "port": "reset"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "midi",
+              "port": "trig"
+            },
+            "to": {
+              "instance": "drums",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "v_oct"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "grids",
+              "port": "trig_1"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "grids",
+              "port": "accent"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "morph_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "grids",
+              "port": "accent"
+            },
+            "to": {
+              "instance": "drums",
+              "port": "vel"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "plaits",
+              "port": "out"
+            },
+            "to": {
+              "instance": "mixer",
+              "port": "in_1"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "drums",
+              "port": "out"
+            },
+            "to": {
+              "instance": "mixer",
+              "port": "in_2"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "mixer",
+              "port": "out"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "mi_marbles_generative",
+      "name": "Marbles Generative",
+      "category": "Generative",
+      "tags": [
+        "mutable",
+        "mi_marbles",
+        "mi_plaits",
+        "mi_ripples",
+        "rngs_reverb",
+        "melodic"
+      ],
+      "favorite": true,
+      "sha256": "c75128eb9aaaac46d20d86af4c912b9147490038a06ab02749b84e29cf9b404a",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Marbles + Plaits + Ripples + Reverb",
+          "author": "ABD Showcase",
+          "category": "Generative",
+          "tags": [
+            "mutable",
+            "generative",
+            "melodic"
+          ],
+          "notes": "",
+          "createdAt": "2026-12-07T10:30:56.383Z",
+          "modifiedAt": "2026-12-07T10:30:56.383Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "voices": 1,
+                "channel": 0,
+                "bend_range": 2
+              }
+            },
+            {
+              "instanceId": "marbles",
+              "moduleId": "mi_marbles",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "rate": 52,
+                "deja_vu": 32,
+                "spread": 78,
+                "bias": 58,
+                "steps": 32
+              }
+            },
+            {
+              "instanceId": "plaits",
+              "moduleId": "mi_plaits",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "model": 12,
+                "harmonics": 64,
+                "timbre": 64,
+                "morph": 64,
+                "lpg_decay": 64,
+                "voices": 4
+              }
+            },
+            {
+              "instanceId": "ripples",
+              "moduleId": "mi_ripples",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "cutoff": 82,
+                "resonance": 46,
+                "drive": 38
+              }
+            },
+            {
+              "instanceId": "reverb",
+              "moduleId": "rngs_reverb",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "amount": 0.55,
+                "time": 0.62,
+                "diffusion": 0.72,
+                "gain": 0.58,
+                "lowpass": 0.68
+              }
+            },
+            {
+              "instanceId": "out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "marbles",
+              "port": "clock"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "marbles",
+              "port": "x_out"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "v_oct"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "marbles",
+              "port": "y_out"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "timbre_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "marbles",
+              "port": "t_out"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "marbles",
+              "port": "y_out"
+            },
+            "to": {
+              "instance": "ripples",
+              "port": "cutoff_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "plaits",
+              "port": "out"
+            },
+            "to": {
+              "instance": "ripples",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "ripples",
+              "port": "out_lp4"
+            },
+            "to": {
+              "instance": "reverb",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "ripples",
+              "port": "out_lp2"
+            },
+            "to": {
+              "instance": "reverb",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "reverb",
+              "port": "out_l"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "reverb",
+              "port": "out_r"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "mi_warps_cross_fm",
+      "name": "Mi Warps Cross FM",
+      "category": "FM",
+      "tags": [
+        "mutable",
+        "mi_warps",
+        "mi_tides",
+        "brds_feedbackfm",
+        "cross_modulation",
+        "fm"
+      ],
+      "favorite": false,
+      "sha256": "af58527c41dc66976eb0acc7ec5f78fd7e53c875103d9cdfd119c28a3a758197",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Mi Warps + Tides + Feedback FM",
+          "author": "ABD Showcase",
+          "category": "FM",
+          "tags": [
+            "mutable",
+            "fm",
+            "cross_modulation"
+          ],
+          "notes": "",
+          "createdAt": "2026-12-07T10:30:56.385Z",
+          "modifiedAt": "2026-12-07T10:30:56.385Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "voices": 1,
+                "channel": 0,
+                "bend_range": 2
+              }
+            },
+            {
+              "instanceId": "tides",
+              "moduleId": "mi_tides",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "mode": 2,
+                "range": 2,
+                "frequency": 0.8,
+                "shape": 68,
+                "slope": 54,
+                "smoothness": 28,
+                "shift": 42
+              }
+            },
+            {
+              "instanceId": "feedback",
+              "moduleId": "brds_feedbackfm",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "pitch": 0,
+                "timbre": 72,
+                "color": 58
+              }
+            },
+            {
+              "instanceId": "warps",
+              "moduleId": "mi_warps",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "algorithm": 3,
+                "timbre": 76,
+                "level_1": 100,
+                "level_2": 92
+              }
+            },
+            {
+              "instanceId": "out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "tides",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "feedback",
+              "port": "pitch"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "feedback",
+              "port": "wave"
+            },
+            "to": {
+              "instance": "warps",
+              "port": "in_1"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "feedback",
+              "port": "wave"
+            },
+            "to": {
+              "instance": "warps",
+              "port": "in_2"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "tides",
+              "port": "out_1"
+            },
+            "to": {
+              "instance": "warps",
+              "port": "timbre_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "tides",
+              "port": "out_2"
+            },
+            "to": {
+              "instance": "warps",
+              "port": "algo_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "tides",
+              "port": "out_3"
+            },
+            "to": {
+              "instance": "feedback",
+              "port": "timbre"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "tides",
+              "port": "out_4"
+            },
+            "to": {
+              "instance": "feedback",
+              "port": "color"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "warps",
+              "port": "out"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c10",
+            "from": {
+              "instance": "warps",
+              "port": "aux"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pm_sine_hard_sync",
+      "name": "PM Sine Hard Sync",
+      "category": "Synthesis",
+      "tags": [
+        "pm_sine",
+        "sync",
+        "mseg",
+        "dual_scope",
+        "hard_sync"
+      ],
+      "favorite": true,
+      "sha256": "3d0f03a863b83f65d632d7f9f4fdca12c51500064405fe43cf2cfd1f14f226be",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "PM Sine Hard Sync",
+          "author": "ABD Showcase",
+          "category": "Synthesis",
+          "tags": [
+            "hard_sync",
+            "pm_sine",
+            "mseg",
+            "dual_scope"
+          ],
+          "notes": "",
+          "createdAt": "2026-12-07T10:30:56.385Z",
+          "modifiedAt": "2026-12-07T10:30:56.385Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "voices": 1,
+                "channel": 0,
+                "bend_range": 2
+              }
+            },
+            {
+              "instanceId": "mseg",
+              "moduleId": "mseg",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "rate_hz": 3.5,
+                "mode": 1
+              }
+            },
+            {
+              "instanceId": "sync_src",
+              "moduleId": "vco",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "waveform": 0,
+                "coarse": 12,
+                "fine": 0,
+                "pulse_width": 0.5,
+                "fm_amount": 0
+              }
+            },
+            {
+              "instanceId": "pm",
+              "moduleId": "pm_sine",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "freq": 0.08
+              }
+            },
+            {
+              "instanceId": "scope",
+              "moduleId": "dual_scope",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "mode": 1,
+                "gain": 1
+              }
+            },
+            {
+              "instanceId": "out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "mseg",
+              "port": "gate"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "mseg",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "sync_src",
+              "port": "v_oct"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "mseg",
+              "port": "out"
+            },
+            "to": {
+              "instance": "pm",
+              "port": "freq_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "sync_src",
+              "port": "out"
+            },
+            "to": {
+              "instance": "pm",
+              "port": "sync"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "pm",
+              "port": "out"
+            },
+            "to": {
+              "instance": "scope",
+              "port": "in_a"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "sync_src",
+              "port": "out"
+            },
+            "to": {
+              "instance": "scope",
+              "port": "in_b"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "scope",
+              "port": "out_a"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c09",
+            "from": {
+              "instance": "scope",
+              "port": "out_b"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_r"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "poly_spread_poly_sum",
+      "name": "Poly Spread + Sum + Plaits",
+      "category": "Polyphonic",
+      "tags": [
+        "poly_spread",
+        "poly_sum",
+        "mi_plaits",
+        "polyphonic"
+      ],
+      "favorite": false,
+      "sha256": "cb958d903fe10da52c9715deccd1f51f5c7707acfd6c68113262114ef8f5b63c",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "Poly Spread + Poly Sum + Mi Plaits",
+          "author": "ABD Showcase",
+          "category": "Polyphonic",
+          "tags": [
+            "polyphonic",
+            "spread",
+            "mi_plaits"
+          ],
+          "notes": "",
+          "createdAt": "2026-12-07T10:30:56.385Z",
+          "modifiedAt": "2026-12-07T10:30:56.385Z"
+        },
+        "engine": {
+          "polyphonyVoices": 4,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "voices": 4,
+                "channel": 0,
+                "bend_range": 2
+              }
+            },
+            {
+              "instanceId": "spread",
+              "moduleId": "poly_spread",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "spread": 0.16,
+                "channels": 4,
+                "mode": 0
+              }
+            },
+            {
+              "instanceId": "plaits",
+              "moduleId": "mi_plaits",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "model": 8,
+                "harmonics": 64,
+                "timbre": 64,
+                "morph": 64,
+                "lpg_decay": 64,
+                "voices": 4
+              }
+            },
+            {
+              "instanceId": "sum",
+              "moduleId": "poly_sum",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "norm": 1,
+                "level": 0.8
+              }
+            },
+            {
+              "instanceId": "out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "spread",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "spread",
+              "port": "out"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "v_oct"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "midi",
+              "port": "gate"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "plaits",
+              "port": "out"
+            },
+            "to": {
+              "instance": "sum",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "sum",
+              "port": "out"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "xy_chord_fft_tuner",
+      "name": "XY Chord Spectrum Performance",
+      "category": "Performance",
+      "tags": [
+        "xy_pad",
+        "chord_gen",
+        "fft_analyzer",
+        "tuner",
+        "performance"
+      ],
+      "favorite": false,
+      "sha256": "758b314cdfed5f5e4e6a5b834e58f3076a009f9c40274825a7a3ceba10caffd0",
+      "axolotiPortable": false,
+      "patch": {
+        "format": "abdmod",
+        "schemaVersion": 1,
+        "metadata": {
+          "name": "XY Pad + Chord + FFT + Tuner",
+          "author": "ABD Showcase",
+          "category": "Performance",
+          "tags": [
+            "performance",
+            "xy",
+            "chord",
+            "spectrum"
+          ],
+          "notes": "",
+          "createdAt": "2026-12-07T10:30:56.385Z",
+          "modifiedAt": "2026-12-07T10:30:56.385Z"
+        },
+        "engine": {
+          "polyphonyVoices": 1,
+          "rackSkin": "moog"
+        },
+        "rack": {
+          "rowWidthHp": 84,
+          "modules": [
+            {
+              "instanceId": "midi",
+              "moduleId": "midi_cv",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "voices": 1,
+                "channel": 0,
+                "bend_range": 2
+              }
+            },
+            {
+              "instanceId": "xy",
+              "moduleId": "xy_pad",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "x": 0.5,
+                "y": 0.5,
+                "gate": 0
+              }
+            },
+            {
+              "instanceId": "chord",
+              "moduleId": "chord_gen",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "chord_type": 2
+              }
+            },
+            {
+              "instanceId": "plaits",
+              "moduleId": "mi_plaits",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "model": 14,
+                "harmonics": 64,
+                "timbre": 64,
+                "morph": 64,
+                "lpg_decay": 64,
+                "voices": 4
+              }
+            },
+            {
+              "instanceId": "fft",
+              "moduleId": "fft_analyzer",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "gain": 1.2
+              }
+            },
+            {
+              "instanceId": "tuner",
+              "moduleId": "tuner",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "ref_a4": 440
+              }
+            },
+            {
+              "instanceId": "out",
+              "moduleId": "audio_out",
+              "row": 0,
+              "hpPos": 0,
+              "skin": "inherit",
+              "lockCustomSkin": false,
+              "pinned": false,
+              "params": {
+                "level": 0.75,
+                "pan": 0,
+                "limiter": 1
+              }
+            }
+          ]
+        },
+        "cables": [
+          {
+            "id": "c01",
+            "from": {
+              "instance": "midi",
+              "port": "v_oct"
+            },
+            "to": {
+              "instance": "chord",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c02",
+            "from": {
+              "instance": "chord",
+              "port": "out"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "v_oct"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c03",
+            "from": {
+              "instance": "xy",
+              "port": "out_gate"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "trig"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c04",
+            "from": {
+              "instance": "xy",
+              "port": "out_x"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "timbre_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c05",
+            "from": {
+              "instance": "xy",
+              "port": "out_y"
+            },
+            "to": {
+              "instance": "plaits",
+              "port": "morph_cv"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c06",
+            "from": {
+              "instance": "plaits",
+              "port": "out"
+            },
+            "to": {
+              "instance": "fft",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c07",
+            "from": {
+              "instance": "fft",
+              "port": "out"
+            },
+            "to": {
+              "instance": "tuner",
+              "port": "in"
+            },
+            "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "tuner",
+              "port": "out"
+            },
+            "to": {
+              "instance": "out",
+              "port": "in_l"
+            },
+            "color": null,
+            "normalled": false
+          }
+        ]
+      }
+    }
+  ]
+}
