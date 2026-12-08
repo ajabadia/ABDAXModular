@@ -7,9 +7,20 @@
 #include "Modules/KsolotiModules.h"
 #include "Modules/Wave1Modules.h"
 #include "Modules/UtilityModules.h"
+#include "Modules/Wave5Modules.h"
+#include "Modules/Wave8Modules.h"
+#include "Modules/Wave9Modules.h"
 #include "Modules/Wave10Modules.h"
+#include "Modules/Wave20KsolotiModules.h"
+#include "Modules/Wave21KsolotiModules.h"
 #include "Modules/Wave13Modules.h"
+#include "Modules/Wave29PolyModules.h"
+#include "Modules/Wave33MutableModules.h"
+#include "Modules/Wave28GridsPatterns.h"
+#include "Modules/Wave28MutableModules.h"
+#include "stmlib/utils/random.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -24,6 +35,7 @@ namespace {
 
 using namespace abd::axmod;
 using namespace abd::axmod::dsp;
+
 
 void check(bool cond, const char* msg)
 {
@@ -675,7 +687,7 @@ void testPolyphonicAudioChain()
         PortBus vcfInputs[4]{};
         vcfInputs[0].copyFrom(vcoOut[0]);
         vcf->process(ctx, vcfInputs, vcfOut);
-        adsr->process(ctx, midiOut, adsrOut);
+        PortBus adsrIn[6]{}; adsrIn[0].copyFrom(midiOut[1]); adsrIn[1].copyFrom(midiOut[2]); adsr->process(ctx, adsrIn, adsrOut);
         PortBus vcaInputs[2]{};
         vcaInputs[0].copyFrom(vcfOut[0]);
         vcaInputs[1].copyFrom(adsrOut[0]);
@@ -1773,7 +1785,7 @@ void testWave16DspBehavior()
         check(osc != nullptr, "sine_harmonics adapter must exist");
         osc->prepare(48000.0, 64);
         osc->setParam(levelParam, 0.5f);
-        PortBus in[9]{};
+        PortBus in[10]{};
         PortBus out[1]{};
         float peak = 0.0f;
         float previous = 0.0f;
@@ -1803,6 +1815,33 @@ void testWave16DspBehavior()
     check(fundPeak > 0.35f, "sine_harmonics fundamental must sound");
     check(subPeak > 0.35f, "sine_harmonics sub octave must sound");
     check(fundCrossings > subCrossings, "sine_harmonics sub octave must run half as fast as the fundamental");
+
+    // Hard sync on port 9 resets all partial phases on rising edge only.
+    auto oscSync = createWave1Module(spec::ModuleId::sine_harmonics);
+    auto oscFree = createWave1Module(spec::ModuleId::sine_harmonics);
+    oscSync->prepare(48000.0, 64);
+    oscFree->prepare(48000.0, 64);
+    oscSync->setParam(spec::ParamId::sine_harmonics_fund, 1.0f);
+    oscFree->setParam(spec::ParamId::sine_harmonics_fund, 1.0f);
+    std::array<PortBus, 10> inSync{};
+    std::array<PortBus, 10> inFree{};
+    for (auto& b : inSync) b.activeChannels = 1;
+    for (auto& b : inFree) b.activeChannels = 1;
+    PortBus outSync{};
+    PortBus outFree{};
+    ProcessContext ctxWarm{48000.0, 16};
+    for (int b = 0; b < 4; ++b)
+    {
+        oscSync->process(ctxWarm, inSync.data(), &outSync);
+        oscFree->process(ctxWarm, inFree.data(), &outFree);
+    }
+    for (std::uint32_t i = 0; i < 8; ++i) inSync[9].data[0][i] = 1.0f;
+    ProcessContext ctxEdge{48000.0, 8};
+    oscSync->process(ctxEdge, inSync.data(), &outSync);
+    oscFree->process(ctxEdge, inFree.data(), &outFree);
+    check(std::abs(outSync.data[0][0]) < 1e-4f, "sine_harmonics sync rising edge resets phase to zero");
+    check(std::abs(outSync.data[0][1]) > 0.01f, "sine_harmonics sync advances normally while held high");
+    check(std::abs(outSync.data[0][0] - outFree.data[0][0]) > 0.05f, "sine_harmonics sync diverges from free oscillator");
 }
 
 void testWave17ModulesRuntimeFinite()
@@ -2512,7 +2551,7 @@ void testWave20DspBehavior()
         auto mux = createWave1Module(spec::ModuleId::mux8);
         check(mux != nullptr, "mux8 adapter must exist");
         mux->prepare(48000.0, 64);
-        PortBus in[9]{};
+        PortBus in[10]{};
         PortBus out[1]{};
         for (std::uint16_t port = 0; port < 8; ++port)
             for (std::size_t i = 0; i < kSubBlockSize; ++i)
@@ -2747,7 +2786,7 @@ void testWave21DspBehavior()
         env->prepare(48000.0, 64);
         env->setParam(spec::ParamId::env_ahd_attack, 0.01f);
         env->setParam(spec::ParamId::env_ahd_decay, 0.05f);
-        PortBus in[3]{};
+        PortBus in[4]{};
         PortBus out[1]{};
         const auto runBlocks = [&](float gate, int blocks) {
             for (int block = 0; block < blocks; ++block)
@@ -2851,6 +2890,33 @@ void testWave21DspBehavior()
             }
         }
         check(crossings > 40, "pm_sine must oscillate at its frequency");
+    }
+
+    // Sync duro: cada flanco reinicia la fase; mantenerlo alto no vuelve a reiniciar.
+    {
+        auto synced = createWave1Module(spec::ModuleId::pm_sine);
+        auto free = createWave1Module(spec::ModuleId::pm_sine);
+        check(synced != nullptr && free != nullptr, "pm_sine adapter must exist");
+        synced->prepare(48000.0, 64);
+        free->prepare(48000.0, 64);
+        synced->setParam(spec::ParamId::pm_sine_freq, 0.05f);
+        free->setParam(spec::ParamId::pm_sine_freq, 0.05f);
+        PortBus in[3]{};
+        PortBus inFree[3]{};
+        PortBus out[1]{};
+        PortBus outFree[1]{};
+        // Primer bloque sin sync: la fase queda en 0.8 de ciclo.
+        synced->process(ctx, in, out);
+        free->process(ctx, inFree, outFree);
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) in[2].data[0][i] = 1.0f;
+        synced->process(ctx, in, out);
+        free->process(ctx, inFree, outFree);
+        check(std::abs(out[0].data[0][0]) < 0.001f, "pm_sine must restart the cycle on the sync edge");
+        check(std::abs(out[0].data[0][1] - 0.309f) < 0.01f, "pm_sine must keep counting from zero after the edge");
+        check(outFree[0].data[0][0] < -0.9f, "without sync the phase keeps its course");
+        // El sync sostenido no vuelve a disparar: solo cuenta el flanco de subida.
+        synced->process(ctx, in, out);
+        check(out[0].data[0][0] < -0.9f, "a held sync must not retrigger every sample");
     }
 
     // Nota a frecuencia: cada octava dobla el valor entregado.
@@ -3595,6 +3661,294 @@ void testWave26DspBehavior()
     }
 }
 
+void testWave27ModulesRuntimeFinite()
+{
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::brds_sawswarm,
+        spec::ModuleId::brds_vosim,
+        spec::ModuleId::brds_fm,
+        spec::ModuleId::brds_feedbackfm,
+        spec::ModuleId::brds_plucked,
+        spec::ModuleId::brds_struckbell,
+        spec::ModuleId::rngs_reverb,
+    };
+    const char* const names[] = { "brds_sawswarm", "brds_vosim", "brds_fm", "brds_feedbackfm",
+                                  "brds_plucked", "brds_struckbell", "rngs_reverb" };
+
+    for (std::size_t m = 0; m < 7; ++m)
+        checkModuleRuntimeFinite(ids[m], names[m]);
+}
+
+void testWave27DspBehavior()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    const auto fill = [](PortBus& bus, float value) {
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) bus.data[0][i] = value;
+    };
+    const auto peak = [](const PortBus& bus) {
+        float value = 0.0f;
+        for (std::size_t i = 0; i < kSubBlockSize; ++i) value = std::max(value, std::abs(bus.data[0][i]));
+        return value;
+    };
+
+    // Siete sierras: suenan con timbre alto y color medio.
+    {
+        auto m = createWave1Module(spec::ModuleId::brds_sawswarm);
+        check(m != nullptr, "brds_sawswarm adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::brds_sawswarm_timbre, 110.0f);
+        m->setParam(spec::ParamId::brds_sawswarm_color, 90.0f);
+        PortBus in[5]{}; PortBus out[1]{};
+        m->process(ctx, in, out);
+        check(peak(out[0]) > 0.01f, "brds_sawswarm must sound");
+    }
+
+    // VOSIM: dos formantes ventaneados por la envolvente de campana.
+    {
+        auto m = createWave1Module(spec::ModuleId::brds_vosim);
+        check(m != nullptr, "brds_vosim adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        PortBus in[4]{}; PortBus out[1]{};
+        m->process(ctx, in, out);
+        check(peak(out[0]) > 0.01f, "brds_vosim must sound");
+        fill(in[3], 1.0f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]), "brds_vosim must survive a hard sync");
+    }
+
+    // FM: el indice de timbre cambia el contenido sin salirse de rango.
+    {
+        auto m = createWave1Module(spec::ModuleId::brds_fm);
+        check(m != nullptr, "brds_fm adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::brds_fm_timbre, 100.0f);
+        m->setParam(spec::ParamId::brds_fm_color, 80.0f);
+        PortBus in[3]{}; PortBus out[1]{};
+        m->process(ctx, in, out);
+        check(peak(out[0]) > 0.2f, "brds_fm must modulate a carrier");
+    }
+
+    // Cuerda pulsada: el disparo excita y la cuerda pierde energia.
+    {
+        auto m = createWave1Module(spec::ModuleId::brds_plucked);
+        check(m != nullptr, "brds_plucked adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::brds_plucked_pitch, 24.0f);
+        m->setParam(spec::ParamId::brds_plucked_timbre, 0.0f);
+        PortBus in[4]{}; PortBus out[1]{};
+        fill(in[3], 1.0f);
+        m->process(ctx, in, out);
+        const float struck = peak(out[0]);
+        check(struck > 0.02f, "brds_plucked must ring after STRIKE");
+        fill(in[3], 0.0f);
+        for (int block = 0; block < 400; ++block) m->process(ctx, in, out);
+        check(peak(out[0]) < struck * 0.9f, "brds_plucked must decay");
+    }
+
+    // Nota 60: Braids dobla el incremento al final de RenderPlucked, asi que la
+    // cuerda suena una octava por encima (523,25 Hz) y no a 261,63 Hz.
+    {
+        auto m = createWave1Module(spec::ModuleId::brds_plucked);
+        check(m != nullptr, "brds_plucked adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::brds_plucked_timbre, 100.0f);
+        m->setParam(spec::ParamId::brds_plucked_color, 40.0f);
+        PortBus in[4]{};
+        PortBus out[1]{};
+        constexpr std::size_t kTotal = 4096;
+        std::array<float, kTotal> buffer{};
+        for (std::size_t block = 0; block < kTotal / kSubBlockSize; ++block)
+        {
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                in[3].data[0][i] = (block == 0 && i == 0) ? 1.0f : 0.0f;
+            m->process(ctx, in, out);
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                buffer[block * kSubBlockSize + i] = out[0].data[0][i];
+        }
+
+        // Autocorrelacion normalizada sobre una ventana ya estabilizada: el
+        // desfase con mayor correlacion es el periodo de la cuerda.
+        const auto correlation = [&](std::size_t lag) {
+            double dot = 0.0;
+            double left = 0.0;
+            double right = 0.0;
+            for (std::size_t i = 0; i < 2048; ++i)
+            {
+                const double a = buffer[1600 + i];
+                const double b = buffer[1600 + i + lag];
+                dot += a * b;
+                left += a * a;
+                right += b * b;
+            }
+            return static_cast<float>(dot / (std::sqrt(left * right) + 1.0e-12));
+        };
+        float bestCorrelation = -2.0f;
+        std::size_t bestLag = 0;
+        for (std::size_t lag = 60; lag <= 130; ++lag)
+        {
+            const float c = correlation(lag);
+            if (c > bestCorrelation)
+            {
+                bestCorrelation = c;
+                bestLag = lag;
+            }
+        }
+        const float hz = 48000.0f / static_cast<float>(bestLag);
+        const float octave = 2.0f * 261.6255653f;
+        check(bestCorrelation > 0.5f, "brds_plucked must be periodic on note 60");
+        check(hz > octave * 0.96f && hz < octave * 1.04f,
+              "brds_plucked must sound one octave above note 60");
+    }
+
+    // Dos golpes seguidos caen en cuerdas distintas (round robin): la primera
+    // sigue sonando a 523 Hz mientras la segunda suena a 2093 Hz (nota 84).
+    {
+        constexpr std::size_t kTotal = 6656;
+        const auto render = [&](float secondPitchCv, bool secondStrike, std::array<float, kTotal>& buffer) {
+            auto m = createWave1Module(spec::ModuleId::brds_plucked);
+            check(m != nullptr, "brds_plucked adapter must exist");
+            m->prepare(48000.0, 64);
+            m->reset();
+            m->setParam(spec::ParamId::brds_plucked_timbre, 100.0f);
+            m->setParam(spec::ParamId::brds_plucked_color, 40.0f);
+            PortBus in[4]{};
+            PortBus out[1]{};
+            for (std::size_t block = 0; block < kTotal / kSubBlockSize; ++block)
+            {
+                const std::size_t base = block * kSubBlockSize;
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    const std::size_t sample = base + i;
+                    in[0].data[0][i] = (sample >= 2048) ? secondPitchCv : 0.0f;
+                    in[3].data[0][i] =
+                        (sample == 0 || (secondStrike && sample == 2048)) ? 1.0f : 0.0f;
+                }
+                m->process(ctx, in, out);
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                    buffer[base + i] = out[0].data[0][i];
+            }
+        };
+        // Magnitud de una frecuencia concreta (Goertzel) sobre 2048 muestras.
+        const auto tone = [&](const std::array<float, kTotal>& buffer, double freq) {
+            constexpr double kPi = 3.14159265358979323846;
+            const double step = 2.0 * kPi * freq / 48000.0;
+            double real = 0.0;
+            double imag = 0.0;
+            for (std::size_t i = 0; i < 2048; ++i)
+            {
+                real += buffer[4608 + i] * std::cos(step * static_cast<double>(i));
+                imag -= buffer[4608 + i] * std::sin(step * static_cast<double>(i));
+            }
+            return 2.0 * std::sqrt(real * real + imag * imag) / 2048.0;
+        };
+
+        std::array<float, kTotal> firstOnly{};
+        std::array<float, kTotal> both{};
+        render(0.0f, false, firstOnly);
+        render(2.0f, true, both);
+        const double firstAt523 = tone(firstOnly, 523.2511306);
+        const double overlap523 = tone(both, 523.2511306);
+        const double overlap2093 = tone(both, 2093.0045224);
+        check(firstAt523 > 0.01, "brds_plucked must ring at 523 Hz on note 60");
+        check(overlap523 > firstAt523 * 0.8, "a second strike must leave the first string ringing");
+        check(overlap2093 > firstAt523 * 0.5, "the second strike must sound on a second string");
+    }
+
+    // Campana: el golpe excita once parciales inarmonicos y decaen.
+    {
+        auto m = createWave1Module(spec::ModuleId::brds_struckbell);
+        check(m != nullptr, "brds_struckbell adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::brds_struckbell_timbre, 0.0f);
+        PortBus in[4]{}; PortBus out[1]{};
+        fill(in[3], 1.0f);
+        m->process(ctx, in, out);
+        check(peak(out[0]) > 0.02f, "brds_struckbell must ring after STRIKE");
+        fill(in[3], 0.0f);
+        for (int block = 0; block < 600; ++block) m->process(ctx, in, out);
+        check(peak(out[0]) < 0.02f, "brds_struckbell must fall silent");
+    }
+
+    // Reverb estereo: deja cola despues de que la entrada se calle.
+    {
+        auto m = createWave1Module(spec::ModuleId::rngs_reverb);
+        check(m != nullptr, "rngs_reverb adapter must exist");
+        m->prepare(48000.0, 64);
+        m->reset();
+        m->setParam(spec::ParamId::rngs_reverb_amount, 1.0f);
+        m->setParam(spec::ParamId::rngs_reverb_time, 0.8f);
+        m->setParam(spec::ParamId::rngs_reverb_gain, 0.8f);
+        PortBus in[2]{}; PortBus out[2]{};
+        fill(in[0], 1.0f); fill(in[1], 1.0f);
+        m->process(ctx, in, out);
+        check(std::isfinite(out[0].data[0][0]) && std::isfinite(out[1].data[0][0]),
+              "rngs_reverb must stay finite");
+        fill(in[0], 0.0f); fill(in[1], 0.0f);
+        float tail = 0.0f;
+        for (int block = 0; block < 64; ++block)
+        {
+            m->process(ctx, in, out);
+            tail = std::max(tail, std::max(peak(out[0]), peak(out[1])));
+        }
+        check(tail > 1.0e-4f, "rngs_reverb must leave a tail");
+    }
+
+    // Feedback FM: suena con timbre alto, el lazo enriquece el espectro y se
+    // mantiene finito en notas agudas (donde Braids baja el indice solo).
+    {
+        struct Measure
+        {
+            float peak;
+            float roughness;
+            bool finite;
+        };
+        const auto measure = [&](float timbre, float pitchCv) -> Measure {
+            auto m = createWave1Module(spec::ModuleId::brds_feedbackfm);
+            check(m != nullptr, "brds_feedbackfm adapter must exist");
+            m->prepare(48000.0, 64);
+            m->reset();
+            m->setParam(spec::ParamId::brds_feedbackfm_timbre, timbre);
+            PortBus in[3]{}; PortBus out[1]{};
+            fill(in[0], pitchCv);
+            double difference = 0.0;
+            double energy = 0.0;
+            float previous = 0.0f;
+            float peak = 0.0f;
+            bool finite = true;
+            for (int block = 0; block < 64; ++block)
+            {
+                m->process(ctx, in, out);
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    const float v = out[0].data[0][i];
+                    if (!std::isfinite(v)) finite = false;
+                    peak = std::max(peak, std::abs(v));
+                    difference += std::abs(v - previous);
+                    energy += std::abs(v);
+                    previous = v;
+                }
+            }
+            return { peak, static_cast<float>(difference / (energy + 1.0e-9)), finite };
+        };
+
+        const Measure clean = measure(0.0f, 0.0f);
+        const Measure driven = measure(110.0f, 0.0f);
+        check(driven.peak > 0.2f, "brds_feedbackfm must sound at high timbre");
+        check(driven.roughness > clean.roughness * 1.5f,
+              "brds_feedbackfm feedback must add harmonic content");
+        const Measure high = measure(110.0f, 5.0f);
+        check(high.finite && high.peak > 0.05f, "brds_feedbackfm must stay finite on high notes");
+    }
+}
+
 void testWave25DspBehavior()
 {
     ProcessContext ctx{};
@@ -3763,6 +4117,2300 @@ void testWave25DspBehavior()
     }
 }
 
+// ---------------------------------------------------------------- Oleada 28 ---
+
+namespace {
+
+double wave28ToneEnergy(const std::vector<float>& samples, double hz, double sampleRate)
+{
+    const double w = 6.283185307179586 * hz / sampleRate;
+    const double c = 2.0 * std::cos(w);
+    double s1 = 0.0;
+    double s2 = 0.0;
+    for (const float value : samples)
+    {
+        const double s0 = static_cast<double>(value) + c * s1 - s2;
+        s2 = s1;
+        s1 = s0;
+    }
+    const double power = s1 * s1 + s2 * s2 - c * s1 * s2;
+    return std::sqrt(std::max(power, 0.0)) / static_cast<double>(std::max<std::size_t>(samples.size(), 1));
+}
+
+double wave28CrossingHz(const std::vector<float>& samples, double sampleRate)
+{
+    double mean = 0.0;
+    for (const float value : samples) mean += value;
+    mean /= static_cast<double>(std::max<std::size_t>(samples.size(), 1));
+    std::size_t crossings = 0;
+    bool positive = false;
+    for (const float value : samples)
+    {
+        const bool now = (static_cast<double>(value) - mean) > 0.0;
+        if (now != positive) { ++crossings; positive = now; }
+    }
+    return static_cast<double>(crossings) * 0.5 * sampleRate / static_cast<double>(std::max<std::size_t>(samples.size(), 1));
+}
+
+std::vector<float> wave28Tail(const std::vector<float>& samples, std::size_t skip)
+{
+    if (samples.size() <= skip) return samples;
+    return std::vector<float>(samples.begin() + static_cast<std::ptrdiff_t>(skip), samples.end());
+}
+
+struct PlaitsGatePulse
+{
+    std::uint32_t start;
+    std::uint32_t length;
+};
+
+std::vector<float> wave28RenderPlaits(int model, double note, float harmonics, float timbre,
+                                      float morph, float lpgDecay, std::uint32_t blocks,
+                                      const std::vector<PlaitsGatePulse>& pulses)
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    auto module = createWave1Module(spec::ModuleId::mi_plaits);
+    check(module != nullptr, "mi_plaits adapter must exist");
+    module->prepare(48000.0, 64);
+    module->reset();
+    module->setParam(spec::ParamId::mi_plaits_model, static_cast<float>(model));
+    module->setParam(spec::ParamId::mi_plaits_harmonics, harmonics);
+    module->setParam(spec::ParamId::mi_plaits_timbre, timbre);
+    module->setParam(spec::ParamId::mi_plaits_morph, morph);
+    module->setParam(spec::ParamId::mi_plaits_lpg_decay, lpgDecay);
+
+    PortBus in[8]{};
+    PortBus out[4]{};
+    std::vector<float> data;
+    data.reserve(static_cast<std::size_t>(blocks) * kSubBlockSize);
+    for (std::uint32_t block = 0; block < blocks; ++block)
+    {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const std::uint32_t sample = block * kSubBlockSize + i;
+            bool gate = false;
+            for (const PlaitsGatePulse& pulse : pulses)
+                gate = gate || (sample >= pulse.start && sample < pulse.start + pulse.length);
+            in[0].data[0][i] = static_cast<float>((note - 60.0) / 12.0);
+            in[1].data[0][i] = gate ? 1.0f : 0.0f;
+        }
+        module->process(ctx, in, out);
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i) data.push_back(out[0].data[0][i]);
+    }
+    return data;
+}
+
+double wave28Rms(const std::vector<float>& samples, std::size_t begin, std::size_t end)
+{
+    if (begin >= samples.size()) return 0.0;
+    end = std::min(end, samples.size());
+    if (end <= begin) return 0.0;
+    double sum = 0.0;
+    for (std::size_t i = begin; i < end; ++i) sum += static_cast<double>(samples[i]) * samples[i];
+    return std::sqrt(sum / static_cast<double>(end - begin));
+}
+
+std::size_t wave28Edges(const std::vector<float>& samples)
+{
+    std::size_t edges = 0;
+    bool high = false;
+    for (const float value : samples)
+    {
+        if (value > 0.5f && !high) ++edges;
+        high = value > 0.5f;
+    }
+    return edges;
+}
+
+// ---------------------------------------------------------------- mi_grids ---
+
+// A 120 BPM el reloj interno de Grids da 16 pasos por segundo: 3000 muestras
+// por paso a 48 kHz y 32 pasos por compas.
+constexpr std::size_t kGridsTickSamples = 3000;
+constexpr std::size_t kGridsBarSteps = 32;
+
+// El knob 0..127 pasa a byte (255/127) y la tabla se indexa por x >> 6, asi que
+// estos valores caen justo en la linea entera de cada nodo; el ultimo eje se
+// satura en 255, donde ya no queda fraccion hacia el nodo siguiente.
+float gridsAxisKnob(int index)
+{
+    if (index >= 4) return 127.0f;
+    return (64.0f * static_cast<float>(index) + 0.5f) * (127.0f / 255.0f);
+}
+
+int gridsByte(float knob)
+{
+    return static_cast<int>(std::clamp(knob * (255.0f / 127.0f), 0.0f, 255.0f));
+}
+
+// grids/pattern_generator.cc ReadDrumMap: mezcla bilineal (avrlib U8Mix) de los
+// cuatro nodos que rodean (x, y). Reimplementada aqui para contrastar la salida
+// del modulo contra la tabla de patrones.
+int gridsTableLevel(int x, int y, int track, int step)
+{
+    const int i = x >> 6;
+    const int j = y >> 6;
+    const int xf = (x << 2) & 0xFF;
+    const int yf = (y << 2) & 0xFF;
+    const int offset = track * 32 + step;
+    const auto mix = [](int a, int b, int balance) {
+        return (a * (255 - balance) + b * balance) >> 8;
+    };
+    const int a = grids::kGridsDrumMap[i][j][offset];
+    const int b = grids::kGridsDrumMap[i + 1][j][offset];
+    const int c = grids::kGridsDrumMap[i][j + 1][offset];
+    const int d = grids::kGridsDrumMap[i + 1][j + 1][offset];
+    return mix(mix(a, b, xf), mix(c, d, xf), yf);
+}
+
+struct GridsRun
+{
+    std::array<std::vector<float>, 4> channels{}; // gate_1..3 y accent_out
+};
+
+// Renderiza mi_grids con su reloj interno y, opcionalmente, con reset alto
+// durante `resetSamples` muestras a partir de `resetAt`.
+GridsRun runGrids(float x, float y, float chaos, const std::array<float, 3>& density,
+                  std::uint32_t blocks,
+                  std::size_t resetAt = static_cast<std::size_t>(-1),
+                  std::size_t resetSamples = 0)
+{
+    auto module = createWave1Module(abd::axmod::spec::ModuleId::mi_grids);
+    check(module != nullptr, "mi_grids adapter must exist");
+    module->prepare(48000.0, 64);
+    module->reset();
+    module->setParam(abd::axmod::spec::ParamId::mi_grids_x, x);
+    module->setParam(abd::axmod::spec::ParamId::mi_grids_y, y);
+    module->setParam(abd::axmod::spec::ParamId::mi_grids_chaos, chaos);
+    module->setParam(abd::axmod::spec::ParamId::mi_grids_dens_1, density[0]);
+    module->setParam(abd::axmod::spec::ParamId::mi_grids_dens_2, density[1]);
+    module->setParam(abd::axmod::spec::ParamId::mi_grids_dens_3, density[2]);
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    PortBus in[8]{};
+    PortBus out[4]{};
+
+    GridsRun run;
+    for (std::uint32_t block = 0; block < blocks; ++block)
+    {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const std::size_t sample = static_cast<std::size_t>(block) * kSubBlockSize + i;
+            in[0].data[0][i] = 0.0f; // sin reloj externo: manda el interno
+            const bool reset = sample >= resetAt && sample < resetAt + resetSamples;
+            in[1].data[0][i] = reset ? 1.0f : 0.0f;
+        }
+        module->process(ctx, in, out);
+        for (std::uint32_t channel = 0; channel < 4; ++channel)
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                run.channels[channel].push_back(out[channel].data[0][i]);
+    }
+    return run;
+}
+
+// Pasos que dispara cada pista. Los ticks caen a 3000 muestras, pero la fase se
+// acumula en coma flotante, asi que el flanco se redondea al paso mas cercano.
+std::array<std::array<bool, kGridsBarSteps>, 3> gridsFiredSteps(const GridsRun& run)
+{
+    std::array<std::array<bool, kGridsBarSteps>, 3> fired{};
+    for (std::size_t track = 0; track < 3; ++track)
+    {
+        const std::vector<float>& samples = run.channels[track];
+        for (std::size_t i = 0; i < samples.size(); ++i)
+        {
+            if (samples[i] <= 0.5f) continue;
+            if (i > 0 && samples[i - 1] > 0.5f) continue;
+            const std::size_t step = (i + kGridsTickSamples / 2) / kGridsTickSamples;
+            if (step < kGridsBarSteps) fired[track][step] = true;
+        }
+    }
+    return fired;
+}
+
+} // namespace
+
+void testWave28ModulesRuntimeFinite()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    const spec::ModuleId ids[] = { spec::ModuleId::mi_plaits, spec::ModuleId::mi_marbles,
+                                   spec::ModuleId::mi_tides, spec::ModuleId::mi_warps,
+                                   spec::ModuleId::mi_ripples, spec::ModuleId::mi_grids };
+
+    for (const spec::ModuleId id : ids)
+    {
+        auto module = createWave1Module(id);
+        check(module != nullptr, "wave28 adapter must exist");
+        module->prepare(48000.0, 64);
+        PortBus in[8]{};
+        PortBus out[4]{};
+        std::vector<float> firstRun;
+        for (int pass = 0; pass < 2; ++pass)
+        {
+            module->reset();
+            std::vector<float> captured;
+            for (std::uint32_t block = 0; block < 64; ++block)
+            {
+                for (std::uint32_t p = 0; p < 8; ++p)
+                {
+                    for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                    {
+                        const std::uint32_t t = block * kSubBlockSize + i;
+                        in[p].data[0][i] = (p % 3u == 1u)
+                            ? ((t % 240u) < 8u ? 1.0f : 0.0f)
+                            : static_cast<float>(0.4 * std::sin(6.2831853 * static_cast<double>(t)
+                                * (1.0 + static_cast<double>(p)) / 48000.0));
+                    }
+                }
+                module->process(ctx, in, out);
+                for (std::uint32_t o = 0; o < 4; ++o)
+                {
+                    for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                    {
+                        check(std::isfinite(out[o].data[0][i]), "wave28 output must stay finite");
+                        check(std::abs(out[o].data[0][i]) <= 8.0f, "wave28 output must stay bounded");
+                        if (o == 0) captured.push_back(out[o].data[0][i]);
+                    }
+                }
+            }
+            if (pass == 0) firstRun = captured;
+            else check(firstRun == captured, "wave28 reset must be deterministic");
+        }
+    }
+}
+
+void testPlaitsModelTuning()
+{
+    struct TonalModel
+    {
+        int model;
+        double pitchFactor;   // altura del motor respecto a la nota MIDI
+        float harmonics;
+        float timbre;
+        float morph;
+        bool strikeWindow;    // el motor decae: medir justo tras el disparo
+        bool finePitch;       // ventana corta: solo se comprueba la octava
+    };
+
+    // La referencia fija estas relaciones: PD toca a la mitad de la nota,
+    // FM dos octavas abajo y el tercer parche de seis operadores lleva un
+    // carrier a 0.5. El resto suena a la nota. Quedan fuera 6 y 7 (sus
+    // registros/arp no exponen la fundamental con knobs fijos), 11 (grano),
+    // 14 (acorde polifonico sin fundamental unica), 15 (habla), 17 (ruido),
+    // 18 (particulas) y 21-23 (percision, cubiertos por su propia prueba).
+    static const TonalModel tonal[] = {
+        { 0, 1.0, 64.0f, 80.0f, 64.0f, false, true },
+        { 1, 1.0, 64.0f, 20.0f, 64.0f, true, true },
+        { 2, 1.0, 64.0f, 20.0f, 64.0f, false, true },
+        { 3, 0.5, 64.0f, 20.0f, 64.0f, true, true },
+        { 4, 1.0, 64.0f, 20.0f, 64.0f, true, true },
+        { 5, 1.0, 64.0f, 80.0f, 64.0f, false, true },
+        { 8, 1.0, 64.0f, 80.0f, 0.0f, false, true },
+        { 9, 1.0, 64.0f, 80.0f, 64.0f, false, true },
+        { 10, 1.0, 64.0f, 80.0f, 64.0f, true, true },
+        { 12, 1.0, 64.0f, 20.0f, 64.0f, false, true },
+        { 13, 1.0, 64.0f, 80.0f, 64.0f, false, true },
+        { 16, 1.0, 0.0f, 80.0f, 64.0f, false, true },
+        { 19, 1.0, 64.0f, 80.0f, 64.0f, true, false },
+        { 20, 1.0, 64.0f, 80.0f, 64.0f, true, false },
+    };
+
+    for (const TonalModel& entry : tonal)
+    {
+        for (int note = 60; note <= 72; note += 12)
+        {
+            const double f0 = 440.0 * std::pow(2.0, (static_cast<double>(note) - 69.0) / 12.0)
+                * entry.pitchFactor;
+            const auto samples = wave28RenderPlaits(entry.model, static_cast<double>(note),
+                entry.harmonics, entry.timbre, entry.morph, 127.0f, 1500,
+                { { 0, 1500 * kSubBlockSize } });
+            const std::vector<float> window = entry.strikeWindow
+                ? std::vector<float>(samples.begin() + 200, samples.begin() + 3200)
+                : wave28Tail(samples, samples.size() / 4);
+
+            const double atPitch = wave28ToneEnergy(window, f0, 48000.0);
+            const double sharp = wave28ToneEnergy(window, f0 * 1.259921, 48000.0);
+            const double flat = wave28ToneEnergy(window, f0 * 0.793701, 48000.0);
+            const double octaveDown = wave28ToneEnergy(window, f0 * 0.5, 48000.0);
+
+            const std::string label = "mi_plaits model " + std::to_string(entry.model)
+                + " note " + std::to_string(note);
+            check(atPitch > 1.0e-4, (label + " must have energy at the note").c_str());
+            // En ventanas de ataque cortas la fuga del Goertzel es mayor: 3x basta
+            // para distinguir la octava, y 5x en ventanas largas y estables.
+            const double octaveMargin = entry.finePitch ? 5.0 : 3.0;
+            check(atPitch > octaveMargin * octaveDown,
+                  (label + " must not sound an octave low").c_str());
+            if (entry.finePitch)
+            {
+                check(atPitch > 3.0 * sharp, (label + " must not be tuned sharp").c_str());
+                check(atPitch > 3.0 * flat, (label + " must not be tuned flat").c_str());
+            }
+        }
+    }
+}
+
+void testPlaitsPercussionRetrigger()
+{
+    // Un disparo corto con LPG corto debe golpear, apagarse y volver a golpear
+    // igual al recibir un segundo trigger 500 ms despues.
+    for (int model = 21; model <= 23; ++model)
+    {
+        const auto samples = wave28RenderPlaits(model, 60.0, 64.0f, 64.0f, 64.0f, 0.0f, 3000,
+            { { 0, 8 }, { 24000, 8 } });
+        const double firstHit = wave28Rms(samples, 240, 2400);
+        const double firstTail = wave28Rms(samples, 14400, 21600);
+        const double beforeSecond = wave28Rms(samples, 21600, 24000);
+        const double secondHit = wave28Rms(samples, 24240, 26400);
+        const std::string label = "mi_plaits percussion model " + std::to_string(model);
+        check(firstHit > 1.0e-4, (label + " must produce a hit").c_str());
+        check(firstTail < firstHit * 0.05 + 1.0e-6,
+              (label + " must decay after the hit").c_str());
+        check(beforeSecond < firstHit * 0.05 + 1.0e-6,
+              (label + " must be silent before the retrigger").c_str());
+        check(secondHit > firstHit * 0.5,
+              (label + " must retrigger with the same energy").c_str());
+    }
+}
+
+void testPlaitsHighNoteResonanceStability()
+{
+    // Notas extremas con los tres knobs al maximo (resonancia/indice maximos)
+    // no deben producir NaN/inf, ni quedarse pegados al limitador de +-2.
+    const int notes[] = { 96, 96, 108 };
+    const float harmonics[] = { 127.0f, 0.0f, 127.0f };
+    for (int model = 0; model < 24; ++model)
+    {
+        for (int config = 0; config < 3; ++config)
+        {
+            const auto samples = wave28RenderPlaits(model, static_cast<double>(notes[config]),
+                harmonics[config], 127.0f, 127.0f, 127.0f, 1500,
+                { { 0, 1500 * kSubBlockSize } });
+            const std::string label = "mi_plaits model " + std::to_string(model)
+                + " note " + std::to_string(notes[config])
+                + " config " + std::to_string(config);
+            for (const float value : samples)
+            {
+                check(std::isfinite(value), (label + " must stay finite").c_str());
+                check(std::abs(value) <= 2.0f + 1.0e-4f,
+                      (label + " must respect the output clamp").c_str());
+            }
+            const double early = wave28Rms(samples, samples.size() / 4, samples.size() / 2);
+            const double late = wave28Rms(samples, samples.size() * 3 / 4, samples.size());
+            check(late <= 1.5, (label + " must not rail the output").c_str());
+            check(late <= 3.0 * early + 0.05, (label + " must not grow unbounded").c_str());
+        }
+    }
+}
+
+void testPlaitsPolyphonyLimit()
+{
+    // El limite de polifonia solo recorta cuantas voces se procesan: en
+    // monofonia la salida debe ser identica bit a bit con cualquier limite.
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 47872.34;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    const auto renderChord = [&](std::uint32_t limit, std::uint32_t requested,
+                                 std::vector<float>& mono, std::uint32_t& channels) {
+        auto module = std::dynamic_pointer_cast<MiPlaitsModule>(
+            createWave1Module(spec::ModuleId::mi_plaits));
+        check(module != nullptr, "mi_plaits adapter must be a MiPlaitsModule");
+        module->prepare(47872.34, 64);
+        module->reset();
+        // El limite llega por el parametro `voices` del manifiesto.
+        module->setParam(spec::ParamId::mi_plaits_voices, static_cast<float>(limit));
+        check(module->polyphonyLimit() == limit,
+              "mi_plaits voices param must drive the polyphony limit");
+        module->setParam(spec::ParamId::mi_plaits_model, 14.0f);
+        module->setParam(spec::ParamId::mi_plaits_harmonics, 63.5f);
+        module->setParam(spec::ParamId::mi_plaits_timbre, 76.2f);
+        module->setParam(spec::ParamId::mi_plaits_morph, 50.8f);
+
+        PortBus in[8]{};
+        PortBus out[4]{};
+        for (std::uint32_t p = 0; p < 5; ++p) in[p].activeChannels = requested;
+        for (std::uint32_t block = 0; block < 64; ++block)
+        {
+            for (std::uint32_t ch = 0; ch < requested; ++ch)
+            {
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    in[0].data[ch][i] = 0.0f;
+                    in[1].data[ch][i] = 1.0f;
+                }
+            }
+            module->process(ctx, in, out);
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                mono.push_back(out[0].data[0][i]);
+        }
+        channels = out[0].activeChannels;
+    };
+
+    std::vector<float> monoFull;
+    std::vector<float> monoLimited;
+    std::uint32_t channelsFull = 0;
+    std::uint32_t channelsLimited = 0;
+    renderChord(16u, 1u, monoFull, channelsFull);
+    renderChord(4u, 1u, monoLimited, channelsLimited);
+
+    check(channelsFull == 1 && channelsLimited == 1,
+          "mono mi_plaits must stay mono with a polyphony limit");
+    check(monoFull.size() == monoLimited.size(),
+          "mono mi_plaits renders must keep the same length");
+    bool identical = monoFull.size() == monoLimited.size();
+    float maxDiff = 0.0f;
+    for (std::size_t i = 0; i < std::min(monoFull.size(), monoLimited.size()); ++i)
+    {
+        const float diff = std::fabs(monoFull[i] - monoLimited[i]);
+        if (diff > maxDiff) maxDiff = diff;
+        if (diff != 0.0f) identical = false;
+    }
+    check(identical, "mono mi_plaits output must be identical with a polyphony limit");
+    check(maxDiff == 0.0f, "mono mi_plaits with a polyphony limit must match bit a bit");
+
+    std::vector<float> polyCapped;
+    std::uint32_t channelsCapped = 0;
+    renderChord(4u, 16u, polyCapped, channelsCapped);
+    check(channelsCapped == 4, "polyphony limit must cap the rendered voices");
+
+    std::vector<float> polyFull;
+    std::uint32_t channelsAll = 0;
+    renderChord(16u, 16u, polyFull, channelsAll);
+    // El modelo 14 (Chord) tiene techo de 8 voces: pedir 16 con el parametro a
+    // 16 no puede saltarse el techo del motor.
+    check(channelsAll == 8, "Chord must cap the rendered voices at its model ceiling");
+}
+
+void testPlaitsModelVoiceCeilings()
+{
+    // Techo de polifonia por modelo (medido con PLAITS_MODEL/PLAITS_CHORD_LIMIT)
+    // y comprobacion de que recortar voces no altera el sonido de las que quedan.
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 47872.34;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    // Copia literal de `polyphonyCeilings` en
+    // specs/modules/mi_plaits.module.json: si alguien cambia el manifiesto sin
+    // volver a medir, este test lo delata.
+    const std::array<std::uint32_t, 24> declaredCeilings {
+        16u, 16u, 16u, 16u, 16u, 16u, 16u, 16u,
+        16u, 16u, 16u, 16u, 16u, 16u, 8u, 16u,
+        16u, 16u, 8u, 8u, 8u, 4u, 4u, 16u
+    };
+    const auto ceilingFor = [&](int model) -> std::uint32_t {
+        return declaredCeilings[static_cast<std::size_t>(model)];
+    };
+
+    constexpr std::uint32_t kRandomSeed = 0x5eed1234u;
+    const auto render = [&](int model, std::uint32_t voicesParam, std::uint32_t requested,
+                            std::vector<std::vector<float>>& channels) -> std::uint32_t {
+        // `prepare`/`reset` no tocan `stmlib::Random` (global y compartido por
+        // todas las instancias); sembrarlo aqui es lo que hace reproducible el
+        // ruido de cuerda y caja entre pasadas.
+        stmlib::Random::Seed(kRandomSeed);
+        auto module = std::dynamic_pointer_cast<MiPlaitsModule>(
+            createWave1Module(spec::ModuleId::mi_plaits));
+        check(module != nullptr, "mi_plaits adapter must be a MiPlaitsModule");
+        module->prepare(47872.34, 64);
+        module->reset();
+        module->setParam(spec::ParamId::mi_plaits_model, static_cast<float>(model));
+        module->setParam(spec::ParamId::mi_plaits_harmonics, 63.5f);
+        module->setParam(spec::ParamId::mi_plaits_timbre, 76.2f);
+        module->setParam(spec::ParamId::mi_plaits_morph, 50.8f);
+        module->setParam(spec::ParamId::mi_plaits_voices, static_cast<float>(voicesParam));
+
+        PortBus in[8]{};
+        PortBus out[4]{};
+        for (std::uint32_t p = 0; p < 5; ++p) in[p].activeChannels = requested;
+        channels.assign(requested, {});
+        for (std::uint32_t block = 0; block < 24; ++block)
+        {
+            for (std::uint32_t ch = 0; ch < requested; ++ch)
+            {
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    in[0].data[ch][i] = 0.0f; // nota 60
+                    in[1].data[ch][i] = 1.0f; // puerta abierta
+                }
+            }
+            module->process(ctx, in, out);
+            for (std::uint32_t ch = 0; ch < out[0].activeChannels; ++ch)
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                    channels[ch].push_back(out[0].data[ch][i]);
+        }
+        return out[0].activeChannels;
+    };
+
+    // 1) Con 16 voces pedidas y el parametro a 16, cada motor renderiza hasta su
+    // techo y declara ese mismo techo.
+    for (int model = 0; model < 24; ++model)
+    {
+        std::vector<std::vector<float>> audio;
+        const std::uint32_t rendered = render(model, 16u, 16u, audio);
+        const std::uint32_t expected = ceilingFor(model);
+        const std::string label = "mi_plaits model " + std::to_string(model);
+        check(MiPlaitsModule::modelVoiceCeiling(static_cast<std::uint32_t>(model)) == expected,
+              (label + " must declare its polyphony ceiling").c_str());
+        check(rendered == expected, (label + " must render up to its polyphony ceiling").c_str());
+    }
+
+    // 2) El techo no cambia el sonido por voz: los canales renderizados son
+    // identicos bit a bit a los de un limite explicito igual al techo, y un
+    // limite menor tampoco altera las voces que quedan. Esto vale tambien para
+    // String (19) y Snare (22): su ruido sale de `stmlib::Random`, un generador
+    // global que plaits nunca resiembra, asi que dos pasadas arrancan en puntos
+    // distintos de la secuencia y parecian incomparables. El test siembra el
+    // generador antes de cada pasada, de modo que los mismos parametros dan
+    // siempre el mismo audio y la comparacion bit a bit es valida.
+    const auto maxDiffBetween = [](const std::vector<std::vector<float>>& a,
+                                   const std::vector<std::vector<float>>& b,
+                                   std::uint32_t channels) {
+        float worst = 0.0f;
+        for (std::uint32_t ch = 0; ch < channels; ++ch)
+            for (std::size_t i = 0; i < a[ch].size(); ++i)
+                worst = std::max(worst, std::fabs(a[ch][i] - b[ch][i]));
+        return worst;
+    };
+
+    const int cappedModels[] = { 0, 14, 19, 21, 22 };
+    for (const int model : cappedModels)
+    {
+        const std::uint32_t ceiling = ceilingFor(model);
+        std::vector<std::vector<float>> capped;
+        std::vector<std::vector<float>> explicitLimit;
+        std::vector<std::vector<float>> quarter;
+        const std::uint32_t renderedCapped = render(model, 16u, 16u, capped);
+        const std::uint32_t renderedExplicit = render(model, ceiling, 16u, explicitLimit);
+        const std::uint32_t renderedQuarter = render(model, 4u, 16u, quarter);
+        const std::string label = "mi_plaits model " + std::to_string(model);
+        check(renderedCapped == ceiling && renderedExplicit == ceiling,
+              (label + " must render the ceiling with or without an explicit limit").c_str());
+        check(renderedQuarter == std::min<std::uint32_t>(4u, ceiling),
+              (label + " must still honour a lower explicit limit").c_str());
+        for (std::uint32_t ch = 0; ch < renderedExplicit; ++ch)
+            check(capped[ch].size() == explicitLimit[ch].size(),
+                  (label + " capped render must keep the same length").c_str());
+        // Sin audio real la comparacion bit a bit pasaria por vacia.
+        double energy = 0.0;
+        for (std::uint32_t ch = 0; ch < renderedExplicit; ++ch)
+            for (const float s : capped[ch]) energy += static_cast<double>(s) * s;
+        check(energy > 1.0e-6, (label + " must render audio to compare").c_str());
+        check(maxDiffBetween(capped, explicitLimit, renderedExplicit) == 0.0f,
+              (label + " per-voice output must not change with the ceiling").c_str());
+        // Con un limite menor no aplica en los motores con ruido (String 19,
+        // Snare 22): `stmlib::Random` es global y avanza una vez por voz y
+        // muestra, asi que procesar 4 voces en vez de 8 desplaza la secuencia
+        // que reciben las voces que quedan; el motor no cambia, su ruido si.
+        // La comparacion del techo si vale para ellos, porque las dos pasadas
+        // procesan el mismo numero de voces y consumen la misma secuencia.
+        if (model != 19 && model != 22)
+            check(maxDiffBetween(quarter, capped, renderedQuarter) == 0.0f,
+                  (label + " a lower limit must not alter the remaining voices").c_str());
+    }
+
+}
+
+void testPlaitsResampleAliasing()
+{
+    // El firmware de mi_plaits renderiza a 47 872,34 Hz y remuestrea al rate del
+    // host. Por debajo de esa rate el adaptador usa un sinc polifasico; con la
+    // interpolacion lineal anterior los armonicos de 22-24 kHz se plegaban a
+    // 20-22 kHz casi sin atenuar (medido -0,3..+3,8 dB respecto al armonico que
+    // los produce). Esta comprobacion falla si el plegado vuelve a subir.
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    constexpr double kPlaitsRate = 47872.34;
+    constexpr double kF0 = 261.6256; // nota 60 con la afinacion del motor
+    constexpr int kBlocks = 6000;
+    constexpr std::size_t kWindow = 65536;
+
+    const auto renderAt = [](double sr) {
+        auto module = std::dynamic_pointer_cast<MiPlaitsModule>(
+            createWave1Module(spec::ModuleId::mi_plaits));
+        std::vector<float> mono;
+        if (!module) return mono;
+        module->prepare(sr, static_cast<std::uint32_t>(kSubBlockSize));
+        module->reset();
+        module->setParam(spec::ParamId::mi_plaits_model, 0.0f);
+        module->setParam(spec::ParamId::mi_plaits_harmonics, 127.0f);
+        module->setParam(spec::ParamId::mi_plaits_timbre, 127.0f);
+        module->setParam(spec::ParamId::mi_plaits_morph, 0.0f);
+        module->setParam(spec::ParamId::mi_plaits_lpg_decay, 127.0f);
+
+        ProcessContext ctx{};
+        ctx.sampleRate = sr;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+        ctx.bpm = 120.0;
+        PortBus in[8]{};
+        PortBus out[2]{};
+        for (std::uint32_t p = 0; p < 5; ++p) in[p].activeChannels = 1;
+        mono.reserve(static_cast<std::size_t>(kBlocks) * kSubBlockSize);
+        for (int block = 0; block < kBlocks; ++block)
+        {
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+            {
+                in[0].data[0][i] = 0.0f;
+                in[1].data[0][i] = 1.0f;
+            }
+            module->process(ctx, in, out);
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                mono.push_back(out[0].data[0][i]);
+        }
+        return mono;
+    };
+
+    const auto toneMag = [](const std::vector<float>& x, double hz, double sr,
+                            std::size_t begin) {
+        constexpr double kTau = 6.283185307179586;
+        const double w = kTau * hz / sr;
+        double re = 0.0;
+        double im = 0.0;
+        for (std::size_t n = 0; n < kWindow; ++n)
+        {
+            const double hann = 0.5 - 0.5 * std::cos(kTau
+                * static_cast<double>(n) / static_cast<double>(kWindow - 1));
+            const double v = static_cast<double>(x[begin + n]) * hann;
+            re += v * std::cos(w * static_cast<double>(n));
+            im -= v * std::sin(w * static_cast<double>(n));
+        }
+        return std::sqrt(re * re + im * im) * (2.0 / static_cast<double>(kWindow));
+    };
+
+    const std::vector<float> at44 = renderAt(44100.0);
+    const std::vector<float> at96 = renderAt(96000.0);
+    check(at44.size() >= kWindow && at96.size() >= kWindow,
+          "mi_plaits resample probe must render enough audio");
+    const std::size_t begin44 = at44.size() - kWindow;
+    const std::size_t begin96 = at96.size() - kWindow;
+
+    // El plegado debe quedar al menos 12 dB por debajo del armonico que lo
+    // produce: el sinc lo deja entre -17,8 y -39,6 dB, mientras que la
+    // interpolacion lineal se quedaba entre -0,3 y +3,8 dB.
+    constexpr double kMaxFoldDb = -12.0;
+    int measured = 0;
+    double worstFoldDb = -1.0e9;
+    double worstRefDb = -1.0e9;
+    int worstSrcHz = 0;
+    for (int k = 85; k <= 92; ++k)
+    {
+        const double src = kF0 * static_cast<double>(k);
+        if (src < 22000.0 || src >= 24000.0 || src >= kPlaitsRate * 0.5) continue;
+        const double alias = 44100.0 - src;
+        const double src96 = toneMag(at96, src, 96000.0, begin96);
+        const double alias44 = toneMag(at44, alias, 44100.0, begin44);
+        const double alias96 = toneMag(at96, alias, 96000.0, begin96);
+        check(src96 > 1.0e-6, "mi_plaits must render the 22-24 kHz harmonics");
+        const double foldDb = 20.0 * std::log10((alias44 + 1.0e-12) / (src96 + 1.0e-12));
+        const double refDb = 20.0 * std::log10((alias96 + 1.0e-12) / (src96 + 1.0e-12));
+        if (foldDb > worstFoldDb)
+        {
+            worstFoldDb = foldDb;
+            worstSrcHz = static_cast<int>(src);
+        }
+        if (refDb > worstRefDb) worstRefDb = refDb;
+        ++measured;
+    }
+    check(measured >= 6, "mi_plaits resample probe must cover the 22-24 kHz band");
+    // A 96 kHz el plegado no existe: si la frecuencia de plegado ya tuviera
+    // energia ahi, la medida no estaria aislando el aliasing.
+    check(worstRefDb < -15.0,
+          ("mi_plaits 96 kHz render must be clean at the fold frequencies (worst "
+           + std::to_string(static_cast<int>(std::lround(worstRefDb))) + " dB)").c_str());
+    check(worstFoldDb < kMaxFoldDb,
+          ("mi_plaits 44.1 kHz fold of " + std::to_string(worstSrcHz)
+           + " Hz must stay below " + std::to_string(static_cast<int>(kMaxFoldDb))
+           + " dB (measured " + std::to_string(static_cast<int>(std::lround(worstFoldDb)))
+           + " dB)").c_str());
+}
+
+void testWave28DspBehavior()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    const auto render = [&](spec::ModuleId id, auto setup, auto drive, std::uint32_t blocks,
+                            std::vector<std::vector<float>>& data) {
+        auto module = createWave1Module(id);
+        check(module != nullptr, "wave28 adapter must exist");
+        module->prepare(48000.0, 64);
+        module->reset();
+        setup(*module);
+        PortBus in[8]{};
+        PortBus out[4]{};
+        data.assign(4, {});
+        for (std::uint32_t block = 0; block < blocks; ++block)
+        {
+            drive(in, block);
+            module->process(ctx, in, out);
+            for (std::uint32_t o = 0; o < 4; ++o)
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i) data[o].push_back(out[o].data[0][i]);
+        }
+    };
+
+    // Plaits: model 0 acierta la fundamental de la nota 60.
+    std::vector<std::vector<float>> plaits;
+    render(spec::ModuleId::mi_plaits, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_plaits_model, 0.0f);
+        m.setParam(spec::ParamId::mi_plaits_timbre, 110.0f);
+        m.setParam(spec::ParamId::mi_plaits_lpg_decay, 127.0f);
+    }, [](PortBus* in, std::uint32_t) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[1].data[0][i] = 1.0f;
+    }, 3000, plaits);
+    const double plaitsHz = wave28CrossingHz(wave28Tail(plaits[0], 8000), 48000.0);
+    check(plaitsHz > 245.0 && plaitsHz < 280.0, "mi_plaits model 0 must track the note");
+
+    std::vector<std::vector<float>> plaitsFm;
+    render(spec::ModuleId::mi_plaits, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_plaits_model, 1.0f);
+        m.setParam(spec::ParamId::mi_plaits_timbre, 110.0f);
+        m.setParam(spec::ParamId::mi_plaits_harmonics, 40.0f);
+        m.setParam(spec::ParamId::mi_plaits_lpg_decay, 127.0f);
+    }, [](PortBus* in, std::uint32_t) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[1].data[0][i] = 1.0f;
+    }, 3000, plaitsFm);
+    {
+        double diff = 0.0, energy = 0.0;
+        for (std::size_t i = 8000; i < plaits[0].size(); ++i) {
+            const double d = static_cast<double>(plaits[0][i]) - plaitsFm[0][i];
+            diff += d * d;
+            energy += static_cast<double>(plaits[0][i]) * plaits[0][i];
+        }
+        check(std::sqrt(diff / (energy + 1e-12)) > 0.3, "mi_plaits models must sound different");
+    }
+
+    // Plaits: los 24 modelos deben rendir, mantenerse finitos y sonar.
+    const auto plaitsGate = [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+            in[1].data[0][i] = ((block * kSubBlockSize + i) % 240u) < 8u ? 1.0f : 0.0f;
+    };
+    for (int modelIndex = 0; modelIndex < 24; ++modelIndex)
+    {
+        std::vector<std::vector<float>> modelData;
+        render(spec::ModuleId::mi_plaits, [modelIndex](IModuleDsp& m) {
+            m.setParam(spec::ParamId::mi_plaits_model, static_cast<float>(modelIndex));
+            m.setParam(spec::ParamId::mi_plaits_harmonics, 64.0f);
+            m.setParam(spec::ParamId::mi_plaits_timbre, 110.0f);
+            m.setParam(spec::ParamId::mi_plaits_morph, 64.0f);
+            m.setParam(spec::ParamId::mi_plaits_lpg_decay, 127.0f);
+        }, plaitsGate, 400, modelData);
+        double modelEnergy = 0.0;
+        for (std::size_t i = 0; i < modelData[0].size(); ++i)
+        {
+            check(std::isfinite(modelData[0][i]) && std::isfinite(modelData[1][i]),
+                  "mi_plaits every model must stay finite");
+            check(std::abs(modelData[0][i]) <= 8.0f && std::abs(modelData[1][i]) <= 8.0f,
+                  "mi_plaits every model must stay bounded");
+            modelEnergy += static_cast<double>(modelData[0][i]) * modelData[0][i];
+        }
+        check(modelEnergy > 1e-6, "mi_plaits every model must produce output");
+    }
+
+    // Marbles: spread a cero deja X fija; steps cuantiza a pocos niveles.
+    std::vector<std::vector<float>> marbles;
+    const auto marbleClock = [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+            in[0].data[0][i] = ((block * kSubBlockSize + i) % 240u) < 8u ? 1.0f : 0.0f;
+    };
+    render(spec::ModuleId::mi_marbles, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_marbles_rate, 0.0f);
+        m.setParam(spec::ParamId::mi_marbles_spread, 0.0f);
+        m.setParam(spec::ParamId::mi_marbles_deja_vu, 127.0f);
+        m.setParam(spec::ParamId::mi_marbles_steps, 32.0f);
+    }, marbleClock, 1500, marbles);
+    {
+        float peak = 0.0f;
+        for (std::size_t i = 500; i < marbles[1].size(); ++i) peak = std::max(peak, std::abs(marbles[1][i]));
+        check(peak < 0.01f, "mi_marbles with spread at zero must hold one value");
+    }
+
+    std::vector<std::vector<float>> marblesSteps;
+    render(spec::ModuleId::mi_marbles, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_marbles_spread, 127.0f);
+        m.setParam(spec::ParamId::mi_marbles_steps, 127.0f);
+    }, marbleClock, 3000, marblesSteps);
+    {
+        std::vector<int> levels;
+        for (std::size_t i = 1000; i < marblesSteps[1].size(); i += 4) {
+            const int level = static_cast<int>(std::lround(marblesSteps[1][i] * 1000.0f));
+            bool known = false;
+            for (const int existing : levels) known = known || existing == level;
+            if (!known) levels.push_back(level);
+        }
+        check(levels.size() >= 2 && levels.size() <= 24, "mi_marbles steps must quantize X");
+    }
+
+    // Tides: 2 Hz en Loop, y las tomas invertida y desplazada.
+    std::vector<std::vector<float>> tides;
+    render(spec::ModuleId::mi_tides, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_tides_mode, 2.0f);
+        m.setParam(spec::ParamId::mi_tides_range, 2.0f);
+    }, [](PortBus*, std::uint32_t) {}, 6000, tides);
+    {
+        const double hz = wave28CrossingHz(tides[0], 48000.0);
+        check(hz > 1.6 && hz < 2.4, "mi_tides loop must run near 2 Hz");
+        for (std::size_t i = 100; i < tides[0].size(); ++i)
+            check(std::abs(tides[0][i] + tides[2][i] - 1.0f) < 0.01f, "mi_tides inverted tap must mirror out 1");
+    }
+    std::vector<std::vector<float>> tidesShift;
+    render(spec::ModuleId::mi_tides, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_tides_mode, 2.0f);
+        m.setParam(spec::ParamId::mi_tides_range, 2.0f);
+        m.setParam(spec::ParamId::mi_tides_shift, 96.0f);
+    }, [](PortBus*, std::uint32_t) {}, 6000, tidesShift);
+    {
+        double diff = 0.0;
+        for (std::size_t i = 100; i < tides[3].size(); ++i) diff += std::abs(tides[3][i] - tidesShift[3][i]);
+        check(diff / static_cast<double>(tides[3].size()) > 0.05, "mi_tides shift must move out 4");
+    }
+
+    // Warps: el anillo produce suma y diferencia; el crossfade deja pasar in 1.
+    const auto twoTone = [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const double t = static_cast<double>(block * kSubBlockSize + i) / 48000.0;
+            in[0].data[0][i] = static_cast<float>(0.5 * std::sin(6.2831853 * 300.0 * t));
+            in[1].data[0][i] = static_cast<float>(0.5 * std::sin(6.2831853 * 500.0 * t));
+        }
+    };
+    // Warps ordena XFADE, FOLD, anillo analogico, anillo digital y XOR. Se usa el
+    // mismo banco de senos que el comparador de referencia (220 y 330 Hz).
+    const auto twoToneLow = [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const double t = static_cast<double>(block * kSubBlockSize + i) / 48000.0;
+            in[0].data[0][i] = static_cast<float>(0.5 * std::sin(6.2831853 * 220.0 * t));
+            in[1].data[0][i] = static_cast<float>(0.5 * std::sin(6.2831853 * 330.0 * t));
+        }
+    };
+    const auto renderWarps = [&](float slot, std::vector<std::vector<float>>& out) {
+        render(spec::ModuleId::mi_warps, [slot](IModuleDsp& m) {
+            m.setParam(spec::ParamId::mi_warps_algorithm, slot);
+        }, twoToneLow, 3000, out);
+    };
+    std::vector<std::vector<float>> warpsFold;
+    std::vector<std::vector<float>> warpsAnalog;
+    std::vector<std::vector<float>> warpsDigital;
+    renderWarps(1.0f, warpsFold);
+    renderWarps(2.0f, warpsAnalog);
+    renderWarps(3.0f, warpsDigital);
+    {
+        const auto tone = [](const std::vector<float>& signal, double hz) {
+            return wave28ToneEnergy(wave28Tail(signal, 12000), hz, 48000.0);
+        };
+        const auto harmonic = [](const std::vector<float>& signal) {
+            const std::vector<float> tail = wave28Tail(signal, 12000);
+            double odd = 0.0;
+            for (int k = 3; k <= 9; k += 2)
+                odd += wave28ToneEnergy(tail, 220.0 * k, 48000.0) + wave28ToneEnergy(tail, 330.0 * k, 48000.0);
+            return odd;
+        };
+        std::vector<std::vector<float>> warpsXfade;
+        renderWarps(0.0f, warpsXfade);
+        // Los dos anillos crean la banda de diferencia (110 Hz); el crossfade no.
+        // La banda de suma (550 Hz) solo se exige al digital, que en la referencia
+        // tambien la conserva; el analogico la deja 30 dB abajo.
+        check(tone(warpsAnalog[0], 110.0) > 10.0 * tone(warpsXfade[0], 110.0),
+              "mi_warps analog ring must create the difference tone");
+        check(tone(warpsDigital[0], 110.0) > 10.0 * tone(warpsXfade[0], 110.0),
+              "mi_warps digital ring must create the difference tone");
+        check(tone(warpsDigital[0], 550.0) > 10.0 * tone(warpsXfade[0], 550.0),
+              "mi_warps digital ring must create the sum tone");
+        check(harmonic(warpsFold[0]) > 10.0 * harmonic(warpsXfade[0]),
+              "mi_warps fold must add harmonics");
+    }
+
+    // XOR de bits: con las dos entradas identicas y el parametro al maximo el
+    // resultado es cero; el comparador anterior daba +-0.8 constante.
+    std::vector<std::vector<float>> warpsXor;
+    render(spec::ModuleId::mi_warps, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_warps_algorithm, 4.0f);
+        m.setParam(spec::ParamId::mi_warps_timbre, 127.0f);
+        m.setParam(spec::ParamId::mi_warps_level_1, 100.0f);
+        m.setParam(spec::ParamId::mi_warps_level_2, 100.0f);
+    }, [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const double t = static_cast<double>(block * kSubBlockSize + i) / 48000.0;
+            const float sine = static_cast<float>(0.5 * std::sin(6.2831853 * 330.0 * t));
+            in[0].data[0][i] = sine;
+            in[1].data[0][i] = sine;
+        }
+    }, 3000, warpsXor);
+    {
+        double peak = 0.0;
+        for (std::size_t i = 12000; i < warpsXor[0].size(); ++i)
+            peak = std::max(peak, static_cast<double>(std::fabs(warpsXor[0][i])));
+        check(peak < 1.0e-3, "mi_warps XOR must cancel identical inputs (bitwise xor)");
+    }
+    std::vector<std::vector<float>> warpsClean;
+    render(spec::ModuleId::mi_warps, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_warps_algorithm, 0.0f);
+        m.setParam(spec::ParamId::mi_warps_timbre, 0.0f);
+        m.setParam(spec::ParamId::mi_warps_level_2, 0.0f);
+    }, twoTone, 3000, warpsClean);
+    {
+        const std::vector<float> tail = wave28Tail(warpsClean[0], 12000);
+        const double e200 = wave28ToneEnergy(tail, 200.0, 48000.0);
+        const double e300 = wave28ToneEnergy(tail, 300.0, 48000.0);
+        check(e300 > 10.0 * e200, "mi_warps crossfade must pass in 1 with level 2 at zero");
+    }
+
+    // Ripples: el paso bajo de 4 polos corta mucho mas que el de 2 y abre con el cutoff.
+    const auto tone2k = [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const double t = static_cast<double>(block * kSubBlockSize + i) / 48000.0;
+            in[0].data[0][i] = static_cast<float>(0.5 * std::sin(6.2831853 * 2000.0 * t));
+        }
+    };
+    std::vector<float> reference;
+    for (std::size_t i = 0; i < 12000; ++i)
+        reference.push_back(static_cast<float>(0.5 * std::sin(6.2831853 * 2000.0 * static_cast<double>(i) / 48000.0)));
+    const double referenceEnergy = wave28ToneEnergy(reference, 2000.0, 48000.0);
+
+    std::vector<std::vector<float>> ripplesClosed;
+    render(spec::ModuleId::mi_ripples, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_ripples_cutoff, 30.0f);
+        m.setParam(spec::ParamId::mi_ripples_resonance, 0.0f);
+        m.setParam(spec::ParamId::mi_ripples_drive, 0.0f);
+    }, tone2k, 3000, ripplesClosed);
+    std::vector<std::vector<float>> ripplesOpen;
+    render(spec::ModuleId::mi_ripples, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_ripples_cutoff, 127.0f);
+        m.setParam(spec::ParamId::mi_ripples_resonance, 0.0f);
+        m.setParam(spec::ParamId::mi_ripples_drive, 0.0f);
+    }, tone2k, 3000, ripplesOpen);
+    {
+        const double e4Closed = wave28ToneEnergy(wave28Tail(ripplesClosed[0], 12000), 2000.0, 48000.0);
+        const double e2Closed = wave28ToneEnergy(wave28Tail(ripplesClosed[1], 12000), 2000.0, 48000.0);
+        const double e4Open = wave28ToneEnergy(wave28Tail(ripplesOpen[0], 12000), 2000.0, 48000.0);
+        check(e4Closed < 0.1 * referenceEnergy, "mi_ripples lp4 must reject a 2 kHz tone at low cutoff");
+        check(e2Closed > 5.0 * e4Closed, "mi_ripples lp2 must keep more highs than lp4");
+        check(e4Open > 0.3 * referenceEnergy, "mi_ripples lp4 must open with the cutoff");
+    }
+
+    // Grids: densidad cero silencia la pista; densidad maxima dispara con el reloj.
+    const auto clockDrive = [](PortBus* in, std::uint32_t block) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+            in[0].data[0][i] = ((block * kSubBlockSize + i) % 240u) < 8u ? 1.0f : 0.0f;
+    };
+    std::vector<std::vector<float>> gridsSilent;
+    render(spec::ModuleId::mi_grids, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_grids_dens_1, 0.0f);
+        m.setParam(spec::ParamId::mi_grids_dens_2, 0.0f);
+        m.setParam(spec::ParamId::mi_grids_dens_3, 0.0f);
+    }, clockDrive, 6000, gridsSilent);
+    std::vector<std::vector<float>> gridsLoud;
+    render(spec::ModuleId::mi_grids, [](IModuleDsp& m) {
+        m.setParam(spec::ParamId::mi_grids_dens_1, 127.0f);
+    }, clockDrive, 6000, gridsLoud);
+    {
+        check(wave28Edges(gridsSilent[0]) == 0, "mi_grids with density at zero must stay silent");
+        float accent = 0.0f;
+        for (const float value : gridsLoud[3]) accent = std::max(accent, value);
+        check(accent > 0.0f, "mi_grids must raise the accent output");
+
+        // Reloj externo: una subida cada 240 muestras y cada flanco avanza uno de
+        // los 32 pasos del compas. Con densidad maxima el umbral es 0, asi que el
+        // modulo debe disparar exactamente en los pasos cuyo nivel no es nulo en
+        // el nodo central (x=y=64 -> [2][2]); en particular el bombo cae en las
+        // cuatro negras (pasos 0, 8, 16 y 24) y no puede haber pulsos fuera de la
+        // rejilla del reloj. La expectativa sale de la tabla y del reloj, no de un
+        // numero calibrado a mano.
+        constexpr std::size_t kClockPeriod = 240;
+        constexpr std::size_t kStepsPerBar = 32;
+        constexpr std::size_t kStepsPerBeat = 8; // 32 pasos = 4 negras
+        // x_/y_ por defecto del adaptador (64.0) pasan a byte 128, que cae en la
+        // esquina [2][2] del mapa con fraccion cero. El nivel se lee con
+        // gridsTableLevel para que la mezcla bilineal viva en un solo sitio.
+        const int centre = gridsByte(64.0f);
+        const std::size_t clockEdges = gridsLoud[0].size() / kClockPeriod;
+
+        std::vector<char> firedAt(clockEdges, 0);
+        int onsets = 0;
+        int offGrid = 0;
+        for (std::size_t i = 0; i < gridsLoud[0].size(); ++i)
+        {
+            if (gridsLoud[0][i] <= 0.5f) continue;
+            if (i > 0 && gridsLoud[0][i - 1] > 0.5f) continue;
+            ++onsets;
+            const std::size_t phase = i % kClockPeriod;
+            if (phase > 1 && phase < kClockPeriod - 1) ++offGrid;
+            const std::size_t tick = (i + kClockPeriod / 2) / kClockPeriod;
+            if (tick < clockEdges) firedAt[tick] = 1;
+        }
+        check(offGrid == 0, "mi_grids must follow the external clock, not the internal one");
+
+        int expectedOnsets = 0;
+        int missed = 0;
+        int unexpected = 0;
+        int beats = 0;
+        int silentBeats = 0;
+        for (std::size_t tick = 0; tick < clockEdges; ++tick)
+        {
+            const std::size_t step = tick % kStepsPerBar;
+            // Densidad 127 -> umbral 0: dispara todo nivel no nulo del nodo.
+            const bool expected = gridsTableLevel(centre, centre, 0, static_cast<int>(step)) > 0;
+            if (expected) ++expectedOnsets;
+            if (expected && !firedAt[tick]) ++missed;
+            if (!expected && firedAt[tick]) ++unexpected;
+            if (step % kStepsPerBeat == 0)
+            {
+                ++beats;
+                if (!firedAt[tick]) ++silentBeats;
+            }
+        }
+        const std::string summary = "onsets=" + std::to_string(onsets)
+            + " expected=" + std::to_string(expectedOnsets)
+            + " clock=" + std::to_string(clockEdges)
+            + " beats=" + std::to_string(beats);
+        const std::string mismatch = "mi_grids must fire exactly the non-zero central kick steps ("
+            + summary + ", missed=" + std::to_string(missed)
+            + ", unexpected=" + std::to_string(unexpected) + ")";
+        check(missed == 0 && unexpected == 0 && onsets == expectedOnsets, mismatch.c_str());
+        check(silentBeats == 0, "mi_grids kick at x=y=64 must hit every beat (steps 0/8/16/24)");
+    }
+}
+
+void testGridsBarPattern()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    // A 120 BPM el reloj interno de Grids avanza a bpm/60*8 = 16 pasos por
+    // segundo: 3000 muestras por paso y 32 pasos por compas. x=y=64 cae en el
+    // centro del drum_map, el nodo [2][2].
+    constexpr std::size_t kStepSamples = 3000;
+    constexpr std::size_t kBarSteps = 32;
+    constexpr std::uint32_t kBlocks = static_cast<std::uint32_t>(kBarSteps * kStepSamples / kSubBlockSize);
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    auto module = createWave1Module(spec::ModuleId::mi_grids);
+    check(module != nullptr, "mi_grids adapter must exist");
+    module->prepare(48000.0, 64);
+    module->reset();
+    module->setParam(spec::ParamId::mi_grids_x, 64.0f);
+    module->setParam(spec::ParamId::mi_grids_y, 64.0f);
+    module->setParam(spec::ParamId::mi_grids_chaos, 0.0f);
+    module->setParam(spec::ParamId::mi_grids_dens_1, 127.0f);
+    module->setParam(spec::ParamId::mi_grids_dens_2, 127.0f);
+    module->setParam(spec::ParamId::mi_grids_dens_3, 127.0f);
+
+    PortBus in[8]{};
+    PortBus out[4]{};
+    std::array<std::vector<float>, 3> gates;
+    for (std::uint32_t block = 0; block < kBlocks; ++block)
+    {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            in[0].data[0][i] = 0.0f; // sin reloj externo: manda el interno
+            in[1].data[0][i] = 0.0f; // sin reset
+        }
+        module->process(ctx, in, out);
+        for (std::uint32_t track = 0; track < 3; ++track)
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i) gates[track].push_back(out[track].data[0][i]);
+    }
+
+    for (std::uint32_t track = 0; track < 3; ++track)
+    {
+        std::array<bool, kBarSteps> fired{};
+        for (std::size_t i = 0; i < gates[track].size(); ++i)
+        {
+            if (gates[track][i] <= 0.5f) continue;
+            if (i > 0 && gates[track][i - 1] > 0.5f) continue;
+            const std::size_t step = (i + kStepSamples / 2) / kStepSamples;
+            check(step < kBarSteps, "mi_grids must advance one step per internal tick, not more");
+            check(!fired[step], "mi_grids must fire once per step");
+            fired[step] = true;
+        }
+
+        for (std::size_t step = 0; step < kBarSteps; ++step)
+        {
+            const int level = static_cast<int>(grids::kGridsDrumMap[2][2][track * kBarSteps + step]);
+            // Fraccion cero en x y en y: el mix bilineal solo deja pasar el
+            // nivel del nodo, redondeado dos veces hacia abajo por U8Mix.
+            const int blended = (level * 255) >> 8;
+            const bool expected = ((blended * 255) >> 8) > 0;
+            const std::string msg = "mi_grids bar at x=y=64 must follow node_4: track "
+                + std::to_string(track) + " step " + std::to_string(step)
+                + (expected ? " must fire" : " must stay silent");
+            check(fired[step] == expected, msg.c_str());
+        }
+    }
+}
+
+// La ficha promete un mapa 5x5 que progresa: mas densidad hacia X y mas
+// sincopa y acentos hacia Y. Aqui se recorre el mapa entero a traves del
+// adaptador, con densidad maxima (todo nivel no nulo dispara) y un compas por
+// nodo, y se comprueba sobre la salida real de las tres pistas que ningun nodo
+// deja una pista vacia y que los golpes nunca bajan al avanzar por ningun eje.
+void testGridsMapProgression()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    constexpr int kAxis = 5;
+    constexpr std::uint32_t kBarBlocks =
+        static_cast<std::uint32_t>(kGridsBarSteps * kGridsTickSamples / kSubBlockSize);
+    const std::array<float, 3> full{ 127.0f, 127.0f, 127.0f };
+
+    int hits[kAxis][kAxis][3]{};
+    int accents[kAxis][kAxis]{};
+    for (int y = 0; y < kAxis; ++y)
+    {
+        for (int x = 0; x < kAxis; ++x)
+        {
+            const GridsRun run = runGrids(gridsAxisKnob(x), gridsAxisKnob(y), 0.0f, full, kBarBlocks);
+            const auto fired = gridsFiredSteps(run);
+            for (int track = 0; track < 3; ++track)
+            {
+                int count = 0;
+                for (const bool step : fired[static_cast<std::size_t>(track)])
+                    count += step ? 1 : 0;
+                hits[x][y][track] = count;
+            }
+            // accent_out se mantiene desde el tick hasta el siguiente: se
+            // muestrea a mitad de paso, igual que en el nodo suelto.
+            for (std::size_t step = 0; step < kGridsBarSteps; ++step)
+            {
+                const std::size_t at = step * kGridsTickSamples + kGridsTickSamples / 2;
+                if (run.channels[3][at] > 0.0f) ++accents[x][y];
+            }
+        }
+    }
+
+    for (int track = 0; track < 3; ++track)
+    {
+        for (int x = 0; x < kAxis; ++x)
+            for (int y = 0; y < kAxis; ++y)
+            {
+                const std::string msg = "mi_grids node[" + std::to_string(x) + "]["
+                    + std::to_string(y) + "] track " + std::to_string(track)
+                    + " must fire at least once at full density";
+                check(hits[x][y][track] > 0, msg.c_str());
+            }
+
+        for (int y = 0; y < kAxis; ++y)
+        {
+            int previous = 0;
+            for (int x = 0; x < kAxis; ++x)
+            {
+                const int count = hits[x][y][track];
+                const std::string msg = "mi_grids track " + std::to_string(track)
+                    + " at y=" + std::to_string(y)
+                    + " must not lose hits as x grows (" + std::to_string(previous)
+                    + " -> " + std::to_string(count) + ")";
+                check(count >= previous, msg.c_str());
+                previous = count;
+            }
+        }
+
+        for (int x = 0; x < kAxis; ++x)
+        {
+            int previous = 0;
+            for (int y = 0; y < kAxis; ++y)
+            {
+                const int count = hits[x][y][track];
+                const std::string msg = "mi_grids track " + std::to_string(track)
+                    + " at x=" + std::to_string(x)
+                    + " must not lose hits as y grows (" + std::to_string(previous)
+                    + " -> " + std::to_string(count) + ")";
+                check(count >= previous, msg.c_str());
+                previous = count;
+            }
+        }
+    }
+
+    // La ficha promete mas acentos hacia Y, y accent_out solo se enciende con
+    // niveles por encima de 192: los pasos acentuados del compas, leidos en la
+    // salida del modulo, tampoco pueden bajar al avanzar por Y. En X la union
+    // crece hasta x=3; en x=4 el bombo acentua negras para no pasar de medio
+    // compas, asi que ahi la union puede quedarse un paso por debajo de x=3.
+    for (int y = 0; y < kAxis; ++y)
+    {
+        int previous = 0;
+        for (int x = 0; x < kAxis - 1; ++x)
+        {
+            const int count = accents[x][y];
+            const std::string msg = "mi_grids accent_out at y=" + std::to_string(y)
+                + " must not lose accented steps as x grows (" + std::to_string(previous)
+                + " -> " + std::to_string(count) + ")";
+            check(count >= previous, msg.c_str());
+            previous = count;
+        }
+        const std::string last = "mi_grids accent_out at y=" + std::to_string(y)
+            + " must keep x=4 within one step of x=3 ("
+            + std::to_string(accents[kAxis - 2][y]) + " -> "
+            + std::to_string(accents[kAxis - 1][y]) + ")";
+        check(accents[kAxis - 1][y] + 1 >= accents[kAxis - 2][y], last.c_str());
+    }
+    for (int x = 0; x < kAxis; ++x)
+    {
+        int previous = 0;
+        for (int y = 0; y < kAxis; ++y)
+        {
+            const int count = accents[x][y];
+            const std::string msg = "mi_grids accent_out at x=" + std::to_string(x)
+                + " must not lose accented steps as y grows (" + std::to_string(previous)
+                + " -> " + std::to_string(count) + ")";
+            check(count >= previous, msg.c_str());
+            previous = count;
+        }
+    }
+}
+
+void testGridsPatternMap()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    constexpr int kAxis = 5;
+    // La escalera de acento del charles suma dos posiciones por columna sobre
+    // 32 pasos; el techo evita que la mitad del compas quede acentuada.
+    constexpr int kHatAccentCeiling = 10;
+    // `accent_out` es la union de las tres pistas y tampoco puede llegar a medio
+    // compas: 15 de 32 pasos es el techo en los 25 nodos.
+    constexpr int kAccentUnionCeiling = 15;
+    constexpr std::uint32_t kBarBlocks =
+        static_cast<std::uint32_t>(kGridsBarSteps * kGridsTickSamples / kSubBlockSize);
+
+    // --- invariantes de la tabla de patrones ---
+    std::array<const std::uint8_t*, kAxis * kAxis> pointers{};
+    int levels[kAxis][kAxis][3][kGridsBarSteps]{};
+    for (int y = 0; y < kAxis; ++y)
+    {
+        for (int x = 0; x < kAxis; ++x)
+        {
+            const std::uint8_t* node = grids::kGridsDrumMap[x][y];
+            check(node != nullptr, "every drum-map entry must point at a node");
+            pointers[static_cast<std::size_t>(x * kAxis + y)] = node;
+            for (int track = 0; track < 3; ++track)
+            {
+                int audible = 0;
+                int accents = 0;
+                for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+                {
+                    const int level = node[track * static_cast<int>(kGridsBarSteps) + step];
+                    levels[x][y][track][step] = level;
+                    check(level == 0 || level == 12 || level == 96 || level == 190 || level == 255,
+                          "mi_grids levels must stay in the documented 0/12/96/190/255 set");
+                    if (level > 0) ++audible;
+                    if (level > 192) ++accents;
+                }
+                check(audible > 0, "no drum-map node may leave one of its tracks empty");
+                check(accents > 0, "every drum-map track must accent something above 192");
+            }
+        }
+    }
+
+    std::array<const std::uint8_t*, kAxis * kAxis> distinct = pointers;
+    std::sort(distinct.begin(), distinct.end());
+    check(std::adjacent_find(distinct.begin(), distinct.end()) == distinct.end(),
+          "the 25 drum-map entries must be 25 different nodes");
+
+    // X abre la densidad y Y anade sincopa: el numero de pasos que suenan no
+    // puede bajar al avanzar en ningun eje.
+    for (int track = 0; track < 3; ++track)
+    {
+        for (int y = 0; y < kAxis; ++y)
+        {
+            int previous = 0;
+            for (int x = 0; x < kAxis; ++x)
+            {
+                int count = 0;
+                for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+                    count += levels[x][y][track][step] > 0 ? 1 : 0;
+                check(count >= previous, "drum-map density must not fall as x grows");
+                previous = count;
+            }
+        }
+        for (int x = 0; x < kAxis; ++x)
+        {
+            int previous = 0;
+            for (int y = 0; y < kAxis; ++y)
+            {
+                int count = 0;
+                for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+                    count += levels[x][y][track][step] > 0 ? 1 : 0;
+                check(count >= previous, "drum-map density must not fall as y grows");
+                previous = count;
+            }
+        }
+    }
+    // La capa de acentos del charles solo puede sumar niveles con Y.
+    for (int x = 0; x < kAxis; ++x)
+        for (int y = 1; y < kAxis; ++y)
+            for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+                check(levels[x][y][2][step] >= levels[x][y - 1][2][step],
+                      "the hat may add accents as y grows, never lose level");
+
+    // Los acentos no pueden quedarse quietos en X: cada columna acentua al
+    // menos tanto como la anterior, el bombo suma acentos en todas y el charles
+    // acentua mas en el borde denso del mapa.
+    for (int track = 0; track < 3; ++track)
+    {
+        for (int y = 0; y < kAxis; ++y)
+        {
+            int previous = 0;
+            for (int x = 0; x < kAxis; ++x)
+            {
+                int accents = 0;
+                for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+                    accents += levels[x][y][track][step] > 192 ? 1 : 0;
+                check(accents >= previous, "the accent layer must not thin out as x grows");
+                previous = accents;
+            }
+        }
+    }
+    const auto accentsIn = [&](int x, int y, int track) {
+        int count = 0;
+        for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+            count += levels[x][y][track][step] > 192 ? 1 : 0;
+        return count;
+    };
+    // El bombo no depende de Y: su escalera de X es exactamente 2, 4, 6 y 8
+    // acentos, y la ultima columna repite 8 porque la celula vuelve a negras.
+    const int kickLadder[kAxis] = { 2, 4, 6, 8, 8 };
+    for (int x = 0; x < kAxis; ++x)
+    {
+        for (int y = 0; y < kAxis; ++y)
+        {
+            const std::string msg = "the kick must accent " + std::to_string(kickLadder[x])
+                + " of the 32 steps at x=" + std::to_string(x);
+            check(accentsIn(x, y, 0) == kickLadder[x], msg.c_str());
+        }
+    }
+    // Diez pasos es el techo del charles: mas de un tercio del compas acentuado
+    // deja `accent_out` alto medio compas y sin distinguir acentos.
+    for (int x = 0; x < kAxis; ++x)
+    {
+        for (int y = 0; y < kAxis; ++y)
+        {
+            const std::string msg = "the hat must never accent more than ten of the 32 steps (x="
+                + std::to_string(x) + " y=" + std::to_string(y) + ")";
+            check(accentsIn(x, y, 2) <= kHatAccentCeiling, msg.c_str());
+        }
+    }
+    // En y=0 la escalera de X es la unica capa de acento del charles: tiene que
+    // crecer en cada columna (2, 4, 6, 8 y 10 de 32 pasos) sin saturarse.
+    {
+        int previous = 0;
+        for (int x = 0; x < kAxis; ++x)
+        {
+            const int hat = accentsIn(x, 0, 2);
+            check(hat > previous, "the hat accent ladder must grow in every x column");
+            previous = hat;
+        }
+    }
+    // Ninguna pista puede perder acentos al avanzar por Y. `accent_out` es la
+    // union de las tres, asi que una pista que se apague queda escondida detras
+    // de las otras dos; la caja incluso cambia de figura con Y, de modo que sus
+    // niveles paso a paso bajan aunque el numero de acentos suba. Por eso la
+    // invariante se cuenta por pista (como la escalera del charles), no por la
+    // union y no nivel a nivel.
+    for (int track = 0; track < 3; ++track)
+    {
+        for (int x = 0; x < kAxis; ++x)
+        {
+            int previous = 0;
+            for (int y = 0; y < kAxis; ++y)
+            {
+                const int count = accentsIn(x, y, track);
+                const std::string msg = "mi_grids track " + std::to_string(track)
+                    + " at x=" + std::to_string(x)
+                    + " must not lose accented steps as y grows ("
+                    + std::to_string(previous) + " -> " + std::to_string(count) + ")";
+                check(count >= previous, msg.c_str());
+                previous = count;
+            }
+        }
+    }
+
+    // `accent_out` es la union de las tres pistas: tapa de 4 (12,5 %) a 15 pasos
+    // (46,9 %) de 32, asi que ni el nodo mas vacio ni el mas denso llegan a medio
+    // compas; el techo se toca en x=4 con y=3 y y=4.
+    int unions[kAxis][kAxis]{};
+    int unionFloor = static_cast<int>(kGridsBarSteps);
+    int unionPeak = 0;
+    for (int y = 0; y < kAxis; ++y)
+    {
+        for (int x = 0; x < kAxis; ++x)
+        {
+            int unionAccents = 0;
+            for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+            {
+                const bool accent = levels[x][y][0][step] > 192 || levels[x][y][1][step] > 192
+                                    || levels[x][y][2][step] > 192;
+                unionAccents += accent ? 1 : 0;
+            }
+            unions[x][y] = unionAccents;
+            const std::string msg = "accent_out at x=" + std::to_string(x) + " y=" + std::to_string(y)
+                + " must stay under half a bar (" + std::to_string(unionAccents) + " of 32 steps)";
+            check(unionAccents <= kAccentUnionCeiling, msg.c_str());
+            unionFloor = std::min(unionFloor, unionAccents);
+            unionPeak = std::max(unionPeak, unionAccents);
+        }
+    }
+    check(unionFloor == 4, "the emptiest node must accent exactly four of the 32 steps (12.5 %)");
+    check(unionPeak == kAccentUnionCeiling, "the densest node must reach the union ceiling (46.9 %)");
+    // La union nunca se aclara al avanzar por Y, y en X solo cede un paso en la
+    // ultima columna: alli la celula de 4 del bombo se solapa con la escalera
+    // del charles.
+    for (int x = 0; x < kAxis; ++x)
+    {
+        for (int y = 1; y < kAxis; ++y)
+        {
+            const std::string msg = "accent_out must not thin out as y grows (x=" + std::to_string(x)
+                + ", " + std::to_string(unions[x][y - 1]) + " -> " + std::to_string(unions[x][y]) + ")";
+            check(unions[x][y] >= unions[x][y - 1], msg.c_str());
+        }
+    }
+    for (int y = 0; y < kAxis; ++y)
+    {
+        for (int x = 1; x < kAxis; ++x)
+        {
+            const int slack = x == kAxis - 1 ? 1 : 0;
+            const std::string msg = "accent_out must not thin out as x grows (y=" + std::to_string(y)
+                + ", " + std::to_string(unions[x - 1][y]) + " -> " + std::to_string(unions[x][y]) + ")";
+            check(unions[x][y] >= unions[x - 1][y] - slack, msg.c_str());
+        }
+    }
+
+    // --- barrido de los 25 nodos contra la tabla ---
+    // Densidad llena (todo nivel no nulo dispara) y densidad media (solo pasan
+    // los golpes y acentos; los fantasmas de 12 y las notas de 96 no).
+    const float densities[] = { 127.0f, 64.0f };
+    for (int y = 0; y < kAxis; ++y)
+    {
+        for (int x = 0; x < kAxis; ++x)
+        {
+            const float knobX = gridsAxisKnob(x);
+            const float knobY = gridsAxisKnob(y);
+            const int byteX = gridsByte(knobX);
+            const int byteY = gridsByte(knobY);
+            for (const float density : densities)
+            {
+                const GridsRun run = runGrids(knobX, knobY, 0.0f,
+                                              { density, density, density }, kBarBlocks);
+                const auto fired = gridsFiredSteps(run);
+                const int threshold = 255 - gridsByte(density);
+                for (int track = 0; track < 3; ++track)
+                {
+                    for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+                    {
+                        const bool expected = gridsTableLevel(byteX, byteY, track, step) > threshold;
+                        const std::string msg = "mi_grids node[" + std::to_string(x) + "]["
+                            + std::to_string(y) + "] track " + std::to_string(track)
+                            + " step " + std::to_string(step)
+                            + (expected ? " must fire" : " must stay silent");
+                        check(fired[static_cast<std::size_t>(track)][static_cast<std::size_t>(step)] == expected,
+                              msg.c_str());
+                    }
+                }
+            }
+        }
+    }
+}
+
+void testGridsDensityChaosAndReset()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    constexpr std::uint32_t kBarBlocks =
+        static_cast<std::uint32_t>(kGridsBarSteps * kGridsTickSamples / kSubBlockSize);
+
+    // Densidad independiente por pista: en el nodo x=4 sobreviven fantasmas de
+    // 32avo que a densidad 64 no pasan el umbral, mientras la pista 3 sigue
+    // disparando con la suya. Subir la densidad de la 1 no toca a la 3.
+    {
+        const float knobX = gridsAxisKnob(4);
+        const float knobY = gridsAxisKnob(0);
+        const int byteX = gridsByte(knobX);
+        const int byteY = gridsByte(knobY);
+        const GridsRun quiet = runGrids(knobX, knobY, 0.0f, { 64.0f, 0.0f, 127.0f }, kBarBlocks);
+        const auto quietFired = gridsFiredSteps(quiet);
+        int suppressed = 0;
+        for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+        {
+            const bool kick = gridsTableLevel(byteX, byteY, 0, step) > 127;
+            check(quietFired[0][static_cast<std::size_t>(step)] == kick,
+                  "a density of 64 must gate only the ghosts of its own track");
+            check(!quietFired[1][static_cast<std::size_t>(step)],
+                  "a density at zero must silence only its own track");
+            check(quietFired[2][static_cast<std::size_t>(step)] ==
+                      (gridsTableLevel(byteX, byteY, 2, step) > 0),
+                  "the hat must keep firing with its own density at full");
+            if (gridsTableLevel(byteX, byteY, 0, step) > 0 && !kick) ++suppressed;
+        }
+        check(suppressed > 0, "the sweep node must have ghost steps below the density threshold");
+
+        const GridsRun loud = runGrids(knobX, knobY, 0.0f, { 127.0f, 0.0f, 127.0f }, kBarBlocks);
+        const auto loudFired = gridsFiredSteps(loud);
+        int added = 0;
+        for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+        {
+            check(!loudFired[1][static_cast<std::size_t>(step)],
+                  "track 2 must stay silent while its own density is at zero");
+            check(loudFired[2][static_cast<std::size_t>(step)] == quietFired[2][static_cast<std::size_t>(step)],
+                  "raising one density must not change another track");
+            if (loudFired[0][static_cast<std::size_t>(step)] && !quietFired[0][static_cast<std::size_t>(step)])
+                ++added;
+        }
+        check(added == suppressed, "full density must restore exactly the ghost steps of its track");
+    }
+
+    // chaos>0 es determinista: misma semilla, misma perturbacion por compas; y
+    // con densidad media si cambia el patron respecto de chaos=0.
+    {
+        const float knobX = gridsAxisKnob(4);
+        const float knobY = gridsAxisKnob(4);
+        const std::array<float, 3> half{ 16.0f, 16.0f, 16.0f };
+        const GridsRun chaosA = runGrids(knobX, knobY, 127.0f, half, kBarBlocks);
+        const GridsRun chaosB = runGrids(knobX, knobY, 127.0f, half, kBarBlocks);
+        check(chaosA.channels == chaosB.channels,
+              "chaos must be deterministic for the same parameters");
+        const GridsRun steady = runGrids(knobX, knobY, 0.0f, half, kBarBlocks);
+        check(!(steady.channels == chaosA.channels),
+              "chaos must change the pattern once the density is not extreme");
+    }
+
+    // Reset transparente: no dispara nada por si mismo, vacia las compuertas y
+    // el acento, y deja el compas listo para volver a empezar en el siguiente
+    // pulso, exactamente como el clock.Reset() de grids.cc.
+    {
+        const float knobX = gridsAxisKnob(2);
+        const float knobY = gridsAxisKnob(0);
+        const std::array<float, 3> full{ 127.0f, 127.0f, 127.0f };
+        const std::size_t resetAt = 8 * kGridsTickSamples + 700; // a mitad del paso 8
+        const GridsRun withReset = runGrids(knobX, knobY, 0.0f, full, 2 * kBarBlocks, resetAt, 64);
+        for (std::size_t i = resetAt; i < resetAt + kGridsTickSamples - 400 && i < withReset.channels[0].size(); ++i)
+        {
+            for (std::size_t track = 0; track < 3; ++track)
+                check(withReset.channels[track][i] <= 0.5f, "reset must not fire a step on its own");
+            check(withReset.channels[3][i] == 0.0f, "reset must clear the accent output");
+        }
+
+        const auto freshFired = gridsFiredSteps(runGrids(knobX, knobY, 0.0f, full, kBarBlocks));
+        std::array<std::array<bool, kGridsBarSteps>, 3> restarted{};
+        for (std::size_t track = 0; track < 3; ++track)
+        {
+            const std::vector<float>& samples = withReset.channels[track];
+            for (std::size_t i = resetAt; i < samples.size(); ++i)
+            {
+                if (samples[i] <= 0.5f) continue;
+                if (i > 0 && samples[i - 1] > 0.5f) continue;
+                const std::size_t index = (i - resetAt + kGridsTickSamples / 2) / kGridsTickSamples;
+                if (index == 0 || index > kGridsBarSteps) continue;
+                restarted[track][index - 1] = true;
+            }
+        }
+        check(restarted == freshFired, "reset must make the pattern start over from step 0");
+    }
+
+    // accent_out solo sube con niveles por encima de 192 y se limpia en cada
+    // tick: en el borde denso de X el bombo alterna acentos de 255 con golpes
+    // de 190 que no deben llegar al umbral.
+    {
+        const int byteX = gridsByte(gridsAxisKnob(4));
+        const int byteY = gridsByte(gridsAxisKnob(0));
+        const GridsRun run = runGrids(gridsAxisKnob(4), gridsAxisKnob(0), 0.0f,
+                                      { 127.0f, 0.0f, 0.0f }, kBarBlocks);
+        const auto fired = gridsFiredSteps(run);
+        int accented = 0;
+        int plainHits = 0;
+        for (int step = 0; step < static_cast<int>(kGridsBarSteps); ++step)
+        {
+            // La compuerta dura 3 ms, asi que se mide en el flanco; el acento
+            // se mantiene hasta el tick siguiente y se mide a mitad de paso.
+            const std::size_t at = static_cast<std::size_t>(step) * kGridsTickSamples
+                + kGridsTickSamples / 2;
+            const float accent = run.channels[3][at];
+            const bool gate = fired[0][static_cast<std::size_t>(step)];
+            const int level = gridsTableLevel(byteX, byteY, 0, step);
+            const std::string msg = "accent_out at step " + std::to_string(step)
+                + (level > 192 ? " must follow the accent level"
+                               : " must stay cleared when the tick has no accent");
+            if (level > 192)
+            {
+                check(gate, msg.c_str());
+                check(accent > 0.9f && accent <= 1.0f, msg.c_str());
+                ++accented;
+            }
+            else
+            {
+                check(accent == 0.0f, msg.c_str());
+                // Los golpes de 190 llegan como 188 tras el redondeo doble de
+                // U8Mix: por encima de un fantasma y por debajo de 192.
+                if (level > 12 && level <= 192) ++plainHits;
+            }
+        }
+        // En x=4 el bombo acentua negras (8 de 32 pasos): con celdas de 2 llegaba
+        // a 12 y la union de accent_out pasaba de medio compas.
+        check(accented == 8, "the dense edge of X must accent exactly eight kick steps");
+        check(plainHits > 0, "190-level hits must not reach the accent threshold");
+    }
+}
+
+void testModuleBypassGraph()
+{
+    ModularSession session;
+    session.prepare(48000.0, 64);
+
+    // audio_in (1) -> vcf (2, cutoff muy bajo) -> audio_out (3)
+    const std::vector<std::pair<std::uint32_t, spec::ModuleId>> modules{
+        {1, spec::ModuleId::audio_in},
+        {2, spec::ModuleId::vcf},
+        {3, spec::ModuleId::audio_out},
+    };
+    const std::vector<GraphWireSpec> wires{
+        {1, 0, 2, 0, false},
+        {2, 0, 3, 0, false},
+        {2, 0, 3, 1, false},
+    };
+    const std::vector<SessionParamInit> params{
+        {2, spec::ParamId::vcf_cutoff, 60.0f},
+        {2, spec::ParamId::vcf_resonance, 0.0f},
+    };
+
+    std::array<float, 64> inL{};
+    std::array<float, 64> inR{};
+    for (std::size_t i = 0; i < inL.size(); ++i)
+        inL[i] = 0.4f * std::sin(6.2831853f * 4000.0f * static_cast<float>(i) / 48000.0f);
+
+    std::array<float, 64> outL{};
+    std::array<float, 64> outR{};
+
+    // 1) Sin bypass: el filtro a 60 Hz atenua fuertemente la senal de 4 kHz.
+    check(session.applyGraph(modules, wires, params, 1, 3), "active filter graph must build");
+    session.beginAudioCallback();
+    session.processBlock(inL.data(), inR.data(), outL.data(), outR.data(), 64);
+    session.endAudioCallback();
+    float peakFiltered = 0.0f;
+    for (std::size_t i = 16; i < 64; ++i) peakFiltered = std::max(peakFiltered, std::abs(outL[i]));
+
+    // 2) Con bypass en el filtro (key 2): la senal de 4 kHz pasa intacta sin filtrar.
+    check(session.applyGraph(modules, wires, params, 1, 3, {}, {}, {}, {2}), "bypassed filter graph must build");
+    session.beginAudioCallback();
+    session.processBlock(inL.data(), inR.data(), outL.data(), outR.data(), 64);
+    session.endAudioCallback();
+    float peakBypassed = 0.0f;
+    for (std::size_t i = 16; i < 64; ++i) peakBypassed = std::max(peakBypassed, std::abs(outL[i]));
+
+    check(peakBypassed > peakFiltered * 3.0f, "bypassed filter must pass high-frequency signal through");
+    check(peakBypassed > 0.25f, "bypassed filter must preserve input amplitude");
+
+    // 3) C ABI abdm_builder_set_bypassed sobre generador sin entradas -> silencio.
+    abdm_init_engine(48000.0);
+    abdm_reset_graph_builder();
+    check(abdm_builder_add_module(10, static_cast<std::uint32_t>(spec::ModuleId::vco)) == 1, "add vco");
+    check(abdm_builder_add_module(11, static_cast<std::uint32_t>(spec::ModuleId::audio_out)) == 1, "add out");
+    check(abdm_builder_add_wire(10, 0, 11, 0, 0) == 1, "wire L");
+    check(abdm_builder_add_wire(10, 0, 11, 1, 0) == 1, "wire R");
+    check(abdm_builder_set_bypassed(10, 1) == 1, "bypass vco via C ABI");
+    check(abdm_builder_commit(0, 11) == 1, "commit bypassed vco");
+    abdm_process_audio(nullptr, nullptr, outL.data(), outR.data(), 64);
+    float peakGenBypassed = 0.0f;
+    for (std::size_t i = 0; i < 64; ++i) peakGenBypassed = std::max(peakGenBypassed, std::abs(outL[i]));
+    check(peakGenBypassed < 1e-6f, "bypassed generator with 0 inputs must output silence");
+}
+
+void testWave29PolyModules()
+{
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+    PolyMergeModule merge;
+    merge.prepare(48000.0, 64);
+    merge.setParam(spec::ParamId::poly_merge_channels, 4.0f);
+    PortBus mergeIn[16]{};
+    PortBus mergeOut[1]{};
+    for (int ch = 0; ch < 4; ++ch)
+        for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            mergeIn[ch].data[0][i] = 0.25f * static_cast<float>(ch + 1);
+    merge.process(ctx, mergeIn, mergeOut);
+    check(mergeOut[0].activeChannels == 4, "poly_merge must output 4 active channels");
+    check(std::abs(mergeOut[0].data[2][0] - 0.75f) < 1e-5f, "poly_merge ch2 must match input 3");
+
+    PolySplitModule split;
+    split.prepare(48000.0, 64);
+    PortBus splitOut[16]{};
+    split.process(ctx, mergeOut, splitOut);
+    check(std::abs(splitOut[1].data[0][0] - 0.50f) < 1e-5f, "poly_split out_2 must match ch1");
+    check(std::abs(splitOut[5].data[0][0]) < 1e-6f, "poly_split inactive channel must be 0");
+
+    PolySumModule sum;
+    sum.prepare(48000.0, 64);
+    sum.setParam(spec::ParamId::poly_sum_norm, 0.0f);
+    sum.setParam(spec::ParamId::poly_sum_level, 1.0f);
+    PortBus sumOut[1]{};
+    sum.process(ctx, mergeOut, sumOut);
+    check(std::abs(sumOut[0].data[0][0] - 0.625f) < 1e-5f, "poly_sum 1/N must average active channels");
+
+    PolySpreadModule spread;
+    spread.prepare(48000.0, 64);
+    spread.setParam(spec::ParamId::poly_spread_spread, 0.2f);
+    spread.setParam(spec::ParamId::poly_spread_channels, 3.0f);
+    spread.setParam(spec::ParamId::poly_spread_mode, 0.0f);
+    PortBus spreadIn[2]{};
+    for (std::size_t i = 0; i < kSubBlockSize; ++i) spreadIn[0].data[0][i] = 1.0f;
+    PortBus spreadOut[1]{};
+    spread.process(ctx, spreadIn, spreadOut);
+    check(spreadOut[0].activeChannels == 3, "poly_spread forced 3 channels");
+    check(std::abs(spreadOut[0].data[0][0] - 0.8f) < 1e-5f, "poly_spread ch0");
+    check(std::abs(spreadOut[0].data[1][0] - 1.0f) < 1e-5f, "poly_spread ch1");
+    check(std::abs(spreadOut[0].data[2][0] - 1.2f) < 1e-5f, "poly_spread ch2");
+}
+
+void testCpuMeterTelemetry()
+{
+    abdm_init_engine(48000.0);
+    abdm_set_cpu_meter_enabled(1);
+    std::array<float, 128> outL{};
+    std::array<float, 128> outR{};
+    abdm_process_audio(nullptr, nullptr, outL.data(), outR.data(), 128);
+
+    std::array<std::uint32_t, 32> keys{};
+    std::array<float, 32> pcts{};
+    const int count = abdm_read_node_cpu(keys.data(), pcts.data(), static_cast<int>(keys.size()));
+    const float total = abdm_get_total_cpu_pct();
+    check(count > 0, "CPU meter must report active graph nodes when enabled");
+    check(std::isfinite(total) && total >= 0.0f, "total CPU pct must be finite and non-negative");
+    for (int i = 0; i < count; ++i)
+    {
+        check(keys[static_cast<std::size_t>(i)] != 0, "CPU node key must be non-zero");
+        check(std::isfinite(pcts[static_cast<std::size_t>(i)]) && pcts[static_cast<std::size_t>(i)] >= 0.0f,
+              "node CPU pct must be finite and non-negative");
+    }
+    abdm_set_cpu_meter_enabled(0);
+    check(abdm_read_node_cpu(keys.data(), pcts.data(), static_cast<int>(keys.size())) == 0,
+          "CPU meter must clear node stats when disabled");
+}
+
+void testUserSamplerModule()
+{
+    abdm_init_engine(48000.0);
+    abdm_reset_graph_builder();
+    check(abdm_builder_add_module(20, static_cast<std::uint32_t>(spec::ModuleId::user_sampler)) == 1, "add user_sampler");
+    check(abdm_builder_add_module(21, static_cast<std::uint32_t>(spec::ModuleId::audio_out)) == 1, "add audio_out");
+    check(abdm_builder_add_wire(20, 0, 21, 0, 0) == 1, "wire L");
+    check(abdm_builder_add_wire(20, 1, 21, 1, 0) == 1, "wire R");
+    check(abdm_builder_commit(0, 21) == 1, "commit user_sampler graph");
+
+    std::array<float, 32> sampL{};
+    std::array<float, 32> sampR{};
+    sampL.fill(0.5f);
+    sampR.fill(-0.25f);
+    check(abdm_set_module_sample(20, sampL.data(), sampR.data(), 32, 48000.0) == 1, "load sample via C ABI");
+
+    UserSamplerModule direct;
+    direct.prepare(48000.0, 64);
+    UserSampleData data{};
+    data.sampleRate = 48000.0;
+    data.left.assign(sampL.begin(), sampL.end());
+    data.right.assign(sampR.begin(), sampR.end());
+    direct.setSamplePointer(&data);
+
+    PortBus in[3]{};
+    PortBus out[3]{};
+    in[0].data[0][0] = 0.0f;
+    in[1].data[0][0] = 1.0f;
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = 16;
+    direct.process(ctx, in, out);
+    check(std::abs(out[0].data[0][0] - 0.5f) < 1e-5f, "user_sampler must play loaded left sample");
+    check(std::abs(out[1].data[0][0] + 0.25f) < 1e-5f, "user_sampler must play loaded right sample");
+    in[1].data[0][0] = 0.0f;
+    direct.process(ctx, in, out);
+    direct.process(ctx, in, out);
+    check(out[2].data[0][0] > 0.5f, "user_sampler must emit end pulse after finishing sample");
+}
+
+#include "Modules/Wave31AnalysisModules.h"
+
+void testTunerAndCvMeterModules()
+{
+    using namespace abd::axmod::dsp;
+    // Tuner: feed 440 Hz sine at 48 kHz -> expects MIDI 69, ~0 cents, thru passthrough
+    TunerModule tuner;
+    tuner.prepare(48000.0, 256);
+    PortBus inBus{};
+    PortBus outBus{};
+    double phase = 0.0;
+    const double inc = 2.0 * 3.14159265358979323846 * 440.0 / 48000.0;
+    for (int block = 0; block < 10; ++block)
+    {
+        for (int i = 0; i < 256; ++i)
+        {
+            inBus.data[0][i] = static_cast<float>(0.5 * std::sin(phase));
+            phase += inc;
+        }
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = 256;
+        tuner.process(ctx, &inBus, &outBus);
+    }
+    const auto t = tuner.readTelemetry();
+    assert(t.active);
+    assert(t.midiNote == 69);
+    assert(std::abs(t.cents) < 15.0f);
+    assert(std::abs(outBus.data[0][0] - inBus.data[0][0]) < 1e-6f);
+
+    // CvMeter: feed ramp [-1.0, +3.0] -> expects min=-1, max=3, pp=4, current=3
+    CvMeterModule meter;
+    meter.prepare(48000.0, 4);
+    PortBus mIn{};
+    PortBus mOut{};
+    mIn.data[0][0] = -1.0f;
+    mIn.data[0][1] = 0.5f;
+    mIn.data[0][2] = 2.0f;
+    mIn.data[0][3] = 3.0f;
+    ProcessContext mCtx{};
+    mCtx.sampleRate = 48000.0;
+    mCtx.numSamples = 4;
+    meter.process(mCtx, &mIn, &mOut);
+    const auto mt = meter.readTelemetry();
+    assert(std::abs(mt.currentV - 3.0f) < 1e-5f);
+    assert(std::abs(mt.minV - (-1.0f)) < 1e-5f);
+    assert(std::abs(mt.maxV - 3.0f) < 1e-5f);
+    assert(std::abs(mt.peakToPeakV - 4.0f) < 1e-5f);
+    assert(std::abs(mOut.data[0][3] - 3.0f) < 1e-6f);
+}
+
+// ---------------------------------------------------------------------------
+// #23 Mod-Env: los CV de tiempo escalan el envelope en octavas (2^cv) y
+// sustain_cv se suma al nivel. Se mide en el render con umbrales relativos al
+// nivel sostenido (subida a 0.9, decay del pico a mitad de recorrido, release a
+// la mitad del nivel) y se comparan los ratios contra la referencia sin CV.
+// ---------------------------------------------------------------------------
+struct AdsrRenderTimes
+{
+    double attackSec{0.0};
+    double decaySec{0.0};
+    double releaseSec{0.0};
+    float sustainLevel{0.0f};
+};
+
+AdsrRenderTimes renderAdsrTimes(float attackCv, float decayCv, float sustainCv, float releaseCv)
+{
+    AdsrModule env;
+    env.prepare(48000.0, kSubBlockSize);
+    env.setParam(spec::ParamId::adsr_attack, 0.05f);
+    env.setParam(spec::ParamId::adsr_decay, 0.10f);
+    env.setParam(spec::ParamId::adsr_sustain, 0.5f);
+    env.setParam(spec::ParamId::adsr_release, 0.20f);
+
+    PortBus in[6]{};
+    PortBus out[2]{};
+    for (auto& bus : in) bus.activeChannels = 1;
+    out[0].activeChannels = 1;
+    for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+    {
+        in[2].data[0][i] = attackCv;
+        in[3].data[0][i] = decayCv;
+        in[4].data[0][i] = sustainCv;
+        in[5].data[0][i] = releaseCv;
+    }
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = kSubBlockSize;
+
+    std::vector<float> levels;
+    levels.reserve(96000);
+    auto render = [&](bool gate, std::uint32_t samples) {
+        for (std::uint32_t done = 0; done < samples; done += kSubBlockSize)
+        {
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = gate ? 1.0f : 0.0f;
+            env.process(ctx, in, out);
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i) levels.push_back(out[0].data[0][i]);
+        }
+    };
+
+    constexpr std::uint32_t kHold = 48000;  // 1 s con la puerta abierta
+    constexpr std::uint32_t kTail = 24000;  // 0,5 s cerrando la puerta
+    render(true, kHold);
+    const std::size_t holdEnd = levels.size();
+
+    float peak = 0.0f;
+    std::size_t peakIdx = 0;
+    for (std::size_t i = 0; i < holdEnd; ++i)
+    {
+        if (levels[i] > peak)
+        {
+            peak = levels[i];
+            peakIdx = i;
+        }
+    }
+    const float sustainLevel = levels[holdEnd - 1];
+
+    std::size_t attackIdx = holdEnd;
+    for (std::size_t i = 0; i < holdEnd; ++i)
+    {
+        if (levels[i] >= 0.9f)
+        {
+            attackIdx = i;
+            break;
+        }
+    }
+    // Decay: del pico al punto medio entre pico y sustain. El umbral relativo
+    // mantiene la medida valida aunque sustain_cv suba o baje el nivel final.
+    const float decayTarget = sustainLevel + 0.5f * (peak - sustainLevel);
+    std::size_t decayIdx = holdEnd;
+    for (std::size_t i = peakIdx; i < holdEnd; ++i)
+    {
+        if (levels[i] <= decayTarget)
+        {
+            decayIdx = i;
+            break;
+        }
+    }
+    check(attackIdx < holdEnd && decayIdx < holdEnd,
+          "adsr: no se alcanzan los umbrales de ataque/decay");
+
+    AdsrRenderTimes times;
+    times.attackSec = static_cast<double>(attackIdx) / 48000.0;
+    times.decaySec = static_cast<double>(decayIdx - peakIdx) / 48000.0;
+    times.sustainLevel = sustainLevel;
+
+    // Release: tiempo hasta caer a la mitad del nivel sostenido.
+    const std::size_t releaseStart = levels.size();
+    render(false, kTail);
+    const float releaseRef = levels[releaseStart - 1] * 0.5f;
+    std::size_t releaseIdx = levels.size();
+    for (std::size_t i = releaseStart; i < levels.size(); ++i)
+    {
+        if (levels[i] <= releaseRef)
+        {
+            releaseIdx = i;
+            break;
+        }
+    }
+    check(releaseIdx < levels.size(), "adsr: no baja a la mitad en el release");
+    times.releaseSec = static_cast<double>(releaseIdx - releaseStart) / 48000.0;
+    return times;
+}
+
+// El pin AM del G1 llega al vco por `amp_cv`: la ganancia es 1 + CV acotada a 0..2,
+// asi que -0.5 deja el nivel a la mitad y -1 lo silencia.
+void testVcoAmpCvScalesOutput()
+{
+    auto vco = createWave1Module(spec::ModuleId::vco);
+    check(vco != nullptr, "vco amp_cv harness constructs");
+    vco->setParam(spec::ParamId::vco_waveform, 2.0f); // saw
+    vco->setParam(spec::ParamId::vco_coarse, -12.0f);
+    vco->prepare(48000.0, static_cast<std::uint32_t>(kSubBlockSize));
+    vco->reset();
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    PortBus inputs[5]{};
+    PortBus outputs[2]{};
+
+    const auto rmsFor = [&](float ampCv) {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i) inputs[4].data[0][i] = ampCv;
+        vco->reset();
+        vco->process(ctx, inputs, outputs);
+        double sumSq = 0.0;
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            const float s = outputs[0].data[0][i];
+            sumSq += static_cast<double>(s) * static_cast<double>(s);
+        }
+        return static_cast<float>(std::sqrt(sumSq / kSubBlockSize));
+    };
+
+    const float base = rmsFor(0.0f);
+    check(base > 0.01f, "vco amp_cv test needs a non-silent baseline");
+    const float half = rmsFor(-0.5f);
+    const float boosted = rmsFor(1.0f);
+    const float muted = rmsFor(-1.0f);
+    std::cout << "VCO_AMP half " << half / base << " boost " << boosted / base
+              << " mute " << muted / base << "\n";
+    check(std::abs(half / base - 0.5f) < 0.03f, "amp_cv -0.5 must halve the vco level");
+    check(std::abs(boosted / base - 2.0f) < 0.05f, "amp_cv +1 must double the vco level");
+    check(muted < base * 0.01f, "amp_cv -1 must mute the vco");
+}
+
+void testAdsrTimeCvScaling()
+{
+    const double kTolerance = 0.1; // 10 %: cuantizacion de bloque y umbrales
+    const AdsrRenderTimes base = renderAdsrTimes(0.0f, 0.0f, 0.0f, 0.0f);
+    check(base.attackSec > 0.015 && base.decaySec > 0.005 && base.releaseSec > 0.02,
+          "adsr: la referencia sin CV no mide tiempos utiles");
+    check(std::abs(base.sustainLevel - 0.5f) < 0.05f, "adsr: el sustain base no cae a 0.5");
+
+    const AdsrRenderTimes attackUp = renderAdsrTimes(1.0f, 0.0f, 0.0f, 0.0f);
+    const AdsrRenderTimes attackDown = renderAdsrTimes(-1.0f, 0.0f, 0.0f, 0.0f);
+    const double attackDouble = attackUp.attackSec / base.attackSec;
+    const double attackHalf = attackDown.attackSec / base.attackSec;
+    check(std::abs(attackDouble - 2.0) < kTolerance * 2.0, "adsr: attack_cv +1 no dobla el ataque");
+    check(std::abs(attackHalf - 0.5) < kTolerance * 0.5, "adsr: attack_cv -1 no parte el ataque a la mitad");
+
+    const AdsrRenderTimes decayUp = renderAdsrTimes(0.0f, 1.0f, 0.0f, 0.0f);
+    const AdsrRenderTimes decayDown = renderAdsrTimes(0.0f, -1.0f, 0.0f, 0.0f);
+    const double decayDouble = decayUp.decaySec / base.decaySec;
+    const double decayHalf = decayDown.decaySec / base.decaySec;
+    check(std::abs(decayDouble - 2.0) < kTolerance * 2.0, "adsr: decay_cv +1 no dobla el decay");
+    check(std::abs(decayHalf - 0.5) < kTolerance * 0.5, "adsr: decay_cv -1 no parte el decay a la mitad");
+
+    const AdsrRenderTimes releaseUp = renderAdsrTimes(0.0f, 0.0f, 0.0f, 1.0f);
+    const AdsrRenderTimes releaseDown = renderAdsrTimes(0.0f, 0.0f, 0.0f, -1.0f);
+    const double releaseDouble = releaseUp.releaseSec / base.releaseSec;
+    const double releaseHalf = releaseDown.releaseSec / base.releaseSec;
+    check(std::abs(releaseDouble - 2.0) < kTolerance * 2.0, "adsr: release_cv +1 no dobla el release");
+    check(std::abs(releaseHalf - 0.5) < kTolerance * 0.5, "adsr: release_cv -1 no parte el release a la mitad");
+
+    const AdsrRenderTimes sustainUp = renderAdsrTimes(0.0f, 0.0f, 0.2f, 0.0f);
+    const AdsrRenderTimes sustainDown = renderAdsrTimes(0.0f, 0.0f, -0.2f, 0.0f);
+    check(std::abs(sustainUp.sustainLevel - 0.7f) < 0.05f, "adsr: sustain_cv +0.2 no suma al nivel");
+    check(std::abs(sustainDown.sustainLevel - 0.3f) < 0.05f, "adsr: sustain_cv -0.2 no resta al nivel");
+
+    // El nivel resultante se recorta a 0..1: 0.5 + 0.8 no llega a 1.3 y 0.5 - 0.8 no baja de 0.
+    const AdsrRenderTimes sustainClampUp = renderAdsrTimes(0.0f, 0.0f, 0.8f, 0.0f);
+    const AdsrRenderTimes sustainClampDown = renderAdsrTimes(0.0f, 0.0f, -0.8f, 0.0f);
+    check(std::abs(sustainClampUp.sustainLevel - 1.0f) < 0.02f,
+          "adsr: sustain_cv +0.8 no se recorta a 1.0");
+    check(std::abs(sustainClampDown.sustainLevel) < 0.02f,
+          "adsr: sustain_cv -0.8 no se recorta a 0.0");
+
+    std::cout << "ADSR_CV attack x" << attackDouble << "/" << attackHalf
+              << " decay x" << decayDouble << "/" << decayHalf
+              << " release x" << releaseDouble << "/" << releaseHalf
+              << " sustain " << sustainUp.sustainLevel << "/" << sustainDown.sustainLevel
+              << " clamp " << sustainClampUp.sustainLevel << "/" << sustainClampDown.sustainLevel << "\n";
+}
+
+// El mando y el CV conviven: mover un parametro a mitad de nota no debe
+// recalcular la envolvente sin la modulacion. Se mide en el render.
+void testAdsrKnobDoesNotOverrideCv()
+{
+    PortBus in[6]{};
+    PortBus out[2]{};
+    for (auto& bus : in) bus.activeChannels = 1;
+    out[0].activeChannels = 1;
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = kSubBlockSize;
+
+    auto render = [&](AdsrModule& env, bool gate, std::uint32_t samples) {
+        for (std::uint32_t done = 0; done < samples; done += kSubBlockSize)
+        {
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = gate ? 1.0f : 0.0f;
+            env.process(ctx, in, out);
+        }
+    };
+    auto level = [&]() { return out[0].data[0][kSubBlockSize - 1]; };
+    auto attackSamples = [&](AdsrModule& env) -> long {
+        for (long n = 0; n < 96000; n += static_cast<long>(kSubBlockSize))
+        {
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[0].data[0][i] = 1.0f;
+            env.process(ctx, in, out);
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                if (out[0].data[0][i] >= 0.9f) return n + static_cast<long>(i);
+        }
+        return -1;
+    };
+
+    AdsrModule env;
+    env.prepare(48000.0, kSubBlockSize);
+    env.setParam(spec::ParamId::adsr_attack, 0.05f);
+    env.setParam(spec::ParamId::adsr_decay, 0.10f);
+    env.setParam(spec::ParamId::adsr_sustain, 0.5f);
+    env.setParam(spec::ParamId::adsr_release, 0.20f);
+    for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[4].data[0][i] = 0.2f; // sustain_cv
+
+    render(env, true, 24000);
+    const float withCv = level();
+    check(std::abs(withCv - 0.7f) < 0.02f, "adsr: sustain_cv +0.2 no suma al nivel antes de mover el mando");
+
+    env.setParam(spec::ParamId::adsr_sustain, 0.6f); // el mando se mueve a mitad de nota
+    render(env, true, 12000);
+    const float moved = level();
+    check(std::abs(moved - 0.8f) < 0.02f, "adsr: mover el mando de sustain pisa el sustain_cv (esperado 0.6 + 0.2)");
+
+    env.setParam(spec::ParamId::adsr_sustain, 1.0f);
+    render(env, true, 12000);
+    check(std::abs(level() - 1.0f) < 0.02f, "adsr: el nivel no se recorta a 1 tras mover el mando");
+
+    // Ataque: con attack_cv a +1 y el mando ya movido a 0.2 s, el tiempo debe ser el doble
+    // del mismo mando sin CV (la referencia se mide con el mismo render).
+    for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[2].data[0][i] = 0.0f; // attack_cv 0
+    AdsrModule ref;
+    ref.prepare(48000.0, kSubBlockSize);
+    ref.setParam(spec::ParamId::adsr_attack, 0.2f);
+    render(ref, false, kSubBlockSize); // puerta baja antes del primer disparo
+    const long refSamples = attackSamples(ref);
+
+    render(env, false, 48000); // release hasta idle
+    env.setParam(spec::ParamId::adsr_attack, 0.2f);
+    for (std::uint32_t i = 0; i < kSubBlockSize; ++i) in[2].data[0][i] = 1.0f; // attack_cv +1
+    const long cvSamples = attackSamples(env);
+    check(refSamples > 0 && cvSamples > 0, "adsr: no se mide el ataque tras mover el mando");
+    const double ratio = static_cast<double>(cvSamples) / static_cast<double>(refSamples);
+    check(std::abs(ratio - 2.0) < 0.2, "adsr: attack_cv +1 deja de doblar tras mover el mando");
+
+    std::cout << "ADSR_KNOB sustain " << withCv << "/" << moved << " attack x" << ratio << "\n";
+}
+
+void testBlockGDriveResetAndMixCv()
+{
+    ProcessContext ctx; ctx.sampleRate = 48000.0; ctx.numSamples = 16; ctx.transportPlaying = true;
+
+    // analog_overdrive.drive_cv suma al knob con clamp [0,1] por muestra.
+    AnalogOverdriveModule overdriveA; AnalogOverdriveModule overdriveB; AnalogOverdriveModule overdriveC;
+    for (auto* m : {&overdriveA, &overdriveB, &overdriveC}) { m->prepare(48000.0, 16); m->reset(); }
+    for (auto* m : {&overdriveA, &overdriveB, &overdriveC}) {
+        m->setParam(spec::ParamId::analog_overdrive_drive, 0.1f);
+        m->setParam(spec::ParamId::analog_overdrive_mix, 1.0f);
+        m->setParam(spec::ParamId::analog_overdrive_symmetry, 0.5f);
+        m->setParam(spec::ParamId::analog_overdrive_tone, 1.0f);
+    }
+    std::array<PortBus, 2> overdriveInA{}; std::array<PortBus, 2> overdriveInB{}; std::array<PortBus, 2> overdriveInC{};
+    PortBus overdriveOutA{}; PortBus overdriveOutB{}; PortBus overdriveOutC{};
+    for (std::uint32_t i = 0; i < ctx.numSamples; ++i) {
+        const float in = (i & 1u) ? 0.2f : -0.2f;
+        overdriveInA[0].data[0][i] = in; overdriveInB[0].data[0][i] = in; overdriveInC[0].data[0][i] = in;
+        overdriveInB[1].data[0][i] = 0.4f; overdriveInC[1].data[0][i] = 4.0f; // C clampa drive total a 1
+    }
+    overdriveA.process(ctx, overdriveInA.data(), &overdriveOutA);
+    overdriveB.process(ctx, overdriveInB.data(), &overdriveOutB);
+    overdriveC.process(ctx, overdriveInC.data(), &overdriveOutC);
+    bool driveCvChanged = false;
+    for (std::uint32_t i = 0; i < ctx.numSamples; ++i) {
+        check(std::isfinite(overdriveOutB.data[0][i]), "analog_overdrive.drive_cv output finite");
+        driveCvChanged = driveCvChanged || std::abs(overdriveOutA.data[0][i] - overdriveOutB.data[0][i]) > 1e-4f;
+    }
+    check(driveCvChanged, "analog_overdrive.drive_cv suma drive");
+
+    // clock_sync.reset: flanco de subida reinicia fase/pulso.
+    ClockSyncModule clock; clock.prepare(48000.0, 16); clock.reset(); clock.setParam(spec::ParamId::clock_sync_bpm, 120.0f); clock.setParam(spec::ParamId::clock_sync_sync_host, 0.0f);
+    PortBus resetIn{}; PortBus clockOut[4]; resetIn.data[0][8] = 1.0f; clock.process(ctx, &resetIn, clockOut);
+    check(clockOut[0].data[0][8] == 1.0f, "clock_sync.reset flanco de subida reinicia pulso");
+
+    // ring_mod.mix_cv suma a mix con clamp [0,1] por muestra.
+    RingModModule ringA; RingModModule ringB; RingModModule ringC;
+    for (auto* m : {&ringA, &ringB, &ringC}) { m->prepare(48000.0, 16); m->reset(); m->setParam(spec::ParamId::ring_mod_mix, 0.2f); }
+    std::array<PortBus, 3> ringInA{}; std::array<PortBus, 3> ringInB{}; std::array<PortBus, 3> ringInC{};
+    PortBus ringOutA[4]; PortBus ringOutB[4]; PortBus ringOutC[4];
+    for (std::uint32_t i = 0; i < ctx.numSamples; ++i) {
+        ringInA[0].data[0][i] = 0.5f; ringInA[1].data[0][i] = -0.4f;
+        ringInB[0].data[0][i] = 0.5f; ringInB[1].data[0][i] = -0.4f; ringInB[2].data[0][i] = 0.5f;
+        ringInC[0].data[0][i] = 0.5f; ringInC[1].data[0][i] = -0.4f; ringInC[2].data[0][i] = 4.0f;
+    }
+    ringA.process(ctx, ringInA.data(), ringOutA); ringB.process(ctx, ringInB.data(), ringOutB); ringC.process(ctx, ringInC.data(), ringOutC);
+    bool mixCvChanged = false;
+    for (std::uint32_t i = 0; i < ctx.numSamples; ++i) {
+        check(std::isfinite(ringOutB[0].data[0][i]), "ring_mod.mix_cv output finite");
+        mixCvChanged = mixCvChanged || std::abs(ringOutA[0].data[0][i] - ringOutB[0].data[0][i]) > 1e-4f;
+    }
+    check(mixCvChanged, "ring_mod.mix_cv suma mix");
+}
+
+void testWave33MutableModules()
+{
+    ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
+
+    auto stages = createWave1Module(spec::ModuleId::mi_stages); check(stages != nullptr, "mi_stages adapter");
+    stages->prepare(48000.0, 16); stages->reset(); stages->setParam(spec::ParamId::mi_stages_mode, 1); stages->setParam(spec::ParamId::mi_stages_time, 0);
+    PortBus stageIn[12]{}; PortBus stageOut[12]{}; bool heard[6]{}; bool stageMusical = false;
+    for (int chunk = 0; chunk < 64; ++chunk)
+    {
+        for (int i = 0; i < 16; ++i) stageIn[1].data[0][i] = 0.0f; stageIn[1].data[0][0] = chunk == 0 ? 1.0f : 0.0f;
+        stages->process(ctx, stageIn, stageOut);
+        for (int out = 0; out < 6; ++out) for (int i = 0; i < 16; ++i)
+        {
+            check(std::isfinite(stageOut[out].data[0][i]), "mi_stages output finite"); if (std::fabs(stageOut[out].data[0][i]) > 1e-4f) { heard[out] = true; stageMusical = true; }
+        }
+    }
+    check(stageMusical, "mi_stages musical response"); for (bool seen : heard) check(seen, "mi_stages segmented outputs");
+
+    const auto renderBlades = [&](float morph) {
+        auto filter = createWave1Module(spec::ModuleId::mi_blades); filter->prepare(48000.0, 16); filter->reset(); filter->setParam(spec::ParamId::mi_blades_morph, morph); filter->setParam(spec::ParamId::mi_blades_freq, 72);
+        PortBus in[12]{}; PortBus out[12]{}; float energy = 0.0f;
+        float phase = 0.0f;
+        for (int chunk = 0; chunk < 24; ++chunk)
+        {
+            for (int i = 0; i < 16; ++i) { in[0].data[0][i] = in[1].data[0][i] = std::sin(phase) * 0.5f; phase += 0.01f; }
+            filter->process(ctx, in, out);
+            for (int i = 0; i < 16; ++i) { check(std::isfinite(out[0].data[0][i]), "mi_blades output finite"); check(std::isfinite(out[1].data[0][i]), "mi_blades output finite"); energy += std::fabs(out[0].data[0][i]) + std::fabs(out[1].data[0][i]); }
+        }
+        return energy;
+    };
+    const float lp = renderBlades(0.0f); const float hp = renderBlades(127.0f); check(lp > 1e-4f && hp > 1e-4f, "mi_blades musical response"); check(std::fabs(lp - hp) > 1e-3f, "mi_blades morph LP BP HP");
+
+    const auto renderStreams = [&](int mode) {
+        auto streams = createWave1Module(spec::ModuleId::mi_streams); streams->prepare(48000.0, 16); streams->reset(); streams->setParam(spec::ParamId::mi_streams_mode, static_cast<float>(mode));
+        PortBus in[12]{}; PortBus out[12]{}; float energy = 0.0f;
+        for (int chunk = 0; chunk < 32; ++chunk)
+        {
+            for (int i = 0; i < 16; ++i) { in[0].data[0][i] = in[1].data[0][i] = 0.35f; in[2].data[0][i] = in[3].data[0][i] = chunk % 8 < 4 ? 0.8f : 0.0f; }
+            streams->process(ctx, in, out);
+            for (int i = 0; i < 16; ++i) { check(std::isfinite(out[0].data[0][i]), "mi_streams output finite"); check(std::isfinite(out[1].data[0][i]), "mi_streams output finite"); energy += std::fabs(out[0].data[0][i]) + std::fabs(out[1].data[0][i]); }
+        }
+        return energy;
+    };
+    const float envelope = renderStreams(0); const float compressor = renderStreams(3); check(envelope > 1e-4f && compressor > 1e-4f, "mi_streams musical response"); check(std::fabs(envelope - compressor) > 1e-3f, "mi_streams dynamics modes");
+}
+
+void testBlockGRemainingModules()
+{
+    ProcessContext ctx; ctx.sampleRate=1000.0; ctx.numSamples=16; ctx.transportPlaying=true;
+
+    LfoModule pw; pw.prepare(48000.0,16); pw.reset(); pw.setParam(spec::ParamId::lfo_waveform,3); pw.setParam(spec::ParamId::lfo_rate,1); pw.setParam(spec::ParamId::lfo_pw,.25f); pw.setParam(spec::ParamId::lfo_bipolar,1);
+    std::array<PortBus,3> pwIn{}; PortBus pwOut{}; int high=0,total=0;
+    for(int chunk=0;chunk<3000;++chunk){pw.process(ctx,pwIn.data(),&pwOut);for(int i=0;i<16;i++){high+=pwOut.data[0][i]>0?1:0;total++;}}
+    check(std::abs(high/static_cast<float>(total)-.25f)<.03f,"lfo pw 25%");
+    pw.setParam(spec::ParamId::lfo_pw,.5f); pw.reset(); pw.setParam(spec::ParamId::lfo_waveform,3); pw.setParam(spec::ParamId::lfo_rate,1); pw.setParam(spec::ParamId::lfo_bipolar,1); for(auto&v:pwIn[2].data[0])v=.5f; high=0;total=0;
+    for(int chunk=0;chunk<3000;++chunk){pw.process(ctx,pwIn.data(),&pwOut);for(int i=0;i<16;i++){high+=pwOut.data[0][i]>0?1:0;total++;}}
+    check(std::abs(high/static_cast<float>(total)-.75f)<.03f,"lfo pw_cv suma .5");
+
+    BitcrusherModule bit; bit.prepare(48000.0,16);bit.reset();bit.setParam(spec::ParamId::bitcrusher_rate,1);bit.setParam(spec::ParamId::bitcrusher_bits,24); PortBus bitIn[3]{};PortBus bitOut{};bitIn[0].data[0][0]=.3f;bitIn[1].data[0][0]=.3f;bit.process(ctx,bitIn,&bitOut);check(std::abs(bitOut.data[0][0]-.3f)<1e-5f,"bitcrusher default");
+    BitcrusherModule crush;crush.prepare(48000.0,16);crush.reset();crush.setParam(spec::ParamId::bitcrusher_rate,1);crush.setParam(spec::ParamId::bitcrusher_bits,1);PortBus crushIn[3]{};PortBus crushOut{};crushIn[0].data[0][0]=.1f;crushIn[1].data[0][0]=.1f;crush.process(ctx,crushIn,&crushOut);check(std::abs(crushOut.data[0][0]-.1f)>.05f,"bitcrusher bits=1");check(crushOut.data[0][0]==1.0f,"bitcrusher bits=1 amplitude"); // amplitud cuantizada
+    BitcrusherModule slow;slow.prepare(48000.0,16);slow.reset();slow.setParam(spec::ParamId::bitcrusher_rate,1);PortBus slowIn[3]{};PortBus slowOut{};slowIn[0].data[0][0]=.1f;slowIn[0].data[0][1]=.9f;slowIn[1].copyFrom(slowIn[0]);slowIn[2].data[0][0]=-1;slowIn[2].data[0][1]=-1;slow.process(ctx,slowIn,&slowOut);check(slowOut.data[0][0]==slowOut.data[0][1],"rate_cv negativo reduce sampling");
+    BitcrusherModule rateHalf;rateHalf.prepare(48000.0,16);rateHalf.reset();rateHalf.setParam(spec::ParamId::bitcrusher_rate,.5f);PortBus rateIn[3]{};PortBus rateOut{};rateIn[0].data[0][0]=.1f;rateIn[0].data[0][1]=.9f;rateIn[1].copyFrom(rateIn[0]);rateHalf.process(ctx,rateIn,&rateOut);check(rateOut.data[0][0]==rateOut.data[0][1],"rate reduce sampling");
+
+    auto renderAhd=[&](float hold,float holdCv){ EnvAhdModule env;env.prepare(1001.0,16);env.reset();env.setParam(spec::ParamId::env_ahd_attack,.001f);env.setParam(spec::ParamId::env_ahd_decay,.001f);env.setParam(spec::ParamId::env_ahd_hold,hold); PortBus in[4]{};PortBus out{};std::array<float,512> values{};int at=0;
+        for(int chunk=0;chunk<32;++chunk){const bool gate=chunk==0;for(auto&v:in[0].data[0])v=gate?1.0f:0.0f;for(auto&v:in[1].data[0])v=0;for(auto&v:in[2].data[0])v=holdCv;for(auto&v:in[3].data[0])v=0;env.process(ctx,in,&out);for(int i=0;i<16;i++)values[at++]=out.data[0][i];}return values; };
+    const int release=16; auto hold0=renderAhd(0,0); auto holdPos=renderAhd(.05f,0); auto holdCv=renderAhd(0,.05f);
+    check(hold0[release-1]==1.0f && hold0[release+8]<1.0f,"env_ahd hold==0 comportamiento actual");check(holdPos[release+8]==1.0f,"env_ahd hold sostiene meseta");check(holdCv[release+8]==1.0f,"env_ahd hold_cv sostiene meseta");check(holdPos[release+64]<1.0f,"env_ahd hold pasa a decay");
+
+    FairCompModule noSc;FairCompModule sc;noSc.prepare(48000.0,16);sc.prepare(48000.0,16);noSc.reset();sc.reset(); PortBus plainIn[3]{};PortBus scIn[3]{};PortBus plainOut[4]{};PortBus scOut[4]{};scIn[2].activeChannels=1;float noScLast=0,scLast=0;
+    for(int chunk=0;chunk<32;++chunk){for(int i=0;i<16;i++){plainIn[0].data[0][i]=.5f;plainIn[1].data[0][i]=.5f;scIn[0].data[0][i]=.5f;scIn[1].data[0][i]=.5f;scIn[2].data[0][i]=1.0f;}noSc.process(ctx,plainIn,plainOut);sc.process(ctx,scIn,scOut);noScLast=plainOut[0].data[0][15];scLast=scOut[0].data[0][15];}
+    check(scLast<noScLast,"fair_comp sidechain controla detector sobre in_l/in_r");check(std::isfinite(scLast),"fair_comp sidechain finite");
+    FairCompModule nullSc;nullSc.prepare(48000.0,16);nullSc.reset();PortBus nullOut[4]{};nullSc.process(ctx,nullptr,nullOut);check(std::isfinite(nullOut[0].data[0][15]) && std::isfinite(nullOut[1].data[0][15]),"fair_comp sin sidechain nullptr");
+}
+
 int main()
 {
     try
@@ -3822,7 +6470,32 @@ int main()
         testWave25DspBehavior();
         testWave26ModulesRuntimeFinite();
         testWave26DspBehavior();
-        std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (53/53)\n";
+        testWave27ModulesRuntimeFinite();
+        testWave27DspBehavior();
+        testWave28ModulesRuntimeFinite();
+        testWave28DspBehavior();
+        testGridsBarPattern();
+        testGridsMapProgression();
+        testGridsPatternMap();
+        testGridsDensityChaosAndReset();
+        testPlaitsModelTuning();
+        testPlaitsPercussionRetrigger();
+        testPlaitsHighNoteResonanceStability();
+        testPlaitsPolyphonyLimit();
+        testPlaitsModelVoiceCeilings();
+        testPlaitsResampleAliasing();
+        testModuleBypassGraph();
+        testWave29PolyModules();
+        testCpuMeterTelemetry();
+        testUserSamplerModule();
+        testTunerAndCvMeterModules();
+        testVcoAmpCvScalesOutput();
+        testAdsrTimeCvScaling();
+        testAdsrKnobDoesNotOverrideCv();
+        testBlockGDriveResetAndMixCv();
+        testBlockGRemainingModules();
+        testWave33MutableModules();
+        std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (78/78)\n";
         return 0;
     }
     catch (const std::exception& ex)

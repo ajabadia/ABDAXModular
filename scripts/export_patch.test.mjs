@@ -91,7 +91,7 @@ test('el .axp es XML bien formado, con objetos reales y sin el VU', () => {
     'filter/vcf',
     'gain/vca',
     'audio/out stereo',
-    'env/adsr',
+    'env/adsr m',
     'midi/in/keyb mod',
     'mix/mix 4',
   ]) {

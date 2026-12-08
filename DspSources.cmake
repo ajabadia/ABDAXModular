@@ -10,6 +10,9 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/ModEnvModules.cpp
     Source/DSP/Modules/IoUtilityModules.cpp
     Source/DSP/Modules/KsolotiModules.cpp
+    Source/DSP/Modules/Wave27MutableModules.cpp
+    Source/DSP/Modules/Wave28MutableModules.cpp
+    Source/DSP/Modules/Wave28GridsPatterns.cpp
     Source/DSP/Modules/Wave10Modules.cpp
     Source/DSP/Modules/Wave11Modules.cpp
     Source/DSP/Modules/Wave12Modules.cpp
@@ -28,6 +31,11 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/Wave25Modules.cpp
     Source/DSP/Modules/Wave26KsolotiModules.cpp
     Source/DSP/Modules/Wave27Modules.cpp
+    Source/DSP/Modules/Wave29PolyModules.cpp
+    Source/DSP/Modules/Wave30UserSamplerModule.cpp
+    Source/DSP/Modules/Wave31AnalysisModules.cpp
+    Source/DSP/Modules/Wave32CreativeModules.cpp
+    Source/DSP/Modules/Wave33MutableModules.cpp
     Source/DSP/Modules/UtilityModules.cpp
     Source/DSP/Modules/Wave2Modules.cpp
     Source/DSP/Modules/Wave6Modules.cpp
@@ -56,9 +64,20 @@ set(ABDM_SHARED_DSP_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/ControlSequencer.cpp"
 )
 
+# Plaits firmware (MIT) vendored sin cambios en Source/DSP/Vendor: motores,
+# recursos y el stmlib minimo que necesitan. Se compila con avisos relajados
+# porque es codigo upstream.
+file(GLOB_RECURSE ABDM_VENDOR_PLAITS_SOURCES CONFIGURE_DEPENDS
+    RELATIVE "${CMAKE_CURRENT_LIST_DIR}"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/Vendor/plaits/*.cc"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/Vendor/stmlib/*.cc"
+)
+list(APPEND ABDM_CORE_DSP_SOURCES ${ABDM_VENDOR_PLAITS_SOURCES})
+
 set(ABDM_CORE_INCLUDE_DIRS
     "${CMAKE_CURRENT_LIST_DIR}/Source"
     "${CMAKE_CURRENT_LIST_DIR}/Source/DSP"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/Vendor"
 )
 
 set(ABDM_SHARED_INCLUDE_DIRS

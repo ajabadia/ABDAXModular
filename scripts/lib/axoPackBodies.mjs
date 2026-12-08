@@ -76,7 +76,7 @@ for (int i = 0; i < BUFSIZE; i++) outlet_out[i] = fq27(dsp.processSample(q27f(in
     desc: 'ABD Asymmetric Analog Overdrive (SSOT ABDShared primitive)',
     decl: `abd::dsp::AnalogOverdrive dsp;\n${Q27}`,
     init: 'dsp.prepare(48000.0f);',
-    krate: `dsp.setDrive(clampf(q27f(param_drive) * 2.0f, 0.0f, 1.0f));
+    krate: `dsp.setDrive(clampf(q27f(param_drive) * 2.0f + q27f(inlet_drive_cv), 0.0f, 1.0f));
 dsp.setSymmetry(clampf(q27f(param_symmetry) * 2.0f, 0.0f, 1.0f));
 dsp.setTone(clampf(q27f(param_tone) * 2.0f, 0.0f, 1.0f));
 dsp.setMix(clampf(q27f(param_mix) * 2.0f, 0.0f, 1.0f));

@@ -10,8 +10,9 @@ export const MENU_LABELS = {
       generative_lfsr_perc: 'Generative LFSR Perc', ambient_pink_notch: 'Ambient Pink Notch', polyrhythm_counter_seq: 'Polyrhythm Counter Seq',
     },
     open: 'Open Patch (.abdmod)...', save: 'Save Patch (.abdmod)', savePatchPreset: 'Save patch preset...', loadPatchPreset: 'Load patch preset...', saveSelection: 'Save selection...', loadSelection: 'Import selection...', importAxp: 'Import Ksoloti (.axp)...', importPd: 'Import Pure Data (.pd)...', importPch: 'Import Nord Modular (.pch)...',
-    banks: 'Banks (.abdmodbank)...', portableBank: 'Ksoloti Portable Bank', factoryBank: 'Factory Bank',
+    banks: 'Banks (.abdmodbank)...', portableBank: 'Ksoloti Portable Bank', mutableBank: 'Mutable Showcase Bank', factoryBank: 'Factory Bank',
     exportAxp: 'Export Ksoloti (.axp)...', profile: 'Ksoloti Export Profile', stock: 'Stock (Axoloti/Ksoloti)', customPack: 'Pack ABD Custom (.axo)', exportPd: 'Export Pure Data (.pd)...',
+    exportWav: 'Export WAV (.wav)...',
   },
   edit: {
     undo: 'Undo', redo: 'Redo', compare: 'Compare A/B', copy: 'Copy A to B',
@@ -27,7 +28,7 @@ export const MENU_LABELS = {
     normalled: 'Show Normalled Cables', cables: 'Show Cables', flow: 'Signal Flow Animation',
     tension: 'Cable Tension', tensionLow: 'Relaxed (Low)', tensionBalanced: 'Balanced', tensionHigh: 'Tight (High)',
     visibility: 'Signal Visibility', audio: 'Audio', cv: 'CV', gate: 'Gate / TRIG',
-    minimap: 'Rack Minimap', diag440: '440 Hz Diagnostic Tone', audit: 'Monaco Audit Drawer...',
+    minimap: 'Rack Minimap', cpuMeter: 'CPU Meter', diag440: '440 Hz Diagnostic Tone', audit: 'Monaco Audit Drawer...',
   },
   help: { shortcuts: 'Keyboard Shortcuts...', about: 'About ABDAXModular...', noticeLog: 'Notice log...' },
 };

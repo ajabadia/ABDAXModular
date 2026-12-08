@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rngs_reverb",
+  "metadata": {
+    "name": "Rngs Reverb",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Reverb estereo de difusion con cuatro allpass de entrada y dos ramas cruzadas con delays largos.",
+    "tags": [
+      "effects",
+      "reverb",
+      "rings",
+      "axoloti",
+      "portable"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 12
+    }
+  },
+  "params": {
+    "amount": {
+      "label": "Amount",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "time": {
+      "label": "Time",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "diffusion": {
+      "label": "Diffusion",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "gain": {
+      "label": "Gain",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "lowpass": {
+      "label": "Lowpass",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_l",
+      "label": "LEFT IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "RIGHT IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "LEFT OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "RIGHT OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "fx/rngs/reverb",
+      "paramMap": {
+        "amount": "amount",
+        "time": "time",
+        "diffusion": "diffusion",
+        "gain": "gain",
+        "lowpass": "lowpass"
+      },
+      "portMap": {
+        "in_l": "l",
+        "in_r": "r",
+        "out_l": "l",
+        "out_r": "r"
+      }
+    }
+  }
+}

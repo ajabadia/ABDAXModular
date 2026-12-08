@@ -18,6 +18,7 @@
   },
   "ports": [
     { "id": "in",  "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "drive_cv", "label": "DRIVE CV", "direction": "in", "type": "cv" },
     { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
   ],
   "telemetry": [],

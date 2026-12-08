@@ -30,6 +30,7 @@
     { "id": "h5", "label": "5th CV", "direction": "in", "type": "cv" },
     { "id": "h6", "label": "6th CV", "direction": "in", "type": "cv" },
     { "id": "h7", "label": "7th CV", "direction": "in", "type": "cv" },
+    { "id": "sync", "label": "SYNC", "direction": "in", "type": "audio" },
     { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
   ],
   "telemetry": [],

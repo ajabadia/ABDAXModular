@@ -410,32 +410,42 @@ void BitcrusherModule::prepare(double, std::uint32_t) noexcept { reset(); }
 void BitcrusherModule::reset() noexcept
 {
     held_.fill(0.0f);
-    counter_.fill(0u);
+    phase_.fill(1.0f); // primera muestra siempre se captura
 }
 
-void BitcrusherModule::setParam(spec::ParamId, float) noexcept {}
+void BitcrusherModule::setParam(spec::ParamId param, float value) noexcept
+{
+    if (param == spec::ParamId::bitcrusher_rate) rate_ = std::clamp(value, 0.02f, 1.0f);
+    else if (param == spec::ParamId::bitcrusher_bits) bits_ = std::clamp(static_cast<int>(std::lround(value)), 1, 24);
+}
 
 void BitcrusherModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
 {
     if (outputs == nullptr) return;
     const std::uint32_t n = blockSamples(ctx);
-    const std::uint32_t channels = polyVoiceCount(inputs, 2);
+    const std::uint32_t channels = polyVoiceCount(inputs, 3);
     outputs[0].activeChannels = channels;
 
     for (std::uint32_t voice = 0; voice < channels; ++voice)
     {
-        float held = held_[voice];
-        std::uint32_t counter = counter_[voice];
+        float held = held_[voice]; float phase = phase_[voice];
         for (std::uint32_t i = 0; i < n; ++i)
         {
-            // Solo se refresca la muestra cada ocho pasos: el resto suena escalonado.
-            if (counter == 0u)
-                held = 0.5f * (readInput(inputs, 0, voice, i) + readInput(inputs, 1, voice, i));
-            counter = (counter + 1u) % 8u;
-            outputs[0].data[voice][i] = PortBus::sanitizeSample(held);
+            const float rateCv = readInput(inputs, 2, voice, i); const float rate = std::clamp(rate_ + rateCv * 0.5f, 0.02f, 1.0f);
+            const bool capture = phase >= 1.0f; if (capture) phase -= 1.0f;
+            phase += rate * 0.125f; if (phase > 1.0e6f) phase = std::fmod(phase, 1.0f); // rate=1 conserva hold cada 8; rate<1 ralentiza; 0 allocs
+            if (capture) held = 0.5f * (readInput(inputs, 0, voice, i) + readInput(inputs, 1, voice, i));
+            float out = held;
+            if (bits_ < 24)
+            {
+                const float levels = static_cast<float>(1u << bits_); const float step = 2.0f / (levels - 1.0f); // N=2^bits niveles uniformes
+                const float clamped = std::clamp(out, -1.0f, 1.0f); const float last = levels - 1.0f;
+                const float quantized = std::floor((clamped + 1.0f) / step + 0.5f);
+                out = -1.0f + std::clamp(quantized, 0.0f, last) * step;
+            }
+            outputs[0].data[voice][i] = PortBus::sanitizeSample(out);
         }
-        held_[voice] = held;
-        counter_[voice] = counter;
+        held_[voice] = held; phase_[voice] = phase;
     }
 }
 

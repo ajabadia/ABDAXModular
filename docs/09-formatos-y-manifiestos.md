@@ -96,6 +96,18 @@ Con solo esto, el módulo ya compila en C++, aparece en el navegador de módulos
 }
 ```
 
+### Campo opcional `polyphonyCeilings`
+
+Módulos con varios motores de síntesis pueden declarar cuántas voces renderiza como máximo cada motor, en vez de cablear esos números en el DSP. Es una lista de enteros (1-64), un valor por índice de modelo; si el manifiesto declara `params.model` con opciones, la lista debe tener exactamente una entrada por modelo. El generador lo emite como `spec::kPolyphonyCeilings` y `spec::polyphonyCeiling(moduleId, model, fallback)`.
+
+```json
+"polyphonyCeilings": [
+  16, 16, 16, 16, 16, 16, 16, 16,
+  16, 16, 16, 16, 16, 16, 8, 16,
+  16, 16, 8, 8, 8, 4, 4, 16
+]
+```
+
 ### Bloque opcional `ui` (generado por el Editor de Carátulas en Fase 2)
 
 Cuando se personaliza la carátula de un módulo, el editor añade o actualiza el bloque `ui` dentro del mismo JSON (o en `<id>.faceplate.json` fusionable), manteniendo exactamente la gramática de `containers`, `controls`, `presentation` y `attachments` de tus renderers rescatados:

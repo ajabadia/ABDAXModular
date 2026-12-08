@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tuner",
+  "metadata": {
+    "name": "Chromatic Tuner",
+    "family": "telemetry",
+    "version": "1.0.0",
+    "description": "Afinador cromático de audio con referencia A4 ajustable y salida Thru.",
+    "tags": ["tuner", "pitch", "telemetry"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "ref_a4": { "label": "A4 Ref", "min": 415.0, "max": 465.0, "default": 440.0, "units": "Hz" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "THRU", "direction": "out", "type": "audio" }
+  ],
+  "export": {
+    "profile": "visual_thru",
+    "bypassBridge": { "fromIn": "in", "toOut": "out" },
+    "puredata": {
+      "object": "sigmund~"
+    }
+  }
+}

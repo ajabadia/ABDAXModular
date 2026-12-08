@@ -22,6 +22,22 @@ const morphRangeTarget = (t, range) => {
   };
 };
 
+
+// KeyQuant G1: 12 notas activas p1..p12 -> quantizer. Elige la escala/tónica conocida más cercana.
+const QUANT_SCALES = [0x0fff, 0x0ab5, 0x05ad, 0x0295]; // chromatic, major, minor, pentatonic (DSP)
+const pop12 = (v) => { let n = v & 0x0fff; let c = 0; while (n) { n &= n - 1; c++; } return c; };
+const rot12 = (v, n) => ((v << n) | (v >> (12 - n))) & 0x0fff;
+export function keyQuantToQuantizer(rawVals = []) {
+  let active = 0; const noteVals = rawVals.length >= 13 ? rawVals.slice(1, 13) : rawVals.slice(0, 12); // KeyQuant p0=range; p1..p12=notas
+  for (let note = 0; note < 12; note++) if (Number(noteVals[note] ?? 0) > 0) active |= 1 << note;
+  let best = { scale: 0, tonic: 0, score: Infinity }; if (!active) return { scale: 0, tonic: 0 };
+  for (let scale = 0; scale < QUANT_SCALES.length; scale++) for (let tonic = 0; tonic < 12; tonic++) {
+    const candidate = rot12(QUANT_SCALES[scale], tonic); const score = pop12(active ^ candidate); if (score < best.score) best = { scale, tonic, score };
+    if (score === 0) return { scale, tonic };
+  }
+  return { scale: best.scale, tonic: best.tonic };
+}
+
 export function extractPchControls(pchText, keyToInstance, paramsByKey = null) {
   const lines = String(pchText ?? '').replace(/\r\n?/g, '\n').split('\n');
   const macros = {};
@@ -67,6 +83,9 @@ export function extractPchControls(pchText, keyToInstance, paramsByKey = null) {
       if (hwIdx <= 19 && !macros[`macro_${hwIdx + 1}`]) macros[`macro_${hwIdx + 1}`] = { instanceId: t.instanceId, paramId: t.paramId };
       const slotIdx = 4 + hwIdx;
       const slot = deckSlots[slotIdx];
+      // El mando 19 no cabe en un mando de 4 morph + 18 knobs: el macro ya quedo arriba y el
+      // slot de deck se omite en vez de tumbar el import entero.
+      if (!slot) continue;
       if (!slot.enabled) {
         slot.enabled = true;
         slot.label = t.paramId.slice(0, 14).toUpperCase();

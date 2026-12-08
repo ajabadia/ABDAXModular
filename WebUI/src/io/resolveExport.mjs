@@ -113,6 +113,7 @@ export function resolveExport({ catalog, patch }) {
       puredata: manifest.export?.puredata ?? null,
       profile: manifest.export?.profile ?? 'portable',
       bridge: manifest.export?.bypassBridge ?? null,
+      ...(inst.sampleName ? { sampleName: String(inst.sampleName) } : {}),
     });
   }
 

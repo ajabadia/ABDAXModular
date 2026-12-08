@@ -137,6 +137,23 @@ export class BridgeWasm {
     this.node?.port.postMessage({ type: 'SYNC_GRAPH', ...payload });
   }
 
+  setCpuMeterEnabled(enabled) {
+    this.node?.port.postMessage({ type: 'SET_CPU_METER', enabled: Boolean(enabled) });
+  }
+
+  setModuleSample(instanceKey, { left, right, sampleRate } = {}) {
+    if (!this.node || !left?.length) return;
+    const lCopy = new Float32Array(left);
+    const rCopy = right?.length ? new Float32Array(right) : null;
+    const xfer = rCopy ? [lCopy.buffer, rCopy.buffer] : [lCopy.buffer];
+    this.node.port.postMessage({ type: 'SET_MODULE_SAMPLE', instanceKey, left: lCopy, right: rCopy, sampleRate }, xfer);
+  }
+  setModuleTuning(instanceKey, table128) {
+    if (!this.ready || !this.node || !instanceKey) return;
+    const t = table128?.length >= 128 ? new Float32Array(table128.slice(0, 128)) : null;
+    this.node.port.postMessage({ type: 'SET_MODULE_TUNING', instanceKey, table: t }, t ? [t.buffer] : []);
+  }
+
   onTelemetry(cb) { this.telemetryHandlers.add(cb); return () => this.telemetryHandlers.delete(cb); }
   onMidiCc(cb) { this.midiCcHandlers.add(cb); return () => this.midiCcHandlers.delete(cb); }
   onMidiOut(cb) { this.midiOutHandlers.add(cb); return () => this.midiOutHandlers.delete(cb); }
@@ -161,7 +178,6 @@ export class BridgeWasm {
     }
     return '';
   }
-
   getMidiDevices() {
     const mapPorts = (iter) => Array.from(iter || [], (p) => ({
       id: p.id, name: p.name || p.id, enabled: p.state === 'connected',
@@ -172,22 +188,12 @@ export class BridgeWasm {
       outputs: mapPorts(this.midiAccess?.outputs?.values?.()),
     };
   }
-
-  onSystemSettings() {
-    return () => {};
-  }
+  onSystemSettings() { return () => {}; }
 
   dispose() {
-    if (this.node) {
-      this.node.disconnect();
-      this.node.port.onmessage = null;
-    }
-    this.telemetryHandlers.clear();
-    this.midiCcHandlers.clear();
-    this.midiOutHandlers.clear();
-    this.macroHandlers.clear();
-    this.macros.clear();
-    this.ctx?.close();
-    this.ready = false;
+    if (this.node) { this.node.disconnect(); this.node.port.onmessage = null; }
+    this.telemetryHandlers.clear(); this.midiCcHandlers.clear(); this.midiOutHandlers.clear();
+    this.macroHandlers.clear(); this.macros.clear();
+    this.ctx?.close(); this.ready = false;
   }
 }

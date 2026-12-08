@@ -9,22 +9,26 @@ import { validateModuleSpec } from './lib/validateModuleSpec.mjs';
 import { REPO_ROOT, SPEC_DIR, CPP_OUTPUT, TS_OUTPUT, loadSpecs, buildOutputs, validateSpecs } from './generate_registry.mjs';
 
 const FOUNDERS = [
-  'adsr', 'ahd_delayed', 'allpass_cv', 'allpass_section', 'ana_kick', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_out', 'auto_pan', 'bandpass',
-  'bbd_delay_mn3207', 'bernoulli_gate', 'bitcrusher', 'bitrazer_vcf', 'braids_macro', 'brds_saw', 'burst_gate', 'cabinet_dist', 'chaos_lfo', 'chorus',
-  'chorus_d', 'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'const_cv', 'convolution', 'crossfader', 'cv_accumulator',
-  'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_multi_lfo', 'drum_synth', 'dual_multi_wave', 'ducking_delay',
-  'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower', 'env_line2', 'euclidean_seq',
-  'fair_comp', 'filter_bank', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay', 'gate_or', 'gate_xor', 'graphic_eq', 'hd_env',
-  'highpass', 'impulse', 'juno_vcf', 'karplus_string', 'keyb_split', 'leaky_integrator', 'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq',
-  'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops', 'matrix_mixer_4x4', 'midas_eq', 'midi_cv', 'midi_monitor', 'midi_out',
-  'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'multiladder', 'multimode_svf', 'mux8',
-  'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss', 'noise_sh', 'notch_filter', 'note_detect', 'note_to_hz', 'octave_switch', 'pan_cv', 'para_eq', 'partial_gen',
-  'pattern_freeze', 'pattern_gen', 'peak_hold', 'phaser4', 'phasor', 'physical_bar', 'ping_pong_delay', 'pink_noise', 'pitch_shifter', 'pm_sine', 'polarizer', 'ppq2resolution',
+  'adsr', 'ahd_delayed', 'allpass_cv', 'allpass_section', 'ana_kick', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_out', 'auto_pan',
+  'bandpass', 'bbd_delay_mn3207', 'bernoulli_gate', 'bitcrusher', 'bitrazer_vcf', 'blank_panel', 'braids_macro', 'brds_feedbackfm', 'brds_fm', 'brds_plucked',
+  'brds_saw', 'brds_sawswarm', 'brds_struckbell', 'brds_vosim', 'burst_gate', 'cabinet_dist', 'chaos_lfo', 'chord_gen', 'chorus', 'chorus_d',
+  'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'const_cv', 'convolution', 'crossfader', 'cv_accumulator', 'cv_meter',
+  'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_multi_lfo', 'drum_synth', 'dual_multi_wave',
+  'dual_scope', 'ducking_delay', 'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower',
+  'env_line2', 'euclidean_seq', 'fair_comp', 'fft_analyzer', 'filter_bank', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay',
+  'gate_or', 'gate_xor', 'graphic_eq', 'hd_env', 'highpass', 'impulse', 'juno_vcf', 'karplus_string', 'keyb_split', 'leaky_integrator',
+  'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq', 'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops',
+  'matrix_mixer_4x4', 'mi_blades', 'mi_grids', 'mi_marbles', 'mi_plaits', 'mi_ripples', 'mi_stages', 'mi_streams', 'mi_tides', 'mi_warps', 'midas_eq', 'midi_cv', 'midi_monitor',
+  'midi_out', 'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'mseg', 'multiladder',
+  'multimode_svf', 'mux8', 'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss', 'noise_sh', 'notch_filter', 'note_detect', 'note_to_hz',
+  'octave_switch', 'pan_cv', 'para_eq', 'partial_gen', 'pattern_freeze', 'pattern_gen', 'peak_hold', 'phaser4', 'phasor', 'physical_bar',
+  'ping_pong_delay', 'pink_noise', 'pitch_shifter', 'pm_sine', 'polarizer', 'poly_merge', 'poly_split', 'poly_spread', 'poly_sum', 'ppq2resolution',
   'precision_adder', 'pulse_stretch', 'pulse_timer', 'quad_sine', 'quad_vca', 'quantizer', 'rand_cv', 'rectifier', 'resonator', 'reverb_fdn',
-  'ring_mod', 'rotary_speaker', 'sample_and_hold', 'sample_player', 'schmitt_trigger', 'shimmer_delay', 'signal_conv', 'sine_harmonics', 'slew_glide', 'slew_limiter',
-  'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stereo_vol', 'stereo_width', 'stomp_drive', 'sub_octave', 'supersaw', 'supersquare',
-  'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_selfpm', 'toggle_ff', 'tri_vco', 'triggered_buffer', 'turing_seq', 'vca',
-  'vcf', 'vco', 'vocal_filter', 'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc', 'window_shape'
+  'ring_mod', 'rngs_reverb', 'rotary_speaker', 'sample_and_hold', 'sample_player', 'schmitt_trigger', 'seq_switch_1_4', 'seq_switch_4_1', 'shimmer_delay', 'signal_conv',
+  'sine_harmonics', 'slew_glide', 'slew_limiter', 'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stereo_vol', 'stereo_width',
+  'stomp_drive', 'sub_octave', 'supersaw', 'supersquare', 'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_selfpm',
+  'toggle_ff', 'tri_vco', 'triggered_buffer', 'tuner', 'turing_seq', 'user_sampler', 'vca', 'vcf', 'vco', 'vocal_filter',
+  'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc', 'window_shape', 'xy_pad',
 ];
 const SPECS = loadSpecs();
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'specs', 'schema', 'module.schema.json'), 'utf8'));
@@ -40,7 +44,7 @@ function walk(directory) {
   });
 }
 
-test('los 170 manifiestos del catalogo validan sin errores', () => {
+test('los 201 manifiestos del catalogo validan sin errores', () => {
   assert.deepEqual(SPECS.map((spec) => spec.id).sort(), FOUNDERS);
   assert.deepEqual(validateSpecs(SPECS), []);
   for (const spec of SPECS) assert.deepEqual(validateModuleSpec(spec), [], spec.id);

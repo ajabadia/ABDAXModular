@@ -8,7 +8,7 @@ los cambios van en `AIRA_MAP` / `UNIT_MAP` del script y se regenera.
 - `ABDShared/Contracts/roland_aira_submodules.json`: 31 submodulos del motor universal.
 - `ABDShared/Contracts/roland_aira_{bitrazer,demora,scooper,torcido}.json`: 4 unidades.
 - `ABDSharedCode/LutDSP/models/*.json`: respuestas medidas con ABDAudioLab.
-- `specs/modules/*.module.json`: catalogo activo (159 modulos).
+- `specs/modules/*.module.json`: catalogo activo (201 modulos).
 
 ## Resumen
 

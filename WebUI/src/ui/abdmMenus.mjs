@@ -25,6 +25,7 @@ export function buildAbdmMenus(compact = false, state = {}) {
     { id: 1052, label: t('menu.file.importPch'), action: 'importPch' },
     { id: 110, label: t('menu.file.banks'), action: 'openBankManager' },
     { id: 1110, label: t('menu.file.portableBank'), action: 'openShowcaseBank' },
+    { id: 1111, label: t('menu.file.mutableBank'), action: 'openMutableBank' },
     { id: 1109, label: t('menu.file.factoryBank'), action: 'openFactoryBank' },
     { separator: true },
     { id: 103, label: t('menu.file.exportAxp'), action: 'exportAxp', shortcut: 'Ctrl+E' },
@@ -36,6 +37,7 @@ export function buildAbdmMenus(compact = false, state = {}) {
       ],
     },
     { id: 104, label: t('menu.file.exportPd'), action: 'exportPd' },
+    { id: 106, label: t('menu.file.exportWav'), action: 'exportWav' },
   ];
 
   const editItems = [
@@ -106,6 +108,7 @@ export function buildAbdmMenus(compact = false, state = {}) {
       ],
     },
     { id: 331, label: t('menu.rack.minimap'), action: 'toggleMinimap', checked: Boolean(state.minimapOpen) },
+    { id: 332, label: t('menu.rack.cpuMeter'), action: 'toggleCpuMeter', shortcut: 'F3', checked: Boolean(state.cpuMeterEnabled) },
     { separator: true },
     { id: 330, label: t('menu.rack.diag440'), action: 'toggleDiag440', checked: Boolean(state.diag440) },
     ...(!state.isNative ? [{ id: 340, label: t('menu.rack.audit'), action: 'toggleAudit', shortcut: 'Ctrl+Alt+M' }] : []),

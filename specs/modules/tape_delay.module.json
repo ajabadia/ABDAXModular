@@ -27,6 +27,6 @@
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "delwrite~" }
+    "puredata": { "object": "delwrite~", "allowDesktop": true }
   }
 }

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_streams",
+  "metadata": {
+    "name": "MI Streams",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Procesador dinamico dual en modos envelope, vactrol LPG, follower y compressor con shape, mod y level.",
+    "tags": [
+      "mutable",
+      "streams",
+      "dynamics",
+      "envelope",
+      "compressor",
+      "desktop_only"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "Envelope",
+          "value": 0
+        },
+        {
+          "label": "Vactrol",
+          "value": 1
+        },
+        {
+          "label": "Follower",
+          "value": 2
+        },
+        {
+          "label": "Compressor",
+          "value": 3
+        }
+      ]
+    },
+    "shape": {
+      "label": "Shape",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "mod": {
+      "label": "Mod",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "level": {
+      "label": "Level",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "excite_1",
+      "label": "EXCITE 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "excite_2",
+      "label": "EXCITE 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_warps",
+  "metadata": {
+    "name": "MI Warps",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Cross-modulador con cinco algoritmos y fundido continuo por CV.",
+    "tags": [
+      "warps",
+      "modulator",
+      "ring",
+      "folder",
+      "mutable",
+      "desktop_only"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "algorithm": {
+      "label": "Algorithm",
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "Crossfade",
+          "value": 0
+        },
+        {
+          "label": "Ring",
+          "value": 1
+        },
+        {
+          "label": "Rectify",
+          "value": 2
+        },
+        {
+          "label": "Fold",
+          "value": 3
+        },
+        {
+          "label": "XOR",
+          "value": 4
+        }
+      ]
+    },
+    "timbre": {
+      "label": "Timbre",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "level_1": {
+      "label": "Level 1",
+      "min": 0,
+      "max": 127,
+      "default": 100,
+      "step": 1,
+      "units": ""
+    },
+    "level_2": {
+      "label": "Level 2",
+      "min": 0,
+      "max": 127,
+      "default": 100,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "algo_cv",
+      "label": "ALGO",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "timbre_cv",
+      "label": "TIMBRE",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "aux",
+      "label": "AUX",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

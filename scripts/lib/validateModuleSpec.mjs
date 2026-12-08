@@ -9,6 +9,7 @@ import {
   SKINS,
   checkMetadata,
   checkParams,
+  checkPolyphonyCeilings,
   checkPorts,
   checkTelemetry,
   isObject,
@@ -118,6 +119,7 @@ export function validateModuleSpec(spec) {
   if (typeof spec.id !== 'string' || !ID_PATTERN.test(spec.id)) fail('id', 'debe cumplir ^[a-z][a-z0-9_]*$');
   checkMetadata(spec.metadata, fail);
   const paramIds = checkParams(spec.params, fail);
+  checkPolyphonyCeilings(spec.polyphonyCeilings, spec.params, fail);
   const portsById = checkPorts(spec.ports, fail);
   checkTelemetry(spec.telemetry, fail);
   const telemetryIds = new Set(Array.isArray(spec.telemetry) ? spec.telemetry.map((t) => t?.id).filter(Boolean) : []);

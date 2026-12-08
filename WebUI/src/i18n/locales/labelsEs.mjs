@@ -4,6 +4,7 @@
 // Las claves son la etiqueta inglesa en minusculas (ver labelsEn.mjs).
 
 export const LABELS = {
+  morph: 'Morph', crossfade: 'Crossfade', segments: 'Segmentos', mod: 'Mod',
   // Envolventes y tiempos
   attack: 'Ataque', decay: 'Decaim.', sustain: 'Sost.', release: 'Liber.',
   hold: 'Retencion', time: 'Tiempo', delay: 'Retardo', predelay: 'Pre-retardo',

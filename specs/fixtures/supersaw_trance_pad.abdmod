@@ -216,6 +216,19 @@
       "normalled": false
     },
     {
+      "id": "c08",
+      "from": {
+        "instance": "m_lfo",
+        "port": "out"
+      },
+      "to": {
+        "instance": "m_bbd",
+        "port": "time_cv"
+      },
+      "color": "#8cff6a",
+      "normalled": false
+    },
+    {
       "id": "c09",
       "from": {
         "instance": "m_bbd",

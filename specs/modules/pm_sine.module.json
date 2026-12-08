@@ -5,7 +5,7 @@
     "name": "PM Sine",
     "family": "osc",
     "version": "1.0.0",
-    "description": "Seno puro con una entrada que desplaza su fase muestra a muestra. Ahi esta la gracia: mover la fase de golpe produce los armonicos metalicos de la FM sin perder la afinacion, y con un ataque corto en esa entrada aparecen campanas, bajos electricos y leads que muerden.",
+    "description": "Seno puro con una entrada que desplaza su fase muestra a muestra. Ahi esta la gracia: mover la fase de golpe produce los armonicos metalicos de la FM sin perder la afinacion, y con un ataque corto en esa entrada aparecen campanas, bajos electricos y leads que muerden. La entrada SYNC reinicia la fase en cada flanco, asi que tambien sirve como esclavo de sincronia dura.",
     "tags": ["oscillator", "sine", "phase-modulation", "fm", "portable"],
     "defaultSkin": "moog",
     "rack": { "hp": 6 }
@@ -16,6 +16,7 @@
   "ports": [
     { "id": "freq_cv", "label": "FREQ", "direction": "in", "type": "cv" },
     { "id": "phase_pm", "label": "PM", "direction": "in", "type": "audio" },
+    { "id": "sync", "label": "SYNC", "direction": "in", "type": "audio" },
     { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
   ],
   "telemetry": [],

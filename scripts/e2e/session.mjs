@@ -3,7 +3,8 @@
  * una page lista. Cada .e2e.mjs la abre en before/after con su propio puerto, porque node --test
  * ejecuta los ficheros en paralelo y --strictPort no admite dos servidores en el mismo puerto.
  * Puertos y variables: rack_drop ABDM_E2E_PORT_DROP=5399, app_flows ABDM_E2E_PORT_APP=5401,
- * import_flows ABDM_E2E_PORT_IMPORTS=5402, rack_editing ABDM_E2E_PORT_RACK_EDIT=5403.
+ * import_flows ABDM_E2E_PORT_IMPORTS=5402, rack_editing ABDM_E2E_PORT_RACK_EDIT=5403,
+ * rack_selection ABDM_E2E_PORT_SELECTION=5404, surfaces_and_export ABDM_E2E_PORT_SURFACES=5405.
  * ABDM_E2E_BASE_URL reutiliza un servidor ya arrancado,
  * asi que con esa variable los ficheros van de uno en uno (compartirian el mismo rack).
  */
@@ -17,7 +18,7 @@ export const FIXTURES = path.join(ROOT, 'specs', 'fixtures');
 export const NM_SAMPLES = path.join(ROOT, 'docs', 'temp', 'nm_samples');
 export const MODULES_DIR = path.join(ROOT, 'specs', 'modules');
 // Un puerto por fichero; cada uno se puede pisar con su ABDM_E2E_PORT_*.
-export const PORTS = Object.freeze({ drop: 5399, app: 5401, imports: 5402, rackEdit: 5403 });
+export const PORTS = Object.freeze({ drop: 5399, app: 5401, imports: 5402, rackEdit: 5403, selection: 5404, surfaces: 5405 });
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

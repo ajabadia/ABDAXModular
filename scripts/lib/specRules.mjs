@@ -98,6 +98,20 @@ export function checkPorts(ports, fail) {
   return byId;
 }
 
+// Opcional: techo de polifonia por indice de modelo (voces maximas a la vez).
+// Si el manifiesto declara `params.model` con opciones, la lista debe cubrir
+// exactamente un techo por modelo.
+export function checkPolyphonyCeilings(ceilings, params, fail) {
+  if (ceilings === undefined) return;
+  if (!Array.isArray(ceilings) || ceilings.length === 0) return fail('polyphonyCeilings', 'se esperaba una lista no vacia de enteros');
+  const model = isObject(params) ? params.model : undefined;
+  if (isObject(model) && Array.isArray(model.choices) && ceilings.length !== model.choices.length)
+    fail('polyphonyCeilings', `se esperaban ${model.choices.length} techos (uno por modelo) y hay ${ceilings.length}`);
+  ceilings.forEach((voices, index) => {
+    if (!Number.isInteger(voices) || voices < 1 || voices > 64) fail(`polyphonyCeilings[${index}]`, 'se esperaba un entero entre 1 y 64');
+  });
+}
+
 export function checkTelemetry(telemetry, fail) {
   if (telemetry === undefined) return;
   if (!Array.isArray(telemetry)) return fail('telemetry', 'se esperaba una lista');

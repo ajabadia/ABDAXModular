@@ -24,7 +24,13 @@ public:
 
 private:
     abd::dsp::DspFairComp core_{};
+    float sidechainEnvelope_{0.0f};
+    float sampleRate_{48000.0f};
     float timeConstLM_{0.5f};
+    float inputGainLM_{0.5f};
+    float thresholdLM_{0.5f};
+    float dcBiasLM_{0.5f};
+    float outputGainLM_{0.75f};
     float timeConstRS_{0.5f};
 };
 

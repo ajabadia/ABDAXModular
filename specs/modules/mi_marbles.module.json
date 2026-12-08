@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_marbles",
+  "metadata": {
+    "name": "MI Marbles",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Generador aleatorio musical con DEJA VU, spread, bias y cuantizacion.",
+    "tags": [
+      "marbles",
+      "random",
+      "sequencer",
+      "mutable",
+      "desktop_only"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "rate": {
+      "label": "Rate",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "deja_vu": {
+      "label": "DEJA VU",
+      "min": 0,
+      "max": 127,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "spread": {
+      "label": "Spread",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "bias": {
+      "label": "Bias",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "steps": {
+      "label": "Steps",
+      "min": 0,
+      "max": 127,
+      "default": 32,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "clock",
+      "label": "CLOCK",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "t_out",
+      "label": "T",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "x_out",
+      "label": "X",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "y_out",
+      "label": "Y",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

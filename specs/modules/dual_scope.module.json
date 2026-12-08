@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "dual_scope",
+  "metadata": {
+    "name": "Dual Scope & Lissajous",
+    "family": "telemetry",
+    "version": "1.0.0",
+    "description": "Osciloscopio dual con trigger por flanco y vista X/Y Lissajous.",
+    "tags": ["scope", "lissajous", "telemetry"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        { "label": "Dual", "value": 0 },
+        { "label": "XY", "value": 1 }
+      ]
+    },
+    "gain": { "label": "Gain", "min": 0.25, "max": 4.0, "default": 1.0, "units": "x" }
+  },
+  "ports": [
+    { "id": "in_a", "label": "IN A", "direction": "in", "type": "audio" },
+    { "id": "in_b", "label": "IN B", "direction": "in", "type": "audio" },
+    { "id": "out_a", "label": "THRU A", "direction": "out", "type": "audio" },
+    { "id": "out_b", "label": "THRU B", "direction": "out", "type": "audio" }
+  ],
+  "export": {
+    "profile": "visual_thru",
+    "bypassBridge": { "fromIn": "in_a", "toOut": "out_a" },
+    "puredata": {
+      "object": "tabwrite~"
+    }
+  }
+}

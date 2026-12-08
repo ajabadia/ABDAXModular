@@ -5,6 +5,7 @@
 #include "Core/IModuleDsp.h"
 #include "Generated/ModuleSpecs.gen.h"
 #include "Modules/Wave1Modules.h"
+#include "Modules/Wave30UserSamplerModule.h"
 
 #include <array>
 #include <atomic>
@@ -47,9 +48,16 @@ public:
                     std::uint32_t audioOutKey,
                     const std::vector<MidiRouteSpec>& midiRoutes = {},
                     const std::vector<AudioBusPairSpec>& audioBuses = {},
-                    const std::vector<MidiRouteSpec>& midiOutRoutes = {});
+                    const std::vector<MidiRouteSpec>& midiOutRoutes = {},
+                    const std::vector<std::uint32_t>& bypassedKeys = {});
 
     void reclaimRetired();
+    bool setModuleSample(std::uint32_t instanceKey,
+                         const float* left,
+                         const float* right,
+                         std::size_t numFrames,
+                         double sampleRate);
+    bool setModuleTuning(std::uint32_t instanceKey, const float* table128, std::size_t count);
 
     // Control / UI thread parameter & event setters (wait-free SPSC)
     bool setParam(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept;
@@ -99,7 +107,18 @@ public:
     // Thread-safe telemetry
     [[nodiscard]] float peakRms() const noexcept;
     std::size_t readScope(float* dst, std::size_t maxSamples) const noexcept;
+    [[nodiscard]] bool readTunerTelemetry(float& freqHz, float& cents, std::int32_t& midiNote) const noexcept;
+    [[nodiscard]] bool readCvMeterTelemetry(float& currentV, float& minV, float& maxV, float& peakToPeakV, std::int32_t& mode) const noexcept;
+    std::size_t readDualScope(float* dstA, float* dstB, std::size_t maxSamples, int& outMode, float& outGain) const noexcept;
+    std::size_t readFftSamples(float* dst, std::size_t maxSamples, float& outGain) const noexcept;
     [[nodiscard]] double sampleRate() const noexcept { return sampleRate_; }
+    void setCpuMeterEnabled(bool enabled) noexcept { engine_.setCpuMeterEnabled(enabled); }
+    [[nodiscard]] bool isCpuMeterEnabled() const noexcept { return engine_.isCpuMeterEnabled(); }
+    [[nodiscard]] float totalCpuPct() const noexcept { return engine_.totalCpuPct(); }
+    std::size_t readNodeCpu(std::uint32_t* dstKeys, float* dstPct, std::size_t maxCount) const noexcept
+    {
+        return engine_.readNodeCpu(dstKeys, dstPct, maxCount);
+    }
 
 private:
     static void countModulePorts(spec::ModuleId id, std::uint16_t& numIn, std::uint16_t& numOut) noexcept;
@@ -118,9 +137,16 @@ private:
     // Control-thread owned graph registry
     std::unordered_map<std::uint32_t, std::shared_ptr<IModuleDsp>> liveInstances_{};
     std::vector<std::shared_ptr<IModuleDsp>> retiredModules_{};
+    std::unordered_map<std::uint32_t, std::shared_ptr<const UserSampleData>> liveSamples_{};
+    std::vector<std::shared_ptr<const UserSampleData>> retiredSamples_{};
+    std::unordered_map<std::uint32_t, std::array<float, 128>> liveTunings_{};
 
     // Lock-free atomic state shared with RT audio & telemetry
     std::atomic<VuScopeModule*> primaryScope_{nullptr};
+    std::atomic<class TunerModule*> primaryTuner_{nullptr};
+    std::atomic<class CvMeterModule*> primaryCvMeter_{nullptr};
+    std::atomic<class DualScopeModule*> primaryDualScope_{nullptr};
+    std::atomic<class FftAnalyzerModule*> primaryFft_{nullptr};
     std::atomic<std::uint32_t> audioOutKey_{8};
     std::atomic<float> lastPeakRms_{0.0f};
     std::atomic<bool> diagnostic440_{false};

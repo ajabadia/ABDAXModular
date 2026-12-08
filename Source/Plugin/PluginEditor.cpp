@@ -156,6 +156,25 @@ void AbdmAudioProcessorEditor::timerCallback()
     obj->setProperty("type", "telemetry");
     obj->setProperty("rms", rms);
     obj->setProperty("scope", scopeArray);
+    if (processor_.isCpuMeterEnabled())
+    {
+        std::array<std::uint32_t, 256> cpuKeys{};
+        std::array<float, 256> cpuPcts{};
+        float cpuTotal = 0.0f;
+        int cpuCount = 0;
+        processor_.readCpuTelemetry(cpuTotal, cpuKeys.data(), cpuPcts.data(), static_cast<int>(cpuKeys.size()), cpuCount);
+        juce::Array<juce::var> cpuNodes;
+        cpuNodes.ensureStorageAllocated(cpuCount);
+        for (int i = 0; i < cpuCount; ++i)
+        {
+            juce::DynamicObject::Ptr item = new juce::DynamicObject();
+            item->setProperty("key", static_cast<int>(cpuKeys[static_cast<std::size_t>(i)]));
+            item->setProperty("pct", cpuPcts[static_cast<std::size_t>(i)]);
+            cpuNodes.add(juce::var(item.get()));
+        }
+        obj->setProperty("cpuTotal", cpuTotal);
+        obj->setProperty("cpuNodes", cpuNodes);
+    }
     webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(obj.get()));
 
     std::array<AbdmAudioProcessor::MidiCcEvent, 32> midiCcEvents{};
@@ -288,6 +307,30 @@ void AbdmAudioProcessorEditor::handleJsEvent(const juce::var& msg)
     if (type == "setDiagnostic440")
     {
         processor_.setDiagnostic440(static_cast<bool>(obj->getProperty("enabled")));
+        return;
+    }
+
+    if (type == "setCpuMeter")
+    {
+        processor_.setCpuMeterEnabled(static_cast<bool>(obj->getProperty("enabled")));
+        return;
+    }
+
+    if (type == "setModuleSample")
+    {
+        const auto key = static_cast<std::uint32_t>(static_cast<int>(obj->getProperty("instanceKey")));
+        const double sr = static_cast<double>(obj->getProperty("sampleRate"));
+        juce::MemoryBlock leftBlk;
+        juce::MemoryBlock rightBlk;
+        if (leftBlk.fromBase64Encoding(obj->getProperty("leftB64").toString()) && leftBlk.getSize() >= sizeof(float))
+        {
+            const std::size_t frames = leftBlk.getSize() / sizeof(float);
+            const float* leftPtr = static_cast<const float*>(leftBlk.getData());
+            const float* rightPtr = (rightBlk.fromBase64Encoding(obj->getProperty("rightB64").toString()) && rightBlk.getSize() == leftBlk.getSize())
+                ? static_cast<const float*>(rightBlk.getData())
+                : nullptr;
+            processor_.setModuleSample(key, leftPtr, rightPtr, frames, sr > 1000.0 ? sr : 48000.0);
+        }
         return;
     }
 

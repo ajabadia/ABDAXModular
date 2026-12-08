@@ -46,7 +46,10 @@ export function parseAxo(raw, libKey) {
   // Las bibliotecas externas llegan con CR suelto (Mac clasico) o CRLF: sin normalizar, todo el
   // bloque queda en una sola linea, ninguna coincide con el patron de nodo y el parser devuelve null.
   const text = String(raw ?? '').replace(/\r\n?/g, '\n');
-  const defStart = text.indexOf('<objdefs>');
+  // `<objdefs appVersion="1.0.12">` es valido: buscar el tag con atributos.
+  const openTag = text.indexOf('<objdefs');
+  if (openTag === -1) return null;
+  const defStart = text.indexOf('>', openTag);
   if (defStart === -1) return null;
   const defEnd = text.indexOf('</objdefs>', defStart);
   if (defEnd === -1) return null;

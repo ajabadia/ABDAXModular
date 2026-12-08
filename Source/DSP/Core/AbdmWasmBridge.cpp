@@ -23,6 +23,7 @@ struct BridgeState
     std::vector<MidiRouteSpec> pendingMidiRoutes{};
     std::vector<MidiRouteSpec> pendingMidiOutRoutes{};
     std::vector<AudioBusPairSpec> pendingAudioBuses{};
+    std::vector<std::uint32_t> pendingBypassedKeys{};
 };
 
 BridgeState& state() noexcept
@@ -43,6 +44,7 @@ void abdm_init_engine(double sampleRate) noexcept
     st.pendingMidiRoutes.clear();
     st.pendingMidiOutRoutes.clear();
     st.pendingAudioBuses.clear();
+    st.pendingBypassedKeys.clear();
     st.session.prepare(sampleRate, 512);
     st.session.loadDefaultClassicMonoBass();
 }
@@ -55,12 +57,29 @@ void abdm_reset_graph_builder() noexcept
     st.pendingMidiRoutes.clear();
     st.pendingMidiOutRoutes.clear();
     st.pendingAudioBuses.clear();
+    st.pendingBypassedKeys.clear();
 }
 
 int abdm_builder_add_module(std::uint32_t instanceKey, std::uint32_t moduleIdEnum) noexcept
 {
     if (instanceKey == 0 || moduleIdEnum >= spec::kModules.size()) return 0;
     state().pendingModules.emplace_back(instanceKey, static_cast<spec::ModuleId>(moduleIdEnum));
+    return 1;
+}
+
+int abdm_builder_set_bypassed(std::uint32_t instanceKey, int bypassed) noexcept
+{
+    if (instanceKey == 0) return 0;
+    auto& keys = state().pendingBypassedKeys;
+    if (bypassed != 0)
+    {
+        if (std::find(keys.begin(), keys.end(), instanceKey) == keys.end())
+            keys.push_back(instanceKey);
+    }
+    else
+    {
+        keys.erase(std::remove(keys.begin(), keys.end(), instanceKey), keys.end());
+    }
     return 1;
 }
 
@@ -118,7 +137,8 @@ int abdm_builder_commit(std::uint32_t audioInKey, std::uint32_t audioOutKey) noe
                                           audioOutKey,
                                           st.pendingMidiRoutes,
                                           st.pendingAudioBuses,
-                                          st.pendingMidiOutRoutes);
+                                          st.pendingMidiOutRoutes,
+                                          st.pendingBypassedKeys);
     st.session.reclaimRetired();
     return ok ? 1 : 0;
 }
@@ -201,6 +221,82 @@ int abdm_read_scope(float* dst, int maxSamples) noexcept
 float abdm_get_peak_rms() noexcept
 {
     return state().session.peakRms();
+}
+
+void abdm_set_cpu_meter_enabled(int enabled) noexcept
+{
+    state().session.setCpuMeterEnabled(enabled != 0);
+}
+
+float abdm_get_total_cpu_pct() noexcept
+{
+    return state().session.totalCpuPct();
+}
+
+int abdm_read_node_cpu(std::uint32_t* dstKeys, float* dstPct, int maxNodes) noexcept
+{
+    if (dstKeys == nullptr || dstPct == nullptr || maxNodes <= 0) return 0;
+    return static_cast<int>(state().session.readNodeCpu(dstKeys, dstPct, static_cast<std::size_t>(maxNodes)));
+}
+
+int abdm_read_tuner(float* outFreqHz, float* outCents, int* outMidiNote) noexcept
+{
+    float f = 0.0f, c = 0.0f;
+    std::int32_t m = -1;
+    const bool ok = state().session.readTunerTelemetry(f, c, m);
+    if (outFreqHz != nullptr) *outFreqHz = f;
+    if (outCents != nullptr) *outCents = c;
+    if (outMidiNote != nullptr) *outMidiNote = static_cast<int>(m);
+    return ok ? 1 : 0;
+}
+
+int abdm_read_cv_meter(float* outCurrentV, float* outMinV, float* outMaxV, float* outPeakToPeakV, int* outMode) noexcept
+{
+    float cur = 0.0f, mn = 0.0f, mx = 0.0f, pp = 0.0f;
+    std::int32_t mode = 0;
+    const bool ok = state().session.readCvMeterTelemetry(cur, mn, mx, pp, mode);
+    if (outCurrentV != nullptr) *outCurrentV = cur;
+    if (outMinV != nullptr) *outMinV = mn;
+    if (outMaxV != nullptr) *outMaxV = mx;
+    if (outPeakToPeakV != nullptr) *outPeakToPeakV = pp;
+    if (outMode != nullptr) *outMode = static_cast<int>(mode);
+    return ok ? 1 : 0;
+}
+
+int abdm_set_module_tuning(std::uint32_t instanceKey, const float* table128, int count) noexcept
+{
+    return state().session.setModuleTuning(instanceKey, table128, count > 0 ? static_cast<std::size_t>(count) : 0) ? 1 : 0;
+}
+
+int abdm_read_dual_scope(float* dstA, float* dstB, int maxSamples, int* outMode, float* outGain) noexcept
+{
+    int mode = 0;
+    float gain = 1.0f;
+    const std::size_t n = state().session.readDualScope(dstA, dstB, maxSamples > 0 ? static_cast<std::size_t>(maxSamples) : 0, mode, gain);
+    if (outMode != nullptr) *outMode = mode;
+    if (outGain != nullptr) *outGain = gain;
+    return static_cast<int>(n);
+}
+
+int abdm_read_fft_samples(float* dst, int maxSamples, float* outGain) noexcept
+{
+    float gain = 1.0f;
+    const std::size_t n = state().session.readFftSamples(dst, maxSamples > 0 ? static_cast<std::size_t>(maxSamples) : 0, gain);
+    if (outGain != nullptr) *outGain = gain;
+    return static_cast<int>(n);
+}
+
+int abdm_set_module_sample(std::uint32_t instanceKey,
+                           const float* left,
+                           const float* right,
+                           int numFrames,
+                           double sampleRate) noexcept
+{
+    if (instanceKey == 0 || left == nullptr || numFrames <= 0) return 0;
+    return state().session.setModuleSample(
+               instanceKey, left, right, static_cast<std::size_t>(numFrames), sampleRate)
+        ? 1
+        : 0;
 }
 
 int abdm_drain_midi_out(std::uint8_t* dst, int maxEvents) noexcept

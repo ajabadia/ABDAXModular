@@ -1,4 +1,6 @@
 #include "Core/ModularSession.h"
+#include "Modules/Wave2Modules.h"
+#include "Modules/Wave31AnalysisModules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -91,13 +93,18 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
                                 std::uint32_t audioOutKey,
                                 const std::vector<MidiRouteSpec>& midiRoutes,
                                 const std::vector<AudioBusPairSpec>& audioBuses,
-                                const std::vector<MidiRouteSpec>& midiOutRoutes)
+                                const std::vector<MidiRouteSpec>& midiOutRoutes,
+                                const std::vector<std::uint32_t>& bypassedKeys)
 {
     std::unordered_map<std::uint32_t, std::shared_ptr<IModuleDsp>> nextMap;
     std::vector<GraphNodeSpec> nodes;
     nodes.reserve(moduleSpecs.size());
 
     VuScopeModule* nextScope = nullptr;
+    TunerModule* nextTuner = nullptr;
+    CvMeterModule* nextCvMeter = nullptr;
+    DualScopeModule* nextDualScope = nullptr;
+    FftAnalyzerModule* nextFft = nullptr;
 
     for (const auto& [key, mid] : moduleSpecs)
     {
@@ -114,16 +121,41 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
             if (!mod) continue;
             applySpecDefaults(*mod, mid);
             mod->prepare(sampleRate_, static_cast<std::uint32_t>(kSubBlockSize));
+            if (mid == spec::ModuleId::user_sampler)
+            {
+                if (const auto sit = liveSamples_.find(key); sit != liveSamples_.end() && sit->second)
+                {
+                    if (auto* sampler = dynamic_cast<UserSamplerModule*>(mod.get()))
+                        sampler->setSamplePointer(sit->second.get());
+                }
+            }
+            else if (mid == spec::ModuleId::quantizer)
+            {
+                if (const auto tit = liveTunings_.find(key); tit != liveTunings_.end())
+                {
+                    if (auto* quant = dynamic_cast<QuantizerModule*>(mod.get()))
+                        quant->setTuningTable(tit->second.data());
+                }
+            }
         }
 
         nextMap[key] = mod;
         if (nextScope == nullptr && mid == spec::ModuleId::vu_scope)
             nextScope = dynamic_cast<VuScopeModule*>(mod.get());
+        if (nextTuner == nullptr && mid == spec::ModuleId::tuner)
+            nextTuner = dynamic_cast<TunerModule*>(mod.get());
+        if (nextCvMeter == nullptr && mid == spec::ModuleId::cv_meter)
+            nextCvMeter = dynamic_cast<CvMeterModule*>(mod.get());
+        if (nextDualScope == nullptr && mid == spec::ModuleId::dual_scope)
+            nextDualScope = dynamic_cast<DualScopeModule*>(mod.get());
+        if (nextFft == nullptr && mid == spec::ModuleId::fft_analyzer)
+            nextFft = dynamic_cast<FftAnalyzerModule*>(mod.get());
 
         std::uint16_t numIn = 0;
         std::uint16_t numOut = 0;
         countModulePorts(mid, numIn, numOut);
-        nodes.push_back(GraphNodeSpec{key, mid, numIn, numOut, mod});
+        const bool isBypassed = std::find(bypassedKeys.begin(), bypassedKeys.end(), key) != bypassedKeys.end();
+        nodes.push_back(GraphNodeSpec{key, mid, numIn, numOut, mod, isBypassed});
     }
 
     auto compiled = CompiledGraph::build(nodes, wires, audioInKey, audioOutKey, midiRoutes, audioBuses, midiOutRoutes);
@@ -138,6 +170,10 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
     }
 
     primaryScope_.store(nextScope, std::memory_order_release);
+    primaryTuner_.store(nextTuner, std::memory_order_release);
+    primaryCvMeter_.store(nextCvMeter, std::memory_order_release);
+    primaryDualScope_.store(nextDualScope, std::memory_order_release);
+    primaryFft_.store(nextFft, std::memory_order_release);
     audioOutKey_.store(audioOutKey, std::memory_order_relaxed);
     liveInstances_ = std::move(nextMap);
 
@@ -156,7 +192,59 @@ void ModularSession::reclaimRetired()
     {
         engine_.reclaimRetired();
         retiredModules_.clear();
+        retiredSamples_.clear();
     }
+}
+
+bool ModularSession::setModuleTuning(std::uint32_t instanceKey, const float* table128, std::size_t count)
+{
+    if (instanceKey == 0) return false;
+    if (table128 == nullptr || count < 128)
+    {
+        liveTunings_.erase(instanceKey);
+        if (const auto it = liveInstances_.find(instanceKey); it != liveInstances_.end())
+        {
+            if (auto* quant = dynamic_cast<QuantizerModule*>(it->second.get()))
+                quant->resetTuningTable();
+        }
+        return true;
+    }
+    auto& arr = liveTunings_[instanceKey];
+    for (std::size_t i = 0; i < 128; ++i) arr[i] = table128[i];
+    if (const auto it = liveInstances_.find(instanceKey); it != liveInstances_.end())
+    {
+        if (auto* quant = dynamic_cast<QuantizerModule*>(it->second.get()))
+            quant->setTuningTable(arr.data());
+    }
+    return true;
+}
+
+bool ModularSession::setModuleSample(std::uint32_t instanceKey,
+                                     const float* left,
+                                     const float* right,
+                                     std::size_t numFrames,
+                                     double sampleRate)
+{
+    if (instanceKey == 0 || left == nullptr || numFrames == 0) return false;
+    auto data = std::make_shared<UserSampleData>();
+    data->sampleRate = (sampleRate > 1000.0) ? sampleRate : 48000.0;
+    data->left.assign(left, left + numFrames);
+    if (right != nullptr)
+        data->right.assign(right, right + numFrames);
+    else
+        data->right = data->left;
+
+    if (const auto prev = liveSamples_.find(instanceKey); prev != liveSamples_.end() && prev->second)
+        retiredSamples_.push_back(prev->second);
+    liveSamples_[instanceKey] = data;
+
+    if (const auto it = liveInstances_.find(instanceKey); it != liveInstances_.end() && it->second)
+    {
+        if (auto* sampler = dynamic_cast<UserSamplerModule*>(it->second.get()))
+            sampler->setSamplePointer(data.get());
+    }
+    reclaimRetired();
+    return true;
 }
 
 bool ModularSession::setParam(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept
@@ -396,6 +484,48 @@ std::size_t ModularSession::readScope(float* dst, std::size_t maxSamples) const 
     {
         return scope->readScope(dst, maxSamples);
     }
+    return 0;
+}
+
+bool ModularSession::readTunerTelemetry(float& freqHz, float& cents, std::int32_t& midiNote) const noexcept
+{
+    if (auto* tuner = primaryTuner_.load(std::memory_order_acquire))
+    {
+        const auto t = tuner->readTelemetry();
+        freqHz = t.freqHz;
+        cents = t.cents;
+        midiNote = t.midiNote;
+        return t.active;
+    }
+    return false;
+}
+
+bool ModularSession::readCvMeterTelemetry(float& currentV, float& minV, float& maxV, float& peakToPeakV, std::int32_t& mode) const noexcept
+{
+    if (auto* meter = primaryCvMeter_.load(std::memory_order_acquire))
+    {
+        const auto t = meter->readTelemetry();
+        currentV = t.currentV;
+        minV = t.minV;
+        maxV = t.maxV;
+        peakToPeakV = t.peakToPeakV;
+        mode = t.mode;
+        return true;
+    }
+    return false;
+}
+
+std::size_t ModularSession::readDualScope(float* dstA, float* dstB, std::size_t maxSamples, int& outMode, float& outGain) const noexcept
+{
+    if (auto* ds = primaryDualScope_.load(std::memory_order_acquire))
+        return ds->readDualScope(dstA, dstB, maxSamples, outMode, outGain);
+    return 0;
+}
+
+std::size_t ModularSession::readFftSamples(float* dst, std::size_t maxSamples, float& outGain) const noexcept
+{
+    if (auto* fft = primaryFft_.load(std::memory_order_acquire))
+        return fft->readFftSamples(dst, maxSamples, outGain);
     return 0;
 }
 

@@ -38,6 +38,7 @@
     }
   },
   "ports": [
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "trig" },
     { "id": "clk", "label": "CLK", "direction": "out", "type": "trig" },
     { "id": "rst", "label": "RST", "direction": "out", "type": "trig" },
     { "id": "run", "label": "RUN", "direction": "out", "type": "gate" },

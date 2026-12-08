@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_tides",
+  "metadata": {
+    "name": "MI Tides",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "Generador de pendientes de cuatro salidas con modos AD, AR y ciclo.",
+    "tags": [
+      "tides",
+      "slope",
+      "envelope",
+      "lfo",
+      "mutable",
+      "desktop_only"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 2,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "AD",
+          "value": 0
+        },
+        {
+          "label": "AR",
+          "value": 1
+        },
+        {
+          "label": "Loop",
+          "value": 2
+        }
+      ]
+    },
+    "range": {
+      "label": "Range",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "Low",
+          "value": 0
+        },
+        {
+          "label": "Medium",
+          "value": 1
+        },
+        {
+          "label": "High",
+          "value": 2
+        },
+        {
+          "label": "Audio",
+          "value": 3
+        }
+      ]
+    },
+    "frequency": {
+      "label": "Frequency",
+      "min": -5,
+      "max": 5,
+      "default": 0,
+      "step": 0.01,
+      "units": "oct"
+    },
+    "shape": {
+      "label": "Shape",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "slope": {
+      "label": "Slope",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "smoothness": {
+      "label": "Smoothness",
+      "min": 0,
+      "max": 127,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "shift": {
+      "label": "Shift",
+      "min": 0,
+      "max": 127,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "clock",
+      "label": "CLOCK",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "freq_cv",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_3",
+      "label": "OUT 3",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_4",
+      "label": "OUT 4",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

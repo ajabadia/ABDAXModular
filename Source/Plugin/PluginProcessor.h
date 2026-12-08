@@ -58,12 +58,16 @@ public:
     bool enqueueUiModWheel(float normalized0To1) noexcept;
 
     bool setModuleParam(std::uint32_t instanceKey, std::uint32_t paramIdEnum, float value) noexcept;
+    bool setModuleSample(std::uint32_t instanceKey, const float* left, const float* right, std::size_t numFrames, double sampleRate);
     void setTransport(double bpm, bool playing) noexcept;
     void setDiagnostic440(bool enabled) noexcept;
     bool syncGraphFromVar(const juce::var& payload);
     void reclaimRetiredGraphs();
 
     void readTelemetry(float& outPeakRms, float* scopeDst, int maxSamples, int& outScopeCount) const noexcept;
+    void setCpuMeterEnabled(bool enabled) noexcept;
+    [[nodiscard]] bool isCpuMeterEnabled() const noexcept;
+    void readCpuTelemetry(float& outTotalPct, std::uint32_t* dstKeys, float* dstPct, int maxNodes, int& outCount) const noexcept;
     [[nodiscard]] bool isStandaloneApp() const noexcept { return wrapperType == wrapperType_Standalone; }
     void setHardwareMidiInput(const juce::String& deviceId);
     [[nodiscard]] const juce::String& activeMidiInputId() const noexcept { return activeMidiInputId_; }

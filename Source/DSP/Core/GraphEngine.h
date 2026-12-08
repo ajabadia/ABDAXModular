@@ -56,6 +56,10 @@ public:
     [[nodiscard]] bool isTransportPlaying() const noexcept { return transportPlaying_.load(std::memory_order_relaxed); }
     void setLimiterEnabled(bool enabled) noexcept;
     void setDcBlockerEnabled(bool enabled) noexcept { dcBlockerEnabled_ = enabled; }
+    void setCpuMeterEnabled(bool enabled) noexcept;
+    [[nodiscard]] bool isCpuMeterEnabled() const noexcept { return cpuMeterEnabled_.load(std::memory_order_relaxed); }
+    [[nodiscard]] float totalCpuPct() const noexcept { return totalCpuPct_.load(std::memory_order_relaxed); }
+    std::size_t readNodeCpu(std::uint32_t* dstKeys, float* dstPct, std::size_t maxCount) const noexcept;
 
     // Audio thread entrypoint: strict 0 heap allocations, 0 locks.
     // Los arrays contienen canales logicos (main 0-1, aux 2-3/4-5/6-7); nullptr = bus ausente.
@@ -94,6 +98,7 @@ private:
 
     static constexpr std::size_t kParamQueueCap = 1024;
     static constexpr std::size_t kParamQueueMask = kParamQueueCap - 1;
+    static constexpr std::size_t kMaxCpuMeterNodes = 256;
 
     std::atomic<CompiledGraph*> activeGraph_{nullptr};
     std::atomic<std::uint64_t> audioEpoch_{0};
@@ -116,6 +121,12 @@ private:
     float dcR_{0.9993f};
     std::array<DcBlockerState, kMaxAudioChannels> dcStates_{};
     std::array<abd::dsp::MasterSafetyLimiter, kMaxAudioChannels / 2> limiters_{};
+
+    std::atomic<bool> cpuMeterEnabled_{false};
+    std::atomic<float> totalCpuPct_{0.0f};
+    std::atomic<std::uint32_t> cpuNodeCount_{0};
+    std::array<std::atomic<std::uint32_t>, kMaxCpuMeterNodes> cpuNodeKeys_{};
+    std::array<std::atomic<float>, kMaxCpuMeterNodes> cpuNodePct_{};
 };
 
 } // namespace abd::axmod::dsp

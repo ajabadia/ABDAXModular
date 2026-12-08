@@ -46,7 +46,7 @@ function indexFromRoot(root) {
     for (const file of files) {
       let raw;
       try { raw = readFileSync(file.path, 'utf-8'); } catch { continue; }
-      if (!raw || !raw.includes('<objdefs>')) continue;
+      if (!raw || !/<objdefs[\s>]/.test(raw)) continue;
       goodRawCount++;
       const parsed = parseAxo(raw, file.libKey);
       if (!parsed) continue;

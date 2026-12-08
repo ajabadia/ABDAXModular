@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fft_analyzer",
+  "metadata": {
+    "name": "FFT Spectrum Analyzer",
+    "family": "telemetry",
+    "version": "1.0.0",
+    "description": "Analizador de espectro FFT en tiempo real de 20 Hz a 20 kHz.",
+    "tags": ["fft", "spectrum", "telemetry"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "gain": { "label": "Gain", "min": 0.25, "max": 4.0, "default": 1.0, "units": "x" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "THRU", "direction": "out", "type": "audio" }
+  ],
+  "export": {
+    "profile": "visual_thru",
+    "bypassBridge": { "fromIn": "in", "toOut": "out" },
+    "puredata": {
+      "object": "rfft~"
+    }
+  }
+}

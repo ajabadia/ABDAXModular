@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_grids",
+  "metadata": {
+    "name": "MI Grids",
+    "family": "sequencer",
+    "version": "1.0.0",
+    "description": "Secuenciador de tres pistas con el mapa de patrones real de Grids y acento.",
+    "tags": [
+      "grids",
+      "drums",
+      "sequencer",
+      "topographic",
+      "mutable",
+      "desktop_only"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "x": {
+      "label": "X",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "y": {
+      "label": "Y",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "chaos": {
+      "label": "Chaos",
+      "min": 0,
+      "max": 127,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "dens_1": {
+      "label": "Density 1",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "dens_2": {
+      "label": "Density 2",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "dens_3": {
+      "label": "Density 3",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "clock",
+      "label": "CLOCK",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "reset",
+      "label": "RESET",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "trig_1",
+      "label": "TRIG 1",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "trig_2",
+      "label": "TRIG 2",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "trig_3",
+      "label": "TRIG 3",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "accent",
+      "label": "ACCENT",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

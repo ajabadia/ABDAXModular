@@ -3,6 +3,7 @@
 // Si el valor solo cambia la caja, el helper devuelve la cadena original del spec.
 
 export const LABELS = {
+  morph: 'Morph', crossfade: 'Crossfade', segments: 'Segments', mod: 'Mod',
   // Envolventes y tiempos
   attack: 'Attack', decay: 'Decay', sustain: 'Sustain', release: 'Release',
   hold: 'Hold', time: 'Time', delay: 'Delay', predelay: 'Predelay',

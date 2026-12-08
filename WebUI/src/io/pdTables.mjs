@@ -14,6 +14,9 @@ export const PD_ALIASES = {
   'adsr~': 'adsr', 'else/adsr~': 'adsr', 'vline~': 'adsr', 'line~': 'adsr', '*~': 'vca', 'gain~': 'vca',
   '+~': 'mixer', 'mix~': 'mixer', 'dac~': 'audio_out', 'adc~': 'audio_in', notein: 'midi_cv', noteout: 'midi_out',
   'noise~': 'noise_sh', 'fold~': 'wavefolder', 'else/fold~': 'wavefolder', 'clip~': 'analog_overdrive', 'tanh~': 'analog_overdrive',
+  // Las parejas nativas delwrite~/delread~/vd~/delread4~ no se mapean: una linea Pd puede
+  // tener varios taps con tiempos distintos y un solo modulo BBD no los representa.
+  // `delay~` sigue siendo el objeto canonico de bbd_delay y el que emite emitPd.
   'delay~': 'bbd_delay_mn3207', 'slew~': 'slew_glide', 'lag~': 'slew_glide', 'samphold~': 'sample_and_hold',
   mtof: 'signal_conv', ftom: 'signal_conv', 'mux~': 'mux_4',
   'supersaw~': 'supersaw', 'else/supersaw~': 'supersaw', 'else/vcf~': 'multimode_svf',
@@ -35,7 +38,16 @@ export const PD_ALIASES = {
   'phasorout~': 'phasor', 'ahd~': 'env_ahd', 'gateor~': 'gate_or',
   'scenes~': 'cv_scenes', 'window~': 'window_shape', 'pmsine~': 'pm_sine',
   note2hz: 'note_to_hz',
+  // Alias externos frecuentes en patches Pure Data Vanilla/ELSE (siempre tras el canonico para no alterar emitPd).
+  'output~': 'audio_out', 'cos~': 'vco', 'sig~': 'const_cv', '-~': 'math_ops',
+  'tabread4~': 'sample_player', 'tabplay~': 'sample_player',
+  metro: 'clock_sync', random: 'rand_cv',
+  'freeverb~': 'reverb_fdn', 'rev1~': 'reverb_fdn', 'rev2~': 'reverb_fdn',
+  'env~': 'env_follower', 'threshold~': 'schmitt_trigger', 'wrap~': 'cv_wrap',
+  'biquad~': 'multimode_svf', 'lores~': 'vcf', 'reson~': 'bandpass',
 };
+
+export const PD_OUT_OVERRIDE = { '-~': ['diff'] };
 
 export const PD_PORTS = {
   midi_cv: { in: [], out: ['v_oct', 'gate', 'trig', 'vel', 'mod'] },
@@ -43,10 +55,10 @@ export const PD_PORTS = {
   audio_out: { in: ['in_l', 'in_r'], out: [] },
   vco: { in: ['v_oct', 'fm'], out: ['out'] },
   vcf: { in: ['in', 'cutoff_cv', 'res_cv'], out: ['out'] },
-  adsr: { in: ['gate', 'retrig'], out: ['env_out', 'inv_out'] },
+  adsr: { in: ['gate', 'retrig', 'attack_cv', 'decay_cv', 'sustain_cv', 'release_cv'], out: ['env_out', 'inv_out'] },
   vca: { in: ['in', 'cv'], out: ['out'] },
   mixer: { in: ['in_1', 'in_2', 'in_3', 'in_4'], out: ['out'] },
-  lfo: { in: ['rate_cv', 'reset'], out: ['out'] },
+  lfo: { in: ['rate_cv', 'reset', 'pw_cv'], out: ['out'] },
   supersaw: { in: ['pitch', 'detune_cv'], out: ['out'] },
   multimode_svf: { in: ['in', 'cutoff_cv', 'reso_cv'], out: ['out_lp', 'out_bp', 'out_hp'] },
   quad_sine: { in: ['pitch', 'fm'], out: ['out_0', 'out_90', 'out_180', 'out_270'] },
@@ -56,7 +68,7 @@ export const PD_PORTS = {
   edrum_kick: { in: ['trigger', 'pitch_cv'], out: ['out'] },
   pan_cv: { in: ['in', 'cv'], out: ['left', 'right'] },
   ring_mod: { in: ['in_l', 'in_r'], out: ['out_l', 'out_r'] },
-  phaser4: { in: ['in_l', 'in_r'], out: ['out_l', 'out_r'] },
+  phaser4: { in: ['in_l', 'in_r', 'center_cv', 'spread_cv'], out: ['out_l', 'out_r'] },
   flanger: { in: ['in_l', 'in_r'], out: ['out_l', 'out_r'] },
   chorus: { in: ['in_l', 'in_r'], out: ['out_l', 'out_r'] },
   quantizer: { in: ['in', 'in2'], out: ['out'] },
@@ -69,7 +81,7 @@ export const PD_PORTS = {
   env_follower: { in: ['in'], out: ['out'] },
   bbd_delay_mn3207: { in: ['in', 'time_cv', 'fb_cv'], out: ['out'] },
   slew_glide: { in: ['in', 'in2', 'trig'], out: ['out'] },
-  sine_harmonics: { in: ['pitch', 'fund', 'sub', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7'], out: ['out'] },
+  sine_harmonics: { in: ['pitch', 'fund', 'sub', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'sync'], out: ['out'] },
   loop_env: { in: ['gate', 'loop'], out: ['out'] },
   allpass_section: { in: ['in'], out: ['out'] },
   graphic_eq: { in: ['in'], out: ['out'] },
@@ -92,12 +104,25 @@ export const PD_PORTS = {
   highpass: { in: ['in', 'pitch_cv', 'reso_cv'], out: ['out'] },
   para_eq: { in: ['in_l', 'in_r'], out: ['out_l', 'out_r'] },
   phasor: { in: ['pitch', 'freq'], out: ['phasor'] },
-  env_ahd: { in: ['trig', 'attack_cv', 'decay_cv'], out: ['env'] },
+  env_ahd: { in: ['trig', 'attack_cv', 'hold_cv', 'decay_cv'], out: ['env'] },
   gate_or: { in: ['a', 'b'], out: ['out'] },
   cv_scenes: { in: ['sel'], out: ['out'] },
   window_shape: { in: ['phase'], out: ['win'] },
-  pm_sine: { in: ['freq_cv', 'phase_pm'], out: ['out'] },
+  pm_sine: { in: ['freq_cv', 'phase_pm', 'sync'], out: ['out'] },
   note_to_hz: { in: ['pitch'], out: ['hz'] },
+};
+
+// Objetos Pd sin modulo posible: GUI, directivas y puertos de abstraccion. El importador
+// los silencia para que los avisos midan huecos reales de mapeo.
+export const PD_NON_MODULE = new Set([
+  'cnv', 'bng', 'tgl', 'toggle', 'nbx', 'hsl', 'vsl', 'hradio', 'vradio', 'my_canvas',
+  'print', 'loadbang', 'declare', 'array', 'inlet', 'outlet', 'inlet~', 'outlet~',
+]);
+
+// Inlets que el objeto Pd emitido no tiene: `vline~` solo acepta mensaje y tiempo, asi
+// que los CV de etapa del adsr se omiten al exportar (el importador si los reconoce).
+export const PD_UNREPRESENTABLE_IN = {
+  adsr: ['attack_cv', 'decay_cv', 'sustain_cv', 'release_cv'],
 };
 
 /** Objeto Pd que `importPdToAbdmod` vuelve a resolver al mismo modulo (alias primero). */

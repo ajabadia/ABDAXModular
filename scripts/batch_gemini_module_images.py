@@ -208,6 +208,8 @@ def main() -> int:
         browser = p.chromium.connect_over_cdp(args.cdp)
         page = find_gemini_page(browser, args.url)
         page.bring_to_front()
+        if page.locator(".cdk-overlay-backdrop-showing").count() > 0 or page.locator("div.ql-editor[contenteditable='true'], [contenteditable='true'][role='textbox']").count() == 0:
+            input("Inicia sesion / cierra cualquier aviso en la ventana de Gemini y pulsa Enter aqui...")
         for idx, (mod_id, name, desc) in enumerate(queue, 1):
             prompt = MASTER_TEMPLATE.format(module_name=name, description=desc)
             prev_srcs = set(

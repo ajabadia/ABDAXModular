@@ -1,9 +1,10 @@
 /**
  * E2E de edicion del rack (Playwright + Chromium): init/randomize por modulo, randomize general con
- * Undo, duplicar y duplicar-con-cables, insercion rapida en hueco, zoom + minimapa, seleccion
- * multiple con Delete en lote y guardado de sub-patches.
+ * Undo, duplicar y duplicar-con-cables, insercion rapida en hueco y zoom + minimapa. Las selecciones
+ * y los sub-patches viven en rack_selection.e2e.mjs.
  * Uso: node --test scripts/e2e/rack_editing.e2e.mjs  (puerto y variables en session.mjs)
  */
+
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startSession, stopSession, createHelpers, PORTS } from './session.mjs';
@@ -33,25 +34,6 @@ const openModuleMenu = async (id) => {
   await page.locator('.abdm-ctx-menu').waitFor({ state: 'visible', timeout: 5000 });
 };
 const pickModuleMenu = (label) => page.locator('.abdm-ctx-menu button', { hasText: label }).first().click();
-
-// Marquee sobre los dos ultimos modulos de la primera fila, arrancando en el hueco de su derecha.
-const marqueeLastTwo = async () => {
-  const row = page.locator('.rack-row-3u').first();
-  const rowBox = await row.boundingBox();
-  const boxes = await row.locator('.module-chassis').evaluateAll((els) => els.slice(-2).map((el) => {
-    const r = el.getBoundingClientRect();
-    return { id: el.dataset.instanceId, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-  }));
-  assert.equal(boxes.length, 2, 'la primera fila necesita dos modulos');
-  const [first, last] = boxes;
-  await page.mouse.move(Math.min(rowBox.x + rowBox.width - 8, last.right + 12), first.top + (first.bottom - first.top) / 2);
-  await page.mouse.down();
-  // Los chasis se solapan 1 px en el borde: se entra 6 px para no arrastrar al modulo anterior.
-  await page.mouse.move(first.left + 6, first.top + 6, { steps: 8 });
-  await page.mouse.up();
-  await page.waitForFunction(() => document.querySelectorAll('.module-chassis[data-selected="true"]').length === 2, null, { timeout: 5000 });
-  return [first.id, last.id].sort();
-};
 
 before(async () => {
   session = await startSession(PORT);
@@ -156,40 +138,4 @@ test('Ctrl++ acerca el zoom, el boton lo resetea y el minimapa navega el rack', 
   await page.locator('#rack-zoom-btn').click();
   await page.waitForFunction(() => document.getElementById('rack-zoom-btn').textContent === '100%', null, { timeout: 5000 });
   assert.equal(await page.locator('#rack-mount').evaluate((el) => el.style.transform), 'translate(0px, 0px) scale(1)', 'el reset vuelve a 100% sin desplazamiento');
-});
-
-test('marquee selecciona dos modulos, Delete los borra en lote y un Ctrl+Z los restaura', async () => {
-  const base = await helpers.countModules();
-  const baseCables = await cableKeys();
-  const ids = await marqueeLastTwo();
-  assert.deepEqual((await page.$$eval('.module-chassis[data-selected="true"]', (els) => els.map((el) => el.dataset.instanceId))).sort(), ids);
-
-  await page.keyboard.press('Delete');
-  await helpers.waitForModuleCount(base - 2);
-
-  await page.keyboard.press('Control+z');
-  await helpers.waitForModuleCount(base);
-  assert.deepEqual((await cableKeys()).sort(), [...baseCables].sort(), 'un solo Ctrl+Z devuelve modulos y cables');
-  const restored = await helpers.instanceIds();
-  assert.ok(ids.every((id) => restored.includes(id)), 'vuelven los mismos instanceId');
-});
-
-test('Archivo -> Guardar seleccion... descarga el sub-patch sin directorio configurado', async () => {
-  await helpers.openMenu('Archivo');
-  assert.equal(await page.locator('button.nav-item[data-action="saveSelection"]').first().isDisabled(), true, 'sin seleccion el item esta deshabilitado');
-  await page.keyboard.press('Escape');
-
-  await marqueeLastTwo();
-  await helpers.openMenu('Archivo');
-  await page.waitForFunction(() => {
-    const item = document.querySelector('button.nav-item[data-action="saveSelection"]');
-    return Boolean(item) && !item.disabled;
-  }, null, { timeout: 5000 });
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 15000 }),
-    page.locator('button.nav-item[data-action="saveSelection"]').first().click(),
-  ]);
-  assert.match(download.suggestedFilename(), /^.+\.selectionpreset\.json$/, 'el sub-patch se descarga con su sufijo');
-  await page.waitForFunction(() => document.querySelector('.brand-subtitle')?.textContent?.includes('descargado'), null, { timeout: 10000 });
-  await download.cancel().catch(() => {});
 });

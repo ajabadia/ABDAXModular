@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_stages",
+  "metadata": {
+    "name": "MI Stages",
+    "family": "env",
+    "version": "1.0.0",
+    "description": "Generador multisegmento de seis tramos rampa, step o hold con curva, nivel, duracion y modos gate, trigger y loop.",
+    "tags": ["mutable", "stages", "multisegment", "cv", "desktop_only"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "segments": { "label": "Segments", "min": 1, "max": 6, "default": 6, "step": 1, "units": "" },
+    "mode": {
+      "label": "Mode", "min": 0, "max": 2, "default": 0, "step": 1, "units": "",
+      "choices": [
+        { "label": "Gate", "value": 0 },
+        { "label": "Trigger", "value": 1 },
+        { "label": "Loop", "value": 2 }
+      ]
+    },
+    "shape": { "label": "Shape", "min": 0, "max": 127, "default": 64, "step": 1, "units": "" },
+    "level": { "label": "Level", "min": 0, "max": 127, "default": 64, "step": 1, "units": "" },
+    "time": { "label": "Time", "min": 0, "max": 127, "default": 64, "step": 1, "units": "" },
+    "type_1": { "label": "Type 1", "min": 0, "max": 2, "default": 0, "step": 1, "units": "", "choices": [{ "label": "Ramp", "value": 0 }, { "label": "Step", "value": 1 }, { "label": "Hold", "value": 2 }] },
+    "type_2": { "label": "Type 2", "min": 0, "max": 2, "default": 1, "step": 1, "units": "", "choices": [{ "label": "Ramp", "value": 0 }, { "label": "Step", "value": 1 }, { "label": "Hold", "value": 2 }] },
+    "type_3": { "label": "Type 3", "min": 0, "max": 2, "default": 2, "step": 1, "units": "", "choices": [{ "label": "Ramp", "value": 0 }, { "label": "Step", "value": 1 }, { "label": "Hold", "value": 2 }] },
+    "type_4": { "label": "Type 4", "min": 0, "max": 2, "default": 0, "step": 1, "units": "", "choices": [{ "label": "Ramp", "value": 0 }, { "label": "Step", "value": 1 }, { "label": "Hold", "value": 2 }] },
+    "type_5": { "label": "Type 5", "min": 0, "max": 2, "default": 1, "step": 1, "units": "", "choices": [{ "label": "Ramp", "value": 0 }, { "label": "Step", "value": 1 }, { "label": "Hold", "value": 2 }] },
+    "type_6": { "label": "Type 6", "min": 0, "max": 2, "default": 2, "step": 1, "units": "", "choices": [{ "label": "Ramp", "value": 0 }, { "label": "Step", "value": 1 }, { "label": "Hold", "value": 2 }] }
+  },
+  "ports": [
+    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
+    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
+    { "id": "cv", "label": "CV", "direction": "in", "type": "cv" },
+    { "id": "level", "label": "LEVEL", "direction": "in", "type": "cv" },
+    { "id": "out_1", "label": "OUT 1", "direction": "out", "type": "cv" },
+    { "id": "out_2", "label": "OUT 2", "direction": "out", "type": "cv" },
+    { "id": "out_3", "label": "OUT 3", "direction": "out", "type": "cv" },
+    { "id": "out_4", "label": "OUT 4", "direction": "out", "type": "cv" },
+    { "id": "out_5", "label": "OUT 5", "direction": "out", "type": "cv" },
+    { "id": "out_6", "label": "OUT 6", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

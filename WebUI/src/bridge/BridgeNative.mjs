@@ -63,9 +63,8 @@ export class BridgeNative {
     this._post({ type: 'setMacroValue', macroIndex: Number(macroIndex), norm01: Number(norm01) });
   }
 
-  setDiagnostic440(enabled) {
-    this._post({ type: 'setDiagnostic440', enabled: Boolean(enabled) });
-  }
+  setDiagnostic440(enabled) { this._post({ type: 'setDiagnostic440', enabled: Boolean(enabled) }); } setCpuMeterEnabled(enabled) { this._post({ type: 'setCpuMeter', enabled: Boolean(enabled) }); }
+  setModuleSample(instanceKey, { left, right, sampleRate } = {}) { if (!left?.length) return; const b64 = (f32) => { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s); }; this._post({ type: 'setModuleSample', instanceKey: Number(instanceKey), sampleRate: Number(sampleRate || 48000), leftB64: b64(left), rightB64: right?.length ? b64(right) : '' }); }
 
   loadLocalSettingsFallback() {
     const defaults = { workingDirectory: '', locale: 'es', colorScheme: 'dark' };
@@ -186,7 +185,7 @@ export class BridgeNative {
         const scope = Array.isArray(data.scope) && data.scope.length > 0
           ? Float32Array.from(data.scope)
           : (data.scope instanceof Float32Array ? data.scope : null);
-        for (const cb of this.telemetryHandlers) cb({ rms, scope });
+        for (const cb of this.telemetryHandlers) cb({ rms, scope, cpuTotal: data.cpuTotal, cpuNodes: data.cpuNodes });
       }
     };
     this._boundTelemetry = onPayload;

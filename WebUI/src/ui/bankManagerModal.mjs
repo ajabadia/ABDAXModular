@@ -1,6 +1,6 @@
 import { createModalDialog } from '@abdsynths/shared/components';
 import { serializeAbdmod } from '../io/patchSerializer.mjs';
-import { bankNotice, createPresetForm, downloadJsonFile, isRackPortable, loadFactoryBankText, loadShowcaseBankText } from './bankModalHelpers.mjs';
+import { bankNotice, createPresetForm, downloadJsonFile, isRackPortable, loadFactoryBankText, loadMutableShowcaseBankText, loadShowcaseBankText } from './bankModalHelpers.mjs';
 import { bankBtn as mkBtn, createBankList } from './bankModalList.mjs';
 import { t } from '../i18n/abdmI18n.mjs';
 
@@ -132,6 +132,7 @@ export async function openBankManagerModal({ getRackState, onNotice, initialBank
     ...saveDefaultBtn,
     mkBtn(t('bank.factory'), (b) => loadBuiltIn(b, loadFactoryBankText)),
     mkBtn(t('bank.portable'), (b) => loadBuiltIn(b, loadShowcaseBankText)),
+    mkBtn(t('bank.mutable'), (b) => loadBuiltIn(b, loadMutableShowcaseBankText)),
     mkBtn(t('bank.exportBank'), () => {
       const slug = (bank.metadata?.name || 'bank').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       downloadJsonFile(`${slug}.abdmodbank`, api.serializeBank(bank));

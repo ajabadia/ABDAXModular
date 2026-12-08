@@ -4,6 +4,7 @@ export const BANK_CATEGORIES = ['User', 'Bass', 'Lead', 'Pad', 'Pluck', 'Perc', 
 // Relativas al index.html para funcionar en vite dev, preview estatico y builds empaquetados.
 export const FACTORY_BANK_URL = './specs/fixtures/factory_essentials.abdmodbank';
 export const SHOWCASE_BANK_URL = './specs/fixtures/ksoloti_portable_showcase.abdmodbank';
+export const MUTABLE_BANK_URL = './specs/fixtures/mutable_showcase.abdmodbank';
 
 /** Descarga un banco copiado a dist/specs/fixtures para cargarlo sin elegir fichero. */
 export async function loadBankText(url, fetchImpl = globalThis.fetch) {
@@ -18,6 +19,9 @@ export const loadFactoryBankText = (fetchImpl) => loadBankText(FACTORY_BANK_URL,
 
 /** Coleccion 100 % portable de las oleadas 15-19 (5 patches Axoloti/Ksoloti). */
 export const loadShowcaseBankText = (fetchImpl) => loadBankText(SHOWCASE_BANK_URL, fetchImpl);
+
+/** Coleccion de 6 patches para modulos Mutable Instruments y recientes ABD. */
+export const loadMutableShowcaseBankText = (fetchImpl) => loadBankText(MUTABLE_BANK_URL, fetchImpl);
 
 /** Aviso de banco traducido (kind: error | loadedMemory | loaded | merged | saved). */
 export const bankNotice = (kind, params = {}) => t(`bank.${kind}`, { ...params, name: params.name || t('bank.unnamed') });

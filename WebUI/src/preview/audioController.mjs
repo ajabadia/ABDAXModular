@@ -16,6 +16,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
   let unsubscribeTelemetry = null;
   let unsubscribeMidiOut = null;
   const midiActivityTimers = new Map();
+  const loadedSamples = new Map();
 
   const updateStatus = (textOverride = null) => {
     if (toggleBtn) {
@@ -73,6 +74,8 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
       keyRegistry, includeNormalled: true, macroMap: rack.macroMap, getNorm01: toNorm,
       routing: getAbdmRoutingState(),
     }));
+    for (const [iid, samp] of loadedSamples) { const k = keyRegistry.get(iid); if (k) bridge.setModuleSample?.(k, samp); }
+    for (const m of rack.modules || []) if (m.moduleId === 'quantizer') bridge.setModuleTuning?.(keyRegistry.get(m.instanceId), m.tuningTable || null);
   };
 
   const renderMidiOutActivity = (events) => {
@@ -142,6 +145,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
         state = 'running';
         updateStatus();
         syncRack();
+      if (cpuMeterRequested) bridge.setCpuMeterEnabled?.(true);
         return;
       }
 
@@ -153,6 +157,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
       if (!unsubscribeMidiOut && typeof bridge.onMidiOut === 'function') unsubscribeMidiOut = bridge.onMidiOut(renderMidiOutActivity);
       state = 'running';
       syncRack();
+      if (cpuMeterRequested) bridge.setCpuMeterEnabled?.(true);
       bridge.enableWebMidi((names) => {
         midiCount = Array.isArray(names) ? names.length : 0;
         updateStatus();
@@ -180,18 +185,13 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     queueMicrotask(() => { startOrResume(); });
   }
 
-  const setDiagnostic440 = (enabled) => {
-    if (nativeMode && typeof bridge.setDiagnostic440 === 'function') {
-      bridge.setDiagnostic440(Boolean(enabled));
-      return true;
-    }
-    return false;
-  };
-
+  let cpuMeterRequested = false;
+  const setModuleSample = (iid, samp) => { if (!iid || !samp?.left?.length) return; loadedSamples.set(iid, samp); if (state === 'running' && bridge.ready) bridge.setModuleSample?.(keyRegistry.getOrAssign(iid), samp); };
+  const setCpuMeterEnabled = (en) => { cpuMeterRequested = Boolean(en); bridge.setCpuMeterEnabled?.(cpuMeterRequested); };
+  const setDiagnostic440 = (enabled) => { if (nativeMode && typeof bridge.setDiagnostic440 === 'function') { bridge.setDiagnostic440(Boolean(enabled)); return true; } return false; };
   const setTransport = (bpm, playing) => bridge.setTransport?.(bpm, playing);
-
   return {
-    bridge, syncRack, setParam, assignMacro, setMacroValue, onMacroValues, setTransport, noteOn, noteOff, pitchBend, modWheel, panic, setDiagnostic440,
+    bridge, keyRegistry, syncRack, setParam, assignMacro, setMacroValue, onMacroValues, setTransport, noteOn, noteOff, pitchBend, modWheel, panic, setDiagnostic440, setCpuMeterEnabled, setModuleSample, onTelemetry: (cb) => bridge.onTelemetry(cb),
     isRunning: () => state === 'running', isNative: () => nativeMode,
     getSampleRate: () => (nativeMode ? (bridge.hostInfo?.sampleRate || 48000) : (bridge.ctx?.sampleRate || 48000)),
   };

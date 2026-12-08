@@ -111,6 +111,23 @@ void QuantizerModule::setParam(spec::ParamId param, float value) noexcept
     else if (param == spec::ParamId::quantizer_tonic) transposeSemitones_ = std::clamp(value, -12.0f, 12.0f);
 }
 
+void QuantizerModule::setTuningTable(const float* table128) noexcept
+{
+    if (table128 == nullptr)
+    {
+        hasCustomTuning_.store(false, std::memory_order_release);
+        return;
+    }
+    for (std::size_t i = 0; i < 128; ++i)
+        customTable_[i] = std::isfinite(table128[i]) ? table128[i] : 0.0f;
+    hasCustomTuning_.store(true, std::memory_order_release);
+}
+
+void QuantizerModule::resetTuningTable() noexcept
+{
+    hasCustomTuning_.store(false, std::memory_order_release);
+}
+
 void QuantizerModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
 {
     if (!outputs) return;
@@ -118,9 +135,22 @@ void QuantizerModule::process(const ProcessContext& ctx, const PortBus* inputs, 
     const std::uint16_t mask = kScaleMasks[static_cast<std::size_t>(scale_)];
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
     outputs[0].activeChannels = 1;
+    const bool useCustom = hasCustomTuning_.load(std::memory_order_acquire);
     for (std::uint32_t i = 0; i < n; ++i)
     {
         const float vOct = inputs ? PortBus::sanitizeSample(inputs[0].data[0][i]) : 0.0f;
+        if (useCustom)
+        {
+            float best = customTable_[0];
+            float bestDist = std::abs(vOct - best);
+            for (std::size_t k = 1; k < 128; ++k)
+            {
+                const float d = std::abs(vOct - customTable_[k]);
+                if (d < bestDist) { bestDist = d; best = customTable_[k]; }
+            }
+            outputs[0].data[0][i] = best + transposeSemitones_ / 12.0f;
+            continue;
+        }
         int semi = static_cast<int>(std::lround(vOct * 12.0f));
         for (int step = 0; step < 12; ++step)
         {

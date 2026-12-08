@@ -64,3 +64,6 @@
 .abdm-preset-list-wrap { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
 .abdm-preset-list { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
 .abdm-preset-item { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-tuner,.ui-cv-meter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;text-align:center}
+.ui-tuner .ui-display__val,.ui-cv-meter .ui-display__val{font-size:16px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ui-tuner .ui-label,.ui-cv-meter .ui-label{font-size:10px;opacity:0.85;color:var(--mod-ink-muted)}

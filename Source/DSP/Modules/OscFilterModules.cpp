@@ -79,7 +79,7 @@ void VcoModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBu
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    const std::uint32_t channels = polyVoiceCount(inputs, 4);
+    const std::uint32_t channels = polyVoiceCount(inputs, 5);
     setOutputChannels(outputs, 2, channels);
 
     if (channels < lastChannels_)
@@ -111,6 +111,8 @@ void VcoModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBu
             const float fm = inputs ? readVoiceSample(inputs[1], channel, i) : 0.0f;
             const float pwm = inputs ? readVoiceSample(inputs[2], channel, i) : 0.0f;
             const float syncSig = inputs ? readVoiceSample(inputs[3], channel, i) : 0.0f;
+            const float amp = inputs ? readVoiceSample(inputs[4], channel, i) : 0.0f;
+            const float ampGain = std::clamp(1.0f + amp, 0.0f, 2.0f);
 
             if (syncSig > 0.5f && prevGate_[channel] <= 0.5f)
             {
@@ -127,8 +129,8 @@ void VcoModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBu
             osc.setFrequency(hz);
             subOsc.setFrequency(hz * 0.5);
 
-            outputs[0].data[channel][i] = PortBus::sanitizeSample(static_cast<float>(osc.processSample()));
-            outputs[1].data[channel][i] = PortBus::sanitizeSample(static_cast<float>(subOsc.processSample()));
+            outputs[0].data[channel][i] = PortBus::sanitizeSample(static_cast<float>(osc.processSample()) * ampGain);
+            outputs[1].data[channel][i] = PortBus::sanitizeSample(static_cast<float>(subOsc.processSample()) * ampGain);
         }
     }
 }

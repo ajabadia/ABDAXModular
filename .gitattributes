@@ -4,3 +4,6 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Fixture con finales CR sueltos: no normalizar (el test comprueba el formato).
+scripts/fixtures/pch/*.pch -text

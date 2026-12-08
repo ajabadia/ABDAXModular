@@ -1,430 +1,334 @@
 {
   "imported": 28931,
-  "cables": 1079062,
-  "omitted": 84040,
-  "cablesToUnsupported": 39144,
+  "cables": 1207073,
+  "omitted": 2045,
+  "cablesToUnsupported": 10,
   "invalid": 0,
-  "typeIdDigest": "a9b7b55a762fefdad4dcfc2fe67972a76ff07a67c98cb7a2089f2b8d665c27e2",
+  "typeIdDigest": "9c10b7d1a373d5fb3e965740548cb39450e035f7c535429ddd9a052e0c54d34b",
   "lostByTypeId": {
     "1": {
-      "cables": 34,
-      "patches": 30
+      "cables": 1,
+      "patches": 1
     },
     "3": {
-      "cables": 621,
-      "patches": 161
+      "cables": 1,
+      "patches": 1
     },
     "4": {
-      "cables": 175,
-      "patches": 142
+      "cables": 3,
+      "patches": 3
     },
     "7": {
-      "cables": 680,
-      "patches": 570
+      "cables": 23,
+      "patches": 23
     },
     "8": {
-      "cables": 418,
-      "patches": 320
+      "cables": 15,
+      "patches": 11
     },
     "9": {
-      "cables": 682,
-      "patches": 439
+      "cables": 3,
+      "patches": 3
     },
     "10": {
-      "cables": 53,
-      "patches": 46
-    },
-    "11": {
-      "cables": 116,
-      "patches": 103
-    },
-    "12": {
-      "cables": 77,
-      "patches": 75
-    },
-    "13": {
-      "cables": 1297,
-      "patches": 653
-    },
-    "14": {
-      "cables": 1049,
-      "patches": 626
-    },
-    "15": {
-      "cables": 322,
-      "patches": 151
-    },
-    "16": {
-      "cables": 1893,
-      "patches": 463
-    },
-    "17": {
-      "cables": 669,
-      "patches": 292
-    },
-    "18": {
-      "cables": 229,
-      "patches": 163
-    },
-    "19": {
-      "cables": 326,
-      "patches": 165
-    },
-    "20": {
-      "cables": 360,
-      "patches": 250
-    },
-    "21": {
-      "cables": 85,
-      "patches": 59
-    },
-    "22": {
-      "cables": 1269,
-      "patches": 339
-    },
-    "23": {
-      "cables": 1914,
-      "patches": 676
-    },
-    "24": {
-      "cables": 71,
-      "patches": 57
-    },
-    "25": {
-      "cables": 556,
-      "patches": 395
-    },
-    "26": {
-      "cables": 9,
-      "patches": 7
-    },
-    "27": {
-      "cables": 1422,
-      "patches": 489
-    },
-    "28": {
-      "cables": 133,
-      "patches": 43
-    },
-    "29": {
-      "cables": 26,
-      "patches": 16
-    },
-    "30": {
-      "cables": 59,
-      "patches": 42
-    },
-    "31": {
-      "cables": 1,
-      "patches": 1
-    },
-    "32": {
-      "cables": 852,
-      "patches": 329
-    },
-    "33": {
-      "cables": 116,
-      "patches": 36
-    },
-    "34": {
-      "cables": 13,
-      "patches": 11
-    },
-    "36": {
-      "cables": 763,
-      "patches": 236
-    },
-    "37": {
-      "cables": 24,
-      "patches": 17
-    },
-    "38": {
-      "cables": 35,
-      "patches": 32
-    },
-    "39": {
-      "cables": 30,
-      "patches": 23
-    },
-    "40": {
-      "cables": 217,
-      "patches": 90
-    },
-    "43": {
-      "cables": 18,
-      "patches": 10
-    },
-    "44": {
-      "cables": 139,
-      "patches": 105
-    },
-    "45": {
-      "cables": 7243,
-      "patches": 1491
-    },
-    "46": {
-      "cables": 471,
-      "patches": 280
-    },
-    "47": {
-      "cables": 100,
-      "patches": 86
-    },
-    "48": {
-      "cables": 11,
-      "patches": 11
-    },
-    "49": {
-      "cables": 131,
-      "patches": 56
-    },
-    "50": {
-      "cables": 14,
-      "patches": 4
-    },
-    "51": {
-      "cables": 112,
-      "patches": 80
-    },
-    "52": {
-      "cables": 29,
-      "patches": 17
-    },
-    "53": {
-      "cables": 137,
-      "patches": 69
-    },
-    "54": {
-      "cables": 6,
-      "patches": 5
-    },
-    "57": {
-      "cables": 53,
-      "patches": 47
-    },
-    "58": {
-      "cables": 32,
+      "cables": 34,
       "patches": 27
     },
-    "59": {
-      "cables": 58,
-      "patches": 32
+    "11": {
+      "cables": 42,
+      "patches": 30
     },
-    "61": {
-      "cables": 170,
-      "patches": 133
+    "12": {
+      "cables": 10,
+      "patches": 9
     },
-    "62": {
-      "cables": 1128,
-      "patches": 872
+    "13": {
+      "cables": 32,
+      "patches": 24
     },
-    "63": {
+    "14": {
+      "cables": 67,
+      "patches": 56
+    },
+    "15": {
+      "cables": 224,
+      "patches": 119
+    },
+    "16": {
       "cables": 5,
-      "patches": 4
+      "patches": 2
     },
-    "64": {
-      "cables": 408,
-      "patches": 151
+    "17": {
+      "cables": 168,
+      "patches": 122
     },
-    "65": {
+    "18": {
+      "cables": 2,
+      "patches": 2
+    },
+    "19": {
+      "cables": 17,
+      "patches": 13
+    },
+    "20": {
+      "cables": 173,
+      "patches": 127
+    },
+    "21": {
       "cables": 1,
       "patches": 1
     },
-    "66": {
-      "cables": 399,
-      "patches": 261
+    "23": {
+      "cables": 18,
+      "patches": 9
     },
-    "67": {
-      "cables": 1525,
-      "patches": 334
+    "24": {
+      "cables": 16,
+      "patches": 16
     },
-    "68": {
-      "cables": 824,
-      "patches": 793
+    "25": {
+      "cables": 9,
+      "patches": 9
     },
-    "69": {
-      "cables": 154,
-      "patches": 98
-    },
-    "70": {
-      "cables": 24,
-      "patches": 23
-    },
-    "71": {
+    "26": {
       "cables": 4,
       "patches": 3
     },
-    "72": {
-      "cables": 242,
-      "patches": 102
+    "27": {
+      "cables": 5,
+      "patches": 5
     },
-    "73": {
-      "cables": 103,
-      "patches": 48
+    "28": {
+      "cables": 12,
+      "patches": 10
     },
-    "74": {
-      "cables": 31,
-      "patches": 28
-    },
-    "75": {
-      "cables": 32,
-      "patches": 30
-    },
-    "76": {
-      "cables": 40,
-      "patches": 33
-    },
-    "77": {
-      "cables": 2100,
-      "patches": 527
-    },
-    "78": {
-      "cables": 305,
-      "patches": 96
-    },
-    "79": {
-      "cables": 87,
-      "patches": 49
-    },
-    "80": {
-      "cables": 48,
-      "patches": 36
-    },
-    "81": {
-      "cables": 8,
-      "patches": 6
-    },
-    "82": {
+    "29": {
       "cables": 7,
       "patches": 5
     },
-    "83": {
-      "cables": 35,
-      "patches": 29
-    },
-    "84": {
-      "cables": 670,
-      "patches": 260
-    },
-    "85": {
-      "cables": 61553,
-      "patches": 10690
-    },
-    "86": {
+    "30": {
       "cables": 6,
       "patches": 6
     },
-    "87": {
-      "cables": 8,
-      "patches": 6
+    "33": {
+      "cables": 10,
+      "patches": 9
     },
-    "88": {
-      "cables": 1272,
-      "patches": 177
+    "34": {
+      "cables": 4,
+      "patches": 4
     },
-    "89": {
-      "cables": 2928,
-      "patches": 413
+    "37": {
+      "cables": 6,
+      "patches": 4
     },
-    "90": {
-      "cables": 73,
-      "patches": 42
+    "39": {
+      "cables": 7,
+      "patches": 7
     },
-    "91": {
-      "cables": 160,
-      "patches": 95
+    "40": {
+      "cables": 35,
+      "patches": 18
     },
-    "92": {
-      "cables": 58,
+    "44": {
+      "cables": 14,
+      "patches": 11
+    },
+    "45": {
+      "cables": 5,
+      "patches": 4
+    },
+    "46": {
+      "cables": 60,
       "patches": 47
     },
-    "94": {
+    "47": {
+      "cables": 5,
+      "patches": 5
+    },
+    "48": {
       "cables": 3,
+      "patches": 3
+    },
+    "49": {
+      "cables": 6,
+      "patches": 6
+    },
+    "51": {
+      "cables": 30,
+      "patches": 17
+    },
+    "52": {
+      "cables": 2,
+      "patches": 1
+    },
+    "53": {
+      "cables": 10,
+      "patches": 9
+    },
+    "54": {
+      "cables": 2,
       "patches": 2
     },
+    "57": {
+      "cables": 3,
+      "patches": 3
+    },
+    "58": {
+      "cables": 17,
+      "patches": 17
+    },
+    "59": {
+      "cables": 1,
+      "patches": 1
+    },
+    "61": {
+      "cables": 1,
+      "patches": 1
+    },
+    "62": {
+      "cables": 12,
+      "patches": 11
+    },
+    "66": {
+      "cables": 56,
+      "patches": 39
+    },
+    "68": {
+      "cables": 9,
+      "patches": 9
+    },
+    "69": {
+      "cables": 33,
+      "patches": 25
+    },
+    "70": {
+      "cables": 10,
+      "patches": 9
+    },
+    "73": {
+      "cables": 10,
+      "patches": 9
+    },
+    "74": {
+      "cables": 4,
+      "patches": 4
+    },
+    "75": {
+      "cables": 11,
+      "patches": 11
+    },
+    "76": {
+      "cables": 2,
+      "patches": 2
+    },
+    "77": {
+      "cables": 1,
+      "patches": 1
+    },
+    "78": {
+      "cables": 4,
+      "patches": 4
+    },
+    "80": {
+      "cables": 21,
+      "patches": 13
+    },
+    "81": {
+      "cables": 1,
+      "patches": 1
+    },
+    "83": {
+      "cables": 1,
+      "patches": 1
+    },
+    "84": {
+      "cables": 317,
+      "patches": 167
+    },
+    "85": {
+      "cables": 54,
+      "patches": 35
+    },
+    "89": {
+      "cables": 1,
+      "patches": 1
+    },
+    "90": {
+      "cables": 5,
+      "patches": 5
+    },
+    "91": {
+      "cables": 61,
+      "patches": 41
+    },
+    "92": {
+      "cables": 6,
+      "patches": 6
+    },
     "95": {
-      "cables": 997,
-      "patches": 561
+      "cables": 143,
+      "patches": 73
     },
     "96": {
-      "cables": 177,
-      "patches": 146
+      "cables": 6,
+      "patches": 6
     },
     "97": {
-      "cables": 1345,
-      "patches": 1019
+      "cables": 13,
+      "patches": 11
     },
     "98": {
-      "cables": 33,
-      "patches": 24
+      "cables": 2,
+      "patches": 2
     },
     "99": {
-      "cables": 8762,
-      "patches": 1324
-    },
-    "100": {
-      "cables": 2429,
-      "patches": 192
+      "cables": 17,
+      "patches": 14
     },
     "102": {
-      "cables": 1392,
-      "patches": 796
+      "cables": 1,
+      "patches": 1
     },
     "103": {
       "cables": 7,
       "patches": 1
     },
     "104": {
-      "cables": 2,
-      "patches": 2
+      "cables": 1,
+      "patches": 1
     },
     "105": {
       "cables": 43,
       "patches": 27
     },
     "106": {
-      "cables": 248,
-      "patches": 169
+      "cables": 34,
+      "patches": 22
     },
     "107": {
-      "cables": 1630,
-      "patches": 973
+      "cables": 8,
+      "patches": 8
     },
     "110": {
-      "cables": 48,
-      "patches": 35
-    },
-    "111": {
-      "cables": 2873,
-      "patches": 671
+      "cables": 26,
+      "patches": 16
     },
     "112": {
-      "cables": 2045,
-      "patches": 602
-    },
-    "113": {
-      "cables": 57,
-      "patches": 15
+      "cables": 1,
+      "patches": 1
     },
     "114": {
-      "cables": 430,
-      "patches": 105
-    },
-    "115": {
-      "cables": 9,
-      "patches": 2
+      "cables": 1,
+      "patches": 1
     },
     "117": {
-      "cables": 747,
-      "patches": 629
+      "cables": 3,
+      "patches": 2
     },
     "118": {
-      "cables": 336,
-      "patches": 298
-    },
-    "127": {
-      "cables": 3,
-      "patches": 3
+      "cables": 1,
+      "patches": 1
     }
   }
 }

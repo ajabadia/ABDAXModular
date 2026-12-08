@@ -63,7 +63,10 @@ export function createModulePresetWiring({
   // fichero elegido. Sin host que liste (WASM/estatico) queda el selector de fichero de siempre.
   const openStoredPreset = async (kind, onText) => {
     const dir = presetDir(kind, getWorkingDirectory?.());
-    if (!dir) return notify?.(t('ctx.presetNoWorkDir'), 'error');
+    if (!dir) {
+      const fileName = presetFileName(kind, 'preset');
+      return notify?.(t('ctx.presetDownloaded', { file: fileName }), 'error');
+    }
     const list = await listPresetFiles({ bridge: getBridge?.(), dir, suffix: PRESET_KINDS[kind].suffix });
     if (list.reason === 'unavailable') return pickPresetFile(onText);
     // Sin carpeta todavia (no se ha guardado ningun preset) la lista sale vacia, no como error.
@@ -111,7 +114,8 @@ export function createModulePresetWiring({
       const name = `${getPatchName?.() || 'patch'}-sel${ids.length}`;
       return writePreset('selection', name, buildSelectionPreset({ name, ids, allModules, cables: getCables?.() ?? [] }));
     },
-    onLoadSelection: () => openStoredPreset('selection', applySelection),
+    // Importar = picker de fichero directo (el nombre del menu lo indica).
+    onLoadSelection: () => pickPresetFile(applySelection),
     onSavePatchPreset: () => {
       const name = getPatchName?.() || 'patch';
       return writePreset('patch', name, buildPatchPreset({ name, patch: buildCurrentPatch?.() }));

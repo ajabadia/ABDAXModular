@@ -131,8 +131,6 @@ void AnalogOverdriveModule::process(const ProcessContext& ctx, const PortBus* in
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
     const float sr = static_cast<float>(sampleRate_);
     const float bias = (symmetry_ - 0.5f) * 0.6f;
-    const float gain = 1.0f + drive_ * 28.0f;
-    const float dc = std::tanh(bias * gain);
     const float toneCoeff = onePoleCoeff(200.0f * std::exp2(tone_ * 6.5f), sr);
     const float wet = mix_;
 
@@ -141,6 +139,10 @@ void AnalogOverdriveModule::process(const ProcessContext& ctx, const PortBus* in
     for (std::uint32_t i = 0; i < n; ++i)
     {
         const float in = inputs ? finiteOrZero(inputs[0].data[0][i]) : 0.0f;
+        const float driveCv = inputs ? finiteOrZero(inputs[1].data[0][i]) : 0.0f;
+        const float drive = std::clamp(drive_ + driveCv, 0.0f, 1.0f);
+        const float gain = 1.0f + drive * 28.0f;
+        const float dc = std::tanh(bias * gain);
         const float shaped = std::tanh((in + bias) * gain) - dc;
         toneState_ += toneCoeff * (shaped - toneState_);
         outputs[0].data[0][i] = clampOut(in + (toneState_ - in) * wet);

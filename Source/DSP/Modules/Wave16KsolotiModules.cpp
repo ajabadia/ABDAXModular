@@ -316,6 +316,7 @@ void SineHarmonicsModule::reset() noexcept
 {
     for (auto& voice : phase_)
         voice.fill(0.0);
+    prevSync_.fill(0.0f);
 }
 
 void SineHarmonicsModule::setParam(spec::ParamId param, float value) noexcept
@@ -339,14 +340,20 @@ void SineHarmonicsModule::process(const ProcessContext& ctx, const PortBus* inpu
 {
     if (outputs == nullptr) return;
     const std::uint32_t n = blockSamples(ctx);
-    const std::uint32_t channels = polyVoiceCount(inputs, 9);
+    const std::uint32_t channels = polyVoiceCount(inputs, 10);
     outputs[0].activeChannels = channels;
 
     for (std::uint32_t voice = 0; voice < channels; ++voice)
     {
         auto phases = phase_[voice];
+        float prevSync = prevSync_[voice];
         for (std::uint32_t i = 0; i < n; ++i)
         {
+            const float syncIn = readInput(inputs, 9, voice, i);
+            if (syncIn > 0.0f && prevSync <= 0.0f)
+                phases.fill(0.0);
+            prevSync = syncIn;
+
             const double note = 60.0 + static_cast<double>(readInput(inputs, 0, voice, i)) * 12.0;
             const double base = frequencyFromNote(note, sampleRate_);
 
@@ -368,6 +375,7 @@ void SineHarmonicsModule::process(const ProcessContext& ctx, const PortBus* inpu
             outputs[0].data[voice][i] = PortBus::sanitizeSample(static_cast<float>(normalised));
         }
         phase_[voice] = phases;
+        prevSync_[voice] = prevSync;
     }
 }
 

@@ -3,16 +3,19 @@
  * Los nombres de objeto y los indices de puerto salen de pdTables, compartidas con
  * pdImporter, para que `importPdToAbdmod(emitPd(graph))` recupere modulos y cables.
  */
-import { pdNameForModule, pdPortIndex } from './pdTables.mjs';
+import { PD_UNREPRESENTABLE_IN, pdNameForModule, pdPortIndex } from './pdTables.mjs';
 
 const COLUMNS = 4;
 const COL_WIDTH = 190;
 const ROW_HEIGHT = 90;
 const MARGIN = 30;
 
+// `allowDesktop` autoriza a un modulo desktop_only a emitirse en .pd (lo declara su manifiesto).
+const includeInPd = (item) => item.exportStatus !== 'desktop_only' || item.puredata?.allowDesktop;
+
 export function emitPd(graph, warnings = []) {
   const modules = [];
-  for (const mod of graph.modules.filter((item) => item.exportStatus !== 'desktop_only')) {
+  for (const mod of graph.modules.filter(includeInPd)) {
     const puredata = pdNameForModule(mod.moduleId, mod.puredata?.object);
     if (!puredata) {
       warnings.push(`${mod.instanceId} (${mod.moduleId}): sin objeto Pure Data; se omite`);
@@ -36,7 +39,8 @@ export function emitPd(graph, warnings = []) {
     const source = modules[sourceIndex];
     const dest = modules[destIndex];
     const outlet = pdPortIndex(source.moduleId, 'out', cable.from.port, source.ports);
-    const inlet = pdPortIndex(dest.moduleId, 'in', cable.to.port, dest.ports);
+    const missing = PD_UNREPRESENTABLE_IN[dest.moduleId]?.includes(cable.to.port);
+    const inlet = missing ? -1 : pdPortIndex(dest.moduleId, 'in', cable.to.port, dest.ports);
     if (outlet < 0 || inlet < 0) {
       warnings.push(`cable ${cable.id}: Pure Data no representa ${cable.from.port} -> ${cable.to.port}; se omite`);
       continue;

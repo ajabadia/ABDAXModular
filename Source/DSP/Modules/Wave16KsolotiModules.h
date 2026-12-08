@@ -102,6 +102,7 @@ private:
 
     std::array<std::array<double, kPartials>, kMaxPolyVoices> phase_{};
     std::array<float, kPartials> level_{};
+    std::array<float, kMaxPolyVoices> prevSync_{};
     double sampleRate_{48000.0};
 };
 

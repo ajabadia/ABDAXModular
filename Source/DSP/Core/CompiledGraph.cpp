@@ -3,6 +3,7 @@
 #include "Modules/Wave1Modules.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #include <queue>
 #include <unordered_map>
@@ -140,6 +141,7 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
         NodeSlot slot;
         slot.instanceKey = sp.instanceKey;
         slot.module = sp.module;
+        slot.bypassed = sp.bypassed;
         slot.isAudioIn = (audioInKey != 0 && sp.instanceKey == audioInKey) || (sp.moduleId == spec::ModuleId::audio_in);
         slot.isAudioOut = (audioOutKey != 0 && sp.instanceKey == audioOutKey) || (sp.moduleId == spec::ModuleId::audio_out);
         const AudioBusPairSpec& bus = audioBusByKey.count(sp.instanceKey) > 0
@@ -163,6 +165,7 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
     graph->inBuses_.resize(totalIn);
     graph->outBuses_.resize(totalOut);
     graph->prevOutBuses_.resize(totalOut);
+    graph->nodeCpuNs_.assign(graph->nodes_.size(), 0.0f);
 
     std::vector<std::vector<WireOp>> perNodeWires(n);
     for (const auto& [dstKey, rw] : uniqueInputs)
@@ -319,7 +322,17 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx,
     processSubBlock(ctx, AudioIoView{inputs, (extInL != nullptr && extInR != nullptr) ? 2u : 0u, outputs, 2u});
 }
 
+void CompiledGraph::resetCpuAccumulators() noexcept
+{
+    std::fill(nodeCpuNs_.begin(), nodeCpuNs_.end(), 0.0f);
+}
+
 void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView& audio) noexcept
+{
+    processSubBlock(ctx, audio, false);
+}
+
+void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView& audio, bool measureCpu) noexcept
 {
     const std::size_t nSamples = std::min<std::size_t>(ctx.numSamples, kSubBlockSize);
     const std::uint32_t numIn = std::min<std::uint32_t>(audio.numInputs, kMaxAudioChannels);
@@ -331,8 +344,9 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView
             std::memset(audio.outputs[ch], 0, nSamples * sizeof(float));
     }
 
-    for (const auto& node : nodes_)
+    for (std::size_t nodeIdx = 0; nodeIdx < nodes_.size(); ++nodeIdx)
     {
+        const auto& node = nodes_[nodeIdx];
         for (std::uint16_t p = 0; p < node.allocInputs; ++p)
         {
             inBuses_[node.inOffset + p].clear();
@@ -353,11 +367,34 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView
             const PortBus& src = w.isFeedback ? prevOutBuses_[w.srcOutBus] : outBuses_[w.srcOutBus];
             inBuses_[w.dstInBus].copyFrom(src);
         }
-        if (node.module)
+        if (node.bypassed)
+        {
+            for (std::uint16_t p = 0; p < node.allocOutputs; ++p)
+            {
+                if (p < node.allocInputs)
+                    outBuses_[node.outOffset + p].copyFrom(inBuses_[node.inOffset + p]);
+                else if (node.allocInputs == 1)
+                    outBuses_[node.outOffset + p].copyFrom(inBuses_[node.inOffset]);
+                else
+                    outBuses_[node.outOffset + p].clear();
+            }
+        }
+        else if (node.module)
         {
             const PortBus* inPtr = node.allocInputs > 0 ? &inBuses_[node.inOffset] : nullptr;
             PortBus* outPtr = node.allocOutputs > 0 ? &outBuses_[node.outOffset] : nullptr;
-            node.module->process(ctx, inPtr, outPtr);
+            if (measureCpu && nodeIdx < nodeCpuNs_.size())
+            {
+                const auto t0 = std::chrono::steady_clock::now();
+                node.module->process(ctx, inPtr, outPtr);
+                const auto dt = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now() - t0).count();
+                nodeCpuNs_[nodeIdx] += static_cast<float>(dt > 0 ? dt : 0);
+            }
+            else
+            {
+                node.module->process(ctx, inPtr, outPtr);
+            }
         }
     }
 
@@ -367,16 +404,16 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView
     }
 
     if (audio.outputs == nullptr) return;
-    for (const auto& node : nodes_)
+    for (const auto& outNode : nodes_)
     {
-        if (!node.isAudioOut || node.allocOutputs < 2) continue;
-        const std::uint32_t chL = node.audioOutL;
-        const std::uint32_t chR = node.audioOutR;
+        if (!outNode.isAudioOut || outNode.allocOutputs < 2) continue;
+        const std::uint32_t chL = outNode.audioOutL;
+        const std::uint32_t chR = outNode.audioOutR;
         if (chL >= numOut || chR >= numOut) continue;
         if (audio.outputs[chL] != nullptr)
-            std::memcpy(audio.outputs[chL], outBuses_[node.outOffset].data[0], nSamples * sizeof(float));
+            std::memcpy(audio.outputs[chL], outBuses_[outNode.outOffset].data[0], nSamples * sizeof(float));
         if (audio.outputs[chR] != nullptr && chR != chL)
-            std::memcpy(audio.outputs[chR], outBuses_[node.outOffset + 1].data[0], nSamples * sizeof(float));
+            std::memcpy(audio.outputs[chR], outBuses_[outNode.outOffset + 1].data[0], nSamples * sizeof(float));
     }
 }
 

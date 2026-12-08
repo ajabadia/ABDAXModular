@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Core/IModuleDsp.h"
+#include <array>
+#include <atomic>
 #include "Primitives/abd_slew.hpp"
 
 #include <array>
@@ -64,10 +66,14 @@ public:
     void reset() noexcept override;
     void setParam(spec::ParamId param, float value) noexcept override;
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
+    void setTuningTable(const float* table128) noexcept;
+    void resetTuningTable() noexcept;
 
 private:
     int scale_{0}; // 0=Chromatic, 1=Major, 2=Minor, 3=Pentatonic
     float transposeSemitones_{0.0f};
+    std::array<float, 128> customTable_{};
+    std::atomic<bool> hasCustomTuning_{false};
 };
 
 class EnvFollowerModule final : public IModuleDsp

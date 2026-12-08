@@ -79,7 +79,8 @@ test('el menu File carga el banco de fabrica junto al Ksoloti Portable', async (
   assert.equal(factory.id, 1109);
   assert.equal(factory.label, 'Banco de fabrica');
   assert.equal(factory.value, undefined, 'la carga debe ser directa, sin selector de fichero');
-  assert.equal(items.indexOf(factory), items.findIndex((i) => i.action === 'openShowcaseBank') + 1, 'debe ir junto a openShowcaseBank');
+  const firstBank = items.findIndex((i) => i.action === 'openShowcaseBank');
+  assert.deepEqual(items.slice(firstBank, firstBank + 3).map((i) => i.action), ['openShowcaseBank', 'openMutableBank', 'openFactoryBank'], 'los bancos en memoria van juntos en File');
   const navbar = fs.readFileSync(path.join(root, 'WebUI', 'src', 'ui', 'abdmNavbar.mjs'), 'utf8');
   assert.match(navbar, /openFactoryBank: \(\) => openBankManagerModal\(\{[^}]*initialBank: loadFactoryBankText/, 'abdmNavbar: openFactoryBank sin loadFactoryBankText');
 });

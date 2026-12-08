@@ -3,6 +3,8 @@ import { ABD_CUSTOM_AXO_PACK, emitAxp } from './emitAxp.mjs';
 import { emitPd } from './emitPd.mjs';
 
 const asMap = (m) => (m instanceof Map ? m : new Map(Object.entries(m ?? {})));
+const hasPort = (spec, direction, portId) => (spec?.ports ?? []).some((p) => p.direction === direction && p.id === portId);
+const hasParam = (spec, paramId) => Boolean(spec?.params && Object.hasOwn(spec.params, paramId));
 
 const slugify = (name) => {
   const s = String(name ?? 'patch')
@@ -24,6 +26,10 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
     skin: m.skin ?? 'inherit',
     lockCustomSkin: Boolean(m.lockCustomSkin),
     pinned: Boolean(m.pinned),
+    ...(m.bypassed ? { bypassed: true } : {}),
+    ...(m.sampleName ? { sampleName: String(m.sampleName) } : {}),
+    ...(m.tuningName ? { tuningName: String(m.tuningName) } : {}),
+    ...(Array.isArray(m.tuningTable) ? { tuningTable: Array.from(m.tuningTable) } : {}),
     ...(m.locked ? { locked: true, lockedRow: Number(m.lockedRow ?? 0), lockedCol: Number(m.lockedCol ?? 0) } : {}),
     ...(m.targetRow != null ? { targetRow: Number(m.targetRow) } : {}),
     params: { ...(m.params ?? {}) },
@@ -96,6 +102,7 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
   if (raw.cables !== undefined && !Array.isArray(raw.cables)) errors.push('cables debe ser un arreglo');
 
   const seenIds = new Set();
+  const specByInstance = new Map();
   for (const mod of raw.rack?.modules ?? []) {
     const iid = typeof mod?.instanceId === 'string' ? mod.instanceId.trim() : '';
     if (!iid) {
@@ -107,6 +114,7 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
 
     const mid = typeof mod?.moduleId === 'string' ? mod.moduleId.trim() : '';
     if (!mid || !specs.has(mid)) errors.push(`moduleId desconocido en ${iid}: ${String(mod?.moduleId)}`);
+    else specByInstance.set(iid, specs.get(mid));
   }
 
   for (const c of raw.cables ?? []) {
@@ -116,18 +124,28 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
       errors.push(`Cable ${c?.id ?? '?'} incompleto`);
       continue;
     }
+    const fromSpec = specByInstance.get(fInst);
+    const toSpec = specByInstance.get(tInst);
     if (!seenIds.has(fInst)) errors.push(`Cable ${c?.id ?? '?'} apunta a origen inexistente: ${fInst}`);
+    else if (fromSpec && !hasPort(fromSpec, 'out', c.from.port)) errors.push(`Cable ${c?.id ?? '?'} puerto de salida inexistente en ${fInst}: ${c.from.port}`);
     if (!seenIds.has(tInst)) errors.push(`Cable ${c?.id ?? '?'} apunta a destino inexistente: ${tInst}`);
+    else if (toSpec && !hasPort(toSpec, 'in', c.to.port)) errors.push(`Cable ${c?.id ?? '?'} puerto de entrada inexistente en ${tInst}: ${c.to.port}`);
   }
-
-  if (errors.length > 0) return { ok: false, errors };
 
   const validMacros = {};
   for (const [k, v] of Object.entries(raw.macros ?? {})) {
     const iid = typeof v?.instanceId === 'string' ? v.instanceId : '';
     const pid = typeof v?.paramId === 'string' ? v.paramId : '';
-    if (seenIds.has(iid) && pid) validMacros[k] = { instanceId: iid, paramId: pid };
+    if (!seenIds.has(iid) || !pid) continue;
+    const spec = specByInstance.get(iid);
+    if (spec && !hasParam(spec, pid)) {
+      errors.push(`Macro ${k} parametro inexistente en ${iid}: ${pid}`);
+      continue;
+    }
+    validMacros[k] = { instanceId: iid, paramId: pid };
   }
+
+  if (errors.length > 0) return { ok: false, errors };
 
   const patch = serializeAbdmod({
     metadata: raw.metadata,

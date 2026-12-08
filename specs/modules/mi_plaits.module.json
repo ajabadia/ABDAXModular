@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_plaits",
+  "metadata": {
+    "name": "MI Plaits",
+    "family": "osc",
+    "version": "1.2.0",
+    "description": "Macro oscilador Plaits con sus 24 modelos, port directo del firmware (`plaits::Voice`), LPG interno y dos salidas.",
+    "tags": [
+      "plaits",
+      "macro",
+      "oscillator",
+      "mutable",
+      "desktop_only"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "model": {
+      "label": "Model",
+      "min": 0,
+      "max": 23,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "Virtual Analog VCF",
+          "value": 0
+        },
+        {
+          "label": "Phase Distortion",
+          "value": 1
+        },
+        {
+          "label": "Six-Op FM A",
+          "value": 2
+        },
+        {
+          "label": "Six-Op FM B",
+          "value": 3
+        },
+        {
+          "label": "Six-Op FM C",
+          "value": 4
+        },
+        {
+          "label": "Wave Terrain",
+          "value": 5
+        },
+        {
+          "label": "String Machine",
+          "value": 6
+        },
+        {
+          "label": "Chiptune",
+          "value": 7
+        },
+        {
+          "label": "Virtual Analog",
+          "value": 8
+        },
+        {
+          "label": "Waveshaping",
+          "value": 9
+        },
+        {
+          "label": "Two-Op FM",
+          "value": 10
+        },
+        {
+          "label": "Granular",
+          "value": 11
+        },
+        {
+          "label": "Additive",
+          "value": 12
+        },
+        {
+          "label": "Wavetable",
+          "value": 13
+        },
+        {
+          "label": "Chord",
+          "value": 14
+        },
+        {
+          "label": "Speech",
+          "value": 15
+        },
+        {
+          "label": "Swarm",
+          "value": 16
+        },
+        {
+          "label": "Noise",
+          "value": 17
+        },
+        {
+          "label": "Particle",
+          "value": 18
+        },
+        {
+          "label": "String",
+          "value": 19
+        },
+        {
+          "label": "Modal",
+          "value": 20
+        },
+        {
+          "label": "Bass Drum",
+          "value": 21
+        },
+        {
+          "label": "Snare Drum",
+          "value": 22
+        },
+        {
+          "label": "Hi-Hat",
+          "value": 23
+        }
+      ]
+    },
+    "harmonics": {
+      "label": "Harmonics",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "timbre": {
+      "label": "Timbre",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "morph": {
+      "label": "Morph",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "lpg_decay": {
+      "label": "LPG Decay",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "voices": {
+      "label": "Voices",
+      "min": 1,
+      "max": 16,
+      "default": 16,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "polyphonyCeilings": [
+    16, 16, 16, 16, 16, 16, 16, 16,
+    16, 16, 16, 16, 16, 16, 8, 16,
+    16, 16, 8, 8, 8, 4, 4, 16
+  ],
+  "ports": [
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "timbre_cv",
+      "label": "TIMBRE",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "morph_cv",
+      "label": "MORPH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "harm_cv",
+      "label": "HARM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "aux",
+      "label": "AUX",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

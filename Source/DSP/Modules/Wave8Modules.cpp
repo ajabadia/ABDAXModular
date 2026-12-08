@@ -64,6 +64,8 @@ void RingModModule::process(const ProcessContext& ctx, const PortBus* inputs, Po
     {
         const float inL = inputs ? sanitize(inputs[0].data[0][i]) : 0.0f;
         const float inR = inputs ? sanitize(inputs[1].data[0][i]) : 0.0f;
+        const float mixCv = inputs ? sanitize(inputs[2].data[0][i]) : 0.0f;
+        const float mix = std::clamp(mix_ + mixCv, 0.0f, 1.0f);
 
         const float modulator = [this]() noexcept
         {
@@ -76,8 +78,8 @@ void RingModModule::process(const ProcessContext& ctx, const PortBus* inputs, Po
         const float wetL = std::tanh(inL * modulator * gain + threshold_ * 0.5f) - thresholdOffset;
         const float wetR = std::tanh(inR * modulator * gain + threshold_ * 0.5f) - thresholdOffset;
 
-        outputs[0].data[0][i] = sanitize(inL * (1.0f - mix_) + wetL * mix_);
-        outputs[1].data[0][i] = sanitize(inR * (1.0f - mix_) + wetR * mix_);
+        outputs[0].data[0][i] = sanitize(inL * (1.0f - mix) + wetL * mix);
+        outputs[1].data[0][i] = sanitize(inR * (1.0f - mix) + wetR * mix);
         outputs[2].data[0][i] = outputs[0].data[0][i];
         outputs[3].data[0][i] = outputs[1].data[0][i];
 
@@ -338,14 +340,9 @@ void Phaser4Module::process(const ProcessContext& ctx, const PortBus* inputs, Po
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
     outputs[0].activeChannels = 1;
     outputs[1].activeChannels = 1;
-    outputs[2].activeChannels = 1;
-    outputs[3].activeChannels = 1;
 
     const float sr = static_cast<float>(sampleRate_);
     const float nyquistLimit = sr * 0.45f;
-    const float minHz = std::min(minHz_, nyquistLimit);
-    const float maxHz = std::max(minHz, std::min(maxHz_, nyquistLimit));
-    const float ratio = maxHz / std::max(20.0f, minHz);
     const float feedback = feedback_ * 0.85f;
     const float phaseInc = rate_ / sr;
 
@@ -353,11 +350,18 @@ void Phaser4Module::process(const ProcessContext& ctx, const PortBus* inputs, Po
     {
         const float inL = inputs ? sanitize(inputs[0].data[0][i]) : 0.0f;
         const float inR = inputs ? sanitize(inputs[1].data[0][i]) : 0.0f;
+        const float centerCv = inputs ? inputs[2].data[0][i] : 0.0f;
+        const float spreadCv = inputs ? inputs[3].data[0][i] : 0.0f;
+        const float centerScale = std::clamp(std::pow(2.0f, centerCv), 0.25f, 4.0f);
+        const float minHz = std::min(minHz_ * centerScale, nyquistLimit);
+        const float maxHz = std::max(minHz, std::min(maxHz_ * centerScale, nyquistLimit));
+        const float ratio = maxHz / std::max(20.0f, minHz);
+        const float depth = std::clamp(depth_ + spreadCv, 0.0f, 1.0f);
 
         const float lfoL = std::sin(kTwoPi * static_cast<float>(lfoPhase_));
         const float lfoR = std::sin(kTwoPi * static_cast<float>(lfoPhase_) + kPi * 0.5f);
-        const float cutoffL = std::clamp(minHz * std::pow(ratio, (lfoL * 0.5f + 0.5f) * depth_), 20.0f, nyquistLimit);
-        const float cutoffR = std::clamp(minHz * std::pow(ratio, (lfoR * 0.5f + 0.5f) * depth_), 20.0f, nyquistLimit);
+        const float cutoffL = std::clamp(minHz * std::pow(ratio, (lfoL * 0.5f + 0.5f) * depth), 20.0f, nyquistLimit);
+        const float cutoffR = std::clamp(minHz * std::pow(ratio, (lfoR * 0.5f + 0.5f) * depth), 20.0f, nyquistLimit);
 
         const float alphaL = (std::tan(kPi * cutoffL / sr) - 1.0f) / (std::tan(kPi * cutoffL / sr) + 1.0f);
         const float alphaR = (std::tan(kPi * cutoffR / sr) - 1.0f) / (std::tan(kPi * cutoffR / sr) + 1.0f);
@@ -381,8 +385,6 @@ void Phaser4Module::process(const ProcessContext& ctx, const PortBus* inputs, Po
 
         outputs[0].data[0][i] = sanitize(inL * 0.5f + xL * 0.5f);
         outputs[1].data[0][i] = sanitize(inR * 0.5f + xR * 0.5f);
-        outputs[2].data[0][i] = outputs[0].data[0][i];
-        outputs[3].data[0][i] = outputs[1].data[0][i];
 
         lfoPhase_ += phaseInc;
         if (lfoPhase_ >= 1.0) lfoPhase_ -= 1.0;

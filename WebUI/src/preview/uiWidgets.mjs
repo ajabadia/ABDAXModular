@@ -100,3 +100,39 @@ export function renderWidgetBody(o) {
     }
     return () => {};
 }
+
+export function appendTelemetryWidget(moduleId, controls) {
+    if (moduleId === 'vu_scope') {
+        const box = el('div', 'preview-scope');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 120 44');
+        svg.setAttribute('class', 'preview-scope__svg');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('class', 'preview-scope__wave');
+        path.setAttribute('d', 'M 2 22 C 16 4, 28 4, 42 22 S 68 40, 82 22 S 106 4, 118 22');
+        svg.append(path);
+        box.append(svg);
+        controls.append(box);
+    } else if (moduleId === 'tuner') {
+        const box = el('div', 'preview-scope ui-tuner');
+        const note = el('span', 'ui-display__val', { 'data-tuner-note': '1' });
+        note.textContent = '--';
+        const cents = el('span', 'ui-label', { 'data-tuner-cents': '1' });
+        cents.textContent = '0.0 ct';
+        box.append(note, cents);
+        controls.append(box);
+    } else if (moduleId === 'cv_meter') {
+        const box = el('div', 'preview-scope ui-cv-meter');
+        const volts = el('span', 'ui-display__val', { 'data-cv-volts': '1' });
+        volts.textContent = '0.00 V';
+        const range = el('span', 'ui-label', { 'data-cv-range': '1' });
+        range.textContent = '0.00 Vpp';
+        box.append(volts, range);
+        controls.append(box);
+    } else if (moduleId === 'dual_scope' || moduleId === 'fft_analyzer') {
+        const box = el('div', 'preview-scope');
+        const canvas = el('canvas', 'preview-scope__canvas', { width: '160', height: '72', 'data-analysis-canvas': moduleId });
+        box.append(canvas);
+        controls.append(box);
+    }
+}

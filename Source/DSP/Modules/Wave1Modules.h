@@ -132,7 +132,18 @@ private:
     std::array<abd::synth::ADSREnvelope, kMaxPolyVoices> env_{};
     std::array<float, kMaxPolyVoices> prevGate_{};
     std::array<float, kMaxPolyVoices> prevRetrig_{};
+    // Ultimo CV aplicado por voz: el refresco de tiempos solo recalcula cuando cambia.
+    std::array<std::array<float, 4>, kMaxPolyVoices> cvCache_{};
+    std::array<bool, kMaxPolyVoices> cvValid_{};
+    // Un mando movido marca las voces para reaplicar, incluidas las inactivas.
+    std::array<bool, kMaxPolyVoices> timesDirty_{};
     std::uint32_t lastChannels_{1};
+    float attackSec_{0.01f};
+    float decaySec_{0.3f};
+    float sustain_{0.7f};
+    float releaseSec_{0.4f};
+
+    void applyTimes(std::size_t channel, float attackCv, float decayCv, float sustainCv, float releaseCv) noexcept;
 };
 
 class LfoModule final : public IModuleDsp
@@ -147,6 +158,10 @@ public:
 private:
     abd::synth::LFO lfo_{};
     float rateHz_{1.0f};
+    float sampleRate_{48000.0f};
+    float pw_{0.5f};
+    float pwPhase_{0.0f};
+    int waveform_{2};
     bool bipolar_{true};
     float prevReset_{0.0f};
 };
@@ -246,6 +261,7 @@ private:
     bool syncToHost_{true};
     double phase_{0.0};
     bool prevPlaying_{false};
+    bool prevReset_{false};
 };
 
 [[nodiscard]] std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id);

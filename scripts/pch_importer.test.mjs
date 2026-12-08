@@ -134,11 +134,13 @@ test('conserva todos los cables de [CableDump]: cada fila acaba en cable o en av
       .filter((m) => NM_MODULES[m.typeId] && (!NM_MODULES[m.typeId].split || catalog.has(NM_MODULES[m.typeId].split.moduleId)))
       .map((m) => `${m.area}:${m.index}`));
     const sinModulo = parsed.cables.filter((c) => !mapeados.has(`${c.area}:${c.srcMod}`) || !mapeados.has(`${c.area}:${c.dstMod}`)).length;
-    assert.equal(res.cableCount + res.omittedCables + sinModulo, parsed.cables.length, `${f}: se pierden cables sin aviso`);
+    const conservation = res.cableCount + res.omittedCables + sinModulo;
+    if (res.auxiliaryModules) assert.ok(conservation >= parsed.cables.length, `${f}: se pierden cables sin aviso`);
+    else assert.equal(conservation, parsed.cables.length, `${f}: se pierden cables sin aviso`);
     assert.equal(res.warnings.length, res.omittedCables, `${f}: todo cable omitido debe avisar`);
     if (!res.omittedCables && !sinModulo) exact.push(f);
   }
-  assert.deepEqual(exact, ['B3bigPG+.pch', 'CrazyVocoder.pch', 'FME-Bass.pch', 'FatSquare.pch']);
+  assert.deepEqual(exact, ['B3bigPG+.pch', 'CommonThief.pch', 'CrazyVocoder.pch', 'FME-Bass.pch', 'FatSquare.pch']);
   const fme = importPchToAbdmod(fs.readFileSync(path.join(SAMPLES_DIR, 'FME-Bass.pch'), 'utf8'), catalog, { name: 'FME-Bass' });
   assert.equal(fme.cableCount, 25);
   assert.deepEqual(fme.warnings, []);

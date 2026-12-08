@@ -44,9 +44,9 @@ const isCompatible = (from, to) => {
   return from === 'cv' || from === 'gate' || from === 'trig';
 };
 
-test('los 15 fixtures .abdmod y los 2 .abdmodbank estan presentes', () => {
+test('los 15 fixtures .abdmod y los 3 .abdmodbank estan presentes', () => {
   assert.equal(abdmodFiles.length, 15, `fixtures: ${abdmodFiles.join(', ')}`);
-  assert.deepEqual(bankFiles, ['factory_essentials.abdmodbank', 'ksoloti_portable_showcase.abdmodbank']);
+  assert.deepEqual(bankFiles, ['factory_essentials.abdmodbank', 'ksoloti_portable_showcase.abdmodbank', 'mutable_showcase.abdmodbank']);
   assert.equal(portable.length, 10, `portables: ${portable.join(', ')}`);
 });
 
@@ -157,10 +157,11 @@ test('los 15 fixtures exportan un .pd valido y reimportable', () => {
   }
 });
 
-test('los 2 bancos validan y sus presets conservan la portabilidad declarada', () => {
+test('los 3 bancos validan y sus presets conservan la portabilidad declarada', () => {
   const expected = {
     'factory_essentials.abdmodbank': { count: 10, portable: 5 },
     'ksoloti_portable_showcase.abdmodbank': { count: 5, portable: 5 },
+    'mutable_showcase.abdmodbank': { count: 6, portable: 0 },
   };
   for (const file of bankFiles) {
     const bank = parseBank(fs.readFileSync(path.join(fixturesDir, file), 'utf8'));

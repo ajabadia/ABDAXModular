@@ -5,64 +5,64 @@ x    midi_cv: [Estilo base], MIDI 5-pin DIN connector at top with glowing cyan V
 
 
 
-  
+
 x     vco: [Estilo base], analog voltage controlled oscillator module with a glowing cyan sawtooth waveform OLED screen, two aluminum rotary knobs and sync/FM patch jacks    "C:\Users\ajaba\Downloads\Gemini_Generated_Image_wwpk1ewwpk1ewwpk.jpg"
 
 
 
-  
+
 x     vcf: [Estilo base], analog ladder resonant low-pass filter module with a glowing amber cutoff frequency response curve display, large cutoff and resonance knobs     "C:\Users\ajaba\Downloads\Gemini_Generated_Image_7ssry77ssry77ssr.jpg"
 
 
 xx       vca: [Estilo base], voltage controlled amplifier module with clean rotary gain knob, linear/exponential curve toggle switch and glowing signal level LED   "C:\Users\ajaba\Downloads\vca.jpg"
 
 -----
-Eurorack modular synth module icon, front-facing studio product render, dark matte anodized aluminum and brushed steel aesthetic, subtle warm amber and cyan LED accents, clean vector-like hardware clarity, centered on solid #0d1117 dark background, no text, no letters, 1:1 square   
+Eurorack modular synth module icon, front-facing studio product render, dark matte anodized aluminum and brushed steel aesthetic, subtle warm amber and cyan LED accents, clean vector-like hardware clarity, centered on solid #0d1117 dark background, no text, no letters, 1:1 square
 adsr: [Estilo base], four-stage ADSR envelope generator with four vertical faders and a crisp amber envelope contour graph
 ----
 
 ----Compact square 1:1 hardware synth module icon, front-facing close-up macro filling 85% of the frame, dark matte anodized aluminum and brushed steel aesthetic, subtle warm amber and cyan LED accents, NO patch jacks, NO cables, NO text, NO letters, clean iconic silhouette centered on solid #0d1117 background----
-  
+
 xx     lfo: [Estilo base], low frequency oscillator module with glowing cyan triangle/sine modulation wave indicator, rate knob and bipolar LED      lfo.jpg
 
 
 [NOMBRE DEL MÓDULO] Eurorack modular synth module, 1:1 square icon, front-facing studio product render, centered on solid dark #0d1117 background. Natural brushed steel side rails and dark matte anodized aluminum faceplate filling about 85% of vertical frame. Top and bottom corner mounting holes. NO text, NO letters, NO numbers. Featuring: [AQUÍ DESCRIBES TU MÓDULO, ej: multiple rows of metal patch jacks, distinct potentiometer knobs, glowing OLED screen, switch etc.]. High-quality hardware clarity with subtle warm amber and cyan LED accents, intricate technical graphics, metallic nut rings on 3.5mm jacks, and cinematic soft studio lighting with glints on metallic edges.
-  
+
 xx    mixer: [Estilo base], 4-channel Eurorack audio/CV mixer module with four vertically aligned brushed aluminum knobs and master output LED meter      mixer.jpg
 
-  
+
 xx          vu_scope: [Estilo base], dual oscilloscope and VU meter module with dark glass screen showing a sharp cyan sine wave and warm amber dB bargraph     vu_scope.jpg
 
-  
+
 xxx  audio_out: [Estilo base], master stereo output module with dual L/R 3.5mm jacks, large master volume knob and green-to-red clip LEDs
 
-  
+
 xx  audio_in: [Estilo base], external stereo audio input preamp module with dual L/R jacks, gain knob and signal-present amber LED
 
-  
+
 xx  clock_sync: [Estilo base], master clock and divider module with crisp blinking amber tempo LED, BPM rotary encoder and clock/reset pulse jacks
 
-  
+
 Prompts por módulo — Oleada 2 (6)
 
-  
 
-  
+
+
 xx  noise_sh: [Estilo base], white/pink noise generator and sample-and-hold module with glowing stepped random staircase waveform display and trigger jack
 
-  
+
 xx  attenuverter: [Estilo base], dual bipolar attenuverter and offset utility module with center-detent rotary knobs and dual-color cyan/amber polarity LEDs
 
-  
+
 xx slew_glide: [Estilo base], slew limiter and portamento module with dual rise/fall knobs and smooth logarithmic-to-exponential slope curve icon
 
-  
+
 xx quantizer: [Estilo base], pitch quantizer module with miniature illuminated piano keyboard scale matrix LEDs and transpose knob
 
-  
+
 xx env_follower: [Estilo base], envelope follower module with audio input jack, attack/release knobs and glowing dynamic contour LED
 
-  
+
 xx  midi_monitor: [Estilo base], hardware MIDI telemetry monitor module with dark OLED screen showing clean abstract note bars and activity LEDs
 ----------------------------------------------------------------------------
 
@@ -70,7 +70,7 @@ xx  midi_monitor: [Estilo base], hardware MIDI telemetry monitor module with dar
 
 xx adsr: ADSR envelope generator module with four rotary knobs for attack, decay, sustain and release, gate and retrigger input jacks, envelope and inverted output jacks, and amber envelope activity LED
 
-  
+
 xxx  analog_overdrive: analog overdrive distortion module with drive, symmetry, tone and mix rotary knobs, input and output 3.5mm jacks, and warm amber saturation LED
 
 
@@ -80,142 +80,142 @@ pon el nombre, en gris pero que contraste suficientemente con el fondo, a la izq
 IMPORTANTE: si el módulo emulado viene de un hardware icónico, haz que prevalezca su estética del hardware, que sea reconocible, pero no 100% igual
 
 
-  
+
 xx   bbd_delay_mn3207: vintage MN3207 BBD analog delay module with time, feedback, mix and modulation depth knobs, audio and CV modulation jacks, and warm amber clock LED
 
-  
+
 xx  brds_saw: macro sawtooth oscillator module with single large pitch tuning knob, V/Oct CV input jack, audio wave output jack, and cyan pitch LED
 
-  
+
 xx   chorus: stereo analog chorus module with rate, depth and mix rotary knobs, stereo L/R input and output 3.5mm jacks, and dual cyan modulation LEDs
 
-  
+
 xx   clock_divider: clock divider Eurorack module with division selector knob, clock and reset input jacks, three divided output jacks, and three stepped amber/cyan beat LEDs
 
-  
+
 xx   comparator_logic: analog comparator and boolean logic module with threshold knob, mode toggle switch, dual signal and reset input jacks, four logic output jacks, and crisp logic state LEDs
 
-  
+
 xx convolution: FIR convolution reverb and cabinet module with length, decay and attenuation knobs, audio in and out jacks, and subtle cyan impulse indicator LED
 
-  
+
 xx  crossfader: CV-controlled linear crossfader module with single large crossfade balance knob, A, B and CV input jacks, output jack, and dual amber/cyan blend LEDs
 
-  
+
 xx  drift_hub: analog voltage drift generator module with voice drift, param drift and drift rate knobs, five CV drift output jacks, and slow breathing amber LEDs
 
-  
+
 xx edrum_kick: synthesized analog kick drum module with tune, decay, punch and drive knobs, trigger and pitch CV input jacks, audio output jack, and punchy amber transient LED
 
-  
+
 xx env_analog: vintage analog ADSR envelope module with four tactile knobs for attack, decay, sustain and release, gate input jack, envelope output jack, and amber gate LED
 
-  
+
 xx   fair_comp: dual-channel Fairchild 670 vari-mu compressor module with symmetrical left/right gain, threshold, time constant and bias knobs, stereo L/R jacks, and warm amber gain-reduction LED
 
-  
+
 xx  freq_shifter: Bode-style stereo frequency shifter module with mix, frequency shift, LFO rate, depth and feedback knobs, stereo L/R jacks, and dual cyan/amber phase LEDs
 
-  
+
 xx  juno_vcf: classic Juno zero-delay feedback low-pass filter module with mode switch, large cutoff knob, resonance and drive knobs, CV input jacks, and cyan filter LED
 
-  
+
 xx  lfo_analog: multi-shape analog LFO module with waveform selector, rate, depth, delay and slew knobs, V/Oct, FM and reset jacks, and pulsing cyan/amber LFO LED
 
-  
+
 xx  low_pass_gate: West-Coast vactrol low-pass gate module with mode switch, attack, release, resonance and ping knobs, audio/gate/trigger input jacks, output jack, and organic amber vactrol LED
 
-  
+
 xx  macro_osc: additive harmonic macro oscillator module with sub, fundamental and seven harmonic partial knobs, pitch and sub CV input jacks, output jack, and cyan harmonic spectrum LED
 
-  
+
 xx   math_ops: precision analog CV math utilities module with divider and invert controls, A/B input jacks, six output jacks for sum, diff, mul, div and inverted signals, and dual polarity LEDs
 
-  
+
 xx   minmg_vco: classic Minimoog-style transistor VCO module with coarse, fine, pulse width and FM amount knobs, V/Oct, FM and sync inputs, saw, triangle and pulse outputs, and warm amber LED
 
-  
+
 xx morph_osc_3340: CEM3340 morphing analog VCO module with coarse, fine, morph, pulse width, FM and sub-ratio knobs, four CV input jacks, four waveform output jacks, and cyan morph LED
 
-  
+
 xx   ms2000_ensemble: three-phase analog ensemble chorus module with speed and depth rotary knobs, stereo L/R input and output 3.5mm jacks, and dual shimmering cyan LEDs
 
-  
+
 xx  ms20_vcf: Korg MS-20 style dual-mode Sallen-Key filter module with mode switch, aggressive cutoff, resonance and drive knobs, audio and CV jacks, and amber peak LED
 
-  
+
 xx  nimbus_granular: stereo granular texture processor module with grain size, density, feedback, pitch and mix knobs, stereo L/R jacks, and glowing cyan cloud activity LEDs
 
-  
+
 xx   pan_cv: stereo CV auto-panner module with large center pan knob, audio and CV input jacks, left and right output jacks, and twin L/R cyan balance LEDs
 
-  
+
 xx  phaser4: four-stage analog phaser module with rate, depth, feedback, min and max frequency knobs, stereo L/R jacks, and sweeping cyan/amber phase LED
 
-  
+
 xx rand_cv: stepped and slewed random CV generator module with range and slew knobs, clock input jack, CV output jack, and random-stepped amber LED
 
 
 xx  mux_4: [Estilo base], 4-to-1 CV/audio multiplexer switch module with 4 vertical input patch jacks, 1 CV select jack, 1 output jack, a stepped 4-position selector knob and 4 amber/cyan channel indicator LEDs
 
-  
+
 xx  signal_conv: [Estilo base], compact utility signal converter module with 1 input jack, 1 output jack, a 3-position mode rotary switch knob and bipolar amber/cyan polarity indicator LEDs
-  
+
 xx rectifier: precision full-wave and half-wave analog rectifier module with mode switch, signal input and output jacks, and dual positive/negative polarity LEDs
 
-  
+
 xx   resonator: 8-band harmonic physical modeling resonator module with mix, frequency, resonance, damping and mode knobs, stereo L/R jacks, and cyan harmonic ring LED
 
-  
+
 xx reverb_fdn: stereo feedback delay network reverb module with size, decay, diffusion, damping and mix knobs, stereo L/R jacks, and deep cyan decay LED
 
-  
+
 xx   ring_mod: analog ring modulator module with carrier frequency, LFO rate/depth, waveform, drive, threshold and mix knobs, stereo L/R jacks, and dual amber/cyan modulation LEDs
 
-  
+
 xx  sample_and_hold: sample-and-hold plus slew module with slew and threshold knobs, signal and trigger input jacks, stepped CV and vactrol output jacks, and amber trigger LED
 
-  
+
 xx  shimmer_delay: pitch-shifting shimmer delay module with mix, time, feedback, pitch and reverb mix knobs, stereo L/R jacks, and glowing cyan shimmer LED
 
-  
+
 xx solina_ensemble: classic Solina triple-BBD string ensemble module with rate, depth, feedback, spread, mix and mode knobs, stereo L/R jacks, and warm amber ensemble LED
 
-  
+
 xx  step_seq_16: 16-step CV/gate sequencer module with compact 4x4 grid of sixteen small potentiometer knobs, clock and reset input jacks, CV and gate output jacks, and amber step LEDs
 
-  
+
 xx    stomp_drive: guitar-stomp analog overdrive module with drive, tone and level knobs, audio input and output jacks, and high-visibility amber clipping LED
 
-  
+
 xx  svf_moffatt_12db: 12dB state-variable filter module with cutoff, resonance and mode knobs, audio and CV input jacks, simultaneous LP, BP and HP output jacks, and cyan filter LED
 
-  
+
 xx  tb303_vcf: acid 303 diode-ladder resonant filter module with large cutoff and resonance knobs, audio, cutoff CV and resonance CV jacks, output jack, and bright amber accent LED
 
-  
+
 xx  vcf: classic 24dB ladder low-pass filter module with mode switch, cutoff, resonance, drive, keytrack and CV amount knobs, audio and CV jacks, and cyan cutoff LED
 
-  
+
 xx  vocoder: 32-band analog channel vocoder module with formant shift, attack, release, min/max Hz and band controls, stereo carrier, modulator and output jacks, and multi-band cyan/amber LEDs
 
-  
+
 xx  wave_shaper: multi-curve analog waveshaper module with shape, symmetry, gain, tone and mix knobs, stereo L/R jacks, and warm amber clipping LED
 
-  
+
 wavefolder: West-Coast Buchla-style wavefolder module with drive, symmetry, tone and tune knobs, audio and CV input jacks, folded output jack, and glowing amber fold LED
 
 -------------------------
 
 midi_out: [Estilo base], Eurorack CV-to-MIDI output interface module with 4 input patch jacks (Pitch, Gate, Vel, CC), channel rotary switch knob, CC selector knob and glowing amber/cyan MIDI TX activity LED
 
-  
+
 wavetable_osc: [Estilo base], digital wavetable oscillator module with compact glowing cyan OLED waveform display, Bank/Timbre/Coarse knobs and V/Oct, Timbre CV and audio output jacks
 
-  
+
 tiar_selfpm: [Estilo base], phase-modulation oscillator module with Coarse and Feedback Depth knobs, FM input jack, V/Oct jack, output jack and glowing amber harmonic saturation LED
 
-  
+
 drj_multi_lfo: [Estilo base], multi-waveform LFO module with Rate, Shape and Phase knobs, Sync/Reset and Phase CV jacks, output jack and 5 small amber/cyan waveform indicator LEDs
 
 
@@ -271,29 +271,29 @@ Square 1:1 studio product render of a single Eurorack 3U modular synthesizer mod
 
 combulator
 
-  
 
-  
+
+
 
 Square 1:1 studio product render of a single Eurorack 3U modular synthesizer module faceplate centered on a dark matte obsidian background (#0b0f14), dark anodized aluminum panel with brushed silver vertical side rails, crisp white technical silkscreen labels, metallic knurled knobs with silver caps and white tick marks, glowing cyan resonance LEDs, and 3.5mm metal patch jacks at the bottom. Module title: "COMBULATOR" (8HP stereo cross-coupled comb resonator). Controls: subtle comb-harmonic wave silkscreen diagram at top, 5 metallic knobs labeled "MIX", "DELAY L", "DELAY R", "FEEDBACK", "DAMPING", dual cyan feedback LEDs, and 4 bottom 3.5mm jacks labeled "IN L", "IN R", "OUT L", "OUT R".
 
 
-  
+
 2. decim_delay
 
-  
 
-  
+
+
 
 Square 1:1 studio product render of a single Eurorack 3U modular synthesizer module faceplate centered on a dark matte obsidian background (#0b0f14), dark anodized aluminum panel with brushed silver vertical side rails, crisp white technical silkscreen labels, metallic knurled knobs with silver caps and white tick marks, glowing amber/cyan bitcrush LEDs, and 3.5mm metal patch jacks at the bottom. Module title: "DECIM DELAY" (10HP lo-fi bitcrush & SVF stereo delay). Controls: compact 2-column grid of metallic knobs labeled "MIX", "TIME", "DOWNSAMPLE", "BIT REDUCE", "CUTOFF", "RESO", "FEED L", "FEED R", a small dark OLED showing "LP 1x", glowing amber crush LED, and 4 bottom 3.5mm jacks labeled "IN L", "IN R", "OUT L", "OUT R".
 
 
-  
+
 3. enhancer
 
-  
 
-  
+
+
 
 Square 1:1 studio product render of a single Eurorack 3U modular synthesizer module faceplate centered on a dark matte obsidian background (#0b0f14), dark anodized aluminum panel with brushed silver vertical side rails, crisp white technical silkscreen labels, metallic knurled knobs with silver caps and white tick marks, glowing cyan harmonic-exciter LED, and 3.5mm metal patch jacks at the bottom. Module title: "SPECTRAL ENHANCER" (10HP 3-band psychoacoustic exciter). Controls: 8 metallic knobs in 2 columns labeled "OUTPUT", "SPREAD", "BASS GAIN", "BASS FREQ", "MID GAIN", "MID Q", "HI GAIN", "HI FREQ", a toggle switch labeled "SOLO" with a glowing cyan LED, and 4 bottom 3.5mm jacks labeled "IN L", "IN R", "OUT L", "OUT R".
 
@@ -368,19 +368,19 @@ Wide vertical Eurorack synthesizer module faceplate, 12 HP width, straight-on fl
 
 gate_delay.jpg (8 HP · skin doepfer)
 
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Doepfer-style silver anodized aluminum panel with sharp black technical silkscreen graphics and a small delayed-pulse timing diagram. Title "GATE DELAY" at the top. Two medium black pointer knobs with white indicator lines labeled "DELAY" and "LENGTH", plus a small red gate LED. Bottom patch bay with four 3.5mm metal Eurorack jacks in two rows: "TRIG", "DELAY CV", "LENGTH CV" (inputs) and "PULSE" (output). Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
+
 2. sine_harmonics.jpg (12 HP · skin juno)
 
-  
 
-  
+
+
 
 Wide vertical Eurorack synthesizer module faceplate, 12 HP width, straight-on flat studio lighting, classic Roland Juno-inspired dark slate-blue/charcoal aluminum panel with crisp white, sky-blue and coral-orange retro silkscreen accents. Title "SINE HARMONICS" at the top. Eight compact fluted slider/knob controls arranged neatly in two rows of four for additive harmonic levels labeled "SUB", "FUND", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH". Bottom patch bay with ten 3.5mm metal Eurorack jacks cleanly arranged in two rows labeled "1V/OCT", "SUB CV", "FUND CV", "2ND CV", "3RD CV", "4TH CV", "5TH CV", "6TH CV", "7TH CV" and "OUT" (framed output). Corner mounting screws, photorealistic hardware texture, clean background.
 
@@ -389,49 +389,49 @@ Wide vertical Eurorack synthesizer module faceplate, 12 HP width, straight-on fl
 __   --- ____ ----
 allpass_section.jpg (6 HP · skin industrial)
 
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and cyan technical silkscreen markings and a small phase-dispersion wave diagram. Title "ALLPASS CELL" at the top. Two medium matte black fluted knobs with white indicator lines labeled "GAIN" and "DELAY". Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "IN" and "OUT" (highlighted output). Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
+
 2. demux_8.jpg (12 HP · skin doepfer)
 
-  
 
-  
+
+
 
 Wide vertical Eurorack synthesizer module faceplate, 12 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen lines. Title "DISTRIBUTOR 1:8" at the top. Two medium black pointer knobs with white indicator lines labeled "RISE" and "FALL" and a small 8-LED channel indicator arc. Organized patch bay with eighteen 3.5mm metal Eurorack jacks in neat grid rows labeled "IN", "SELECT", "ALT 0" through "ALT 7", and "OUT 0" through "OUT 7". Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
+
 3. graphic_eq.jpg (10 HP · skin ms2000)
 
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 10 HP width, straight-on flat studio lighting, Korg MS2000-inspired slate-blue matte metallic panel with crisp white and amber technical silkscreen markings and dB scale ticks (-9 to +9 dB). Title "GRAPHIC EQ 5" at the top. Five vertical linear fader sliders arranged side-by-side across the middle labeled "100 Hz", "500 Hz", "2 kHz", "6 kHz", "AIR". Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "IN" and "OUT". Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
+
 4. lfsr_seq.jpg (8 HP · skin doepfer)
 
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Doepfer-style silver anodized brushed aluminum panel with crisp black technical silkscreen graphics and a stylized shift-register bit-pattern diagram with a glowing amber step LED (no knobs). Title "RANDOM STEP" at the top. Bottom patch bay with five 3.5mm metal Eurorack jacks cleanly arranged in two rows labeled "TRIG", "RESET", "LOAD CV", "LOAD" (inputs) and "OUT" (trigger output). Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
+
 5. mixer_8.jpg (10 HP · skin doepfer)
 
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 10 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen markings. Title "ABD MIXER 8:1" at the top. Eight compact black pointer knobs arranged cleanly in two columns of four labeled "GAIN 1" through "GAIN 8". Bottom patch bay with ten 3.5mm metal Eurorack jacks in two rows labeled "BUS", "IN 1" through "IN 8" and "OUT" (highlighted master output). Corner mounting screws, photorealistic hardware texture, clean background.
 
@@ -439,60 +439,435 @@ Vertical Eurorack synthesizer module faceplate, 10 HP width, straight-on flat st
 --x--x--x--x--
 --x--x--x--x--
 tri_vco.jpg (6 HP · skin moog):
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines, vintage analog typography and a triangle waveform emblem. Title "TRI VCO" at the top. One classic Moog-style black/silver skirted knob labeled "PITCH". Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "PITCH" (input) and "OUT" (white-framed output). Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
 
-  
 
-  
+
+
+
 sync_square.jpg (6 HP · skin moog):
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines and a hard-synced square wave emblem. Title "SYNC SQUARE" at the top. One prominent classic Moog-style black/silver skirted knob labeled "PITCH". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "PITCH", "SYNC" (inputs) and "OUT" (white-framed output). Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
 
-  
 
-  
+
+
+
 loop_env.jpg (6 HP · skin doepfer):
-  
 
-  
+
+
 
 Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen graphics and a looping ADSR envelope icon with an amber cycle LED. Title "LOOP ENV" at the top. Four compact black pointer knobs in two columns labeled "ATTACK", "DECAY", "SUSTAIN", "RELEASE". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "GATE", "LOOP" (inputs) and "ENV" (output). Corner mounting screws, photorealistic hardware texture, clean background.
 
 
-  
 
-  
 
-  
+
+
+
 noise_gauss.jpg (4 HP · skin doepfer):
-  
 
-  
+
+
 
 Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver anodized aluminum panel with crisp black technical silkscreen markings and a subtle Gaussian bell-curve noise graphic (no knobs). Title "GAUSS NOISE" at the top. Bottom single 3.5mm metal Eurorack output jack labeled "OUT" with a clean black frame. Top and bottom mounting screws, photorealistic hardware texture, clean background.
 
 
-  
 
-  
 
-  
+
+
+
 lfo_sine.jpg (4 HP · skin doepfer):
-  
 
-  
+
+
 
 Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen lines, a sine wave icon and a small pulsing red rate LED. Title "LFO SINE" at the top. One compact black pointer knob with white indicator line labeled "RATE". Bottom patch bay with four 3.5mm metal Eurorack jacks in two rows labeled "RATE CV", "RESET", "PHASE" (inputs) and "OUT" (output). Top and bottom mounting screws, photorealistic hardware texture, clean background.
+
+
+
+gate_and.jpg (4 HP · skin doepfer):
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen lines, a logic AND gate symbol and a small red LED (no knobs). Title "GATE AND" at the top. Bottom vertical patch bay with three 3.5mm metal Eurorack jacks labeled "A", "B" (inputs) and "OUT" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+gate_xor.jpg (4 HP · skin doepfer):
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver anodized aluminum panel with crisp black technical silkscreen lines, a logic XOR gate symbol and a small amber LED (no knobs). Title "GATE XOR" at the top. Bottom vertical patch bay with three 3.5mm metal Eurorack jacks labeled "A", "B" (inputs) and "OUT" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+toggle_ff.jpg (4 HP · skin doepfer):
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen graphics, a flip-flop square state icon and a red state LED (no knobs). Title "TOGGLE FF" at the top. Bottom patch bay with four 3.5mm metal Eurorack jacks labeled "TRIG", "SET", "RESET" (inputs) and "OUT" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+impulse.jpg (4 HP · skin doepfer):
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver aluminum panel with crisp black technical silkscreen markings and a sharp single-sample Dirac spike waveform icon (no knobs). Title "IMPULSE" at the top. Bottom vertical patch bay with two 3.5mm metal Eurorack jacks labeled "TRIG" (input) and "OUT" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+env_ad.jpg (6 HP · skin moog):
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines and an Attack-Decay envelope curve emblem. Title "ENV AD" at the top. Two classic Moog-style black/silver skirted knobs labeled "ATTACK" and "DECAY". Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "TRIG" (input) and "ENV" (white-framed output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+env_line2.jpg (8 HP · skin moog):
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical silkscreen lines and a two-segment breakpoint envelope diagram. Title "ENV LINE 2" at the top. Five classic Moog-style black/silver knobs arranged cleanly labeled "LEVEL 0", "TIME A", "LEVEL 1", "TIME B", "LEVEL 2". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "TRIG", "ENV" and "PHASE". Corner mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+supersquare.jpg (8 HP · skin moog):
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines and a stacked multi-square waveform emblem. Title "SUPERSQUARE" at the top. One large classic Moog-style black/silver skirted knob labeled "PITCH". Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "PITCH" (input) and "OUT" (white-framed output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+bitcrusher.jpg (6 HP · skin industrial):
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and orange technical silkscreen markings and a stepped staircase downsampled waveform graphic (no knobs). Title "BITCRUSHER" at the top. Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "IN L", "IN R" (inputs) and "OUT" (highlighted output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+mux8.jpg (6 HP · skin doepfer):
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen lines and an 8-to-1 selector funnel icon (no knobs). Title "MUX 8:1" at the top. Organized patch bay with ten 3.5mm metal Eurorack jacks in two columns labeled "IN 1" through "IN 8", "SEL" (inputs) and "OUT" (output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+
+
+
+
+stereo_lp.jpg (8 HP · skin juno):
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Roland Juno-inspired dark slate-blue/charcoal aluminum panel with crisp white, sky-blue and coral-orange retro silkscreen accents. Title "STEREO LP" at the top. Three medium Juno-style fluted knobs labeled "CUTOFF", "RESO", "FX2" (or toggle switch icon). Bottom patch bay with four 3.5mm metal Eurorack jacks labeled "IN L", "IN R" (inputs) and "OUT L", "OUT R" (framed stereo outputs). Corner mounting screws, photorealistic hardware texture.
+
+bandpass (8HP, skin doepfer aluminio cepillado):
+Panel Eurorack 8HP plateado estilo Doepfer, 2 knobs negros con línea blanca (PITCH, RESO), 4 jacks abajo (IN, PITCH CV, RESO CV, OUT con pastilla invertida) y pequeño icono serigrafiado de curva pasa-banda.
+
+
+highpass (8HP, skin doepfer aluminio cepillado):
+Panel Eurorack 8HP plateado estilo Doepfer, 2 knobs (PITCH, RESO), 4 jacks abajo (IN, PITCH CV, RESO CV, OUT) y curva serigrafiada de filtro paso-alto.
+
+
+para_eq (10HP, skin industrial negro mate):
+Panel Eurorack 10HP negro industrial con acentos cian, 5 knobs (PITCH, RESO, GAIN, FX2, ON), 4 jacks estéreo abajo (IN L, IN R, OUT L, OUT R) y gráfico de campana paramétrica.
+
+
+phasor (4HP, skin doepfer aluminio cepillado):
+Panel Eurorack estrecho 4HP plateado, 1 knob central (PITCH), 3 jacks abajo (PITCH, FREQ, PHASOR salida) con icono de rampa/diente de sierra ascendente.
+
+
+env_ahd (6HP, skin moog oscuro con borde naranja):
+Panel Eurorack 6HP oscuro estilo Moog con ribete ámbar, 2 knobs (ATTACK, DECAY), 4 jacks abajo (TRIG, ATTACK CV, DECAY CV, ENV) e icono de envolvente Attack-Hold-Decay.
+
+
+gate_or (4HP, skin doepfer aluminio cepillado):
+Panel Eurorack 4HP plateado sin knobs, serigrafía limpia de puerta lógica OR en el centro, 3 jacks abajo (A, B, OUT).
+
+
+cv_scenes (10HP, skin industrial negro mate):
+Panel Eurorack 10HP negro industrial con matriz de 8 knobs (PRESET 1..8) en 2 columnas, 2 jacks abajo (SEL, OUT) para selector de escenas CV.
+
+
+window_shape (4HP, skin industrial negro mate):
+Panel Eurorack 4HP negro industrial sin knobs, gráfico central de ventana Hanning/campana en cian, 2 jacks abajo (PHASE, WIN).
+
+
+pm_sine (6HP, skin moog oscuro con borde naranja):
+Panel Eurorack 6HP oscuro estilo Moog, 1 knob central (FREQ), 3 jacks abajo (FREQ CV, PHASE PM, OUT) con icono de onda senoidal modulada en fase.
+
+
+note_to_hz (4HP, skin doepfer aluminio cepillado):
+Panel Eurorack 4HP plateado sin knobs, serigrafía V/OCT → Hz en el centro, 2 jacks abajo (PITCH, HZ).
+
+
+bandpass.jpg (8 HP · skin doepfer)
+
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen lines and a bell-shaped bandpass filter frequency curve icon. Title "BANDPASS" at the top. Two medium black pointer knobs with white indicator lines labeled "FREQUENCY" and "RESONANCE". Bottom patch bay with four 3.5mm metal Eurorack jacks in two rows labeled "IN", "FREQ", "RESO" (inputs) and "OUT" (output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+2. highpass.jpg (8 HP · skin doepfer)
+
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Doepfer-style silver anodized brushed aluminum panel with sharp black technical silkscreen graphics and a high-pass filter slope icon. Title "HIGHPASS" at the top. Two medium black pointer knobs with white indicator lines labeled "FREQUENCY" and "RESONANCE". Bottom patch bay with four 3.5mm metal Eurorack jacks in two rows labeled "IN", "FREQ", "RESO" (inputs) and "OUT" (output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+3. para_eq.jpg (10 HP · skin industrial)
+
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 10 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and cyan technical silkscreen markings and a peaking parametric EQ bell curve graphic. Title "PARAMETRIC EQ" at the top. Three medium matte black fluted knobs labeled "FREQUENCY", "Q", "GAIN", plus two compact metal toggle switches labeled "2X FREQ" and "ON" with an active LED. Bottom patch bay with four 3.5mm metal Eurorack jacks labeled "IN L", "IN R" (inputs) and "OUT L", "OUT R" (highlighted stereo outputs). Corner mounting screws, photorealistic hardware texture.
+
+
+
+4. phasor.jpg (4 HP · skin doepfer)
+
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen markings and a rising 0-to-1 ramp sawtooth phase icon. Title "PHASOR" at the top. One compact black pointer knob with white indicator line labeled "PITCH". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "PITCH", "FREQ" (inputs) and "PHASE" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+5. env_ahd.jpg (6 HP · skin moog)
+
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines and an Attack-Hold-Decay trapezoid envelope emblem. Title "AHD ENVELOPE" at the top. Two classic Moog-style black/silver skirted knobs labeled "ATTACK" and "DECAY". Bottom patch bay with four 3.5mm metal Eurorack jacks in two rows labeled "GATE", "A TIME", "D TIME" (inputs) and "ENV" (white-framed output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+6. gate_or.jpg (4 HP · skin doepfer)
+
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen lines, a logic OR gate symbol and a small red gate LED (no knobs). Title "OR GATE" at the top. Bottom vertical patch bay with three 3.5mm metal Eurorack jacks labeled "A", "B" (inputs) and "OUT" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+7. cv_scenes.jpg (10 HP · skin industrial)
+
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 10 HP width, straight-on flat studio lighting, dark matte gunmetal industrial panel with crisp white and amber technical silkscreen markings. Title "CV SCENES" at the top. Eight compact matte black fluted knobs arranged cleanly in two columns of four labeled "1" through "8" with tiny numbered amber LEDs beside them. Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "SELECT" (input) and "OUT" (highlighted CV output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+8. window_shape.jpg (4 HP · skin industrial)
+
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and sky-blue technical silkscreen markings and a smooth Hann bell-window curve icon (no knobs). Title "WINDOW SHAPER" at the top. Bottom vertical patch bay with two 3.5mm metal Eurorack jacks labeled "PHASE" (input) and "WINDOW" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+
+9. pm_sine.jpg (6 HP · skin moog)
+
+
+
+
+
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines and a phase-modulated sine waveform emblem. Title "PM SINE" at the top. One large classic Moog-style black/silver skirted knob labeled "FREQUENCY". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "FREQ", "PM" (inputs) and "OUT" (white-framed output). Corner mounting screws, photorealistic hardware texture.
+
+
+
+10. note_to_hz.jpg (4 HP · skin doepfer)
+
+
+
+
+
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen markings and a "NOTE → Hz" exponential conversion curve icon (no knobs). Title "NOTE TO HZ" at the top. Bottom vertical patch bay with two 3.5mm metal Eurorack jacks labeled "NOTE" (input) and "FREQ" (output). Top and bottom mounting screws, photorealistic hardware texture.
+
+
+slew_limiter.jpg (6 HP · skin doepfer):
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen lines and a rising/falling ramp slew icon. Title "SLEW LIMITER" at the top. One medium black pointer knob with white indicator line labeled "SLEW". Bottom patch bay with two 3.5mm metal Eurorack jacks labeled "IN" and "OUT". Corner mounting screws, photorealistic hardware texture, clean background.
+
+burst_gate.jpg (6 HP · skin doepfer):
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Doepfer-style silver anodized aluminum panel with crisp black technical silkscreen graphics and a pulse-burst timing diagram with an amber LED (no knobs). Title "BURST GATE" at the top. Bottom patch bay with five 3.5mm metal Eurorack jacks in two rows labeled "START", "STOP", "PAUSE" (inputs) and "PULSE", "COUNT" (outputs). Corner mounting screws, photorealistic hardware texture, clean background.
+
+step_counter.jpg (6 HP · skin doepfer):
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen markings and a small step-counter scale diagram. Title "STEP COUNTER" at the top. One medium black pointer knob with white indicator line labeled "STEPS" (1-64). Bottom patch bay with five 3.5mm metal Eurorack jacks in two rows labeled "UP", "DOWN", "RESET" (inputs) and "COUNT", "CARRY" (outputs). Corner mounting screws, photorealistic hardware texture, clean background.
+
+gate_decoder.jpg (8 HP · skin doepfer):
+Vertical Eurorack synthesizer module faceplate, 8 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen graphics and a vertical column of 8 tiny red/amber indicator LEDs (no knobs). Title "GATE DECODER" at the top. Bottom patch bay with ten 3.5mm metal Eurorack jacks cleanly arranged in two rows labeled "INDEX" (input), "OUT 0" through "OUT 7" (trigger outputs) and "CHAIN" (output). Corner mounting screws, photorealistic hardware texture, clean background.
+
+delta.jpg (4 HP · skin doepfer):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with crisp black technical silkscreen markings and a small Delta derivative waveform icon (no knobs). Title "DELTA" at the top. Bottom vertical column with two 3.5mm metal Eurorack jacks labeled "IN" and "OUT". Top and bottom mounting screws, photorealistic hardware texture, clean background.
+
+
+leaky_integrator.jpg (4 HP · skin industrial):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and cyan technical silkscreen markings and a smooth RC charge/discharge integrator curve icon (no knobs). Title "LEAKY INTEGRATOR" at the top. Bottom vertical patch bay with two 3.5mm metal Eurorack jacks labeled "IN" (input) and "OUT" (highlighted CV output). Top and bottom mounting screws, photorealistic hardware texture.
+
+cv_wrap.jpg (4 HP · skin industrial):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark matte gunmetal industrial panel with crisp white and amber technical silkscreen markings and a stepped sawtooth fold-wrap curve graphic. Title "CV WRAP" at the top. One compact matte black fluted knob with white pointer line labeled "BITS". Bottom vertical patch bay with two 3.5mm metal Eurorack jacks labeled "IN" (input) and "OUT" (highlighted CV output). Top and bottom mounting screws, photorealistic hardware texture.
+
+pulse_timer.jpg (4 HP · skin industrial):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and cyan technical silkscreen markings and a stopwatch/pulse interval diagram (no knobs). Title "PULSE TIMER" at the top. Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "START", "STOP" (trigger inputs) and "TIME" (highlighted CV output). Top and bottom mounting screws, photorealistic hardware texture.
+
+allpass_cv.jpg (6 HP · skin doepfer):
+Vertical Eurorack synthesizer module faceplate, 6 HP width, straight-on flat studio lighting, classic Doepfer-style silver brushed aluminum panel with sharp black technical silkscreen lines and a phase-shift allpass dispersion icon. Title "MODULATED ALLPASS" at the top. One medium black pointer knob with white indicator line labeled "DELAY". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "IN", "MOD" (inputs) and "OUT" (audio output). Corner mounting screws, photorealistic hardware texture.
+
+polarizer.jpg (4 HP · skin industrial):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark matte gunmetal industrial panel with crisp white and bipolar cyan/amber LED polarity indicator and a "-1 / 0 / +1" scale arc. Title "POLARIZER" at the top. One compact matte black center-detent knob labeled "INVERT". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "IN", "CV" (inputs) and "OUT" (highlighted CV output). Top and bottom mounting screws, photorealistic hardware texture.
+
+pulse_stretch.jpg (4 HP · skin industrial):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark charcoal brushed aluminum industrial panel with crisp white and amber technical silkscreen markings, a stretched gate pulse icon and an amber gate LED. Title "GATE STRETCHER" at the top. One compact matte black fluted knob labeled "LENGTH". Bottom vertical patch bay with two 3.5mm metal Eurorack jacks labeled "TRIG" (input) and "PULSE" (highlighted gate output). Top and bottom mounting screws, photorealistic hardware texture.
+
+hd_env.jpg (4 HP · skin moog):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, classic Moog-style matte black panel with crisp white technical lines and a Hold-Decay trapezoid envelope icon. Title "HOLD DECAY ENV" at the top. One classic Moog-style black/silver skirted knob labeled "DECAY". Bottom patch bay with three 3.5mm metal Eurorack jacks labeled "GATE", "DECAY" (inputs) and "ENV" (white-framed output). Top and bottom mounting screws, photorealistic hardware texture.
+
+cv_accumulator.jpg (4 HP · skin industrial):
+Narrow vertical Eurorack synthesizer module faceplate, 4 HP width, straight-on flat studio lighting, dark matte gunmetal industrial panel with crisp white and cyan technical silkscreen markings and an ascending staircase voltage curve icon (no knobs). Title "CV ACCUMULATOR" at the top. Bottom patch bay with four 3.5mm metal Eurorack jacks in two rows labeled "IN", "ADD", "RESET" (inputs) and "OUT" (highlighted CV output). Top and bottom mounting screws, photorealistic hardware texture.
+
+euclidean_seq: 8HP industrial dark anodized Eurorack Euclidean rhythm sequencer module with steps, pulses and rotation rotary knobs, circular 16-step LED ring graphic, clock, reset, trig and accent 3.5mm jacks
+turing_seq: 8HP industrial dark anodized Eurorack Turing Machine shift-register random looping sequencer with large probability knob, length, scale and range knobs, 8-bit cyan/amber LED matrix, clock, prob_cv, cv and pulse 3.5mm jacks
+bernoulli_gate: 4HP slim Doepfer-style aluminum Eurorack Bernoulli probability gate coin-toss module with large probability knob, dual amber/cyan A/B output LEDs, trig, prob_cv, out_a and out_b 3.5mm jacks
+chaos_lfo: 6HP industrial dark Eurorack Lorenz chaotic attractor LFO module with rate, chaos and damp knobs, glowing cyan phase-portrait trajectory graphic, and x, y, z 3.5mm output jacks
+matrix_mixer_4x4: 12HP Doepfer-style brushed metal Eurorack 4x4 bipolar matrix mixer module with a clean 4x4 grid of 16 attenuverter knobs with center detents, 4 input jacks on the left and 4 output jacks on the bottom
+quad_vca: 8HP Doepfer-style Eurorack quad exponential/linear VCA and mixer module with 4 channel level knobs, shared response curve knob, 4 audio in, 4 CV in, 4 out and mix_out 3.5mm jacks with signal LEDs
+sub_octave: 4HP slim Moog-style dark Eurorack analog sub-octave divider module with large blend knob, octave divider LEDs, in, sub_1, sub_2 and mix 3.5mm jacks
+karplus_string: 8HP Juno-inspired dark teal-accented Eurorack Karplus-Strong plucked string physical modeling voice with tune, damping, brightness and decay knobs, v_oct, trig and out 3.5mm jacks and warm amber pluck LED
+
+const_cv: 4HP slim Doepfer-style brushed aluminum Eurorack constant CV generator module with large precision bipolar voltage knob, fine trim knob, amber/cyan polarity LED and single out 3.5mm jack
+drum_synth: 8HP industrial dark Eurorack dual-layer analog percussion synthesizer module with m_tune, s_tune, m_decay, s_decay and mix knobs, trig, vel, pitch and out 3.5mm jacks and punchy amber trigger LED
+braids_macro: 8HP Mutable Instruments Braids-inspired silver aluminum Eurorack macro oscillator module with crisp OLED-style shape display, pitch, timbre, color and shape knobs, v_oct, timbre_cv, color_cv and out 3.5mm jacks
+multiladder: 8HP industrial dark Eurorack multi-band ladder filter module with frequency, spread, bandwidth, resonance and mode knobs, in, cutoff_cv, spread_cv, res_cv and out 3.5mm jacks and cyan filter LED
+physical_bar: 6HP warm wood-and-metal accented Eurorack modal physical modeling struck bar resonator module with tune, damping, brightness and strike knobs, trig, v_oct, damp_cv and out 3.5mm jacks
+ana_kick: 6HP classic analog drum machine Eurorack kick drum module with pitch, decay, drive and click knobs, trig, pitch_cv and out 3.5mm jacks and warm red-amber beat LED
+
+clock_multiplier: 4HP slim Doepfer-style brushed aluminum Eurorack clock multiplier module with multiplication ratio knob, pulsing cyan sync LED, clock_in, reset and out 3.5mm jacks
+octave_switch: 4HP slim Doepfer-style brushed aluminum Eurorack precision V/Oct octave transposition switch module with stepped rotary octave selector (-3 to +3), polarity LEDs, v_oct_in and v_oct_out 3.5mm jacks
+peak_hold: 4HP slim industrial dark Eurorack peak-hold envelope detector module with decay/hold knob, glowing amber peak LED, in, reset and out 3.5mm jacks
+stereo_width: 6HP industrial dark Eurorack Mid/Side stereo width processor module with large width knob, stereo balance LEDs, in_l, in_r, width_cv, out_l and out_r 3.5mm jacks
+ping_pong_delay: 8HP Juno-inspired dark teal-accented Eurorack stereo ping-pong delay module with time, feedback, tone and mix knobs, dual L/R amber tempo LEDs, in_l, in_r, time_cv, out_l and out_r 3.5mm jacks
+precision_adder: 4HP slim Doepfer-style brushed aluminum Eurorack precision CV adder module with clean +/- summing indicators, 4 buffered CV input 3.5mm jacks and summed out 3.5mm jack
+
+ahd_delayed: industrial dark Eurorack delayed Attack-Hold-Decay envelope module with delay, attack and decay rotary knobs, gate input and env output 3.5mm jacks, and amber envelope activity LED
+dual_multi_wave: Doepfer-style brushed aluminum Eurorack dual quadrature multi-waveform LFO/oscillator module with pitch, pw, amp, unipolar and wave knobs, pitch, phase, pwm, am, wave, reset, out_0 and out_90 3.5mm jacks
+ppq2resolution: industrial dark Eurorack PPQ clock-to-resolution converter utility module with ppq, quant and out 3.5mm jacks and cyan clock sync indicator LEDs
+stereo_vol: industrial dark Eurorack stereo VCA volume utility module with left, right, volume CV, out_l and out_r 3.5mm jacks and dual stereo level cyan LEDs
+triggered_buffer: industrial dark Eurorack triggered sample/CV buffer hold utility module with in, trigger and out 3.5mm jacks and warm amber trigger LED
+
+vocal_filter: 8HP industrial dark Eurorack 3-vowel formant vocal filter module with vowel_l, vowel_m, vowel_r, vowel_sel, freq and resonance rotary knobs, vowel morph LED bar, in, vowel_cv, freq_cv and out 3.5mm jacks
+pattern_gen: 6HP Doepfer-style brushed aluminum Eurorack deterministic CV pattern generator module with pattern, bank, low_delta and step knobs, mode switch, clock, reset, bank_cv and out 3.5mm jacks
+partial_gen: 4HP slim Doepfer-style brushed aluminum Eurorack harmonic partial pitch multiplier module with stepped partials selector knob (1-32), harmonic LED indicator, in and out 3.5mm jacks
+filter_bank: 12HP Moog-style dark Eurorack 14-band fixed resonant filter bank module with 14 compact level knobs (50Hz to 8.3kHz), bypass toggle switch, in and out 3.5mm jacks
+note_detect: 4HP slim Doepfer-style brushed aluminum Eurorack MIDI note detector module with note selector knob, match LED, pitch_in, gate_in, vel_in, gate, vel and rel_vel 3.5mm jacks
+keyb_split: 6HP Doepfer-style brushed aluminum Eurorack keyboard zone splitter module with lower and upper MIDI note knobs, zone active LED, note_in, gate_in, vel_in, note_out, gate_out and vel_out 3.5mm jacks
+
+brds_fm: Mutable Instruments Braids-inspired silver aluminum Eurorack 2-operator FM oscillator module with pitch, timbre and color knobs, glowing amber/cyan FM index LED, and pitch, timbre, color and wave 3.5mm jacks
+brds_plucked: Mutable Instruments Braids-inspired silver aluminum Eurorack Karplus-Strong physical modeling plucked string oscillator module with pitch, timbre and color knobs, pitch, timbre, color, strike and wave 3.5mm jacks
+brds_sawswarm: Mutable Instruments Braids-inspired silver aluminum Eurorack 7-sawtooth supersaw swarm oscillator module with pitch, timbre and color knobs, pitch, timbre, color, sync, strike and wave 3.5mm jacks
+brds_struckbell: Mutable Instruments Braids-inspired silver aluminum Eurorack physical modeling struck metallic bell oscillator module with pitch, timbre and color knobs, pitch, timbre, color, strike and wave 3.5mm jacks
+brds_vosim: Mutable Instruments Braids-inspired silver aluminum Eurorack VOSIM formant oscillator module with pitch, timbre and color knobs, pitch, timbre, color, sync and wave 3.5mm jacks
+rngs_reverb: Mutable Instruments Rings-inspired dark industrial Eurorack stereo Dattorro reverb module with amount, time, diffusion, gain and lowpass knobs, in_l, in_r, out_l and out_r 3.5mm jacks and deep cyan decay LED
+
+brds_feedbackfm: Mutable Instruments Braids-inspired silver aluminum Eurorack feedback FM oscillator module with pitch, timbre and color knobs, pitch, timbre, color and wave 3.5mm jacks and warm amber feedback LED
+mi_plaits: Mutable Instruments Plaits-inspired silver aluminum Eurorack 8HP macro oscillator module with 8-LED model ladder, harmonics, timbre, morph and lpg_decay knobs, v_oct, trig, timbre_cv, morph_cv, harm_cv, out and aux 3.5mm jacks
+mi_marbles: Mutable Instruments Marbles-inspired silver aluminum Eurorack 10HP random sampler module with deja_vu, rate, spread, bias and steps knobs, clock, t_out, x_out and y_out 3.5mm jacks and cyan/amber random LEDs
+mi_tides: Mutable Instruments Tides-inspired silver aluminum Eurorack 8HP quad slope generator module with mode and range buttons, frequency, shape, slope, smoothness and shift knobs, trig, clock, freq_cv and out_1..out_4 3.5mm jacks
+mi_warps: Mutable Instruments Warps-inspired silver aluminum Eurorack 6HP cross-modulator module with large glowing multi-color algorithm knob, timbre, level_1 and level_2 knobs, in_1, in_2, algo_cv, timbre_cv, out and aux 3.5mm jacks
+mi_ripples: Mutable Instruments Ripples-inspired silver aluminum Eurorack 6HP liquid analog 4-pole OTA filter module with cutoff, resonance and drive knobs, in, v_oct, cutoff_cv, res_cv, out_lp4, out_lp2 and out_bp 3.5mm jacks
+mi_grids: Mutable Instruments Grids-inspired silver aluminum Eurorack 8HP topographic drum sequencer module with x, y, chaos and three channel density knobs, clock, reset, trig_1..trig_3 and accent 3.5mm jacks with amber step LEDs
+
+blank_panel: industrial dark anodized aluminum Eurorack blank filler panel with brushed steel side rails, subtle engraved ABDSynths grid markings and corner mounting holes without knobs or jacks
+chord_gen: industrial dark Eurorack CV chord generator module with stepped chord_type rotary selector, glowing cyan harmonic interval LEDs, v_oct_in and four polyphonic chord CV out 3.5mm jacks
+cv_meter: industrial dark Eurorack precision CV voltage meter module with bright cyan digital numeric readout display, mode toggle switch, bipolar polarity LED bar, in and thru 3.5mm jacks
+dual_scope: industrial dark Eurorack dual-trace oscilloscope and Lissajous X/Y display module with crisp dark OLED waveform screen showing dual cyan/amber traces, mode and gain knobs, and ch_a, ch_b, trig_in and thru 3.5mm jacks
+fft_analyzer: industrial dark Eurorack real-time FFT spectrum analyzer module with high-contrast dark OLED logarithmic frequency spectrum graph (20Hz-20kHz), gain knob, and in and thru 3.5mm jacks
+mseg: industrial dark Eurorack multi-segment envelope and LFO generator module with graphical dark OLED breakpoint curve display, rate_hz and mode knobs, trig, sync and env_out 3.5mm jacks
+poly_merge: Doepfer-style brushed aluminum Eurorack polyphonic signal merger module with channels selector knob, 16 compact mono input 3.5mm jacks in a clean 4x4 grid, cyan active voice LEDs and single poly_out 3.5mm jack
+poly_split: Doepfer-style brushed aluminum Eurorack polyphonic signal splitter module with single poly_in 3.5mm jack, cyan voice activity LEDs and 16 individual mono output 3.5mm jacks in a clean 4x4 grid
+poly_spread: industrial dark Eurorack polyphonic voice detune/pan spread utility module with spread, channels and mode knobs, cyan stereo voice distribution LEDs, and poly_in and stereo poly_out 3.5mm jacks
+poly_sum: Doepfer-style brushed aluminum Eurorack polyphonic-to-mono summing mixer module with norm switch, level knob, amber clip indicator LED, poly_in and summed mono out 3.5mm jacks
+seq_switch_1_4: Doepfer-style brushed aluminum Eurorack 1-to-4 sequential switch utility module with steps selector knob, 4 glowing cyan step LEDs, in, clock, reset and out_1..out_4 3.5mm jacks
+seq_switch_4_1: Doepfer-style brushed aluminum Eurorack 4-to-1 sequential switch utility module with steps selector knob, 4 glowing amber step LEDs, in_1..in_4, clock, reset and out 3.5mm jacks
+tuner: industrial dark Eurorack chromatic pitch tuner module with crisp dark OLED note name and +/- cents bar display, ref_a4 calibration knob, glowing cyan in-tune LED, in and thru 3.5mm jacks
+user_sampler: industrial dark Eurorack custom WAV sample player module with compact waveform preview OLED screen, pitch, start, length and level knobs, v_oct, trig, gate and stereo out 3.5mm jacks with amber playback LED
+xy_pad: industrial dark Eurorack tactile X/Y performance controller module with large backlit dark square touchpad area showing glowing cyan crosshair cursor, x, y and gate knobs/indicators, and x_out, y_out and gate_out 3.5mm jacks
+mi_blades: Mutable Instruments Blades-inspired silver aluminum Eurorack 8HP dual morphable analog SVF filter module with freq, res, morph, drive, fold, crossfade and mode knobs, cyan/amber filter mode LEDs, in_1, in_2, v_oct, freq_cv, res_cv, morph_cv, out_1 and out_2 3.5mm jacks
+mi_stages: Mutable Instruments Stages-inspired silver aluminum Eurorack 10HP 6-segment multi-stage generator module with 6 vertical illuminated segment sliders/LEDs (green/amber/red), segments, mode, shape, level and time knobs, gate, trig, cv, level and out_1..out_6 3.5mm jacks
+mi_streams: Mutable Instruments Streams-inspired silver aluminum Eurorack 6HP dual dynamic gate/compressor/LPG module with mode LED bar, shape, mod and level knobs, in_1, in_2, excite_1, excite_2, out_1 and out_2 3.5mm jacks

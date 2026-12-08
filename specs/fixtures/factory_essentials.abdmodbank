@@ -2106,7 +2106,7 @@
         "portable"
       ],
       "favorite": true,
-      "sha256": "098f94b6d9f39e2ff5da4cfee965f8c0812bd5fae29b76bef2c27316a09c663c",
+      "sha256": "679e113de6fa43438ea405938854ce1d5abf923ffc58991639ce3866396d3c18",
       "axolotiPortable": true,
       "patch": {
         "format": "abdmod",
@@ -2323,6 +2323,19 @@
               "port": "in"
             },
             "color": null,
+            "normalled": false
+          },
+          {
+            "id": "c08",
+            "from": {
+              "instance": "m_lfo",
+              "port": "out"
+            },
+            "to": {
+              "instance": "m_bbd",
+              "port": "time_cv"
+            },
+            "color": "#8cff6a",
             "normalled": false
           },
           {

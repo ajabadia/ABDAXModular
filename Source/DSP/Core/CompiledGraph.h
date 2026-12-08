@@ -28,6 +28,7 @@ struct GraphNodeSpec
     std::uint16_t numInputs{0};
     std::uint16_t numOutputs{0};
     std::shared_ptr<IModuleDsp> module;
+    bool bypassed{false};
 };
 
 struct GraphWireSpec
@@ -73,6 +74,10 @@ public:
                          float* outR) noexcept;
 
     void processSubBlock(const ProcessContext& ctx, const AudioIoView& audio) noexcept;
+    void processSubBlock(const ProcessContext& ctx, const AudioIoView& audio, bool measureCpu) noexcept;
+
+    void resetCpuAccumulators() noexcept;
+    [[nodiscard]] const std::vector<float>& nodeCpuNs() const noexcept { return nodeCpuNs_; }
 
     [[nodiscard]] std::size_t nodeCount() const noexcept { return nodes_.size(); }
     [[nodiscard]] std::size_t wireCount() const noexcept { return totalWires_; }
@@ -94,6 +99,7 @@ private:
         std::uint32_t wireEnd{0};
         bool isAudioIn{false};
         bool isAudioOut{false};
+        bool bypassed{false};
         std::uint8_t audioInL{0};
         std::uint8_t audioInR{1};
         std::uint8_t audioOutL{0};
@@ -109,6 +115,7 @@ private:
 
     std::vector<NodeSlot> nodes_;
     std::vector<std::uint32_t> execKeys_;
+    std::vector<float> nodeCpuNs_;
     std::vector<WireOp> wires_;
     std::vector<PortBus> inBuses_;
     std::vector<PortBus> outBuses_;

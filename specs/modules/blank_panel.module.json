@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "id": "blank_panel",
+  "metadata": {
+    "name": "Blank / Label Panel",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Panel ciego separador de 8 HP para organizar secciones del rack.",
+    "tags": ["blank", "panel", "label", "utility"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {},
+  "ports": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

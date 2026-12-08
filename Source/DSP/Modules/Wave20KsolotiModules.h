@@ -135,7 +135,9 @@ public:
 
 private:
     std::array<float, kMaxPolyVoices> held_{};
-    std::array<std::uint32_t, kMaxPolyVoices> counter_{};
+    std::array<float, kMaxPolyVoices> phase_{};
+    float rate_{1.0f};
+    int bits_{24};
 };
 
 // Port of mux/mux 8: eight-way selector driven by the SELECT inlet.

@@ -3,7 +3,7 @@ import { getLocale, onLocaleChange, setLocale, t } from '../i18n/abdmI18n.mjs';
 import { buildAbdmMenus } from './abdmMenus.mjs';
 import { openSkinManagerModal } from './skinManagerModal.mjs';
 import { openBankManagerModal } from './bankManagerModal.mjs';
-import { loadFactoryBankText, loadShowcaseBankText } from './bankModalHelpers.mjs';
+import { loadFactoryBankText, loadMutableShowcaseBankText, loadShowcaseBankText } from './bankModalHelpers.mjs';
 import { openRoutingModal } from './routingModal.mjs';
 import { openAxpImportConfirmModal } from './axpImportModal.mjs';
 import { attachNavbarOverflow } from './navbarOverflow.mjs';
@@ -60,6 +60,8 @@ export function mountAbdmNavbar(container, callbacks = {}) {
   // Indicador de zoom: el texto lo pone updateState y el clic vuelve al 100 %.
   const zoomBtn = makeBtn('rack-zoom-btn', 'preview-action', '100%', { 'aria-label': t('rack.zoomAria'), title: t('rack.zoomAria') });
   zoomBtn.addEventListener('click', () => callbacks.onZoomReset?.());
+  const recordBtn = makeBtn('record-wav', 'preview-action', t('status.recordWav'), { 'aria-pressed': 'false', 'aria-label': t('status.recordWav') });
+  recordBtn.addEventListener('click', () => callbacks.onToggleRecord?.());
 
     const transportMount = document.createElement('div'); transportMount.id = 'abdm-transport-mount';
   const transportBtns = [
@@ -71,14 +73,21 @@ export function mountAbdmNavbar(container, callbacks = {}) {
     ['matrix', makeBtn('abdm-matrix-btn', 'preview-action', t('nav.matrix'), { 'aria-label': t('nav.matrixAria') })],
   ];
   const [seqBtn, arpBtn, chordsBtn, padsBtn, deckBtn, matrixBtn] = transportBtns.map(([, btn]) => btn);
-  rightSlot.append(transportMount, audioBtn, panicBtn, statusSpan, zoomBtn, addBtn, seqBtn, arpBtn, chordsBtn, padsBtn, deckBtn, matrixBtn);
+  rightSlot.append(transportMount, audioBtn, panicBtn, statusSpan, zoomBtn, addBtn, recordBtn, seqBtn, arpBtn, chordsBtn, padsBtn, deckBtn, matrixBtn);
   const cleanupOverflow = attachNavbarOverflow({ navbarEl: container, rightSlot, items: [addBtn, seqBtn, arpBtn, chordsBtn, padsBtn, deckBtn, matrixBtn] });
 
   const setBrandSubtitle = (text) => { const sub = container?.querySelector('.brand-subtitle'); if (sub) sub.textContent = String(text ?? ''); };
+  const syncRecording = () => {
+    const on = lastState.recording === true;
+    const n = Math.max(0, Math.floor(Number(lastState.recordingSeconds) || 0));
+    const time = `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+    recordBtn.textContent = on ? t('status.recordingWav', { time }) : t('status.recordWav');
+    recordBtn.setAttribute('aria-pressed', String(on)); recordBtn.title = recordBtn.textContent; recordBtn.setAttribute('aria-label', recordBtn.textContent);
+  };
   const syncControlLabels = () => {
     panicBtn.textContent = t('status.panicBtn'); panicBtn.setAttribute('aria-label', t('status.panicAria'));
     addBtn.textContent = t('status.addModuleBtn'); addBtn.setAttribute('aria-label', t('status.addModuleAria'));
-    zoomBtn.setAttribute('aria-label', t('rack.zoomAria')); zoomBtn.title = t('rack.zoomAria');
+    zoomBtn.setAttribute('aria-label', t('rack.zoomAria')); zoomBtn.title = t('rack.zoomAria'); syncRecording();
     for (const [key, btn] of transportBtns) { btn.textContent = t(`nav.${key}`); btn.setAttribute('aria-label', t(`nav.${key}Aria`)); }
     setBrandSubtitle(t('nav.subtitle'));
   };
@@ -104,6 +113,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
         savePatch: () => callbacks.onSavePatch?.(),
         exportAxp: () => callbacks.onExportAxp?.(),
         exportPd: () => callbacks.onExportPd?.(),
+        exportWav: () => callbacks.onExportWav?.(),
         undo: () => callbacks.onUndo?.(),
         redo: () => callbacks.onRedo?.(),
         toggleAB: () => callbacks.onToggleAB?.(),
@@ -120,6 +130,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
         maxVoices: () => { const cap = Math.max(1, Math.min(16, Number(value) || 8)); window.__abdmMaxVoices = cap; lastState.maxPolyVoices = cap; try { localStorage.setItem('abdm.maxPolyVoices', String(cap)); } catch {} const rack = document.getElementById('rack-mount'); for (const m of rack?.__abdmModules || []) { if (m.moduleId !== 'midi_cv') continue; const eff = Math.min(Math.max(1, Math.round(m.params?.voices ?? 1)), cap); rack?.setAttribute('data-poly-voices', String(eff)); rack?.__abdmAudioCtrl?.setParam?.(m.instanceId, 'midi_cv', 'voices', eff); } navBar.setMenus(buildAbdmMenus(isCompact, lastState)); },
         openBankManager: () => openBankManagerModal({ getRackState: callbacks.getRackState, onNotice: forwardNotice }),
         openShowcaseBank: () => openBankManagerModal({ getRackState: callbacks.getRackState, onNotice: forwardNotice, initialBank: loadShowcaseBankText, persistInitial: false }),
+        openMutableBank: () => openBankManagerModal({ getRackState: callbacks.getRackState, onNotice: forwardNotice, initialBank: loadMutableShowcaseBankText, persistInitial: false }),
         openFactoryBank: () => openBankManagerModal({ getRackState: callbacks.getRackState, onNotice: forwardNotice, initialBank: loadFactoryBankText, persistInitial: false }),
         importPd: () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pd'; inp.onchange = async () => { const f = inp.files?.[0]; if (f) openAxpImportConfirmModal({ pdText: await f.text(), specsById: callbacks.getRackState?.()?.specsById, onNotice: (m, sev) => callbacks.onNotice?.(m, sev), onConfirm: (res) => { document.getElementById('rack-mount')?.__abdmLoadPatch?.(JSON.stringify(res.patch)); callbacks.onNotice?.(t('notice.pdImported', { n: res.mappedCount }), 'success'); } }); }; inp.click(); },
         importPch: () => runPchNavbarImport({ getRackState: callbacks.getRackState, onNotice: forwardNotice }),
@@ -134,6 +145,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
         toggleSignalPulse: () => callbacks.onToggleSignalPulse?.(), cableTension: () => callbacks.onCableTension?.(Number(value)),
         toggleSignal: () => callbacks.onToggleSignal?.(value), toggleDiag440: () => callbacks.onToggleDiag440?.(), toggleAudit: () => callbacks.onToggleAudit?.(),
         toggleMinimap: () => callbacks.onToggleMinimap?.(),
+        toggleCpuMeter: () => callbacks.onToggleCpuMeter?.(),
         randomizeAll: () => callbacks.onRandomizeAll?.(),
         randomizeModule: () => callbacks.onRandomizeModule?.(value),
         initModule: () => callbacks.onInitModule?.(value),
@@ -164,7 +176,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
     setSubtitle(text) { setBrandSubtitle(text); },
     setScheme(scheme) { uiScheme = applyUiScheme(scheme); navBar.setActiveValues({ locale, uiScheme, cabinetSkin: lastState.cabinetSkin }); },
     getScheme: () => uiScheme,
-    updateState(next) { lastState = { ...lastState, ...next }; if (lastState.zoom) zoomBtn.textContent = String(lastState.zoom); navBar.setMenus(buildAbdmMenus(isCompact, lastState)); navBar.setActiveValues({ locale, uiScheme, cabinetSkin: lastState.cabinetSkin }); },
+    updateState(next) { lastState = { ...lastState, ...next }; if (lastState.zoom) zoomBtn.textContent = String(lastState.zoom); syncRecording(); navBar.setMenus(buildAbdmMenus(isCompact, lastState)); navBar.setActiveValues({ locale, uiScheme, cabinetSkin: lastState.cabinetSkin }); },
     destroy() { unsubLocale(); cleanupOverflow(); window.removeEventListener('resize', onResize); navBar.destroy?.(); },
   };
 }

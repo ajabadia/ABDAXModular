@@ -7,6 +7,8 @@ import { CUSTOM_PARAM_TYPES } from './abdCustomPack.gen.mjs';
 export const PARAM_TYPES = {
   'osc/brds/saw': { pitch: 'frac32.s.map.pitch' },
   'env/adsr': { a: 'frac32.s.map.klineartime.exp2', d: 'frac32.s.map', s: 'frac32.u.map', r: 'frac32.s.map' },
+  // Variante con CV por etapa: a/d/r son s.map simple en el .axo de fabrica.
+  'env/adsr m': { a: 'frac32.s.map', d: 'frac32.s.map', s: 'frac32.u.map', r: 'frac32.s.map' },
   'mix/mix 4': { gain1: 'frac32.u.map', gain2: 'frac32.u.map', gain3: 'frac32.u.map', gain4: 'frac32.u.map' },
   'lfo/saw': { pitch: 'frac32.s.map.lfopitch' },
   'jho/filter/notch': { pitch: 'frac32.s.map.pitch', reso: 'frac32.u.map.filterq' },
@@ -23,7 +25,7 @@ export const PARAM_TYPES = {
   'osc/square sync': { pitch: 'frac32.s.map.pitch' },
   'lfo/sine r': { pitch: 'frac32.s.map.lfopitch' },
   'ksoloti/env/adsr loop': { a: 'frac32.s.map.klineartime.exp2', d: 'frac32.s.map', s: 'frac32.u.map', r: 'frac32.s.map' },
-  'drj/lfo/multi_wave': { pitch: 'frac32.s.map.lfopitch', wave: 'int32' },
+  'drj/lfo/multi_wave': { pitch: 'frac32.s.map.lfopitch', pw: 'frac32.u.map.ratio', amp: 'frac32.s.map', unipolar: 'bool32.tgl', wave: 'int32' },
   'drj/osc/quad_sine': { pitch: 'frac32.s.map.pitch' },
   'delay/echo fdbk mix': { mix: 'frac32.u.map', feedback: 'frac32.u.map' },
   'echo fdbk mix': { mix: 'frac32.u.map', feedback: 'frac32.u.map' },
@@ -60,6 +62,14 @@ export const PARAM_TYPES = {
   'phi/mix/inv cf1cv': { inv: 'frac32.s.map' },
   'timer/pulselength': { delay: 'frac32.s.map.klineartime.exp' },
   'env/hd lin m': { d: 'frac32.s.map.klineartime.exp' },
+  'cpwitz/env/ahd-delayed': { delay: 'frac32.s.map.klineartime.exp', a: 'frac32.s.map.kdecaytime.exp', d: 'frac32.s.map.kdecaytime.exp' },
+  'osc/brds/sawswarm': { pitch: 'frac32.s.map.pitch', timbre: 'frac32.u.map', color: 'frac32.u.map' },
+  'osc/brds/vosim': { pitch: 'frac32.s.map.pitch', timbre: 'frac32.u.map', color: 'frac32.u.map' },
+  'osc/brds/fm': { pitch: 'frac32.s.map.pitch', timbre: 'frac32.u.map', color: 'frac32.u.map' },
+  'osc/brds/feedbackfm': { pitch: 'frac32.s.map.pitch', timbre: 'frac32.u.map', color: 'frac32.u.map' },
+  'osc/brds/plucked': { pitch: 'frac32.s.map.pitch', timbre: 'frac32.u.map', color: 'frac32.u.map' },
+  'osc/brds/struckbell': { pitch: 'frac32.s.map.pitch', timbre: 'frac32.u.map', color: 'frac32.u.map' },
+  'fx/rngs/reverb': { amount: 'frac32.u.map', time: 'frac32.u.map', diffusion: 'frac32.u.map', gain: 'frac32.u.map', lowpass: 'frac32.u.map' },
   ...CUSTOM_PARAM_TYPES,
 };
 
@@ -69,6 +79,7 @@ export const OBJECT_UUIDS = {
   'mix/mix 4': 'd464e7be146a755212e37afdb57a018c87b3f54',
   'filter/vcf': '2b0aad6aeb06cc86c5802d2f167e9f281d8c35e1',
   'env/adsr': 'd1dbcc5fa6f87b98a6a91c87fd44acee5e690bac',
+  'env/adsr m': '98bd39fb828c392b28126d259cb5175e6f6ea34b',
   'gain/vca': 'a9f2dcd18043e2f47364e45cb8814f63c2a37c0d',
   'lfo/saw': 'ef2a162678b533c5e46c4e3c0decba17b1862d85',
   'audio/in stereo': '99848ad6d90a8e615e83b2e619cfc806f28e7281',
@@ -79,12 +90,14 @@ export const OBJECT_UUIDS = {
 
 // Tiempos por objeto: nombre del parametro en el .axo -> unidad del manifiesto.
 export const TIME_PARAMS = {
-  'env/adsr': { a: 's', d: 's', r: 's' }, 'env/ad': { a: 's', d: 's' }, 'env/line 2': { tA: 's', tB: 's' },
+  'env/adsr': { a: 's', d: 's', r: 's' }, 'env/adsr m': { a: 's', d: 's', r: 's' },
+  'env/ad': { a: 's', d: 's' }, 'env/line 2': { tA: 's', tB: 's' },
   'env/ahd lin m': { a: 's', d: 's' },
   'ksoloti/env/adsr loop': { a: 's', d: 's', r: 's' },
   'timer/delayedpulsedurationm': { delay: 'ms', pulselength: 'ms' },
   'timer/pulselength': { delay: 's' },
   'env/hd lin m': { d: 's' },
+  'cpwitz/env/ahd-delayed': { delay: 's', a: 's', d: 's' },
 };
 
 // Atributos spinner que NO son tiempos: el .axp los recibe tal cual, sin pasar a muestras.

@@ -1,7 +1,7 @@
 import { t } from '../i18n/abdmI18n.mjs';
 import { RACK_SKINS, skinLabel } from './skinManagerModal.mjs';
 
-export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onLoadModulePreset, onSaveModulePreset } = {}) {
+export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onToggleBypass, onLoadModulePreset, onSaveModulePreset, onLoadModuleSample, onLoadScalaTuning, onResetScalaTuning } = {}) {
   if (!rowsWrap) return () => {};
   let menu = null;
   let subMenu = null;
@@ -73,6 +73,7 @@ export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onTogg
       });
     }
 
+    addItem(t(mod.dataset.bypassed === 'true' ? 'ctx.unbypassModule' : 'ctx.bypassModule'), false, () => { if (onToggleBypass) onToggleBypass(id); });
     addItem(t('ctx.initModule'), false, () => { if (onInitModule) onInitModule(id); });
     addItem(t('ctx.randomizeModule'), false, () => { if (onRandomizeModule) onRandomizeModule(id); });
     addItem(t('ctx.duplicateModule'), false, () => { if (onDuplicateModule) onDuplicateModule(id); });
@@ -125,6 +126,16 @@ export function bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onTogg
     menu.appendChild(skinTrig);
 
     const modId = mObj?.moduleId || mod.dataset.moduleId;
+    if (modId === 'user_sampler' && onLoadModuleSample) {
+      addItem(t('ctx.loadWavSample'), false, () => onLoadModuleSample(id));
+    }
+    if (modId === 'quantizer' && onLoadScalaTuning) {
+      addItem(t('ctx.loadScalaTuning'), false, () => onLoadScalaTuning(id));
+      const scalaLoaded = Boolean(mObj?.tuningName || (Array.isArray(mObj?.tuningTable) && mObj.tuningTable.length > 0));
+      if (scalaLoaded && onResetScalaTuning) {
+        addItem(t('ctx.resetTuning'), false, () => onResetScalaTuning(id));
+      }
+    }
     if (typeof window.__abdmOpenSpecEditor === 'function' && modId) {
       addItem('Editar JSON (.module.json)', false, () => window.__abdmOpenSpecEditor(modId));
     }

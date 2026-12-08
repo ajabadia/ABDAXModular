@@ -77,7 +77,7 @@ const CON_PARAMS = [...catalog.entries()]
   .map(([id]) => id)
   .sort();
 const SIN_PARAMS = [
-  'pink_noise', 'lfsr_burst', 'gate_and', 'gate_xor', 'toggle_ff', 'impulse', 'bitcrusher', 'mux8',
+  'pink_noise', 'lfsr_burst', 'gate_and', 'gate_xor', 'toggle_ff', 'impulse', 'mux8',
   'gate_or', 'window_shape', 'note_to_hz',
 ];
 

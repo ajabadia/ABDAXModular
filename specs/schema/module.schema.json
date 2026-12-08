@@ -15,6 +15,11 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
       "additionalProperties": { "$ref": "#/definitions/param" }
     },
+    "polyphonyCeilings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "integer", "minimum": 1, "maximum": 64 }
+    },
     "ports": {
       "type": "array",
       "items": { "$ref": "#/definitions/port" }
@@ -156,7 +161,8 @@
           "additionalProperties": false,
           "required": ["object"],
           "properties": {
-            "object": { "type": "string", "minLength": 1 }
+            "object": { "type": "string", "minLength": 1 },
+            "allowDesktop": { "type": "boolean", "description": "Emite el modulo en .pd aunque export.profile sea desktop_only." }
           }
         }
       },

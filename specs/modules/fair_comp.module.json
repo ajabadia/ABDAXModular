@@ -27,6 +27,7 @@
   "ports": [
     { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
     { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "sidechain", "label": "SIDECHAIN", "direction": "in", "type": "audio" },
     { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
     { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
   ],

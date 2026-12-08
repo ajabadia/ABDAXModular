@@ -2,7 +2,7 @@ import { serializeAbdmod } from './patchSerializer.mjs';
 import { NM_MODULES } from './pchTables.mjs';
 import { wireCables } from './pchCables.mjs';
 import { cableLosses } from './pchLosses.mjs';
-import { extractPchControls } from './pchControls.mjs';
+import { extractPchControls, keyQuantToQuantizer } from './pchControls.mjs';
 
 const asCatalog = (catalogSpecs) => {
   if (catalogSpecs instanceof Map) return catalogSpecs;
@@ -107,6 +107,7 @@ export function importPchToAbdmod(pchText, catalogSpecs, { name = 'Nord Modular 
   }
 
   const keyToInstance = new Map();
+  const originModules = new Map(); // instanceId -> moduleId original, incluido vca desdoblado
   const rackModules = [];
   const unsupportedObjects = [];
   const warnings = [];
@@ -141,10 +142,12 @@ export function importPchToAbdmod(pchText, catalogSpecs, { name = 'Nord Modular 
           const pDef = part.params?.[pId];
           if (pDef) params[pId] = Math.max(pDef.min, Math.min(pDef.max, Number(fn(rawVals[i]).toFixed(4))));
         }
+        if (mod.typeId === 98 && idx === 0) Object.assign(params, keyQuantToQuantizer(rawVals)); // KeyQuant 12 notas -> quantizer
       }
       rackModules.push({ instanceId: instanceIds[idx], moduleId: part.id, skin: part.metadata.defaultSkin, params });
     });
     keyToInstance.set(key, { def, instances: instanceIds });
+    originModules.set(instanceIds[0], def.moduleId); if (instanceIds[1]) originModules.set(instanceIds[1], def.moduleId);
     if (def.split?.internal) {
       const [fromPort, toPort] = def.split.internal;
       internal.push({
@@ -157,15 +160,16 @@ export function importPchToAbdmod(pchText, catalogSpecs, { name = 'Nord Modular 
   }
 
   const endpoint = (end, dir) => {
-    const hit = keyToInstance.get(`${end.area}:${end.mod}`);
-    if (!hit) return null;
+    const hit = keyToInstance.get(`${end.area}:${end.mod}`); if (!hit) return null;
+    if (dir === 'in' && Number(end.pin) === 1 && hit.def?.moduleId === 'edrum_kick') return { instance: hit.instances[0], port: 'amp' }; // PercOsc pin1 -> VCA automatico
     const found = portAt(hit.def, dir, end.pin);
     if (!found) return null;
     return { instance: hit.instances[found.part], port: found.port };
   };
 
   const rows = parsed.cables.filter((c) => keyToInstance.has(`${c.area}:${c.srcMod}`) && keyToInstance.has(`${c.area}:${c.dstMod}`));
-  const wired = wireCables(rows, endpoint);
+  const existingInstanceIds = [...originModules.keys()];
+  const wired = wireCables(rows, endpoint, { originOfInstance: (instanceId) => originModules.get(instanceId) ?? null, existingInstanceIds });
   for (const o of wired.omitted) {
     const c = o.cable;
     warnings.push(`Cable ${c.srcMod}:${c.srcPin} -> ${c.dstMod}:${c.dstPin} omitido: ${o.reason}`);
@@ -183,11 +187,11 @@ export function importPchToAbdmod(pchText, catalogSpecs, { name = 'Nord Modular 
   const surfaces = { ...(controls.midiLearn ? { midiLearn: controls.midiLearn } : {}), ...(controls.deck ? { deck: controls.deck } : {}) };
   const patch = serializeAbdmod({
     metadata: { name, notes: `Importado desde Nord Modular G1 (.pch) — ${rackModules.length} modulos mapeados, ${unsupportedObjects.length} omitidos.` },
-    modules: rackModules, cables: rackCables, macros: controls.macros,
+    modules: [...rackModules, ...(wired.auxiliaryModules ?? [])], cables: rackCables, macros: controls.macros,
     surfaces: Object.keys(surfaces).length ? surfaces : null,
   });
   return {
-    patch, mappedCount: rackModules.length, cableCount: cIdx, internalCables: internos.length,
+    patch, mappedCount: rackModules.length + (wired.auxiliaryModules?.length ?? 0), cableCount: cIdx, internalCables: internos.length, auxiliaryModules: wired.auxiliaryModules?.length ?? 0,
     omittedCables, cablesToUnsupported, lostCablesByTypeId, unsupportedObjects, warnings,
   };
 }

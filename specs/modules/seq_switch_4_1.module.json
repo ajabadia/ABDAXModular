@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "seq_switch_4_1",
+  "metadata": {
+    "name": "Sequential Switch 4:1",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Conmutador secuencial de 4 entradas hacia 1 salida controlado por Clock y Reset.",
+    "tags": ["switch", "sequential", "clock", "routing"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "steps": { "label": "Steps", "min": 2, "max": 4, "default": 4, "step": 1 }
+  },
+  "ports": [
+    { "id": "in1", "label": "IN 1", "direction": "in", "type": "audio" },
+    { "id": "in2", "label": "IN 2", "direction": "in", "type": "audio" },
+    { "id": "in3", "label": "IN 3", "direction": "in", "type": "audio" },
+    { "id": "in4", "label": "IN 4", "direction": "in", "type": "audio" },
+    { "id": "clk", "label": "CLK", "direction": "in", "type": "gate" },
+    { "id": "rst", "label": "RST", "direction": "in", "type": "gate" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

@@ -186,3 +186,14 @@ test('pdNameForModule devuelve el alias que reimporta al mismo modulo', () => {
     assert.ok(aliased.has(`${id}>${id}`), `${id} (oleada 21) no vuelve a importarse como si mismo`);
   }
 });
+test('importPdToAbdmod extrae argumentos, alias externos (output~, -~, sig~, metro) y protege colisiones', () => {
+  const catalog = loadCatalog();
+  const pd = '#N canvas 0 0 600 400 12;\n#X obj 10 10 osc~ 440;\n#X obj 80 10 sig~ 0.25;\n#X obj 150 10 -~;\n#X obj 220 10 lop~ 800;\n#X obj 290 10 *~ 0.5;\n#X obj 360 10 metro 500;\n#X obj 430 10 output~;\n#X connect 0 0 2 0;\n#X connect 1 0 2 1;\n#X connect 2 0 3 0;\n#X connect 3 0 4 0;\n#X connect 4 0 6 0;\n#X connect 0 0 6 0;';
+  const res = importPdToAbdmod(pd, catalog);
+  assert.equal(res.unsupportedObjects.length, 0);
+  const byMod = Object.fromEntries(res.patch.rack.modules.map((m) => [m.moduleId, m]));
+  assert.equal(byMod.vco.params.coarse, 9); assert.equal(byMod.const_cv.params.value, 0.25); assert.equal(byMod.vcf.params.cutoff, 800);
+  assert.equal(byMod.vca.params.gain, 0.5); assert.equal(byMod.clock_sync.params.bpm, 120);
+  assert.ok(res.patch.cables.some((c) => c.from.port === 'diff' && c.to.port === 'in'));
+  const mix = res.patch.rack.modules.find((m) => m.instanceId === 'pd_mixer_1'); assert.deepEqual([mix.params.gain_1, mix.params.master], [1, 1]); assert.equal(res.patch.cables.filter((c) => c.to.instance === 'pd_mixer_1').length, 2); assert.equal(parseAndValidateAbdmod(res.patch, catalog).ok, true);
+});

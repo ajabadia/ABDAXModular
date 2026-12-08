@@ -1,0 +1,13 @@
+node_modules/
+build*/
+Wasm/build_wasm/
+WebUI/dist/
+dist/
+.next/
+docs/temp/
+*.obj
+*.lib
+*.pdb
+*.tlog
+*.ilk
+*.exp

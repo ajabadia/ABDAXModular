@@ -96,8 +96,10 @@ public:
 
 private:
     std::array<float, kMaxPolyVoices> value_{};
+    std::array<float, kMaxPolyVoices> holdRemaining_{};
     double sampleRate_{48000.0};
     float attack_{0.02f};
+    float hold_{0.0f};
     float decay_{0.4f};
 };
 
@@ -137,7 +139,8 @@ public:
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
 };
 
-// Port of osc/sine lin: sine with a linear frequency control and a phase inlet.
+// Port of osc/sine lin: sine with a linear frequency control, a phase inlet and a hard sync
+// inlet that restarts the cycle on every rising edge.
 class PmSineModule final : public IModuleDsp
 {
 public:
@@ -149,6 +152,7 @@ public:
 
 private:
     std::array<double, kMaxPolyVoices> phase_{};
+    std::array<float, kMaxPolyVoices> prevSync_{};
     double sampleRate_{48000.0};
     float frequency_{0.01f};
 };

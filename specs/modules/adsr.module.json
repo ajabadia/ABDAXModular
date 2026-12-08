@@ -19,6 +19,10 @@
   "ports": [
     { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
     { "id": "retrig", "label": "RETRIG", "direction": "in", "type": "trig" },
+    { "id": "attack_cv", "label": "ATTACK CV", "direction": "in", "type": "cv" },
+    { "id": "decay_cv", "label": "DECAY CV", "direction": "in", "type": "cv" },
+    { "id": "sustain_cv", "label": "SUSTAIN CV", "direction": "in", "type": "cv" },
+    { "id": "release_cv", "label": "RELEASE CV", "direction": "in", "type": "cv" },
     { "id": "env_out", "label": "ENV", "direction": "out", "type": "cv" },
     { "id": "inv_out", "label": "INV", "direction": "out", "type": "cv" }
   ],
@@ -28,7 +32,7 @@
   "export": {
     "profile": "portable",
     "axoloti": {
-      "object": "env/adsr",
+      "object": "env/adsr m",
       "paramMap": {
         "attack": "a",
         "decay": "d",
@@ -37,6 +41,10 @@
       },
       "portMap": {
         "gate": "gate",
+        "attack_cv": "a",
+        "decay_cv": "d",
+        "sustain_cv": "s",
+        "release_cv": "r",
         "env_out": "env"
       }
     },

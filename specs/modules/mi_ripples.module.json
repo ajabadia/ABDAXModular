@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_ripples",
+  "metadata": {
+    "name": "MI Ripples",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro OTA de 2 y 4 polos con resonancia y saturacion de entrada.",
+    "tags": [
+      "ripples",
+      "filter",
+      "ladder",
+      "ota",
+      "mutable",
+      "desktop_only"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "resonance": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 127,
+      "default": 32,
+      "step": 1,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 127,
+      "default": 32,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "cutoff_cv",
+      "label": "CUTOFF",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "res_cv",
+      "label": "RES",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_lp4",
+      "label": "LP4",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_lp2",
+      "label": "LP2",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_bp",
+      "label": "BP",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

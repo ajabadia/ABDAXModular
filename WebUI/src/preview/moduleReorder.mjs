@@ -26,7 +26,7 @@ const syncCablesDuringMs = (rackEl, ms = 290) => {
   requestAnimationFrame(step);
 };
 
-export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onInsertOnCable, onLoadModulePreset, onSaveModulePreset } = {}) {
+export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onToggleBypass, onInsertOnCable, onLoadModulePreset, onSaveModulePreset, onLoadModuleSample, onLoadScalaTuning, onResetScalaTuning } = {}) {
   if (!rowsWrap) return () => {};
   // El manager de cables lo publica ABDShared en el propio rack: se resuelve una sola vez.
   const rackEl = rowsWrap.closest('#rack-mount') ?? null;
@@ -101,11 +101,12 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
     e.preventDefault();
     drag.chassis.style.transform = `translate(${Math.round(dx)}px, -10px) scale(1.03)`;
     mgrOf()?.render();
-    const drop = resolveDropTarget(e.clientX, e.clientY);
+    const cableId = pickCableUnderPointer(mgrOf(), rackEl, e.clientX, e.clientY);
+    const drop = cableId ? null : resolveDropTarget(e.clientX, e.clientY);
     for (const el of rowsWrap.querySelectorAll('.module-chassis[data-drop-side]')) el.removeAttribute('data-drop-side');
     if (drop) drop.el.setAttribute('data-drop-side', drop.insertAfter ? 'after' : 'before');
     drag.drop = drop;
-    drag.cableId = drop ? null : pickCableUnderPointer(mgrOf(), rackEl, e.clientX, e.clientY);
+    drag.cableId = cableId;
     markCable(drag.cableId);
   };
 
@@ -148,7 +149,7 @@ export function attachHeaderReorderDrag({ rowsWrap, onReorder, onTogglePin, onTo
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
-  const unbindCtx = bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onLoadModulePreset, onSaveModulePreset });
+  const unbindCtx = bindModuleContextMenu({ rowsWrap, onReorder, onTogglePin, onToggleLock, onRandomizeModule, onInitModule, onDuplicateModule, onDuplicateModuleWithCables, onToggleBypass, onLoadModulePreset, onSaveModulePreset, onLoadModuleSample, onLoadScalaTuning, onResetScalaTuning });
 
   return () => {
     rowsWrap.removeEventListener('pointerdown', onPointerDown);

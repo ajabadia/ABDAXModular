@@ -75,6 +75,9 @@ function portRow(entry) {
 
 export function emitCppSpecs(specs) {
   const { modules, params, ports, telemetry, choices, moduleRows } = collect(specs);
+  const ceilings = [...specs]
+    .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))
+    .flatMap((module) => (module.polyphonyCeilings ?? []).map((voices, model) => ({ id: module.id, model, voices })));
   const lines = [
     '// Generated file: do not edit by hand.',
     '// Source of truth: specs/modules/*.module.json',
@@ -124,6 +127,28 @@ export function emitCppSpecs(specs) {
     `static_assert(kPorts.size() == ${ports.length});`,
     `static_assert(kTelemetry.size() == ${telemetry.length});`,
     'static_assert(static_cast<std::uint16_t>(kModules[0].id) == 0);',
+    '',
+    '// Techos de polifonia por modelo declarados en los manifiestos (`polyphonyCeilings`):',
+    '// indice de modelo -> voces maximas que renderiza una instancia.',
+    'struct PolyphonyCeilingSpec',
+    '{',
+    '    ModuleId moduleId;',
+    '    std::uint8_t model;',
+    '    std::uint8_t voices;',
+    '};',
+    '',
+    `inline constexpr std::array<PolyphonyCeilingSpec, ${ceilings.length}> kPolyphonyCeilings { {`,
+    ...ceilings.map((entry) => `    { ModuleId::${entry.id}, ${entry.model}, ${entry.voices} },`),
+    '} };',
+    '',
+    '// Techo declarado para un modelo, o `fallback` si el manifiesto no lo declara.',
+    'inline constexpr std::uint32_t polyphonyCeiling(ModuleId moduleId, std::uint32_t model, std::uint32_t fallback) noexcept',
+    '{',
+    '    for (const PolyphonyCeilingSpec& ceiling : kPolyphonyCeilings)',
+    '        if (ceiling.moduleId == moduleId && static_cast<std::uint32_t>(ceiling.model) == model)',
+    '            return ceiling.voices;',
+    '    return fallback;',
+    '}',
     '',
     ...CPP_HELPERS,
     '} // namespace abd::axmod::spec',

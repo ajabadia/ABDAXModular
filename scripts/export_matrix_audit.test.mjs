@@ -20,11 +20,11 @@ const index = JSON.parse(fs.readFileSync(DEFAULT_PATHS.indexFile, 'utf8'));
 const resolve = makeIndexResolver(index);
 const row = (id) => matrix.rows.find((entry) => entry.moduleId === id);
 
-test('la matriz cubre los 164 manifiestos y sus tres perfiles', () => {
-  assert.equal(matrix.total, 164);
-  assert.equal(matrix.rows.length, 164);
+test('la matriz cubre los 201 manifiestos y sus tres perfiles', () => {
+  assert.equal(matrix.total, 201);
+  assert.equal(matrix.rows.length, 201);
   assert.deepEqual([...matrix.rows.map((entry) => entry.moduleId)].sort(), [...catalog.keys()].sort());
-  assert.deepEqual(matrix.profiles, { desktop_only: 68, portable: 94, visual_thru: 2 });
+  assert.deepEqual(matrix.profiles, { desktop_only: 93, portable: 102, visual_thru: 6 });
 });
 
 test('ningun modulo lanza excepcion al resolver y emitir', () => {
@@ -33,18 +33,18 @@ test('ningun modulo lanza excepcion al resolver y emitir', () => {
   assert.equal(matrix.rows.every((entry) => entry.axpObjects > 0), true, 'todo patch debe emitir al menos midi_cv/audio_out');
 });
 
-test('los 68 desktop_only avisan de forma explicita y no emiten su objeto', () => {
+test('los 93 desktop_only avisan de forma explicita y no emiten su objeto', () => {
   const desktop = matrix.rows.filter((entry) => entry.profile === 'desktop_only');
-  assert.equal(desktop.length, 68);
+  assert.equal(desktop.length, 93);
   for (const entry of desktop) {
     assert.equal(entry.desktopAviso, true, `${entry.moduleId}: sin aviso`);
     assert.equal(entry.axpObject, null, `${entry.moduleId}: no debe emitir objeto .axp`);
   }
 });
 
-test('los 94 portable emiten su objeto .axp a partir del mini-patch', () => {
+test('los 102 portable emiten su objeto .axp a partir del mini-patch', () => {
   const portable = matrix.rows.filter((entry) => entry.profile === 'portable');
-  assert.equal(portable.length, 94);
+  assert.equal(portable.length, 102);
   for (const entry of portable) {
     assert.equal(entry.axpObject, entry.axoloti, `${entry.moduleId}: objeto .axp inesperado`);
     assert.ok(entry.axpObjects >= 2, `${entry.moduleId}: faltan objetos`);
@@ -96,11 +96,11 @@ test('el mini-patch conecta midi_cv, el modulo y audio_out', () => {
   assert.deepEqual(midi.rack.modules.map((entry) => entry.instanceId), ['m', 'dst']);
 });
 
-test('el .pd cubre los modulos con objeto y omite los 68 sin puredata', () => {
+test('el .pd cubre los modulos con objeto y omite los 74 sin puredata', () => {
   const conPd = matrix.rows.filter((entry) => entry.profile === 'portable' && entry.puredata);
-  assert.equal(conPd.length, 26);
+  assert.equal(conPd.length, 27);
   for (const entry of conPd) assert.ok(entry.pdObjects >= 2, `${entry.moduleId}: .pd vacio`);
-  assert.equal(matrix.rows.filter((entry) => entry.profile === 'portable' && !entry.puredata).length, 68);
+  assert.equal(matrix.rows.filter((entry) => entry.profile === 'portable' && !entry.puredata).length, 75);
   assert.equal(row('clock_divider').puredata, null);
   // Sin export.puredata, pero con alias Pd (bangdiv): el .pd lo emite para el round-trip.
   assert.equal(row('clock_divider').pdObjects, 3);

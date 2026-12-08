@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "poly_sum",
+  "metadata": {
+    "name": "Poly Sum",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Suma todos los canales activos de un cable polifónico en una salida mono con compensación automática de ganancia.",
+    "tags": ["poly", "polyphonic", "sum", "mixer", "utility"],
+    "defaultSkin": "inherit",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "norm": {
+      "label": "Scale",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "choices": [
+        { "label": "1/N", "value": 0 },
+        { "label": "1/sqrt(N)", "value": 1 },
+        { "label": "Sum", "value": 2 }
+      ]
+    },
+    "level": { "label": "Level", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "POLY", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

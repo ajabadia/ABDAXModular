@@ -29,6 +29,13 @@
 #include "Modules/Wave25Modules.h"
 #include "Modules/Wave26KsolotiModules.h"
 #include "Modules/Wave27Modules.h"
+#include "Modules/Wave27MutableModules.h"
+#include "Modules/Wave28MutableModules.h"
+#include "Modules/Wave29PolyModules.h"
+#include "Modules/Wave30UserSamplerModule.h"
+#include "Modules/Wave31AnalysisModules.h"
+#include "Modules/Wave32CreativeModules.h"
+#include "Modules/Wave33MutableModules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -472,6 +479,37 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::filter_bank: return std::make_shared<FilterBankModule>();
         case spec::ModuleId::note_detect: return std::make_shared<NoteDetectModule>();
         case spec::ModuleId::keyb_split: return std::make_shared<KeybSplitModule>();
+        case spec::ModuleId::brds_sawswarm: return std::make_shared<BrdsSawswarmModule>();
+        case spec::ModuleId::brds_vosim: return std::make_shared<BrdsVosimModule>();
+        case spec::ModuleId::brds_fm: return std::make_shared<BrdsFmModule>();
+        case spec::ModuleId::brds_feedbackfm: return std::make_shared<BrdsFeedbackFmModule>();
+        case spec::ModuleId::brds_plucked: return std::make_shared<BrdsPluckedModule>();
+        case spec::ModuleId::brds_struckbell: return std::make_shared<BrdsStruckBellModule>();
+        case spec::ModuleId::rngs_reverb: return std::make_shared<RngsReverbModule>();
+        case spec::ModuleId::mi_plaits: return std::make_shared<MiPlaitsModule>();
+        case spec::ModuleId::mi_marbles: return std::make_shared<MiMarblesModule>();
+        case spec::ModuleId::mi_tides: return std::make_shared<MiTidesModule>();
+        case spec::ModuleId::mi_warps: return std::make_shared<MiWarpsModule>();
+        case spec::ModuleId::mi_ripples: return std::make_shared<MiRipplesModule>();
+        case spec::ModuleId::mi_grids: return std::make_shared<MiGridsModule>();
+        case spec::ModuleId::poly_merge: return std::make_shared<PolyMergeModule>();
+        case spec::ModuleId::poly_split: return std::make_shared<PolySplitModule>();
+        case spec::ModuleId::poly_sum: return std::make_shared<PolySumModule>();
+        case spec::ModuleId::poly_spread: return std::make_shared<PolySpreadModule>();
+        case spec::ModuleId::user_sampler: return std::make_shared<UserSamplerModule>();
+        case spec::ModuleId::tuner: return std::make_shared<TunerModule>();
+        case spec::ModuleId::cv_meter: return std::make_shared<CvMeterModule>();
+        case spec::ModuleId::dual_scope: return std::make_shared<DualScopeModule>();
+        case spec::ModuleId::fft_analyzer: return std::make_shared<FftAnalyzerModule>();
+        case spec::ModuleId::seq_switch_1_4: return std::make_shared<SeqSwitch1To4Module>();
+        case spec::ModuleId::seq_switch_4_1: return std::make_shared<SeqSwitch4To1Module>();
+        case spec::ModuleId::mseg: return std::make_shared<MsegModule>();
+        case spec::ModuleId::mi_stages: return std::make_shared<MiStagesModule>();
+        case spec::ModuleId::mi_blades: return std::make_shared<MiBladesModule>();
+        case spec::ModuleId::mi_streams: return std::make_shared<MiStreamsModule>();
+        case spec::ModuleId::chord_gen: return std::make_shared<ChordGenModule>();
+        case spec::ModuleId::xy_pad: return std::make_shared<XyPadModule>();
+        case spec::ModuleId::blank_panel: return std::make_shared<BlankPanelModule>();
         default: return std::make_shared<PassThruDspModule>(id);
     }
 }

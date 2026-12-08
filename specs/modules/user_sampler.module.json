@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "user_sampler",
+  "metadata": {
+    "name": "User Sampler",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Reproductor estéreo de archivos .wav propios con entradas de posición, inicio y parada, y pulso de fin. Compatible con Ksoloti/Axoloti mediante wave/play fn stereo.",
+    "tags": ["sampler", "wav", "player", "audio", "portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {},
+  "ports": [
+    { "id": "pos", "label": "POS", "direction": "in", "type": "cv" },
+    { "id": "start", "label": "START", "direction": "in", "type": "trig" },
+    { "id": "stop", "label": "STOP", "direction": "in", "type": "trig" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" },
+    { "id": "end", "label": "END", "direction": "out", "type": "trig" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "wave/play fn stereo",
+      "portMap": {
+        "pos": "pos",
+        "start": "start",
+        "stop": "stop",
+        "out_l": "outl",
+        "out_r": "outr",
+        "end": "end"
+      }
+    },
+    "puredata": {
+      "object": "readsf~"
+    }
+  }
+}

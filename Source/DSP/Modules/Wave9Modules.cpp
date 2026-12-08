@@ -28,6 +28,7 @@ float triangleWave(float phase01) noexcept
 
 void FairCompModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
+    sampleRate_ = (sampleRate > 1000.0) ? static_cast<float>(sampleRate) : 44100.0f;
     core_.prepare(sampleRate);
     core_.setTimeConstantLM(timeConstLM_);
     core_.setTimeConstantRS(timeConstRS_);
@@ -36,7 +37,7 @@ void FairCompModule::prepare(double sampleRate, std::uint32_t) noexcept
 
 void FairCompModule::reset() noexcept
 {
-    core_.reset();
+    core_.reset(); sidechainEnvelope_ = 0.0f;
 }
 
 void FairCompModule::setParam(spec::ParamId param, float value) noexcept
@@ -72,21 +73,40 @@ void FairCompModule::process(const ProcessContext& ctx, const PortBus* inputs, P
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    outputs[0].activeChannels = 1;
-    outputs[1].activeChannels = 1;
-    outputs[2].activeChannels = 1;
-    outputs[3].activeChannels = 1;
+    outputs[0].activeChannels = 1; outputs[1].activeChannels = 1; outputs[2].activeChannels = 1; outputs[3].activeChannels = 1;
 
-    core_.process(inputs ? inputs[0].data[0] : nullptr,
-                  inputs ? inputs[1].data[0] : nullptr,
-                  outputs[0].data[0],
-                  outputs[1].data[0],
-                  static_cast<int>(n));
-    for (std::uint32_t i = 0; i < n; ++i)
+    const bool sidechainConnected = inputs && inputs[2].activeChannels > 0;
+    float silence[kSubBlockSize] = {};
+    const float* inL = inputs ? inputs[0].data[0] : silence; const float* inR = inputs ? inputs[1].data[0] : silence;
+    if (!sidechainConnected)
     {
-        outputs[2].data[0][i] = outputs[0].data[0][i];
-        outputs[3].data[0][i] = outputs[1].data[0][i];
+        core_.process(inL, inR, outputs[0].data[0], outputs[1].data[0], static_cast<int>(n));
     }
+    else
+    {
+        const float* sc = inputs[2].data[0]; float* outL = outputs[0].data[0]; float* outR = outputs[1].data[0];
+        static constexpr float kAttack[6] = {0.0002f,0.0002f,0.0004f,0.0008f,0.0002f,0.0004f};
+        static constexpr float kRelease[6] = {0.3f,0.8f,2.0f,5.0f,8.0f,15.0f};
+        const int tc = 1 + static_cast<int>(timeConstLM_ * 5.0f); const int tcIdx = std::clamp(tc - 1, 0, 5);
+        const float attCoeff = 1.0f - std::exp(-1.0f / (kAttack[tcIdx] * sampleRate_)); const float relCoeff = 1.0f - std::exp(-1.0f / (kRelease[tcIdx] * sampleRate_));
+        const float inGainDb = -20.0f + inputGainLM_ * 20.0f; const float inGain = std::pow(10.0f, inGainDb / 20.0f);
+        const float thresholdDb = -40.0f + thresholdLM_ * 40.0f; const float outputGainLin = std::pow(10.0f, (-18.0f + outputGainLM_ * 24.0f) / 20.0f);
+        const float ratio = 2.0f + dcBiasLM_ * 28.0f; const float kneeDb = 20.0f - dcBiasLM_ * 18.0f; const float halfKnee = kneeDb * 0.5f;
+        for (std::uint32_t i = 0; i < n; ++i)
+        {
+            const float scIn = sanitize(sc ? sc[i] : 0.0f); const float absSc = std::abs(scIn * inGain);
+            if (absSc > sidechainEnvelope_) sidechainEnvelope_ += attCoeff * (absSc - sidechainEnvelope_); else sidechainEnvelope_ += relCoeff * (absSc - sidechainEnvelope_);
+            const float envDb = 20.0f * std::log10(std::max(1e-5f, sidechainEnvelope_)); float gainReductionDb = 0.0f;
+            if (envDb > thresholdDb - halfKnee)
+            {
+                if (envDb < thresholdDb + halfKnee) { const float kneeDiff = envDb - (thresholdDb - halfKnee); gainReductionDb = (1.0f - 1.0f / ratio) * kneeDiff * kneeDiff / (2.0f * kneeDb); }
+                else gainReductionDb = (1.0f - 1.0f / ratio) * (envDb - thresholdDb);
+            }
+            const float gain = outputGainLin * std::pow(10.0f, -gainReductionDb / 20.0f); const float left = sanitize(inL ? inL[i] : 0.0f); const float right = sanitize(inR ? inR[i] : 0.0f);
+            outL[i] = sanitize(left * inGain * gain); outR[i] = sanitize(right * inGain * gain); // la ganancia de entrada sigue aplicada
+        }
+    }
+    for (std::uint32_t i = 0; i < n; ++i) { outputs[2].data[0][i] = outputs[0].data[0][i]; outputs[3].data[0][i] = outputs[1].data[0][i]; }
 }
 
 void FreqShifterModule::prepare(double sampleRate, std::uint32_t) noexcept

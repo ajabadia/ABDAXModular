@@ -7,9 +7,9 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { startSession, stopSession, createHelpers } from './session.mjs';
+import { startSession, stopSession, createHelpers, PORTS } from './session.mjs';
 
-const PORT = Number(process.env.ABDM_E2E_PORT_SURFACES || 5403);
+const PORT = Number(process.env.ABDM_E2E_PORT_SURFACES || PORTS.surfaces);
 
 let session = null;
 let page = null;

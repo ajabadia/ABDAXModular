@@ -1,7 +1,9 @@
 import { serializeAbdmod } from './patchSerializer.mjs';
-import { PD_ALIASES, PD_PORTS, pdNameForModule, pdPortIndex, verifyPdTables } from './pdTables.mjs';
+import { PD_ALIASES, PD_NON_MODULE, PD_PORTS, pdNameForModule, pdPortIndex, verifyPdTables } from './pdTables.mjs';
+import { buildCables, pdBusOf, pdPlacement } from './pdRouting.mjs';
+import { parsePdText } from './pdParse.mjs';
 
-export { PD_ALIASES, PD_PORTS, pdNameForModule, pdPortIndex, verifyPdTables };
+export { PD_ALIASES, PD_PORTS, parsePdText, pdNameForModule, pdPortIndex, verifyPdTables };
 
 const asCatalog = (catalogSpecs) => {
   if (catalogSpecs instanceof Map) return [...catalogSpecs.values()];
@@ -9,39 +11,42 @@ const asCatalog = (catalogSpecs) => {
   return Object.values(catalogSpecs ?? {});
 };
 
-export function parsePdText(pdText) {
-  // Un .pd puede traer CRLF o CR suelto como separador: sin normalizarlo, las sentencias no
-  // se cortan, el patch entero queda en una linea y no sale ningun objeto.
-  const statements = String(pdText ?? '').replace(/\r\n?/g, '\n').split(/;\s*(?:\n|$)/);
-  const objects = [];
-  const connects = [];
-  const comments = [];
-  let depth = 0;
+// Una linea de delay Pd es un escritor con uno o varios taps lectores: ningun objeto suelto
+// es un delay. `delwrite~` sin nombre es el marcador de tape_delay; con nombre es nativo.
+const NATIVE_DELAY = new Set(['delwrite~', 'delread~', 'vd~', 'delread4~']);
+const isNativeDelay = (obj) => NATIVE_DELAY.has(obj.type)
+  && !(obj.type === 'delwrite~' && (obj.args ?? []).length === 0);
 
-  for (const raw of statements) {
-    const line = raw.trim().replace(/\s+/g, ' ');
-    if (!line) continue;
-    const tok = line.split(' ');
-    if (tok[0] === '#N' && tok[1] === 'canvas') { depth++; continue; }
-    if (tok[0] === '#X' && tok[1] === 'restore') { depth = Math.max(0, depth - 1); continue; }
-    if (depth > 1) continue;
-    if (tok[0] === '#X' && tok[1] === 'obj' && tok.length >= 5) {
-      objects.push({ index: objects.length, x: Number(tok[2]) || 0, y: Number(tok[3]) || 0, type: tok[4], args: tok.slice(5) });
-    } else if (tok[0] === '#X' && tok[1] === 'connect' && tok.length >= 6) {
-      connects.push({ srcObj: Number(tok[2]), srcOut: Number(tok[3]), dstObj: Number(tok[4]), dstIn: Number(tok[5]) });
-    } else if (tok[0] === '#X' && tok[1] === 'text' && tok.length >= 5) {
-      comments.push(tok.slice(4).join(' '));
-    }
-  }
-  return { objects, connects, notes: comments.join('\n').trim() };
-}
-
-const resolvePdPort = (entry, dir, idx) => {
-  const explicit = PD_PORTS[entry.spec.id]?.[dir]?.[idx];
-  if (explicit) return explicit;
-  const list = (entry.spec.ports ?? []).filter((p) => p.direction === dir);
-  return list[idx]?.id;
+const clampParam = (spec, key, val) => {
+  const def = spec?.params?.[key];
+  if (!def || !Number.isFinite(val)) return undefined;
+  return Math.min(def.max, Math.max(def.min, val));
 };
+
+function extractPdParams(obj, spec) {
+  const args = (obj.args ?? []).map(Number).filter(Number.isFinite);
+  if (args.length === 0) return {};
+  const out = {};
+  const set = (k, v) => { const c = clampParam(spec, k, v); if (c !== undefined) out[k] = c; };
+  if (spec.id === 'vco' && args[0] > 0) {
+    const semi = 12 * Math.log2(args[0] / 261.625565);
+    const coarse = Math.max(-24, Math.min(24, Math.round(semi)));
+    set('coarse', coarse);
+    set('fine', Math.round((semi - coarse) * 100));
+  } else if (spec.id === 'vcf') {
+    if (args[0] > 0) set('cutoff', args[0]);
+    if (args[1] > 0) set('resonance', Math.min(1, args[1] / 10));
+    if (obj.type === 'hip~') set('mode', 2);
+    if (obj.type === 'bp~') set('mode', 1);
+  } else if (spec.id === 'vca') {
+    set('gain', args[0]);
+  } else if (spec.id === 'const_cv') {
+    set('value', args[0]);
+  } else if (spec.id === 'clock_sync' && args[0] > 0) {
+    set('bpm', 60000 / args[0]);
+  }
+  return out;
+}
 
 export function importPdToAbdmod(pdText, catalogSpecs) {
   const parsed = parsePdText(pdText);
@@ -57,13 +62,25 @@ export function importPdToAbdmod(pdText, catalogSpecs) {
   const used = new Set();
   const modules = [];
   const unsupportedObjects = [];
+  const ignoredObjects = [];
   const warnings = [];
+  const reject = (type) => {
+    unsupportedObjects.push({ name: type, type });
+    warnings.push(`objeto Pd no soportado: ${type}`);
+  };
 
   for (const obj of parsed.objects) {
+    // s~ / r~ / throw~ / catch~ / s / r son puentes de bus, no modulos del rack.
+    if (pdBusOf(obj)) continue;
+    if (isNativeDelay(obj)) { reject(obj.type); continue; }
     const spec = byId.get(PD_ALIASES[obj.type]) || byPdObj.get(obj.type);
     if (!spec) {
-      unsupportedObjects.push({ name: obj.type, type: obj.type });
-      warnings.push(`objeto Pd no soportado: ${obj.type}`);
+      // GUI, atomos y directivas sin modulo: no son huecos reales de mapeo.
+      if (PD_NON_MODULE.has(obj.type)) {
+        ignoredObjects.push({ type: obj.type });
+        continue;
+      }
+      reject(obj.type);
       continue;
     }
     let n = 1;
@@ -71,38 +88,20 @@ export function importPdToAbdmod(pdText, catalogSpecs) {
     while (used.has(instanceId)) { n++; instanceId = `${spec.id}_${n}`; }
     used.add(instanceId);
     byPdIdx.set(obj.index, { instanceId, spec, obj });
-    modules.push({
-      instanceId,
-      moduleId: spec.id,
-      row: Math.max(0, Math.floor(obj.y / 90)),
-      hpPos: Math.max(0, Math.round(obj.x / 24)),
-      params: {},
-    });
+    modules.push({ instanceId, moduleId: spec.id, ...pdPlacement(obj), params: extractPdParams(obj, spec) });
   }
 
-  const cables = [];
-  for (const conn of parsed.connects) {
-    const source = byPdIdx.get(conn.srcObj);
-    const target = byPdIdx.get(conn.dstObj);
-    if (!source || !target) continue;
-    const fromPort = resolvePdPort(source, 'out', conn.srcOut);
-    const toPort = resolvePdPort(target, 'in', conn.dstIn);
-    if (!fromPort || !toPort) {
-      warnings.push(`cable Pd sin puerto equivalente: ${source.obj.type}[${conn.srcOut}] -> ${target.obj.type}[${conn.dstIn}]`);
-      continue;
-    }
-    cables.push({
-      id: `c${String(cables.length + 1).padStart(2, '0')}`,
-      from: { instance: source.instanceId, port: fromPort },
-      to: { instance: target.instanceId, port: toPort },
-    });
-  }
+  const routed = buildCables({ parsed, byPdIdx });
+  // Los mixers automaticos no cuentan como objetos Pd mapeados.
+  const mappedCount = modules.length;
+  modules.push(...routed.auxiliaryModules);
+  warnings.push(...routed.warnings);
 
   const patch = serializeAbdmod({
     metadata: { name: 'Imported Pure Data Patch', notes: parsed.notes },
     engine: { polyphonyVoices: 1 },
     modules,
-    cables,
+    cables: routed.cables,
   });
-  return { patch, mappedCount: modules.length, unsupportedObjects, warnings, parsed };
+  return { patch, mappedCount, unsupportedObjects, ignoredObjects, warnings, parsed };
 }

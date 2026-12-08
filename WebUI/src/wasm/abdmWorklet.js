@@ -32,6 +32,9 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     this.outRPtr = 0;
     this.scopePtr = 0;
     this.midiOutPtr = 0;
+    this.cpuKeysPtr = 0;
+    this.cpuPctsPtr = 0;
+    this.cpuMeterEnabled = false;
     this.telemetryCounter = 0;
     this.port.onmessage = (event) => this.handleMessage(event.data);
   }
@@ -55,6 +58,12 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     else if (data.type === 'ALL_NOTES_OFF') w.abdm_all_notes_off?.();
     else if (data.type === 'SET_PARAM') w.abdm_set_param?.(data.instanceKey >>> 0, data.paramId >>> 0, Number(data.value ?? 0));
     else if (data.type === 'SET_TRANSPORT') w.abdm_set_transport?.(Number(data.bpm ?? 120), data.playing ? 1 : 0);
+    else if (data.type === 'SET_CPU_METER') {
+      this.cpuMeterEnabled = Boolean(data.enabled);
+      w.abdm_set_cpu_meter_enabled?.(this.cpuMeterEnabled ? 1 : 0);
+    }
+    else if (data.type === 'SET_MODULE_SAMPLE') this._setModuleSample(w, data);
+    else if (data.type === 'SET_MODULE_TUNING') this._setModuleTuning(w, data);
     else if (data.type === 'SYNC_GRAPH') this._syncGraph(w, data);
   }
 
@@ -64,6 +73,7 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     for (const n of (d.nodes || [])) {
       if (n.instanceId) keyByInstance.set(n.instanceId, n.instanceKey >>> 0);
       w.abdm_builder_add_module?.(n.instanceKey >>> 0, (n.moduleIdEnum ?? n.moduleId) >>> 0);
+      if (n.bypassed) w.abdm_builder_set_bypassed?.(n.instanceKey >>> 0, 1);
     }
     for (const c of (d.wires || [])) w.abdm_builder_add_wire?.(c.fromKey >>> 0, c.fromPort | 0, c.toKey >>> 0, c.toPort | 0, c.normalled ? 1 : 0);
     const applyRoutes = (bucket, setter) => {
@@ -76,6 +86,30 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     applyRoutes(d.routing?.midiOutputs, (key, hash, channel) => w.abdm_builder_set_midi_out_route?.(key, hash, channel));
     w.abdm_builder_commit?.((d.audioInKey || 0) >>> 0, (d.audioOutKey || 0) >>> 0);
     for (const p of (d.params || [])) w.abdm_set_param?.(p.instanceKey >>> 0, p.paramId >>> 0, Number(p.value ?? 0));
+  }
+
+  _setModuleSample(w, d) {
+    if (!w.abdm_set_module_sample || !d.left?.length) return;
+    const n = d.left.length | 0;
+    const bytes = n * 4;
+    const ptrL = w.malloc(bytes);
+    const ptrR = d.right?.length === n ? w.malloc(bytes) : 0;
+    if (this.HEAPF32.buffer !== w.memory.buffer) this._updateMemoryViews();
+    this.HEAPF32.set(d.left, ptrL >> 2);
+    if (ptrR) this.HEAPF32.set(d.right, ptrR >> 2);
+    w.abdm_set_module_sample(d.instanceKey >>> 0, ptrL, ptrR, n, Number(d.sampleRate || 48000));
+    w.free(ptrL);
+    if (ptrR) w.free(ptrR);
+  }
+
+  _setModuleTuning(w, d) {
+    if (!w.abdm_set_module_tuning) return;
+    if (!d.table?.length) { w.abdm_set_module_tuning(d.instanceKey >>> 0, 0, 0); return; }
+    const ptr = w.malloc(128 * 4);
+    if (this.HEAPF32.buffer !== w.memory.buffer) this._updateMemoryViews();
+    this.HEAPF32.set(d.table.subarray(0, 128), ptr >> 2);
+    w.abdm_set_module_tuning(d.instanceKey >>> 0, ptr, 128);
+    w.free(ptr);
   }
 
   async initWasm(wasmBinary, sr) {
@@ -114,6 +148,8 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       this.outRPtr = this.wasm.malloc(2048);
       this.scopePtr = this.wasm.malloc(512);
       this.midiOutPtr = this.wasm.malloc(MIDI_OUT_RECORD_BYTES * MIDI_OUT_SLOTS);
+      this.cpuKeysPtr = this.wasm.malloc(1024);
+      this.cpuPctsPtr = this.wasm.malloc(1024);
       if (this.HEAPF32.buffer !== this.wasm.memory.buffer) this._updateMemoryViews();
       this.isReady = true;
       this.port.postMessage({ type: 'WASM_READY', sampleRate: sr || 48000 });
@@ -155,7 +191,18 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       const scope = new Float32Array(scCount > 0 ? scCount : n);
       if (scCount > 0) scope.set(this.HEAPF32.subarray(this.scopePtr >> 2, (this.scopePtr >> 2) + scCount));
       else scope.set(outL);
-      this.port.postMessage({ type: 'TELEMETRY', rms, scope }, [scope.buffer]);
+      const msg = { type: 'TELEMETRY', rms, scope };
+      if (this.cpuMeterEnabled && this.wasm.abdm_read_node_cpu) {
+        if (this.HEAPU8.buffer !== this.wasm.memory.buffer) this._updateMemoryViews();
+        msg.cpuTotal = this.wasm.abdm_get_total_cpu_pct ? this.wasm.abdm_get_total_cpu_pct() : 0;
+        const cnt = this.wasm.abdm_read_node_cpu(this.cpuKeysPtr, this.cpuPctsPtr, 256) | 0;
+        const u32 = new Uint32Array(this.wasm.memory.buffer, this.cpuKeysPtr, cnt);
+        const f32 = new Float32Array(this.wasm.memory.buffer, this.cpuPctsPtr, cnt);
+        const nodes = new Array(cnt);
+        for (let i = 0; i < cnt; i++) nodes[i] = { key: u32[i], pct: f32[i] };
+        msg.cpuNodes = nodes;
+      }
+      this.port.postMessage(msg, [scope.buffer]);
     }
     return true;
   }

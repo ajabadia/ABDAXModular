@@ -175,13 +175,21 @@ export function duplicateModules(ids = [], allModules, specsById) {
   return ids.map((id) => duplicateModule(id, allModules, specsById)).filter(Boolean);
 }
 
+export function toggleModuleBypass(instanceId, allModules) {
+  const inst = allModules.find((m) => m.instanceId === instanceId);
+  if (!inst) return null;
+  inst.bypassed = !inst.bypassed;
+  return inst;
+}
+export function toggleModulesBypass(ids = [], allModules) {
+  const targets = ids.map((id) => allModules.find((m) => m.instanceId === id)).filter(Boolean);
+  if (!targets.length) return null;
+  const next = !targets.every((m) => Boolean(m.bypassed));
+  for (const m of targets) m.bypassed = next;
+  return targets;
+}
 export function saveModulePreset(instanceId, allModules) {
   const target = allModules.find((m) => m.instanceId === instanceId);
   if (!target) return null;
-  return JSON.stringify({
-    format: MODULE_PRESET_FORMAT,
-    version: MODULE_PRESET_VERSION,
-    moduleId: target.moduleId,
-    params: { ...(target.params ?? {}) },
-  }, null, 2) + '\n';
+  return JSON.stringify({ format: MODULE_PRESET_FORMAT, version: MODULE_PRESET_VERSION, moduleId: target.moduleId, params: { ...(target.params ?? {}) } }, null, 2) + '\n';
 }

@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MODULE_PRESET_FORMAT, MODULE_PRESET_VERSION, duplicateModule, duplicateModuleWithInputCables,
-  initModule, loadModulePreset, moduleRandomizers, randomizeModule, saveModulePreset, validateModulePreset,
+  initModule, loadModulePreset, moduleRandomizers, randomizeModule, saveModulePreset,
+  toggleModuleBypass, toggleModulesBypass, validateModulePreset,
 } from '../WebUI/src/preview/moduleEditActions.mjs';
 
 const VCO = {
@@ -142,4 +143,18 @@ test('loadModulePreset escribe solo lo que declara la spec y completa con defaul
   assert.equal(loadModulePreset('nope', mods, specs, preset()).reason, 'unknownInstance');
   assert.equal(loadModulePreset('vco_1', mods, new Map(), preset()).reason, 'unknownModule');
   assert.equal(loadModulePreset('vco_1', mods, specs, 'x').reason, 'invalid');
+});
+
+test('toggleModuleBypass y toggleModulesBypass alternan bypassed correctamente', () => {
+  const mods = moduleList();
+  assert.equal(toggleModuleBypass('vco_1', mods)?.bypassed, true);
+  assert.equal(toggleModuleBypass('vco_1', mods)?.bypassed, false);
+  assert.equal(toggleModuleBypass('nope', mods), null);
+
+  toggleModuleBypass('vco_1', mods);
+  toggleModulesBypass(['vco_1', 'vcf_1'], mods);
+  assert.deepEqual(mods.map((m) => Boolean(m.bypassed)), [true, true]);
+  toggleModulesBypass(['vco_1', 'vcf_1'], mods);
+  assert.deepEqual(mods.map((m) => Boolean(m.bypassed)), [false, false]);
+  assert.equal(toggleModulesBypass(['nope'], mods), null);
 });

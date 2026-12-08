@@ -90,8 +90,8 @@ test('buildBank descarta las fuentes ilegibles en vez de romper el banco', () =>
 test('cleanOnly deja solo las muestras al 100 % sin cables perdidos', () => {
   const { bank, skipped } = buildBank({ items: sampleItems(), limit: 8, catalog, cleanOnly: true });
   const names = bank.patches.map((entry) => entry.patch.metadata.name).sort();
-  assert.deepEqual(names, ['B3bigPG+', 'CrazyVocoder', 'FME-Bass', 'FatSquare']);
-  assert.equal(skipped.length, 4, 'las muestras con cables perdidos quedan fuera');
+  assert.deepEqual(names, ['B3bigPG+', 'CommonThief', 'CrazyVocoder', 'FME-Bass', 'FatSquare']);
+  assert.equal(skipped.length, 3, 'las muestras con cables perdidos quedan fuera');
   for (const entry of skipped) assert.match(entry.reason, /cables perdidos/);
 });
 

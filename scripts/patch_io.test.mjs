@@ -36,7 +36,7 @@ test('round-trip serializeAbdmod -> stringifyAbdmod -> parseAndValidateAbdmod so
   assert.equal(res.patch.cables[2].normalled, true);
 });
 
-test('parseAndValidateAbdmod rechaza limpiamente JSON invalido, format erroneo, moduleId desconocido y duplicados', () => {
+test('parseAndValidateAbdmod rechaza JSON invalido, format erroneo, moduleId desconocido, duplicados y puertos inexistentes', () => {
   const badJson = parseAndValidateAbdmod('{no-es-json', catalog);
   assert.equal(badJson.ok, false);
   assert.ok(badJson.errors.length > 0);
@@ -67,6 +67,24 @@ test('parseAndValidateAbdmod rechaza limpiamente JSON invalido, format erroneo, 
   }, catalog);
   assert.equal(dupInst.ok, false);
   assert.ok(dupInst.errors.some((e) => e.includes('duplicado')));
+
+  const badPorts = parseAndValidateAbdmod({
+    format: 'abdmod',
+    schemaVersion: 1,
+    rack: { modules: [{ instanceId: 'v1', moduleId: 'vco' }, { instanceId: 'o1', moduleId: 'audio_out' }] },
+    cables: [
+      { id: 'c1', from: { instance: 'v1', port: 'nope' }, to: { instance: 'o1', port: 'in_l' } },
+      { id: 'c2', from: { instance: 'v1', port: 'out' }, to: { instance: 'o1', port: 'nope' } },
+    ],
+  }, catalog);
+  assert.equal(badPorts.ok, false);
+  assert.equal(badPorts.errors.filter((e) => e.includes('puerto')).length, 2);
+
+  const badMacro = parseAndValidateAbdmod({ format: 'abdmod', schemaVersion: 1,
+    rack: { modules: [{ instanceId: 'v1', moduleId: 'vcf' }] }, cables: [],
+    macros: { macro_1: { instanceId: 'v1', paramId: 'no_existe' } } }, catalog);
+  assert.equal(badMacro.ok, false);
+  assert.ok(badMacro.errors.some((e) => e.includes('parametro') && e.includes('no_existe')));
 });
 
 test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync', () => {
@@ -113,12 +131,15 @@ test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:
   const dir = path.join(root, 'WebUI', 'src', 'io');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort();
   assert.deepEqual(files, [    'abdCustomPack.gen.mjs',
+    'axolotiLoadEstimator.mjs',
     'axpImporter.mjs',
     'bankFormat.mjs',
     'emitAxp.mjs',
     'emitAxpTables.mjs',
     'emitPd.mjs',
+    'liveRecorder.mjs',
     'noticeService.mjs',
+    'offlineBounce.mjs',
     'patchSerializer.mjs',
     'pchCables.mjs',
     'pchControls.mjs',
@@ -126,10 +147,14 @@ test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:
     'pchLosses.mjs',
     'pchTables.mjs',
     'pdImporter.mjs',
+    'pdParse.mjs',
+    'pdRouting.mjs',
     'pdTables.mjs',
     'presetFiles.mjs',
     'presetStore.mjs',
-    'resolveExport.mjs']);
+    'resolveExport.mjs',
+    'scalaParser.mjs',
+    'wavCodec.mjs']);
 
   const emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
   const nodeRe = /\bnode:(fs|path|process|os|child_process)\b|\bprocess\.|\bwindow\.__JUCE__/u;
@@ -156,4 +181,17 @@ test('specs/schema/patch.schema.json es valido y cubre todos los fixtures .abdmo
     const res = parseAndValidateAbdmod(raw, catalog);
     assert.equal(res.ok, true, `${name} invalido: ${res.errors?.join(', ')}`);
   }
+});
+
+test('user_sampler exporta a .axp con wave/play fn stereo y atributo fn cuando tiene sampleName', () => {
+  const samplerPatch = serializeAbdmod({
+    metadata: { name: 'Sampler Test' },
+    modules: [{ instanceId: 'smp1', moduleId: 'user_sampler', sampleName: 'kick.wav' }],
+    cables: [],
+  });
+  assert.equal(samplerPatch.rack.modules[0].sampleName, 'kick.wav');
+  const axp = exportPatchText({ patch: samplerPatch, catalog, format: 'axp' });
+  assert.equal(axp.ok, true);
+  assert.match(axp.text, /type="wave\/play fn stereo"/);
+  assert.match(axp.text, /<file name="fn" fileName="kick\.wav"\/>/);
 });

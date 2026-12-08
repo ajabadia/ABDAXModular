@@ -96,7 +96,11 @@ export function emitAxp(graph, warnings = [], { axpProfile = 'stock' } = {}) {
     } else {
       lines.push('      <params>', ...params, '      </params>');
     }
-    lines.push('      <attribs/>', '   </obj>');
+    if (mod.axoloti.object === 'wave/play fn stereo' && mod.sampleName) {
+      lines.push('      <attribs>', `         <file name="fn" fileName="${escapeXml(mod.sampleName)}"/>`, '      </attribs>', '   </obj>');
+    } else {
+      lines.push('      <attribs/>', '   </obj>');
+    }
   });
 
   const nets = new Map();

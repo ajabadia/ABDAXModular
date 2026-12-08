@@ -75,6 +75,20 @@ test('round-trip del pad trance conserva ADSR, mezcla y modulacion del BBD', () 
   assert.equal(bbd.params.feedback, 0.3);
 });
 
+test('los cuatro CV de etapa del adsr salen como inlets a/d/s/r y vuelven', () => {
+  const ports = ['attack_cv', 'decay_cv', 'sustain_cv', 'release_cv'];
+  const mod = (instanceId, moduleId, params, hpPos) => ({ instanceId, moduleId, row: 0, hpPos, params });
+  const rack = { modules: [mod('lfo1', 'lfo', { rate: 2 }, 0), mod('env1', 'adsr', { attack: 0.1, decay: 0.2, sustain: 0.5, release: 0.3 }, 8), mod('vca1', 'vca', { gain: 0.8 }, 16)] };
+  const cables = [...ports.map((port, i) => ({ id: `c${i}`, from: { instance: 'lfo1', port: 'out' }, to: { instance: 'env1', port } })),
+    { id: 'amp', from: { instance: 'env1', port: 'env_out' }, to: { instance: 'vca1', port: 'cv' } }];
+  const graph = resolveExport({ catalog, patch: { rack, cables } }), warnings = [];
+  const xml = emitAxp(graph, warnings), res = importAxpToAbdmod(xml, catalog);
+  assert.match(xml, /type="env\/adsr m"/);
+  for (const inlet of ['a', 'd', 's', 'r']) assert.match(xml, new RegExp(`<dest obj="env1" inlet="${inlet}"/>`));
+  assert.deepEqual([...warnings, ...res.unsupportedObjects, ...res.warnings], []);
+  assert.deepEqual(endpoints(res.patch.rack.modules, res.patch.cables), endpoints(graph.modules, graph.cables));
+});
+
 test('los 18 objetos abdsynths/* del pack custom reimportan a su modulo', () => {
   for (const [id, pack] of Object.entries(ABD_CUSTOM_AXO_PACK)) {
     assert.ok(catalog.has(id), `el pack referencia ${id}, ausente del catalogo`);

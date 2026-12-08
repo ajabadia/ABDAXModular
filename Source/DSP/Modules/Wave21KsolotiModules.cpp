@@ -297,13 +297,17 @@ void EnvAhdModule::prepare(double sampleRate, std::uint32_t) noexcept
     reset();
 }
 
-void EnvAhdModule::reset() noexcept { value_.fill(0.0f); }
+void EnvAhdModule::reset() noexcept
+{
+    value_.fill(0.0f); holdRemaining_.fill(0.0f);
+}
 
 void EnvAhdModule::setParam(spec::ParamId param, float value) noexcept
 {
     switch (param)
     {
         case spec::ParamId::env_ahd_attack: attack_ = std::clamp(value, 0.001f, 10.0f); break;
+        case spec::ParamId::env_ahd_hold: hold_ = std::clamp(value, 0.0f, 10.0f); break;
         case spec::ParamId::env_ahd_decay: decay_ = std::clamp(value, 0.001f, 10.0f); break;
         default: break;
     }
@@ -313,30 +317,41 @@ void EnvAhdModule::process(const ProcessContext& ctx, const PortBus* inputs, Por
 {
     if (outputs == nullptr) return;
     const std::uint32_t n = blockSamples(ctx);
-    const std::uint32_t channels = polyVoiceCount(inputs, 3);
+    const std::uint32_t channels = polyVoiceCount(inputs, 4); // trig attack hold decay (+ vca in/cv separado)
     setOutputChannels(outputs, 1, channels);
 
     for (std::uint32_t voice = 0; voice < channels; ++voice)
     {
-        // Los CV de tiempo alargan o acortan cada tramo en cuatro octavas.
-        const float attackTime = std::clamp(attack_ * std::exp2(readInput(inputs, 1, voice, 0) * 4.0f),
-                                            0.001f, 20.0f);
-        const float decayTime = std::clamp(decay_ * std::exp2(readInput(inputs, 2, voice, 0) * 4.0f),
-                                           0.001f, 20.0f);
+        // Los CV de tiempo alargan o acortan cada tramo en cuatro octavas; `hold_cv` suma segundos.
+        const float attackTime = std::clamp(attack_ * std::exp2(readInput(inputs, 1, voice, 0) * 4.0f), 0.001f, 20.0f);
+        const float decayTime = std::clamp(decay_ * std::exp2(readInput(inputs, 3, voice, 0) * 4.0f), 0.001f, 20.0f);
         const float stepUp = static_cast<float>(1.0 / (static_cast<double>(attackTime) * sampleRate_));
         const float stepDown = static_cast<float>(1.0 / (static_cast<double>(decayTime) * sampleRate_));
-        float value = value_[voice];
+        const float dt = static_cast<float>(1.0 / sampleRate_);
+        float value = value_[voice]; float holdRemaining = holdRemaining_[voice];
 
         for (std::uint32_t i = 0; i < n; ++i)
         {
-            if (isHigh(readInput(inputs, 0, voice, i)))
+            const bool gate = isHigh(readInput(inputs, 0, voice, i));
+            const float holdCv = readInput(inputs, 2, voice, i); const float holdTime = std::clamp(hold_ + holdCv, 0.0f, 10.0f);
+
+            if (value >= 1.0f)
+            {
+                if (holdRemaining > 0.0f) { holdRemaining = std::max(0.0f, holdRemaining - dt); outputs[0].data[voice][i] = 1.0f; continue; }
+                if (gate) { outputs[0].data[voice][i] = 1.0f; continue; } // hold + gate: max de ambos
+                value = std::max(0.0f, value - stepDown); outputs[0].data[voice][i] = PortBus::sanitizeSample(value); continue;
+            }
+
+            if (gate)
+            {
                 value = std::min(1.0f, value + stepUp);
-            else
-                value = std::max(0.0f, value - stepDown);
+                if (value >= 1.0f) { value = 1.0f; holdRemaining = holdTime; if (holdRemaining > 0.0f) holdRemaining = std::max(0.0f, holdRemaining - dt); }
+            }
+            else value = std::max(0.0f, value - stepDown);
             outputs[0].data[voice][i] = PortBus::sanitizeSample(value);
         }
 
-        value_[voice] = value;
+        value_[voice] = value; holdRemaining_[voice] = holdRemaining;
     }
 }
 
@@ -441,7 +456,11 @@ void PmSineModule::prepare(double sampleRate, std::uint32_t) noexcept
     reset();
 }
 
-void PmSineModule::reset() noexcept { phase_.fill(0.0); }
+void PmSineModule::reset() noexcept
+{
+    phase_.fill(0.0);
+    prevSync_.fill(0.0f);
+}
 
 void PmSineModule::setParam(spec::ParamId param, float value) noexcept
 {
@@ -452,14 +471,20 @@ void PmSineModule::process(const ProcessContext& ctx, const PortBus* inputs, Por
 {
     if (outputs == nullptr) return;
     const std::uint32_t n = blockSamples(ctx);
-    const std::uint32_t channels = polyVoiceCount(inputs, 2);
+    const std::uint32_t channels = polyVoiceCount(inputs, 3);
     setOutputChannels(outputs, 1, channels);
 
     for (std::uint32_t voice = 0; voice < channels; ++voice)
     {
         double phase = phase_[voice];
+        float prevSync = prevSync_[voice];
         for (std::uint32_t i = 0; i < n; ++i)
         {
+            // Sync duro: el flanco de subida reinicia el ciclo antes de leer la muestra.
+            const float sync = readInput(inputs, 2, voice, i);
+            if (sync > 0.0f && prevSync <= 0.0f) phase = 0.0;
+            prevSync = sync;
+
             const double increment = static_cast<double>(frequency_)
                                      + static_cast<double>(readInput(inputs, 0, voice, i));
             // La entrada PM desplaza la fase leida, no la que acumula el oscilador.
@@ -471,6 +496,7 @@ void PmSineModule::process(const ProcessContext& ctx, const PortBus* inputs, Por
             phase -= std::floor(phase);
         }
         phase_[voice] = phase;
+        prevSync_[voice] = prevSync;
     }
 }
 

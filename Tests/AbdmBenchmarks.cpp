@@ -1,7 +1,10 @@
 #include "Core/CompiledGraph.h"
 #include "Core/GraphEngine.h"
 #include "Modules/Wave1Modules.h"
+#include "Modules/Wave28MutableModules.h"
+#include "Modules/Wave33MutableModules.h"
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -11,6 +14,10 @@
 #include <memory>
 #include <new>
 #include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace {
 std::atomic<bool> gTrackAllocs{false};
@@ -931,6 +938,705 @@ bool wave26ZeroAllocProbe()
     return true;
 }
 
+bool wave27ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::brds_sawswarm,
+        spec::ModuleId::brds_vosim,
+        spec::ModuleId::brds_fm,
+        spec::ModuleId::brds_feedbackfm,
+        spec::ModuleId::brds_plucked,
+        spec::ModuleId::brds_struckbell,
+        spec::ModuleId::rngs_reverb,
+    };
+    const char* const names[] = { "brds_sawswarm", "brds_vosim", "brds_fm", "brds_feedbackfm",
+                                  "brds_plucked", "brds_struckbell", "rngs_reverb" };
+
+    for (std::size_t m = 0; m < 7; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE27_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE27_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE27_ZERO_ALLOC probe=ok modules=7\n";
+    return true;
+}
+
+bool wave33ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {spec::ModuleId::mi_stages, spec::ModuleId::mi_blades, spec::ModuleId::mi_streams};
+    const char* const names[] = {"mi_stages", "mi_blades", "mi_streams"};
+    const std::size_t numOutputs[] = {6, 2, 2};
+
+    for (std::size_t m = 0; m < 3; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE33_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < numOutputs[m]; ++out)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE33_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+    }
+    std::cout << "WAVE33_ZERO_ALLOC probe=ok modules=3 allocs=0\n";
+    return true;
+}
+
+bool wave28ZeroAllocProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::mi_plaits,
+        spec::ModuleId::mi_marbles,
+        spec::ModuleId::mi_tides,
+        spec::ModuleId::mi_warps,
+        spec::ModuleId::mi_ripples,
+        spec::ModuleId::mi_grids,
+    };
+    const char* const names[] = { "mi_plaits", "mi_marbles", "mi_tides",
+                                  "mi_warps", "mi_ripples", "mi_grids" };
+
+    for (std::size_t m = 0; m < 6; ++m)
+    {
+        auto module = createWave1Module(ids[m]);
+        if (!module) return false;
+        module->prepare(48000.0, 64);
+        module->reset();
+
+        PortBus inputs[12]{};
+        PortBus outputs[12]{};
+        for (std::size_t p = 0; p < 12; ++p)
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+                inputs[p].data[0][i] = 0.25f;
+
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+
+        gAllocCount.store(0, std::memory_order_seq_cst);
+        gTrackAllocs.store(true, std::memory_order_seq_cst);
+        for (int block = 0; block < 32; ++block)
+            module->process(ctx, inputs, outputs);
+        gTrackAllocs.store(false, std::memory_order_seq_cst);
+
+        if (gAllocCount.load(std::memory_order_seq_cst) != 0)
+        {
+            std::cerr << "WAVE28_ZERO_ALLOC_FAIL: " << names[m] << "\n";
+            return false;
+        }
+        for (std::size_t out = 0; out < 12; ++out)
+        {
+            for (std::size_t i = 0; i < kSubBlockSize; ++i)
+            {
+                if (!std::isfinite(outputs[out].data[0][i]))
+                {
+                    std::cerr << "WAVE28_FINITE_FAIL: " << names[m] << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    std::cout << "WAVE28_ZERO_ALLOC probe=ok modules=6 allocs=0\n";
+    return true;
+}
+
+#ifdef _WIN32
+// Keeps the per-model sweep stable on a busy desktop.
+static void pinBenchmarkThread()
+{
+    SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    SetThreadAffinityMask(GetCurrentThread(), static_cast<DWORD_PTR>(1) << 2);
+}
+#endif
+
+// PLAITS_ONLY=<model> limita el barrido a un modelo, para comparar A/B.
+static int onlyModelFromEnv()
+{
+#if defined(_MSC_VER)
+    char* value = nullptr;
+    size_t size = 0;
+    if (_dupenv_s(&value, &size, "PLAITS_ONLY") != 0 || value == nullptr) return -1;
+    const int only = std::atoi(value);
+    std::free(value);
+    return only;
+#else
+    const char* value = std::getenv("PLAITS_ONLY");
+    return value != nullptr ? std::atoi(value) : -1;
+#endif
+}
+
+// Sonda temporal: mide el plegado del remuestreo interno de mi_plaits. Genera
+// un diente de sierra brillante (modelo 0) a 44,1 y 96 kHz y compara, en el
+// render de 96 kHz, el armonico que cae entre 22 y 24 kHz con la energia que ese
+// mismo armonico deja en su frecuencia de plegado en el render de 44,1 kHz.
+namespace {
+
+double windowedToneMag(const std::vector<float>& x, double hz, double sr, std::size_t begin)
+{
+    constexpr std::size_t kN = 65536;
+    const double w = 2.0 * 3.14159265358979323846 * hz / sr;
+    double re = 0.0;
+    double im = 0.0;
+    for (std::size_t n = 0; n < kN; ++n)
+    {
+        const double hann = 0.5 - 0.5 * std::cos(2.0 * 3.14159265358979323846
+                                                   * static_cast<double>(n) / static_cast<double>(kN - 1));
+        const double v = static_cast<double>(x[begin + n]) * hann;
+        re += v * std::cos(w * static_cast<double>(n));
+        im -= v * std::sin(w * static_cast<double>(n));
+    }
+    return std::sqrt(re * re + im * im) * (2.0 / static_cast<double>(kN));
+}
+
+std::vector<float> renderPlaitsAt(double sr, int blocks)
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+    auto module = std::dynamic_pointer_cast<MiPlaitsModule>(createWave1Module(spec::ModuleId::mi_plaits));
+    std::vector<float> mono;
+    if (!module) return mono;
+    module->prepare(sr, static_cast<std::uint32_t>(kSubBlockSize));
+    module->reset();
+    module->setParam(spec::ParamId::mi_plaits_model, 0.0f);
+    module->setParam(spec::ParamId::mi_plaits_harmonics, 127.0f);
+    module->setParam(spec::ParamId::mi_plaits_timbre, 127.0f);
+    module->setParam(spec::ParamId::mi_plaits_morph, 0.0f);
+    module->setParam(spec::ParamId::mi_plaits_lpg_decay, 127.0f);
+
+    ProcessContext ctx{};
+    ctx.sampleRate = sr;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    ctx.bpm = 120.0;
+    PortBus in[8]{};
+    PortBus out[2]{};
+    for (std::uint32_t p = 0; p < 5; ++p) in[p].activeChannels = 1;
+    mono.reserve(static_cast<std::size_t>(blocks) * kSubBlockSize);
+    for (int block = 0; block < blocks; ++block)
+    {
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+        {
+            in[0].data[0][i] = 0.0f;
+            in[1].data[0][i] = 1.0f;
+        }
+        module->process(ctx, in, out);
+        for (std::uint32_t i = 0; i < kSubBlockSize; ++i) mono.push_back(out[0].data[0][i]);
+    }
+    return mono;
+}
+
+} // namespace
+
+void plaitsResampleProbe()
+{
+    constexpr int kBlocks = 6000;
+    constexpr double kPlaitsRate = 47872.34;
+    std::vector<float> at44;
+    std::vector<float> at96;
+    const double rates[] = { 44100.0, 96000.0 };
+    for (const double sr : rates)
+    {
+        double bestMs = 1.0e30;
+        for (int repeat = 0; repeat < 3; ++repeat)
+        {
+            const auto t0 = std::chrono::steady_clock::now();
+            const std::vector<float> mono = renderPlaitsAt(sr, kBlocks);
+            const auto t1 = std::chrono::steady_clock::now();
+            const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+            if (ms < bestMs) bestMs = ms;
+            if (sr < 48000.0) at44 = mono;
+            else at96 = mono;
+        }
+        const double audioMs = static_cast<double>(kBlocks)
+            * abd::axmod::dsp::kSubBlockSize / sr * 1000.0;
+        std::printf("PLAITS_RESAMPLE_RATE sr=%.0f cpuPct=%.2f wallMs=%.1f\n",
+                    sr, bestMs / audioMs * 100.0, bestMs);
+    }
+    if (at44.size() < 70000 || at96.size() < 70000) return;
+    const std::size_t begin44 = at44.size() - 65536;
+    const std::size_t begin96 = at96.size() - 65536;
+    std::printf("PLAITS_RESAMPLE f0=261.6256\n");
+    for (int k = 85; k <= 92; ++k)
+    {
+        const double src = 261.6256 * static_cast<double>(k);
+        if (src >= kPlaitsRate * 0.5) continue;
+        const double alias = 44100.0 - src;
+        const double src96 = windowedToneMag(at96, src, 96000.0, begin96);
+        const double alias44 = windowedToneMag(at44, alias, 44100.0, begin44);
+        const double alias96 = windowedToneMag(at96, alias, 96000.0, begin96);
+        const double db = 20.0 * std::log10((alias44 + 1.0e-12) / (src96 + 1.0e-12));
+        std::printf("PLAITS_RESAMPLE k=%d src=%.0f alias=%.0f src96=%.3e alias44=%.3e alias96=%.3e relDb=%.1f\n",
+                    k, src, alias, src96, alias44, alias96, db);
+    }
+}
+
+// CPU per Plaits model with 16 active voices.
+void plaitsModelSweep()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+#ifdef _WIN32
+    pinBenchmarkThread();
+#endif
+
+    constexpr int kWarmup = 64;
+    constexpr int kBlocks = 500;
+    constexpr int kRepeats = 2;
+    constexpr std::uint32_t kVoices = 16;
+    const double sr = 47872.34;
+    const double audioMs = static_cast<double>(kBlocks) * static_cast<double>(kSubBlockSize) / sr * 1000.0;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = sr;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    ctx.bpm = 120.0;
+
+    std::vector<std::array<PortBus, 5>> snapshots(15);
+    for (auto& snap : snapshots)
+    {
+        for (std::uint32_t p = 0; p < 5; ++p)
+        {
+            snap[p].activeChannels = kVoices;
+            for (std::uint32_t ch = 0; ch < kVoices; ++ch)
+            {
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                {
+                    const float v = (p == 0) ? 0.0f : (p == 1 ? 1.0f : 0.0f);
+                    snap[p].data[ch][i] = v;
+                }
+            }
+        }
+    }
+
+    std::printf("PLAITS_MODELS sr=47872.34 voices=16 blocks=%d\n", kBlocks);
+    const int only = onlyModelFromEnv();
+    for (int model = 0; model < 24; ++model)
+    {
+        if (only >= 0 && model != only)
+            continue;
+        auto module = createWave1Module(spec::ModuleId::mi_plaits);
+        if (!module) return;
+        module->prepare(sr, static_cast<std::uint32_t>(kSubBlockSize));
+        module->setParam(spec::ParamId::mi_plaits_model, static_cast<float>(model));
+        module->setParam(spec::ParamId::mi_plaits_harmonics, 63.5f);
+        module->setParam(spec::ParamId::mi_plaits_timbre, 76.2f);
+        module->setParam(spec::ParamId::mi_plaits_morph, 50.8f);
+
+        PortBus outputs[2]{};
+        double bestMs = 1.0e30;
+        for (int repeat = 0; repeat < kRepeats; ++repeat)
+        {
+            module->reset();
+            for (int block = 0; block < kWarmup; ++block)
+                module->process(ctx, snapshots[block % 15].data(), outputs);
+            const auto t0 = std::chrono::steady_clock::now();
+            for (int block = 0; block < kBlocks; ++block)
+                module->process(ctx, snapshots[block % 15].data(), outputs);
+            const auto t1 = std::chrono::steady_clock::now();
+            const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+            if (ms < bestMs) bestMs = ms;
+        }
+        std::printf("PLAITS_MODEL model=%d voices=%u cpuPct=%.3f wallMs=%.3f\n", model,
+                    static_cast<unsigned>(outputs[0].activeChannels),
+                    bestMs / audioMs * 100.0, bestMs);
+    }
+}
+
+// Coste del modelo 14 (Chord) con limite de polifonia. El motor renderiza
+// kChordNumVoices (4 notas + 1) por voz y por muestra, asi que el sobrecoste
+// escala con las voces que se procesan: limitar la polifonia lo divide sin
+// tocar el timbre de cada voz.
+void plaitsChordLimitProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+#ifdef _WIN32
+    pinBenchmarkThread();
+#endif
+
+    constexpr int kWarmup = 32;
+    constexpr int kBlocks = 400;
+    constexpr int kRepeats = 2;
+    constexpr std::uint32_t kRequested = 16;
+    constexpr int kModel = 14;
+    const double sr = 47872.34;
+    const double audioMs = static_cast<double>(kBlocks) * static_cast<double>(kSubBlockSize) / sr * 1000.0;
+
+    ProcessContext ctx{};
+    ctx.sampleRate = sr;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    ctx.bpm = 120.0;
+
+    std::vector<std::array<PortBus, 5>> snapshots(15);
+    for (auto& snap : snapshots)
+    {
+        for (std::uint32_t p = 0; p < 5; ++p)
+        {
+            snap[p].activeChannels = kRequested;
+            for (std::uint32_t ch = 0; ch < kRequested; ++ch)
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                    snap[p].data[ch][i] = (p == 1) ? 1.0f : 0.0f;
+        }
+    }
+
+    const auto makeModule = []() {
+        return std::dynamic_pointer_cast<MiPlaitsModule>(createWave1Module(spec::ModuleId::mi_plaits));
+    };
+
+    std::printf("PLAITS_CHORD_LIMIT sr=47872.34 requestedVoices=%u blocks=%d\n",
+                static_cast<unsigned>(kRequested), kBlocks);
+    const std::uint32_t limits[] = { kRequested, 8u, 4u, 1u };
+    for (const std::uint32_t limit : limits)
+    {
+        auto module = makeModule();
+        if (!module) return;
+        module->prepare(sr, static_cast<std::uint32_t>(kSubBlockSize));
+        module->setParam(spec::ParamId::mi_plaits_model, static_cast<float>(kModel));
+        module->setParam(spec::ParamId::mi_plaits_harmonics, 63.5f);
+        module->setParam(spec::ParamId::mi_plaits_timbre, 76.2f);
+        module->setParam(spec::ParamId::mi_plaits_morph, 50.8f);
+        module->setPolyphonyLimit(limit);
+
+        PortBus outputs[2]{};
+        double bestMs = 1.0e30;
+        std::uint32_t rendered = 0;
+        for (int repeat = 0; repeat < kRepeats; ++repeat)
+        {
+            module->reset();
+            for (int block = 0; block < kWarmup; ++block)
+                module->process(ctx, snapshots[block % 15].data(), outputs);
+            const auto t0 = std::chrono::steady_clock::now();
+            for (int block = 0; block < kBlocks; ++block)
+                module->process(ctx, snapshots[block % 15].data(), outputs);
+            const auto t1 = std::chrono::steady_clock::now();
+            rendered = outputs[0].activeChannels;
+            const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+            if (ms < bestMs) bestMs = ms;
+        }
+        std::printf("PLAITS_CHORD_LIMIT limit=%u voices=%u cpuPct=%.3f wallMs=%.3f\n",
+                    static_cast<unsigned>(limit), static_cast<unsigned>(rendered),
+                    bestMs / audioMs * 100.0, bestMs);
+    }
+
+    // Monofonia: con una sola voz pedida el limite no puede cambiar la salida,
+    // porque solo recorta cuantas voces se procesan.
+    const auto renderMono = [&](std::uint32_t limit, std::vector<float>& mono) {
+        auto module = makeModule();
+        if (!module) return false;
+        module->prepare(sr, static_cast<std::uint32_t>(kSubBlockSize));
+        module->reset();
+        module->setPolyphonyLimit(limit);
+        module->setParam(spec::ParamId::mi_plaits_model, static_cast<float>(kModel));
+        module->setParam(spec::ParamId::mi_plaits_harmonics, 63.5f);
+        module->setParam(spec::ParamId::mi_plaits_timbre, 76.2f);
+        module->setParam(spec::ParamId::mi_plaits_morph, 50.8f);
+
+        PortBus in[8]{};
+        PortBus out[2]{};
+        for (std::uint32_t p = 0; p < 5; ++p) in[p].activeChannels = 1;
+        for (int block = 0; block < 200; ++block)
+        {
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+            {
+                in[0].data[0][i] = 0.0f; // nota 60
+                in[1].data[0][i] = 1.0f; // puerta abierta
+            }
+            module->process(ctx, in, out);
+            for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                mono.push_back(out[0].data[0][i]);
+        }
+        return true;
+    };
+
+    std::vector<float> monoFull;
+    std::vector<float> monoLimited;
+    if (!renderMono(kRequested, monoFull) || !renderMono(4u, monoLimited)) return;
+    const std::size_t count = monoFull.size() < monoLimited.size() ? monoFull.size() : monoLimited.size();
+    double maxDiff = monoFull.size() == monoLimited.size() ? 0.0 : 1.0e9;
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        const double diff = std::fabs(static_cast<double>(monoFull[i]) - monoLimited[i]);
+        if (diff > maxDiff) maxDiff = diff;
+    }
+    std::printf("PLAITS_CHORD_MONO samples=%zu limitA=%u limitB=4 bitExact=%d maxAbsDiff=%.9f\n",
+                count, static_cast<unsigned>(kRequested), maxDiff == 0.0 ? 1 : 0, maxDiff);
+}
+
+// Coste del interpolador anti-alias: el mismo motor y el mismo numero de voces
+// a la rate interna (camino lineal) y a 44,1 kHz (sinc polifasico). A 44,1 kHz
+// hay un 7,9 % menos de muestras por segundo, asi que el sobrecoste del sinc es
+// medido44 - lineal * (44100 / 47872,34).
+void plaitsResampleCostProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+#ifdef _WIN32
+    pinBenchmarkThread();
+#endif
+
+    constexpr int kWarmup = 32;
+    constexpr int kBlocks = 400;
+    constexpr int kRepeats = 3;
+    constexpr std::uint32_t kRequested = 16;
+
+    struct Config
+    {
+        int model;
+        std::uint32_t voices;
+        const char* label;
+    };
+    // El acorde (modelo 14) se queda en su techo de 8 voces; el chip (modelo 0)
+    // llega a 16 y sirve para medir la misma configuracion con 8 y con 16.
+    const Config configs[] = {
+        { 14, 16u, "chord" },
+        { 0, 16u, "chip16" },
+        { 0, 8u, "chip8" },
+    };
+    const double rates[] = { 47872.34, 44100.0 };
+
+    std::vector<std::array<PortBus, 5>> snapshots(15);
+    for (auto& snap : snapshots)
+    {
+        for (std::uint32_t p = 0; p < 5; ++p)
+        {
+            snap[p].activeChannels = kRequested;
+            for (std::uint32_t ch = 0; ch < kRequested; ++ch)
+                for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                    snap[p].data[ch][i] = (p == 1) ? 1.0f : 0.0f;
+        }
+    }
+
+    std::printf("PLAITS_RESAMPLE_COST requestedVoices=%u blocks=%d\n",
+                static_cast<unsigned>(kRequested), kBlocks);
+    for (const Config& cfg : configs)
+    {
+        double cpu[2] = { 0.0, 0.0 };
+        std::uint32_t renderedVoices = 0;
+        for (int r = 0; r < 2; ++r)
+        {
+            const double sr = rates[r];
+            auto module = std::dynamic_pointer_cast<MiPlaitsModule>(
+                createWave1Module(spec::ModuleId::mi_plaits));
+            if (!module) return;
+            module->prepare(sr, static_cast<std::uint32_t>(kSubBlockSize));
+            module->setParam(spec::ParamId::mi_plaits_model, static_cast<float>(cfg.model));
+            module->setParam(spec::ParamId::mi_plaits_harmonics, 63.5f);
+            module->setParam(spec::ParamId::mi_plaits_timbre, 76.2f);
+            module->setParam(spec::ParamId::mi_plaits_morph, 50.8f);
+            module->setPolyphonyLimit(cfg.voices);
+
+            ProcessContext ctx{};
+            ctx.sampleRate = sr;
+            ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+            ctx.bpm = 120.0;
+            const double audioMs = static_cast<double>(kBlocks)
+                * static_cast<double>(kSubBlockSize) / sr * 1000.0;
+
+            PortBus outputs[2]{};
+            double bestMs = 1.0e30;
+            for (int repeat = 0; repeat < kRepeats; ++repeat)
+            {
+                module->reset();
+                for (int block = 0; block < kWarmup; ++block)
+                    module->process(ctx, snapshots[block % 15].data(), outputs);
+                const auto t0 = std::chrono::steady_clock::now();
+                for (int block = 0; block < kBlocks; ++block)
+                    module->process(ctx, snapshots[block % 15].data(), outputs);
+                const auto t1 = std::chrono::steady_clock::now();
+                const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+                if (ms < bestMs) bestMs = ms;
+            }
+            renderedVoices = outputs[0].activeChannels;
+            cpu[r] = bestMs / audioMs * 100.0;
+            std::printf("PLAITS_RESAMPLE_COST rate=%.2f model=%d %s voices=%u cpuPct=%.3f wallMs=%.3f\n",
+                        sr, cfg.model, cfg.label, static_cast<unsigned>(renderedVoices),
+                        cpu[r], bestMs);
+        }
+        const double linear44 = cpu[0] * rates[1] / rates[0];
+        std::printf("PLAITS_RESAMPLE_COST_DELTA model=%d %s voices=%u linearPct=%.3f scaled44Pct=%.3f sinc44Pct=%.3f sincExtraPct=%.3f\n",
+                    cfg.model, cfg.label, static_cast<unsigned>(renderedVoices),
+                    cpu[0], linear44, cpu[1], cpu[1] - linear44);
+    }
+}
+
+// CPU and instance size for the six wave-28 modules, measured with 1 and 16
+// active voices at 48 kHz / 16-sample blocks. Inputs are pre-rendered so the
+// timed loop only runs module->process().
+void wave28PerformanceProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::mi_plaits,
+        spec::ModuleId::mi_marbles,
+        spec::ModuleId::mi_tides,
+        spec::ModuleId::mi_warps,
+        spec::ModuleId::mi_ripples,
+        spec::ModuleId::mi_grids,
+    };
+    const char* const names[] = { "mi_plaits", "mi_marbles", "mi_tides",
+                                  "mi_warps", "mi_ripples", "mi_grids" };
+    const std::size_t stateBytes[] = {
+        sizeof(MiPlaitsModule), sizeof(MiMarblesModule), sizeof(MiTidesModule),
+        sizeof(MiWarpsModule), sizeof(MiRipplesModule), sizeof(MiGridsModule),
+    };
+
+    // Keep the measurement on one core at high priority so background load and
+    // thread migration do not skew the numbers.
+#ifdef _WIN32
+    SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    SetThreadAffinityMask(GetCurrentThread(), static_cast<DWORD_PTR>(1) << 2);
+#endif
+
+    constexpr int kWarmupBlocks = 256;
+    constexpr int kBlocks = 2000;
+    constexpr int kRepeats = 5;
+    constexpr std::uint32_t kCycleBlocks = 15; // 240 samples at 48 kHz
+    const double audioMs = static_cast<double>(kBlocks) * static_cast<double>(kSubBlockSize)
+        / 48000.0 * 1000.0;
+
+    std::cout << "WAVE28_PERF blockSamples=" << kSubBlockSize
+              << " sampleRate=48000 blocks=" << kBlocks
+              << " repeats=" << kRepeats << "\n";
+    for (std::size_t m = 0; m < 6; ++m)
+        std::cout << "WAVE28_STATE module=" << names[m]
+                  << " bytes=" << stateBytes[m] << "\n";
+
+    ProcessContext ctx{};
+    ctx.sampleRate = 48000.0;
+    ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize);
+    ctx.bpm = 120.0;
+
+    for (const std::uint32_t voices : { 1u, 16u })
+    {
+        for (std::size_t m = 0; m < 6; ++m)
+        {
+            auto module = createWave1Module(ids[m]);
+            if (!module) continue;
+            module->prepare(48000.0, static_cast<std::uint32_t>(kSubBlockSize));
+
+            // Fifteen pre-rendered blocks: gate/clock pulses every 240 samples,
+            // 0.25 V on the CV inputs, the same signal on every voice channel.
+            std::vector<std::array<PortBus, 8>> snapshots(kCycleBlocks);
+            for (std::uint32_t s = 0; s < kCycleBlocks; ++s)
+            {
+                for (std::uint32_t p = 0; p < 8; ++p)
+                {
+                    snapshots[s][p].activeChannels = voices;
+                    for (std::uint32_t ch = 0; ch < kMaxPolyVoices; ++ch)
+                    {
+                        for (std::uint32_t i = 0; i < kSubBlockSize; ++i)
+                        {
+                            const std::uint32_t t = s * kSubBlockSize + i;
+                            snapshots[s][p].data[ch][i] = p < 2
+                                ? (t < 8u ? 1.0f : 0.0f)
+                                : 0.25f;
+                        }
+                    }
+                }
+            }
+
+            PortBus outputs[4]{};
+            double bestMs = 1.0e30;
+            for (int repeat = 0; repeat < kRepeats; ++repeat)
+            {
+                module->reset();
+                for (int block = 0; block < kWarmupBlocks; ++block)
+                    module->process(ctx, snapshots[block % kCycleBlocks].data(), outputs);
+
+                const auto t0 = std::chrono::steady_clock::now();
+                for (int block = 0; block < kBlocks; ++block)
+                    module->process(ctx, snapshots[block % kCycleBlocks].data(), outputs);
+                const auto t1 = std::chrono::steady_clock::now();
+
+                const double wallMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
+                if (wallMs < bestMs) bestMs = wallMs;
+            }
+
+            const double cpuPct = bestMs / audioMs * 100.0;
+            std::cout << "WAVE28_PERF module=" << names[m]
+                      << " voices=" << voices
+                      << " stateBytes=" << stateBytes[m]
+                      << " wallMs=" << bestMs
+                      << " audioMs=" << audioMs
+                      << " cpuPct=" << cpuPct
+                      << " xRealtime=" << (audioMs / bestMs) << "\n";
+        }
+    }
+}
 } // namespace
 
 int main()
@@ -953,6 +1659,14 @@ int main()
     if (!wave24ZeroAllocProbe()) return 1;
     if (!wave25ZeroAllocProbe()) return 1;
     if (!wave26ZeroAllocProbe()) return 1;
+    if (!wave27ZeroAllocProbe()) return 1;
+    if (!wave28ZeroAllocProbe()) return 1;
+    if (!wave33ZeroAllocProbe()) return 1;
+    plaitsResampleProbe();
+    plaitsModelSweep();
+    plaitsChordLimitProbe();
+    plaitsResampleCostProbe();
+    wave28PerformanceProbe();
 
     auto midi = std::dynamic_pointer_cast<MidiCvModule>(createWave1Module(spec::ModuleId::midi_cv));
     auto vco = createWave1Module(spec::ModuleId::vco);

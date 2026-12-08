@@ -45,6 +45,24 @@ export function buildReport(result, { top = 20, generatedAt = new Date().toISOSt
   ];
   const rows = result.rankedMissing.slice(0, top).map((row, i) =>
     `| ${i + 1} | ${row.typeId} | ${row.name} | ${row.category || '-'} | ${motivo(row)} | ${row.patches} | ${row.occurrences} | ${share(row.patches)} % |`);
+  // Con el catalogo completo la tabla no tiene filas: una tabla vacia confunde, se dice en una linea.
+  const missingLines = result.rankedMissing.length === 0
+    ? [
+      '## Bloques G1 sin mapear',
+      '',
+      `No queda ningun bloque del G1 sin mapear: \`NM_MODULES\` cubre los ${s.supportedTypeIds} typeId vistos en la coleccion.`,
+      '',
+    ]
+    : [
+      `## Top ${top} de bloques G1 que mas se repiten y faltan`,
+      '',
+      '| # | typeId | Nombre | Categoria | Motivo | Patches unicos | Apariciones | % de patches |',
+      '| - | - | - | - | - | - | - | - |',
+      ...rows,
+      '',
+      'Cada patch cuenta una sola vez por bloque (presencia), y las apariciones suman todas las instancias.',
+      '',
+    ];
   return [
     '# Nord Modular G1: bloques que faltan por implementar',
     '',
@@ -64,13 +82,6 @@ export function buildReport(result, { top = 20, generatedAt = new Date().toISOSt
     ...extrasReportLines(result.extras),
     ...unlockReportLines(result),
     ...dryRunLines,
-    `## Top ${top} de bloques G1 que mas se repiten y faltan`,
-    '',
-    '| # | typeId | Nombre | Categoria | Motivo | Patches unicos | Apariciones | % de patches |',
-    '| - | - | - | - | - | - | - | - |',
-    ...rows,
-    '',
-    'Cada patch cuenta una sola vez por bloque (presencia), y las apariciones suman todas las instancias.',
-    '',
+    ...missingLines,
   ].join('\n');
 }

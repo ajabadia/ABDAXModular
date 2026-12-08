@@ -1,4 +1,5 @@
 import { renderUiControls, buildPlateVars, moduleDisplayName } from './uiFaceplate.mjs';
+import { appendTelemetryWidget } from './uiWidgets.mjs';
 import { paramLabel, portLabel, choiceLabel } from '../i18n/abdmI18n.mjs';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -39,20 +40,6 @@ export const formatParamValue = (def, val) => {
     return def.units ? `${num} ${def.units}` : num;
 };
 
-const buildScopeWidget = () => {
-    const box = el('div', 'preview-scope');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 120 44');
-    svg.setAttribute('class', 'preview-scope__svg');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', 'preview-scope__wave');
-    path.setAttribute('d', 'M 2 22 C 16 4, 28 4, 42 22 S 68 40, 82 22 S 106 4, 118 22');
-    svg.append(path);
-    const readout = el('div', 'preview-scope__readout');
-    readout.textContent = '-inf dB';
-    box.append(svg, readout);
-    return box;
-};
 
 const buildKnobControl = (instanceId, paramId, def, initialVal, macroIndex, onParamChange, onParamContextMenu) => {
     let current = initialVal ?? def.default;
@@ -138,7 +125,7 @@ export function renderModuleChassis({ spec, instance, macroByParam, onParamChang
     const chassis = el('section', 'module-chassis', {
         'data-instance-id': instance.instanceId, 'data-module-id': spec.id,
         'data-pinned': String(Boolean(instance.targetRow != null || instance.pinned)),
-        'data-locked': String(Boolean(instance.locked)),
+        'data-locked': String(Boolean(instance.locked)), 'data-bypassed': String(Boolean(instance.bypassed)),
         'data-skin': skin,
         style: `--module-hp: ${hp};${plateVars ? ` ${plateVars}` : ''}`,
     });
@@ -168,7 +155,7 @@ export function renderModuleChassis({ spec, instance, macroByParam, onParamChang
         ? el('div', 'ui-faceplate-spacer')
         : el('div', 'mod-controls-grid', { style: `--mod-columns: ${hp <= 6 ? 1 : 2};` });
     if (!hasUi) {
-        if (spec.id === 'vu_scope') controls.append(buildScopeWidget());
+        appendTelemetryWidget(spec.id, controls);
         for (const [paramId, def] of Object.entries(spec.params)) controls.append(buildKnobControl(instance.instanceId, paramId, def, instance.params?.[paramId], macroByParam?.[paramId] || 0, onParamChange, onParamContextMenu));
     }
 

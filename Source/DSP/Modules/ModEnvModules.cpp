@@ -225,13 +225,31 @@ void MidiCvModule::process(const ProcessContext& ctx, const PortBus*, PortBus* o
     }
 }
 
+namespace {
+
+constexpr float kAttackMaxSec = 10.0f;
+constexpr float kDecayMaxSec = 10.0f;
+constexpr float kReleaseMaxSec = 15.0f;
+
+// El spec guarda los tiempos en segundos con curva cubica; este es el mismo
+// mapeo al 0..1 del envelope que usa el editor. maxSec siempre supera 0.001 s
+// (10 s ataque/decay y 15 s release), asi que el divisor no necesita guarda.
+float secToNorm(float sec, float maxSec) noexcept
+{
+    return std::cbrt(std::clamp((sec - 0.001f) / (maxSec - 0.001f), 0.0f, 1.0f));
+}
+
+// Un CV bipolar multiplica el tiempo por 2^cv: +1 lo dobla y -1 lo parte a la mitad.
+float timeModFactor(float cv) noexcept
+{
+    return std::exp2(std::clamp(cv, -1.0f, 1.0f));
+}
+
+} // namespace
+
 void AdsrModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
-    for (auto& env : env_)
-    {
-        env.prepare(sampleRate);
-        env.setResetToZero(false);
-    }
+    for (auto& env : env_) env.prepare(sampleRate);
     reset();
 }
 
@@ -240,32 +258,46 @@ void AdsrModule::reset() noexcept
     for (auto& env : env_) env.reset();
     prevGate_.fill(0.0f);
     prevRetrig_.fill(0.0f);
+    cvValid_.fill(false);
+    timesDirty_.fill(true);
     lastChannels_ = 1;
 }
 
 void AdsrModule::setParam(spec::ParamId param, float value) noexcept
 {
-    auto secToNorm = [](float sec, float maxSec) noexcept -> float {
-        return std::cbrt(std::clamp((sec - 0.001f) / std::max(0.01f, maxSec - 0.001f), 0.0f, 1.0f));
-    };
-
     switch (param)
     {
         case spec::ParamId::adsr_attack:
-            for (auto& env : env_) env.setAttack(secToNorm(value, 10.0f));
+            attackSec_ = std::clamp(value, 0.001f, kAttackMaxSec);
             break;
         case spec::ParamId::adsr_decay:
-            for (auto& env : env_) env.setDecay(secToNorm(value, 10.0f));
+            decaySec_ = std::clamp(value, 0.001f, kDecayMaxSec);
             break;
         case spec::ParamId::adsr_sustain:
-            for (auto& env : env_) env.setSustain(std::clamp(value, 0.0f, 1.0f));
+            sustain_ = std::clamp(value, 0.0f, 1.0f);
             break;
         case spec::ParamId::adsr_release:
-            for (auto& env : env_) env.setRelease(secToNorm(value, 15.0f));
+            releaseSec_ = std::clamp(value, 0.001f, kReleaseMaxSec);
             break;
         default:
-            break;
+            return;
     }
+    // El siguiente proceso reaplica los tiempos con los CV reales: no se toca el
+    // envelope de todas las voces en el hilo de control.
+    timesDirty_.fill(true);
+}
+
+// Los CV de tiempo entran en octavas y el de sustain se suma al nivel. El
+// envelope recalcula sus pendientes sin tocar el nivel ni la etapa actuales, asi
+// que se puede refrescar en cada bloque sin cortar la envolvente.
+void AdsrModule::applyTimes(std::size_t channel, float attackCv, float decayCv,
+                            float sustainCv, float releaseCv) noexcept
+{
+    auto& env = env_[channel];
+    env.setAttack(secToNorm(attackSec_ * timeModFactor(attackCv), kAttackMaxSec));
+    env.setDecay(secToNorm(decaySec_ * timeModFactor(decayCv), kDecayMaxSec));
+    env.setSustain(std::clamp(sustain_ + sustainCv, 0.0f, 1.0f));
+    env.setRelease(secToNorm(releaseSec_ * timeModFactor(releaseCv), kReleaseMaxSec));
 }
 
 void AdsrModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
@@ -286,9 +318,28 @@ void AdsrModule::process(const ProcessContext& ctx, const PortBus* inputs, PortB
     }
     lastChannels_ = channels;
 
+    // El refresco es por bloque y por voz: solo recalcula pendientes cuando un CV
+    // cambio o un mando se movio; con los CV quietos no hay trabajo de exp/cbrt.
     for (std::uint32_t channel = 0; channel < channels; ++channel)
     {
         auto& env = env_[channel];
+        const float attackCv = inputs ? readVoiceSample(inputs[2], channel, 0) : 0.0f;
+        const float decayCv = inputs ? readVoiceSample(inputs[3], channel, 0) : 0.0f;
+        const float sustainCv = inputs ? readVoiceSample(inputs[4], channel, 0) : 0.0f;
+        const float releaseCv = inputs ? readVoiceSample(inputs[5], channel, 0) : 0.0f;
+        auto& cached = cvCache_[channel];
+        const bool cvChanged = !cvValid_[channel] || cached[0] != attackCv || cached[1] != decayCv
+                            || cached[2] != sustainCv || cached[3] != releaseCv;
+        if (timesDirty_[channel] || cvChanged)
+        {
+            cached[0] = attackCv;
+            cached[1] = decayCv;
+            cached[2] = sustainCv;
+            cached[3] = releaseCv;
+            cvValid_[channel] = true;
+            timesDirty_[channel] = false;
+            applyTimes(channel, attackCv, decayCv, sustainCv, releaseCv);
+        }
         for (std::uint32_t i = 0; i < n; ++i)
         {
             const float gate = inputs ? readVoiceSample(inputs[0], channel, i) : 0.0f;
@@ -315,6 +366,7 @@ void AdsrModule::process(const ProcessContext& ctx, const PortBus* inputs, PortB
 
 void LfoModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
+    sampleRate_ = sampleRate > 1000.0 ? static_cast<float>(sampleRate) : 48000.0f;
     lfo_.prepare(sampleRate);
     lfo_.setKeySyncMode(0);
     reset();
@@ -323,6 +375,7 @@ void LfoModule::prepare(double sampleRate, std::uint32_t) noexcept
 void LfoModule::reset() noexcept
 {
     lfo_.reset(0.0f);
+    pwPhase_ = 0.0f;
     prevReset_ = 0.0f;
 }
 
@@ -333,6 +386,7 @@ void LfoModule::setParam(spec::ParamId param, float value) noexcept
         case spec::ParamId::lfo_waveform:
         {
             const int w = std::clamp(static_cast<int>(std::lround(value)), 0, 4);
+            waveform_ = w;
             if (w == 0)
                 lfo_.setWaveformLFO2(abd::synth::LFOWaveformLFO2::Sine);
             else if (w == 1)
@@ -349,14 +403,10 @@ void LfoModule::setParam(spec::ParamId param, float value) noexcept
             rateHz_ = std::clamp(value, 0.02f, 40.0f);
             lfo_.setFrequencyHz(rateHz_);
             break;
-        case spec::ParamId::lfo_bipolar:
-            bipolar_ = (value >= 0.5f);
-            break;
-        case spec::ParamId::lfo_phase:
-            lfo_.reset(std::clamp(value, 0.0f, 1.0f));
-            break;
-        default:
-            break;
+        case spec::ParamId::lfo_bipolar: bipolar_ = (value >= 0.5f); break;
+        case spec::ParamId::lfo_phase: pwPhase_ = std::clamp(value, 0.0f, 1.0f); lfo_.reset(std::clamp(value, 0.0f, 1.0f)); break;
+        case spec::ParamId::lfo_pw: pw_ = std::clamp(value, 0.05f, 0.95f); break;
+        default: break;
     }
 }
 
@@ -370,10 +420,26 @@ void LfoModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBu
     {
         const float rateCv = inputs ? PortBus::sanitizeSample(inputs[0].data[0][i]) : 0.0f;
         const float resetSig = inputs ? PortBus::sanitizeSample(inputs[1].data[0][i]) : 0.0f;
-        if (resetSig > 0.5f && prevReset_ <= 0.5f) lfo_.resetPhase();
+        const bool resetRising = resetSig > 0.5f && prevReset_ <= 0.5f;
+        if (resetRising) { lfo_.resetPhase(); pwPhase_ = 0.0f; }
         prevReset_ = resetSig;
-
-        const float val = PortBus::sanitizeSample(lfo_.getNextSample(rateCv * 2.0f));
+        float val = 0.0f;
+        if (waveform_ == 3) // cuadrada con ancho de pulso; no requiere memoria dinamica
+        {
+            const float pwCv = inputs ? PortBus::sanitizeSample(inputs[2].data[0][i]) : 0.0f;
+            const float pulseWidth = std::clamp(pw_ + pwCv * 0.5f, 0.02f, 0.98f);
+            float phaseStep = rateHz_ / sampleRate_;
+            if (std::abs(rateCv) > 0.0001f)
+            {
+                float modFreq = rateHz_ * std::pow(2.0f, rateCv * 2.0f);
+                modFreq = std::clamp(modFreq, 0.001f, 100.0f);
+                phaseStep = modFreq / sampleRate_;
+            }
+            pwPhase_ += phaseStep; pwPhase_ -= std::floor(pwPhase_); if (pwPhase_ < 0.0f) pwPhase_ = 0.0f;
+            // `LFO::getNextSample` avanza antes de evaluar; la fase resultante es `pwPhase_`.
+            val = (pwPhase_ < pulseWidth) ? 1.0f : -1.0f;
+        }
+        else val = PortBus::sanitizeSample(lfo_.getNextSample(rateCv * 2.0f));
         outputs[0].data[0][i] = bipolar_ ? val : (val * 0.5f + 0.5f);
     }
 }
@@ -388,6 +454,7 @@ void ClockSyncModule::reset() noexcept
 {
     phase_ = 0.0;
     prevPlaying_ = false;
+    prevReset_ = false;
 }
 
 void ClockSyncModule::setParam(spec::ParamId param, float value) noexcept
@@ -408,7 +475,7 @@ void ClockSyncModule::setParam(spec::ParamId param, float value) noexcept
     }
 }
 
-void ClockSyncModule::process(const ProcessContext& ctx, const PortBus*, PortBus* outputs) noexcept
+void ClockSyncModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
 {
     if (!outputs) return;
     static constexpr double kDivMult[6] = {0.25, 0.5, 1.0, 2.0, 4.0, 8.0};
@@ -422,14 +489,17 @@ void ClockSyncModule::process(const ProcessContext& ctx, const PortBus*, PortBus
     for (std::uint32_t i = 0; i < n; ++i)
     {
         const bool startEdge = playing && !prevPlaying_;
+        const bool resetIn = inputs ? (PortBus::sanitizeSample(inputs[0].data[0][i]) > 0.5f) : false;
+        const bool resetRising = resetIn && !prevReset_;
         prevPlaying_ = playing;
-        if (startEdge) phase_ = 0.0;
+        prevReset_ = resetIn;
+        if (startEdge || resetRising) phase_ = 0.0;
 
         float clk = 0.0f;
         if (playing)
         {
             const double next = phase_ + inc;
-            if (next >= 1.0 || startEdge) clk = 1.0f;
+            if (next >= 1.0 || startEdge || resetRising) clk = 1.0f;
             phase_ = next - std::floor(next);
         }
 

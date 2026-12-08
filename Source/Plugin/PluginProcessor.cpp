@@ -277,7 +277,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AbdmAudioProcessor::createPa
         false));
 
     return {params.begin(), params.end()};
-
+}
 
 void AbdmAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
@@ -620,6 +620,7 @@ bool AbdmAudioProcessor::syncGraphFromVar(const juce::var& payload)
 
     std::vector<std::pair<std::uint32_t, spec::ModuleId>> moduleSpecs;
     moduleSpecs.reserve(static_cast<std::size_t>(nodesVar->size()));
+    std::vector<std::uint32_t> bypassedKeys;
     std::unordered_map<std::string, std::uint32_t> instanceIdToKey;
     for (const auto& item : *nodesVar)
     {
@@ -630,6 +631,8 @@ bool AbdmAudioProcessor::syncGraphFromVar(const juce::var& payload)
         if (key != 0 && modEnum < spec::kModules.size())
         {
             moduleSpecs.emplace_back(key, static_cast<spec::ModuleId>(modEnum));
+            if (n->hasProperty("bypassed") && static_cast<bool>(n->getProperty("bypassed")))
+                bypassedKeys.push_back(key);
             if (n->hasProperty("instanceId"))
             {
                 instanceIdToKey[n->getProperty("instanceId").toString().toStdString()] = key;
@@ -785,7 +788,7 @@ bool AbdmAudioProcessor::syncGraphFromVar(const juce::var& payload)
     const auto audioOutKey = static_cast<std::uint32_t>(static_cast<int>(obj->getProperty("audioOutKey")));
 
     const juce::ScopedLock sl(stateLock_);
-    if (!session_.applyGraph(moduleSpecs, wires, initialParams, audioInKey, audioOutKey, midiRoutes, audioBuses, midiOutRoutes))
+    if (!session_.applyGraph(moduleSpecs, wires, initialParams, audioInKey, audioOutKey, midiRoutes, audioBuses, midiOutRoutes, bypassedKeys))
     {
         return false;
     }
@@ -827,6 +830,38 @@ void AbdmAudioProcessor::readTelemetry(float& outPeakRms,
     outPeakRms = session_.peakRms();
     outScopeCount = (scopeDst != nullptr && maxSamples > 0)
         ? static_cast<int>(session_.readScope(scopeDst, static_cast<std::size_t>(maxSamples)))
+        : 0;
+}
+
+void AbdmAudioProcessor::setCpuMeterEnabled(bool enabled) noexcept
+{
+    session_.setCpuMeterEnabled(enabled);
+}
+
+bool AbdmAudioProcessor::setModuleSample(std::uint32_t instanceKey,
+                                           const float* left,
+                                           const float* right,
+                                           std::size_t numFrames,
+                                           double sampleRate)
+{
+    const juce::ScopedLock sl(stateLock_);
+    return session_.setModuleSample(instanceKey, left, right, numFrames, sampleRate);
+}
+
+bool AbdmAudioProcessor::isCpuMeterEnabled() const noexcept
+{
+    return session_.isCpuMeterEnabled();
+}
+
+void AbdmAudioProcessor::readCpuTelemetry(float& outTotalPct,
+                                          std::uint32_t* dstKeys,
+                                          float* dstPct,
+                                          int maxNodes,
+                                          int& outCount) const noexcept
+{
+    outTotalPct = session_.totalCpuPct();
+    outCount = (dstKeys != nullptr && dstPct != nullptr && maxNodes > 0)
+        ? static_cast<int>(session_.readNodeCpu(dstKeys, dstPct, static_cast<std::size_t>(maxNodes)))
         : 0;
 }
 
