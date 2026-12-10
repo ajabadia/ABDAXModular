@@ -6,17 +6,52 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Deja pasar la senal con ganancia de -1 a +1: en el centro se apaga, hacia la derecha suena tal cual y hacia la izquierda suena invertida. El CV mueve ese balance, asi que un LFO o una envolvente pueden invertir la polaridad de una modulacion y hacer que un filtro respire hacia arriba o hacia abajo sin rehacer el patch.",
-    "tags": ["polarity", "invert", "vca", "cv", "bipolar", "portable"],
+    "tags": [
+      "polarity",
+      "invert",
+      "vca",
+      "cv",
+      "bipolar",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "inv": { "label": "Invert", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" }
+    "inv": {
+      "label": "Invert",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in",  "label": "IN",  "direction": "in",  "type": "cv" },
-    { "id": "cv",  "label": "CV",  "direction": "in",  "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "cv",
+      "label": "CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

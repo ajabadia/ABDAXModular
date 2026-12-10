@@ -6,16 +6,47 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Siete cuadradas desafinadas entre si forman una pared de pulsos anchos y brillantes, el hermano duro del oscilador de sierras apiladas. Perfecto para bajos que se comen la mezcla, stabs de techno y leads con cuerpo sin necesidad de mezclar canales a mano.",
-    "tags": ["oscillator", "square", "detune", "stack", "portable"],
+    "tags": [
+      "oscillator",
+      "square",
+      "detune",
+      "stack",
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 0.01, "units": "st" }
+    "pitch": {
+      "label": "Pitch",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 0.01,
+      "units": "st"
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

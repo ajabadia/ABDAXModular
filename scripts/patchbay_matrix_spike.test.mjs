@@ -82,7 +82,7 @@ test('filtra por moduleId y muestra tanto el fan-in como el fan-out del modulo',
 test('toggleMatrixCell crea un cable nuevo sin tocar el patch original', () => {
   const patch = fixture('lfo_sweep_pad');
   const before = clone(patch.cables);
-  const result = toggleMatrixCell(patch, 'm_lfo.out', 'm_vcf.res_cv');
+  const result = toggleMatrixCell(patch, 'm_lfo.out', 'm_vcf.res_cv', { catalog });
   assert.equal(result.action, 'connected');
   assert.deepEqual(result.removed, []);
   assert.deepEqual(result.cable, {
@@ -96,7 +96,7 @@ test('toggleMatrixCell crea un cable nuevo sin tocar el patch original', () => {
 
 test('toggleMatrixCell sustituye un cable normalled en el mismo destino', () => {
   const patch = fixture('classic_mono_bass');
-  const result = toggleMatrixCell(patch, 'm_midi.vel', { instance: 'm_vu', port: 'in' });
+  const result = toggleMatrixCell(patch, 'm_midi.vel', { instance: 'm_vu', port: 'in' }, { catalog });
   assert.equal(result.action, 'replaced');
   assert.deepEqual(result.removed, ['c08']);
   assert.equal(result.cable.id, 'c11');
@@ -109,7 +109,7 @@ test('toggleMatrixCell sustituye un cable normalled en el mismo destino', () => 
 
 test('toggleMatrixCell desconecta un cable existente y respeta 1 cable por entrada', () => {
   const patch = fixture('classic_mono_bass');
-  const result = toggleMatrixCell(patch, 'm_vco.out', 'm_mixer.in_1');
+  const result = toggleMatrixCell(patch, 'm_vco.out', 'm_mixer.in_1', { catalog });
   assert.equal(result.action, 'disconnected');
   assert.deepEqual(result.removed, ['c03']);
   assert.equal(result.cable, null);
@@ -148,8 +148,24 @@ test('detecta conflictos de entrada multiple y cables huerfanos fuera del catalo
 
 test('toggleMatrixCell rechaza instancias desconocidas y puertos identicos', () => {
   const patch = fixture('classic_mono_bass');
-  assert.throws(() => toggleMatrixCell(patch, 'm_nope.out', 'm_vcf.in'), /instancia desconocida: m_nope/);
-  assert.throws(() => toggleMatrixCell(patch, 'm_vcf.out', 'm_vcf.out'), /no se conecta consigo mismo/);
+  assert.throws(() => toggleMatrixCell(patch, 'm_nope.out', 'm_vcf.in', { catalog }), /instancia desconocida: m_nope/);
+  assert.throws(() => toggleMatrixCell(patch, 'm_vcf.out', 'm_vcf.out', { catalog }), /no se conecta consigo mismo/);
+});
+
+test('toggleMatrixCell valida los puertos contra la spec y su direccion', () => {
+  const patch = fixture('classic_mono_bass');
+  assert.throws(() => toggleMatrixCell(patch, 'm_nope.out', 'm_vcf.in'), /necesita el catalogo/);
+  assert.throws(() => toggleMatrixCell(patch, 'm_vcf.inventado', 'm_vca.in', { catalog }),
+    /puerto de salida desconocido: m_vcf.inventado/);
+  assert.throws(() => toggleMatrixCell(patch, 'm_vcf.out', 'm_vca.inventado', { catalog }),
+    /puerto de entrada desconocido: m_vca.inventado/);
+  // Un puerto real pero de la direccion contraria tampoco vale como celda.
+  assert.throws(() => toggleMatrixCell(patch, 'm_vcf.in', 'm_vca.in', { catalog }),
+    /puerto de salida desconocido: m_vcf.in/);
+  assert.throws(() => toggleMatrixCell(patch, 'm_vcf.out', 'm_vca.out', { catalog }),
+    /puerto de entrada desconocido: m_vca.out/);
+  const ok = toggleMatrixCell(patch, 'm_midi.vel', 'm_vu.in', { catalog });
+  assert.equal(ok.action, 'replaced');
 });
 
 test('scripts nuevos: LF puro, sin BOM y por debajo de 200 lineas', () => {

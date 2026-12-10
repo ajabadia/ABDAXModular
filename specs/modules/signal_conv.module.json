@@ -6,9 +6,24 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Conversor CV de una entrada con tres modos: bipolar a unipolar, unipolar a bipolar y V/Oct a frecuencia normalizada.",
-    "tags": ["converter", "bipolar", "unipolar", "pitch", "frequency", "utility", "portable"],
+    "tags": [
+      "converter",
+      "bipolar",
+      "unipolar",
+      "pitch",
+      "frequency",
+      "utility",
+      "portable",
+      "util",
+      "utilidad",
+      "cv",
+      "routing",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
     "mode": {
@@ -19,15 +34,34 @@
       "step": 1,
       "units": "",
       "choices": [
-        { "label": "Bipolar to Unipolar", "value": 0 },
-        { "label": "Unipolar to Bipolar", "value": 1 },
-        { "label": "V/Oct to Hz norm", "value": 2 }
+        {
+          "label": "Bipolar to Unipolar",
+          "value": 0
+        },
+        {
+          "label": "Unipolar to Bipolar",
+          "value": 1
+        },
+        {
+          "label": "V/Oct to Hz norm",
+          "value": 2
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

@@ -11,7 +11,11 @@
       "lofi",
       "aliasing",
       "digital",
-      "portable"
+      "portable",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
     ],
     "defaultSkin": "industrial",
     "rack": {

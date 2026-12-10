@@ -6,19 +6,62 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Retiene el valor más alto que ha visto una tensión de control y lo deja caer lentamente, como una aguja que se queda clavada en el pico. decay decide cuánto tarda en bajar y threshold corta la cola cuando el valor ya es irrelevante, de forma que la salida vuelve a cero en vez de quedarse en un residuo flotante. reset limpia el pico al instante. Es el módulo que convierte un golpe corto o un barrido rápido en una tensión estable para modular un filtro o un VCA.",
-    "tags": ["cv", "peak", "hold", "envelope", "detector", "utility"],
+    "tags": [
+      "cv",
+      "peak",
+      "hold",
+      "envelope",
+      "detector",
+      "utility",
+      "util",
+      "utilidad",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "decay": { "label": "Decay", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "threshold": { "label": "Threshold", "min": 0, "max": 1, "default": 0.05, "step": 0.01, "units": "" }
+    "decay": {
+      "label": "Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "threshold": {
+      "label": "Threshold",
+      "min": 0,
+      "max": 1,
+      "default": 0.05,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "cv" },
-    { "id": "reset", "label": "RST", "direction": "in", "type": "gate" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "reset",
+      "label": "RST",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

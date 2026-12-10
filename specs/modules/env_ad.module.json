@@ -6,17 +6,56 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente de ataque y caida pensada para percusion: sube en el tiempo marcado por Attack y se apaga sola con Decay, sin esperar a que sueltes la tecla. Con ataques cortos da golpes secos de bombo, caja o pluck; con ataques largos, barridos que respiran.",
-    "tags": ["envelope", "attack", "decay", "percussive", "portable"],
+    "tags": [
+      "envelope",
+      "attack",
+      "decay",
+      "percussive",
+      "portable",
+      "env",
+      "envolvente",
+      "mod",
+      "contour",
+      "percussion",
+      "percusion",
+      "drum"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "attack": { "label": "Attack", "min": 0.001, "max": 10, "default": 0.01, "exponent": 3, "units": "s" },
-    "decay": { "label": "Decay", "min": 0.001, "max": 10, "default": 0.3, "exponent": 3, "units": "s" }
+    "attack": {
+      "label": "Attack",
+      "min": 0.001,
+      "max": 10,
+      "default": 0.01,
+      "exponent": 3,
+      "units": "s"
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0.001,
+      "max": 10,
+      "default": 0.3,
+      "exponent": 3,
+      "units": "s"
+    }
   },
   "ports": [
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "env", "label": "ENV", "direction": "out", "type": "cv" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "env",
+      "label": "ENV",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

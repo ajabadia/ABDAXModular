@@ -12,7 +12,12 @@
       "dynamics",
       "envelope",
       "compressor",
-      "desktop_only"
+      "desktop_only",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
     ],
     "defaultSkin": "industrial",
     "rack": {

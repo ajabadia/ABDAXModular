@@ -6,32 +6,103 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Una barra de metal, madera o cristal golpeada con un martillo: el sonido nace de cuatro modos resonantes afinados en proporciones fijas y de un golpe de ruido que los excita. tune lleva la barra de octava en octava, damping decide si el golpe muere enseguida o deja cola, decay alarga la resonancia y material cambia las proporciones de los modos para pasar de marimba a campana. Responde a 1V/oct y a CV de amortiguación, ideal para percusión melódica.",
-    "tags": ["physical", "modal", "resonator", "bar", "percussion", "mallet"],
+    "tags": [
+      "physical",
+      "modal",
+      "resonator",
+      "bar",
+      "percussion",
+      "mallet",
+      "osc",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "percusion",
+      "drum",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "juno",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "tune": { "label": "Tune", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "damping": { "label": "Damping", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
-    "decay": { "label": "Decay", "min": 0, "max": 1, "default": 0.65, "step": 0.01, "units": "" },
+    "tune": {
+      "label": "Tune",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "damping": {
+      "label": "Damping",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": ""
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.65,
+      "step": 0.01,
+      "units": ""
+    },
     "material": {
       "label": "Material",
       "min": 0,
       "max": 3,
       "default": 0,
       "choices": [
-        { "label": "Marimba", "value": 0 },
-        { "label": "Barras metálicas", "value": 1 },
-        { "label": "Madera", "value": 2 },
-        { "label": "Cristal", "value": 3 }
+        {
+          "label": "Marimba",
+          "value": 0
+        },
+        {
+          "label": "Barras metálicas",
+          "value": 1
+        },
+        {
+          "label": "Madera",
+          "value": 2
+        },
+        {
+          "label": "Cristal",
+          "value": 3
+        }
       ]
     }
   },
   "ports": [
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
-    { "id": "damp_cv", "label": "DAMP", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "damp_cv",
+      "label": "DAMP",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

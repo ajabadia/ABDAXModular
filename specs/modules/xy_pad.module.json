@@ -6,19 +6,63 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Superficie táctil X/Y y botón Gate para modulación CV manual en el rack.",
-    "tags": ["xy", "pad", "manual", "cv"],
+    "tags": [
+      "xy",
+      "pad",
+      "manual",
+      "cv",
+      "util",
+      "utility",
+      "utilidad",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "x": { "label": "X", "min": 0.0, "max": 1.0, "default": 0.5, "units": "" },
-    "y": { "label": "Y", "min": 0.0, "max": 1.0, "default": 0.5, "units": "" },
-    "gate": { "label": "Gate", "min": 0, "max": 1, "default": 0, "step": 1 }
+    "x": {
+      "label": "X",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "y": {
+      "label": "Y",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "gate": {
+      "label": "Gate",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1
+    }
   },
   "ports": [
-    { "id": "out_x", "label": "CV X", "direction": "out", "type": "cv" },
-    { "id": "out_y", "label": "CV Y", "direction": "out", "type": "cv" },
-    { "id": "out_gate", "label": "GATE", "direction": "out", "type": "gate" }
+    {
+      "id": "out_x",
+      "label": "CV X",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_y",
+      "label": "CV Y",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_gate",
+      "label": "GATE",
+      "direction": "out",
+      "type": "gate"
+    }
   ],
   "export": {
     "profile": "desktop_only"

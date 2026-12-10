@@ -6,9 +6,21 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Coro espacial Roland Dimension D con cuatro modos fijos, doble LFO en cuadratura y mezcla cruzada. Ensancha sin barrer el centro.",
-    "tags": ["chorus", "dimension-d", "roland", "stereo", "fx"],
+    "tags": [
+      "chorus",
+      "dimension-d",
+      "roland",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "aira"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "mode": {
@@ -18,38 +30,155 @@
       "default": 1,
       "step": 1,
       "choices": [
-        { "label": "I", "value": 1 },
-        { "label": "II", "value": 2 },
-        { "label": "III", "value": 3 },
-        { "label": "IV", "value": 4 }
+        {
+          "label": "I",
+          "value": 1
+        },
+        {
+          "label": "II",
+          "value": 2
+        },
+        {
+          "label": "III",
+          "value": 3
+        },
+        {
+          "label": "IV",
+          "value": 4
+        }
       ]
     },
-    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "chorus~" }
+    "puredata": {
+      "object": "chorus~"
+    }
   },
   "ui": {
     "skin": "juno",
     "layout": {
       "gridSnap": 5,
       "containers": [
-        { "id": "dim_sec", "label": "DIMENSION D", "pos": { "x": 10, "y": 40 }, "size": { "w": 100, "h": 240 }, "variant": "section" }
+        {
+          "id": "dim_sec",
+          "label": "DIMENSION D",
+          "pos": {
+            "x": 10,
+            "y": 40
+          },
+          "size": {
+            "w": 100,
+            "h": 240
+          },
+          "variant": "section"
+        }
       ]
     },
     "controls": [
-      { "id": "mode_oled", "bind": "mode", "pos": { "x": 20, "y": 55 }, "presentation": { "container": "dim_sec", "component": "display", "variant": "oled_amber", "size": { "w": 80, "h": 30 } } },
-      { "id": "mode", "bind": "mode", "pos": { "x": 45, "y": 100 }, "presentation": { "container": "dim_sec", "component": "button", "variant": "cyan", "size": { "w": 30, "h": 30 } } },
-      { "id": "mix", "bind": "mix", "pos": { "x": 35, "y": 165 }, "presentation": { "container": "dim_sec", "component": "knob", "variant": "lg_cyan", "size": { "w": 45, "h": 45 } } },
-      { "id": "mix_led", "bind": "mix", "pos": { "x": 85, "y": 175 }, "presentation": { "container": "dim_sec", "component": "led", "variant": "5mm_amber", "size": { "w": 10, "h": 10 } } }
+      {
+        "id": "mode_oled",
+        "bind": "mode",
+        "pos": {
+          "x": 20,
+          "y": 55
+        },
+        "presentation": {
+          "container": "dim_sec",
+          "component": "display",
+          "variant": "oled_amber",
+          "size": {
+            "w": 80,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "mode",
+        "bind": "mode",
+        "pos": {
+          "x": 45,
+          "y": 100
+        },
+        "presentation": {
+          "container": "dim_sec",
+          "component": "button",
+          "variant": "cyan",
+          "size": {
+            "w": 30,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "mix",
+        "bind": "mix",
+        "pos": {
+          "x": 35,
+          "y": 165
+        },
+        "presentation": {
+          "container": "dim_sec",
+          "component": "knob",
+          "variant": "lg_cyan",
+          "size": {
+            "w": 45,
+            "h": 45
+          }
+        }
+      },
+      {
+        "id": "mix_led",
+        "bind": "mix",
+        "pos": {
+          "x": 85,
+          "y": 175
+        },
+        "presentation": {
+          "container": "dim_sec",
+          "component": "led",
+          "variant": "5mm_amber",
+          "size": {
+            "w": 10,
+            "h": 10
+          }
+        }
+      }
     ]
   }
 }

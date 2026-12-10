@@ -6,22 +6,94 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Caja de ritmos analógica en un solo módulo: un cuerpo membranoso con caída de tono y un canal de ruido filtrado que se mezclan para pasar del bombo al tambor y a la caja. El disparo en trig lleva la envolvente y vel decide la intensidad, mientras que pitch desplaza la afinación para cada golpe. La mezcla entre membrana y ruido convierte el mismo módulo en bombo, tom, caja o clap sin cambiar de parche.",
-    "tags": ["drum", "percussion", "analog", "membrane", "snare", "synthesis"],
+    "tags": [
+      "drum",
+      "percussion",
+      "analog",
+      "membrane",
+      "snare",
+      "synthesis",
+      "osc",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "percusion",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "m_tune": { "label": "Membrane Tune", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "s_tune": { "label": "Noise Tune", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "m_decay": { "label": "Membrane Decay", "min": 0, "max": 1, "default": 0.45, "step": 0.01, "units": "" },
-    "s_decay": { "label": "Noise Decay", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" }
+    "m_tune": {
+      "label": "Membrane Tune",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "s_tune": {
+      "label": "Noise Tune",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "m_decay": {
+      "label": "Membrane Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.45,
+      "step": 0.01,
+      "units": ""
+    },
+    "s_decay": {
+      "label": "Noise Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "vel", "label": "VEL", "direction": "in", "type": "cv" },
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "vel",
+      "label": "VEL",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

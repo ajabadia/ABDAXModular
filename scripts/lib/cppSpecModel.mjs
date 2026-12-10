@@ -45,6 +45,7 @@ export const CPP_TYPE_DECLARATIONS = CPP_ENUM_TYPES.flatMap(([name, values]) =>
 export function collect(specs) {
   const modules = [...specs].sort(bySpecId);
   const params = [];
+  const textParams = [];
   const ports = [];
   const telemetry = [];
   const choices = [];
@@ -52,6 +53,10 @@ export function collect(specs) {
   for (const module of modules) {
     const firstParam = params.length;
     for (const [name, param] of Object.entries(module.params ?? {}).sort(byParamName)) {
+      if (param.type === 'text') {
+        textParams.push({ enumName: `${module.id}_${name}`, module: module.id, name, param });
+        continue;
+      }
       const hasChoices = Array.isArray(param.choices) && param.choices.length > 0;
       const firstChoice = hasChoices ? choices.length : 0;
       if (hasChoices) for (const choice of param.choices) choices.push({ param: `${module.id}_${name}`, label: choice.label, value: choice.value });
@@ -71,5 +76,5 @@ export function collect(specs) {
       telemetryCount: telemetry.length - firstTelemetry,
     });
   }
-  return { modules, params, ports, telemetry, choices, moduleRows };
+  return { modules, params, textParams, ports, telemetry, choices, moduleRows };
 }

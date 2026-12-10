@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0",
+  "id": "complex_mod",
+  "metadata": {
+    "name": "Complex Modulator",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Multiplicador complejo de cuatro cuadrantes (a+ib)*(c+id). Diseñado para modulación de banda lateral única (SSB) junto al filtro Hilbert.",
+    "tags": [
+      "complex",
+      "modulator",
+      "ssb",
+      "ringmod",
+      "pd",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "gain": {
+      "label": "Gain",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "a_re",
+      "label": "A RE",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "a_im",
+      "label": "A IM",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "b_re",
+      "label": "B RE",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "b_im",
+      "label": "B IM",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "re",
+      "label": "OUT RE",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "im",
+      "label": "OUT IM",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

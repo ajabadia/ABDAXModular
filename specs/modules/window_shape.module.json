@@ -6,14 +6,38 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Convierte una fase que recorre la vuelta entera en una campana suave que sube y baja sin esquinas. Puesta detras de un LFO lento da vaivenes que respiran en vez de rebotar, y con la fase de un grano recorta cada porcion para que no chasquee al entrar ni al salir.",
-    "tags": ["window", "hann", "phase", "smoothing", "portable"],
+    "tags": [
+      "window",
+      "hann",
+      "phase",
+      "smoothing",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "wave"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {},
   "ports": [
-    { "id": "phase", "label": "PHASE", "direction": "in", "type": "cv" },
-    { "id": "win", "label": "WINDOW", "direction": "out", "type": "cv" }
+    {
+      "id": "phase",
+      "label": "PHASE",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "win",
+      "label": "WINDOW",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

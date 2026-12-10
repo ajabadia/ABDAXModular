@@ -6,34 +6,186 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente de ocho etapas con nivel y velocidad por etapa, punto de sostenido y punto final. Dibuja ataques multiples, caidas escalonadas y liberaciones con varios tramos.",
-    "tags": ["envelope", "cz", "multistage", "portable"],
+    "tags": [
+      "envelope",
+      "cz",
+      "multistage",
+      "portable",
+      "env",
+      "envolvente",
+      "mod",
+      "contour"
+    ],
     "defaultSkin": "cz101",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "rate1": { "label": "Rate 1", "min": 0, "max": 1, "default": 0.9, "step": 0.01, "units": "" },
-    "rate2": { "label": "Rate 2", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "rate3": { "label": "Rate 3", "min": 0, "max": 1, "default": 0.99, "step": 0.01, "units": "" },
-    "rate4": { "label": "Rate 4", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "rate5": { "label": "Rate 5", "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "" },
-    "rate6": { "label": "Rate 6", "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "" },
-    "rate7": { "label": "Rate 7", "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "" },
-    "rate8": { "label": "Rate 8", "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "" },
-    "level1": { "label": "Level 1", "min": 0, "max": 1, "default": 1, "step": 0.01, "units": "" },
-    "level2": { "label": "Level 2", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "level3": { "label": "Level 3", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "level4": { "label": "Level 4", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "level5": { "label": "Level 5", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "level6": { "label": "Level 6", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "level7": { "label": "Level 7", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
-    "level8": { "label": "Level 8", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "sustain": { "label": "Sustain Point", "min": -1, "max": 7, "default": 2, "step": 1, "units": "" },
-    "end": { "label": "End Point", "min": 1, "max": 7, "default": 3, "step": 1, "units": "" }
+    "rate1": {
+      "label": "Rate 1",
+      "min": 0,
+      "max": 1,
+      "default": 0.9,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate2": {
+      "label": "Rate 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate3": {
+      "label": "Rate 3",
+      "min": 0,
+      "max": 1,
+      "default": 0.99,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate4": {
+      "label": "Rate 4",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate5": {
+      "label": "Rate 5",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate6": {
+      "label": "Rate 6",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate7": {
+      "label": "Rate 7",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "step": 0.01,
+      "units": ""
+    },
+    "rate8": {
+      "label": "Rate 8",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "step": 0.01,
+      "units": ""
+    },
+    "level1": {
+      "label": "Level 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "level2": {
+      "label": "Level 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "level3": {
+      "label": "Level 3",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "level4": {
+      "label": "Level 4",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "level5": {
+      "label": "Level 5",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "level6": {
+      "label": "Level 6",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "level7": {
+      "label": "Level 7",
+      "min": 0,
+      "max": 1,
+      "default": 0.2,
+      "step": 0.01,
+      "units": ""
+    },
+    "level8": {
+      "label": "Level 8",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "sustain": {
+      "label": "Sustain Point",
+      "min": -1,
+      "max": 7,
+      "default": 2,
+      "step": 1,
+      "units": ""
+    },
+    "end": {
+      "label": "End Point",
+      "min": 1,
+      "max": 7,
+      "default": 3,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "retrig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "retrig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -41,14 +193,33 @@
     "axoloti": {
       "object": "abdsynths/cz_env8",
       "paramMap": {
-        "rate1": "rate1", "rate2": "rate2", "rate3": "rate3", "rate4": "rate4",
-        "rate5": "rate5", "rate6": "rate6", "rate7": "rate7", "rate8": "rate8",
-        "level1": "level1", "level2": "level2", "level3": "level3", "level4": "level4",
-        "level5": "level5", "level6": "level6", "level7": "level7", "level8": "level8",
-        "sustain": "sustain", "end": "end"
+        "rate1": "rate1",
+        "rate2": "rate2",
+        "rate3": "rate3",
+        "rate4": "rate4",
+        "rate5": "rate5",
+        "rate6": "rate6",
+        "rate7": "rate7",
+        "rate8": "rate8",
+        "level1": "level1",
+        "level2": "level2",
+        "level3": "level3",
+        "level4": "level4",
+        "level5": "level5",
+        "level6": "level6",
+        "level7": "level7",
+        "level8": "level8",
+        "sustain": "sustain",
+        "end": "end"
       },
-      "portMap": { "gate": "gate", "retrig": "retrig", "out": "out" }
+      "portMap": {
+        "gate": "gate",
+        "retrig": "retrig",
+        "out": "out"
+      }
     },
-    "puredata": { "object": "vline~" }
+    "puredata": {
+      "object": "vline~"
+    }
   }
 }

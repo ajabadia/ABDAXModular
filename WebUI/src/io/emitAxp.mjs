@@ -40,7 +40,7 @@ const formatParam = (object, type, key, raw) => {
     return { text: decimal(bounded), clamped: bounded !== mapped };
   }
   // Parametros enteros del .axo: el .axp los escribe sin decimales.
-  if (type === 'int32' || type === 'bin12' || type === 'bool32.tgl') {
+  if (type === 'int32' || type === 'int32.hradio' || type === 'bin12' || type === 'bool32.tgl') {
     return { text: String(Math.round(value)), clamped: false };
   }
   // spinner: el objeto lo cuenta en muestras a 48 kHz, el manifiesto en ms.

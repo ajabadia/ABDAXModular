@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_elements",
+  "metadata": {
+    "name": "MI Elements",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Sintesis fisica modal con exciter bow/blow/strike, resonador inarmónico y space, salida estereo.",
+    "tags": [
+      "mutable",
+      "elements",
+      "modal",
+      "physical",
+      "reverb",
+      "desktop_only",
+      "osc",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "reverberacion"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 14
+    }
+  },
+  "params": {
+    "exciter": {
+      "label": "Exciter",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "Bow",
+          "value": 0
+        },
+        {
+          "label": "Blow",
+          "value": 1
+        },
+        {
+          "label": "Strike",
+          "value": 2
+        }
+      ]
+    },
+    "damp": {
+      "label": "Damp",
+      "min": 0,
+      "max": 1,
+      "default": 0.45,
+      "step": 0.01,
+      "units": ""
+    },
+    "geometry": {
+      "label": "Geometry",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "brightness": {
+      "label": "Brightness",
+      "min": 0,
+      "max": 1,
+      "default": 0.55,
+      "step": 0.01,
+      "units": ""
+    },
+    "coarse": {
+      "label": "Coarse",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "damping": {
+      "label": "Damping",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "position": {
+      "label": "Position",
+      "min": 0,
+      "max": 1,
+      "default": 0.45,
+      "step": 0.01,
+      "units": ""
+    },
+    "space": {
+      "label": "Space",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "blow_in",
+      "label": "BLOW",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "strike_in",
+      "label": "STRIKE",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "strength",
+      "label": "STRENGTH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "fm",
+      "label": "FM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

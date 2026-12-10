@@ -45,7 +45,9 @@ export function importDryRun({ dir, patches = [], specsDir = SPECS_DIR } = {}) {
     imported += 1;
     // La perdida se anota en el propio parche: el indice la publica por entrada y
     // build_nm_bank --clean-only puede filtrar sin volver a convertir el .pch.
-    entry.cablesLost = result.omittedCables;
+    // Los pines sin ruta de audio (sync/link/gclk, spectral shape mod) se informan, no se pierden.
+    const lostCables = result.lostCables ?? result.omittedCables;
+    entry.cablesLost = lostCables;
     entry.cablesToUnsupported = result.cablesToUnsupported ?? 0;
     // El serializador no valida: se relee el .abdmod y se cuenta aparte el que no pasa.
     const check = parseAndValidateAbdmod(result.patch, catalog);
@@ -55,7 +57,7 @@ export function importDryRun({ dir, patches = [], specsDir = SPECS_DIR } = {}) {
       for (const message of check.errors ?? []) invalidErrors.set(message, (invalidErrors.get(message) ?? 0) + 1);
     }
     cables += result.cableCount;
-    omitted += result.omittedCables;
+    omitted += lostCables;
     cablesToUnsupported += result.cablesToUnsupported ?? 0;
     for (const [typeId, count] of Object.entries(result.lostCablesByTypeId ?? {})) {
       const key = Number(typeId);
@@ -64,7 +66,7 @@ export function importDryRun({ dir, patches = [], specsDir = SPECS_DIR } = {}) {
       hit.patches += 1;
       lostByTypeId.set(key, hit);
     }
-    if (result.omittedCables === 0 && (result.cablesToUnsupported ?? 0) === 0) clean += 1;
+    if (lostCables === 0 && (result.cablesToUnsupported ?? 0) === 0) clean += 1;
   }
   const lost = omitted + cablesToUnsupported;
   const all = cables + lost;

@@ -6,29 +6,125 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Separa un cable polifónico en hasta 16 salidas mono independientes para panear, filtrar o modular cada voz por separado.",
-    "tags": ["poly", "polyphonic", "split", "utility"],
+    "tags": [
+      "poly",
+      "polyphonic",
+      "split",
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {},
   "ports": [
-    { "id": "in", "label": "POLY", "direction": "in", "type": "cv" },
-    { "id": "out_1", "label": "CH 1", "direction": "out", "type": "cv" },
-    { "id": "out_2", "label": "CH 2", "direction": "out", "type": "cv" },
-    { "id": "out_3", "label": "CH 3", "direction": "out", "type": "cv" },
-    { "id": "out_4", "label": "CH 4", "direction": "out", "type": "cv" },
-    { "id": "out_5", "label": "CH 5", "direction": "out", "type": "cv" },
-    { "id": "out_6", "label": "CH 6", "direction": "out", "type": "cv" },
-    { "id": "out_7", "label": "CH 7", "direction": "out", "type": "cv" },
-    { "id": "out_8", "label": "CH 8", "direction": "out", "type": "cv" },
-    { "id": "out_9", "label": "CH 9", "direction": "out", "type": "cv" },
-    { "id": "out_10", "label": "CH 10", "direction": "out", "type": "cv" },
-    { "id": "out_11", "label": "CH 11", "direction": "out", "type": "cv" },
-    { "id": "out_12", "label": "CH 12", "direction": "out", "type": "cv" },
-    { "id": "out_13", "label": "CH 13", "direction": "out", "type": "cv" },
-    { "id": "out_14", "label": "CH 14", "direction": "out", "type": "cv" },
-    { "id": "out_15", "label": "CH 15", "direction": "out", "type": "cv" },
-    { "id": "out_16", "label": "CH 16", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "POLY",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_1",
+      "label": "CH 1",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_2",
+      "label": "CH 2",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_3",
+      "label": "CH 3",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_4",
+      "label": "CH 4",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_5",
+      "label": "CH 5",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_6",
+      "label": "CH 6",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_7",
+      "label": "CH 7",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_8",
+      "label": "CH 8",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_9",
+      "label": "CH 9",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_10",
+      "label": "CH 10",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_11",
+      "label": "CH 11",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_12",
+      "label": "CH 12",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_13",
+      "label": "CH 13",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_14",
+      "label": "CH 14",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_15",
+      "label": "CH 15",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_16",
+      "label": "CH 16",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

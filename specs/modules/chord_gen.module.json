@@ -6,9 +6,21 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Generador de acordes CV polifónicos de 4 voces a partir de una nota raíz.",
-    "tags": ["chord", "poly", "cv", "pitch"],
+    "tags": [
+      "chord",
+      "poly",
+      "cv",
+      "pitch",
+      "util",
+      "utility",
+      "utilidad",
+      "routing",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "chord_type": {
@@ -17,18 +29,46 @@
       "max": 5,
       "default": 0,
       "choices": [
-        { "label": "Major", "value": 0 },
-        { "label": "Minor", "value": 1 },
-        { "label": "Maj7", "value": 2 },
-        { "label": "Min7", "value": 3 },
-        { "label": "Sus4", "value": 4 },
-        { "label": "Dim", "value": 5 }
+        {
+          "label": "Major",
+          "value": 0
+        },
+        {
+          "label": "Minor",
+          "value": 1
+        },
+        {
+          "label": "Maj7",
+          "value": 2
+        },
+        {
+          "label": "Min7",
+          "value": 3
+        },
+        {
+          "label": "Sus4",
+          "value": 4
+        },
+        {
+          "label": "Dim",
+          "value": 5
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in", "label": "ROOT", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "POLY", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "ROOT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "POLY",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "export": {
     "profile": "desktop_only"

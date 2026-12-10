@@ -4,15 +4,11 @@ export class BridgeNative {
     this.win = win;
     this.ready = false;
     this.isNative = true;
-    this.telemetryHandlers = new Set();
-    this.hostInfoHandlers = new Set();
-    this.settingsHandlers = new Set();
-    this.macroHandlers = new Set();
-    this.midiCcHandlers = new Set();
-    this.midiOutHandlers = new Set();
+    this.telemetryHandlers = new Set(); this.hostInfoHandlers = new Set(); this.settingsHandlers = new Set();
+    this.macroHandlers = new Set(); this.midiCcHandlers = new Set(); this.midiOutHandlers = new Set();
     this.hostInfo = { mode: 'native', sampleRate: 48000, standalone: true, apvtsMacros: 20 };
     this.systemSettings = this.loadLocalSettingsFallback();
-    this._invokeId = 0; this._boundTelemetry = null; this._boundMessage = null;
+    this._invokeId = 0; this._boundTelemetry = null; this._boundMessage = null; this._signalProbe = null;
   }
   static isAvailable(win = typeof window !== 'undefined' ? window : null) {
     const backend = win?.__JUCE__?.backend;
@@ -38,6 +34,7 @@ export class BridgeNative {
     this._post({ type: 'setParam', instanceKey: Number(instanceKey), paramId: Number(paramId), value: Number(value) });
   }
 
+  setTextParam(instanceKey, textParamId, text) { this._post({ type: 'setTextParam', instanceKey: Number(instanceKey), textParamId: Number(textParamId), text: String(text ?? '') }); }
   setTransport(bpm, playing) { this._post({ type: 'setTransport', bpm: Number(bpm), playing: Boolean(playing) }); }
   syncGraph(payload) {
     if (!payload) return;
@@ -46,6 +43,7 @@ export class BridgeNative {
       nodes: payload.nodes ?? [],
       wires: payload.wires ?? [],
       params: payload.params ?? [],
+      textParams: payload.textParams ?? [],
       macros: payload.macros ?? [],
       routing: payload.routing ?? null,
       midiRoutes: payload.midiRoutes ?? [],
@@ -64,6 +62,8 @@ export class BridgeNative {
   }
 
   setDiagnostic440(enabled) { this._post({ type: 'setDiagnostic440', enabled: Boolean(enabled) }); } setCpuMeterEnabled(enabled) { this._post({ type: 'setCpuMeter', enabled: Boolean(enabled) }); }
+  setSignalProbeTarget(instanceKey, portIndex, direction) { this._signalProbe = null; this._post({ type: 'setSignalProbeTarget', instanceKey: Number(instanceKey), portIndex: Number(portIndex), direction }); }
+  clearTarget() { this._signalProbe = null; this._post({ type: 'clearTarget' }); } readSignalProbe() { return this._signalProbe ?? { value: 0, peak: 0, activeChannels: 1, valid: false }; }
   setModuleSample(instanceKey, { left, right, sampleRate } = {}) { if (!left?.length) return; const b64 = (f32) => { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s); }; this._post({ type: 'setModuleSample', instanceKey: Number(instanceKey), sampleRate: Number(sampleRate || 48000), leftB64: b64(left), rightB64: right?.length ? b64(right) : '' }); }
 
   loadLocalSettingsFallback() {
@@ -181,11 +181,12 @@ export class BridgeNative {
         return;
       }
       if (data.type === 'telemetry') {
+        if (data.signalProbe !== undefined) this._signalProbe = data.signalProbe; else this._signalProbe = null;
         const rms = Number(data.rms) || 0;
         const scope = Array.isArray(data.scope) && data.scope.length > 0
           ? Float32Array.from(data.scope)
           : (data.scope instanceof Float32Array ? data.scope : null);
-        for (const cb of this.telemetryHandlers) cb({ rms, scope, cpuTotal: data.cpuTotal, cpuNodes: data.cpuNodes });
+        for (const cb of this.telemetryHandlers) cb({ rms, scope, cpuTotal: data.cpuTotal, cpuNodes: data.cpuNodes, signalProbe: data.signalProbe });
       }
     };
     this._boundTelemetry = onPayload;

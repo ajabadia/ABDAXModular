@@ -1,3 +1,4 @@
+import { createUnitRackShell, createPortSocket } from '@abdsynths/shared/components';
 import { renderUiControls, buildPlateVars, moduleDisplayName } from './uiFaceplate.mjs';
 import { appendTelemetryWidget } from './uiWidgets.mjs';
 import { paramLabel, portLabel, choiceLabel } from '../i18n/abdmI18n.mjs';
@@ -40,6 +41,16 @@ export const formatParamValue = (def, val) => {
     return def.units ? `${num} ${def.units}` : num;
 };
 
+const buildTextControl = (instanceId, paramId, def, initialText, onTextParamChange) => {
+    const ctrl = el('div', 'preview-ctrl preview-ctrl--text', { 'data-param-id': `${instanceId}:${paramId}`, style: 'grid-column: 1 / -1; align-items: stretch;' });
+    const label = el('span', 'preview-ctrl__label'); label.textContent = paramLabel(def.label);
+    const input = el('input', 'preview-ctrl__input preview-ctrl__formula', { type: 'text', value: String(initialText ?? def.default ?? ''), maxlength: def.maxLength ?? 1024, spellcheck: 'false', 'aria-label': paramLabel(def.label), style: 'width: 100%; box-sizing: border-box; font-family: var(--font-mono, monospace); font-size: 10px;' });
+    const commit = () => onTextParamChange?.(paramId, input.value);
+    input.addEventListener('change', commit); input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); commit(); input.blur(); } });
+    input.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    ctrl.append(label, input);
+    return ctrl;
+};
 
 const buildKnobControl = (instanceId, paramId, def, initialVal, macroIndex, onParamChange, onParamContextMenu) => {
     let current = initialVal ?? def.default;
@@ -118,68 +129,58 @@ const buildKnobControl = (instanceId, paramId, def, initialVal, macroIndex, onPa
     return ctrl;
 };
 
-export function renderModuleChassis({ spec, instance, macroByParam, onParamChange, onParamContextMenu, onRemove }) {
+export function renderModuleChassis({ spec, instance, macroByParam, onParamChange, onParamContextMenu, onTextParamChange, onRemove }) {
     const hp = spec.metadata.rack.hp;
     const skin = instance.skin ?? spec.ui?.skin ?? spec.metadata.defaultSkin ?? 'inherit';
     const plateVars = buildPlateVars(spec.ui?.plate);
-    const chassis = el('section', 'module-chassis', {
-        'data-instance-id': instance.instanceId, 'data-module-id': spec.id,
-        'data-pinned': String(Boolean(instance.targetRow != null || instance.pinned)),
-        'data-locked': String(Boolean(instance.locked)), 'data-bypassed': String(Boolean(instance.bypassed)),
-        'data-skin': skin,
-        style: `--module-hp: ${hp};${plateVars ? ` ${plateVars}` : ''}`,
-    });
-    if (instance.lockCustomSkin) chassis.setAttribute('data-lock-custom-skin', 'true');
-    if (spec.ui?.plate?.screwStyle && spec.ui.plate.screwStyle !== 'phillips') chassis.setAttribute('data-screw-style', spec.ui.plate.screwStyle);
-    for (const corner of (spec.ui?.plate?.screws === 0 ? [] : spec.ui?.plate?.screws === 2 ? ['tl', 'br'] : ['tl', 'tr', 'bl', 'br'])) chassis.append(el('span', `mod-screw mod-screw--${corner}`, { 'aria-hidden': 'true' }));
-    const header = el('header', 'mod-header');
-    const title = el('span', 'mod-header__name');
-    title.textContent = moduleDisplayName(spec);
-    const hpTag = el('span', 'mod-header__hp');
-    hpTag.textContent = `${hp}HP`;
-    header.append(title);
-    if (spec.id === 'midi_out') {
-        header.append(el('span', 'preview-midi-led', { title: 'Actividad MIDI saliente', 'aria-label': 'Actividad MIDI saliente' }));
-    }
-    header.append(hpTag);
-
-    if (typeof onRemove === 'function') {
-        const rmBtn = el('button', 'mod-header__remove', { type: 'button', title: 'Quitar modulo', 'aria-label': 'Quitar modulo' });
-        rmBtn.textContent = 'x';
-        rmBtn.addEventListener('click', (e) => { e.stopPropagation(); onRemove(instance); });
-        header.append(rmBtn);
-    }
-
     const hasUi = Boolean(spec.ui?.controls?.length || spec.ui?.layout?.containers?.length);
-    const controls = hasUi
-        ? el('div', 'ui-faceplate-spacer')
-        : el('div', 'mod-controls-grid', { style: `--mod-columns: ${hp <= 6 ? 1 : 2};` });
+    const headerExtras = spec.id === 'midi_out'
+        ? [el('span', 'preview-midi-led', { title: 'Actividad MIDI saliente', 'aria-label': 'Actividad MIDI saliente' })]
+        : [];
+
+    const { el: chassis, controls, jacks: jacksBay } = createUnitRackShell({
+        instanceId: instance.instanceId,
+        moduleId: spec.id,
+        title: moduleDisplayName(spec),
+        hp,
+        skin,
+        pinned: Boolean(instance.targetRow != null || instance.pinned),
+        locked: Boolean(instance.locked),
+        bypassed: Boolean(instance.bypassed),
+        lockCustomSkin: Boolean(instance.lockCustomSkin),
+        plateVars,
+        screws: spec.ui?.plate?.screws ?? 4,
+        screwStyle: spec.ui?.plate?.screwStyle || 'phillips',
+        headerExtras,
+        onRemove: typeof onRemove === 'function' ? () => onRemove(instance) : null,
+        customFaceplate: hasUi,
+        mountJacks: false,
+    });
+
     if (!hasUi) {
         appendTelemetryWidget(spec.id, controls);
-        for (const [paramId, def] of Object.entries(spec.params)) controls.append(buildKnobControl(instance.instanceId, paramId, def, instance.params?.[paramId], macroByParam?.[paramId] || 0, onParamChange, onParamContextMenu));
+        for (const [paramId, def] of Object.entries(spec.params)) {
+            if (def.type === 'text') controls.append(buildTextControl(instance.instanceId, paramId, def, instance.textParams?.[paramId], onTextParamChange));
+            else controls.append(buildKnobControl(instance.instanceId, paramId, def, instance.params?.[paramId], macroByParam?.[paramId] || 0, onParamChange, onParamContextMenu));
+        }
     }
 
-    const jackCols = hp <= 6 ? 2 : hp <= 8 ? 3 : 4;
-    const jacksBay = el('div', 'mod-jacks-bay', { style: `--mod-jack-columns: ${jackCols};` });
     const customPorts = new Set((spec.ui?.controls || []).filter((c) => c.presentation?.component === 'port' && c.bindPort).map((c) => c.bindPort));
     for (const port of spec.ports) {
         if (customPorts.has(port.id)) continue;
-        const portWrap = el('div', 'preview-port');
         const active = instance.activeJacks?.has(`${instance.instanceId}.${port.id}`);
-        const jack = el('div', 'mod-jack', {
-            'data-jack-id': `${instance.instanceId}.${port.id}`,
-            'data-jack-direction': port.direction,
-            'data-port-type': port.type,
-            title: `${portLabel(port.label)} (${port.direction.toUpperCase()} · ${port.type})`,
-            style: `--jack-signal-color: var(--sig-${port.type}); --jack-activity: ${active ? '0.92' : '0.25'};`,
+        const lbl = portLabel(port.label);
+        const socket = createPortSocket({
+            id: `${instance.instanceId}.${port.id}`,
+            direction: port.direction,
+            signal: port.type,
+            label: lbl,
+            title: `${lbl} (${port.direction.toUpperCase()} - ${port.type})`,
+            active,
         });
-        const portText = el('span', port.direction === 'out' ? 'mod-port-label mod-port-label--out' : 'mod-port-label');
-        portText.textContent = portLabel(port.label);
-        portWrap.append(jack, portText);
-        jacksBay.append(portWrap);
+        jacksBay.append(socket.el);
     }
 
-    chassis.append(header, controls);
     if (jacksBay.childElementCount) chassis.append(jacksBay);
     if (hasUi) chassis.append(renderUiControls({ spec, instance, macroByParam, onParamChange, onParamContextMenu, formatParamValue, toNorm, fromNorm, clampVal }));
     return chassis;

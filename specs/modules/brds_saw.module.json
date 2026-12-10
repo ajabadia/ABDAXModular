@@ -6,24 +6,60 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Oscilador de sierra con anti-aliasing y entrada de pitch 1 V/oct. Mantiene el brillo del Braids original con una respuesta estable en todo el registro.",
-    "tags": ["oscillator", "saw", "braids", "axoloti"],
+    "tags": [
+      "oscillator",
+      "saw",
+      "braids",
+      "axoloti",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "mutable",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" }
+    "pitch": {
+      "label": "Pitch",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "wave", "label": "WAVE", "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "wave",
+      "label": "WAVE",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "portable",
     "axoloti": {
       "object": "osc/brds/saw",
-      "paramMap": { "pitch": "pitch" },
-      "portMap": { "pitch": "pitch", "wave": "wave" }
+      "paramMap": {
+        "pitch": "pitch"
+      },
+      "portMap": {
+        "pitch": "pitch",
+        "wave": "wave"
+      }
     }
   }
 }

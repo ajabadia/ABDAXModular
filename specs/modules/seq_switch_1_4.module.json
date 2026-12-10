@@ -6,21 +6,74 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Conmutador secuencial de 1 entrada hacia 4 salidas controlado por Clock y Reset.",
-    "tags": ["switch", "sequential", "clock", "routing"],
+    "tags": [
+      "switch",
+      "sequential",
+      "clock",
+      "routing",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "reloj"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "steps": { "label": "Steps", "min": 2, "max": 4, "default": 4, "step": 1 }
+    "steps": {
+      "label": "Steps",
+      "min": 2,
+      "max": 4,
+      "default": 4,
+      "step": 1
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "clk", "label": "CLK", "direction": "in", "type": "gate" },
-    { "id": "rst", "label": "RST", "direction": "in", "type": "gate" },
-    { "id": "out1", "label": "OUT 1", "direction": "out", "type": "audio" },
-    { "id": "out2", "label": "OUT 2", "direction": "out", "type": "audio" },
-    { "id": "out3", "label": "OUT 3", "direction": "out", "type": "audio" },
-    { "id": "out4", "label": "OUT 4", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "clk",
+      "label": "CLK",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "rst",
+      "label": "RST",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "out1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out3",
+      "label": "OUT 3",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out4",
+      "label": "OUT 4",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "export": {
     "profile": "desktop_only"

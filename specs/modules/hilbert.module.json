@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "id": "hilbert",
+  "metadata": {
+    "name": "Hilbert 90°",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Transformador de Hilbert en cuadratura de 12 polos. Entrega salidas de señal real (0°) e imaginaria (90°) desfasadas con precisión en todo el espectro audible.",
+    "tags": [
+      "hilbert",
+      "phase",
+      "quadrature",
+      "ssb",
+      "pd",
+      "desktop",
+      "filter",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {},
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "re",
+      "label": "0° RE",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "im",
+      "label": "90° IM",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

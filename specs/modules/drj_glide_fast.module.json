@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "drj_glide_fast",
+  "metadata": {
+    "name": "DRJ Glide Fast",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Glide/portamento rapido drj/math/glide_fast con enable.",
+    "tags": ["utility","glide","slew","drj","axoloti","portable","cv"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "time": { "label": "Time", "min": -64, "max": 64, "default": -16, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "cv" },
+    { "id": "en", "label": "EN", "direction": "in", "type": "gate" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "drj/math/glide_fast",
+      "paramMap": { "time": "time" },
+      "portMap": { "in": "in", "en": "en", "out": "out" }
+    }
+  }
+}

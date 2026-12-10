@@ -6,17 +6,55 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Celda allpass de retardo corto que dispersa las frecuencias sin cambiar el balance tonal. Encadenando varias se construyen reverberaciones difusas, coros metalicos y fases que giran; con la ganancia alta el eco interno se vuelve denso y con retardo corto el sonido se vuelve vidrioso.",
-    "tags": ["allpass", "diffusion", "delay", "phase", "reverb", "portable"],
+    "tags": [
+      "allpass",
+      "diffusion",
+      "delay",
+      "phase",
+      "reverb",
+      "portable",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "echo",
+      "reverberacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "g": { "label": "Gain", "min": 0, "max": 1, "default": 0.5, "step": 0.01 },
-    "delay": { "label": "Delay", "min": 1, "max": 200, "default": 20, "step": 1, "units": "ms" }
+    "g": {
+      "label": "Gain",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01
+    },
+    "delay": {
+      "label": "Delay",
+      "min": 1,
+      "max": 200,
+      "default": 20,
+      "step": 1,
+      "units": "ms"
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

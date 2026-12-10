@@ -6,17 +6,55 @@
     "family": "sequencer",
     "version": "1.0.0",
     "description": "Generador de pasos pseudoaleatorios: cada disparo avanza un registro de desplazamiento y decide si ese paso suena o calla. Repite un ciclo largo que puedes reiniciar en el primer paso o cargar con tu propio valor para volver a un patron que te guste. Ideal para ritmos impredecibles, adornos y variaciones sobre una secuencia fija.",
-    "tags": ["random", "sequence", "trigger", "pattern", "portable"],
+    "tags": [
+      "random",
+      "sequence",
+      "trigger",
+      "pattern",
+      "portable",
+      "seq",
+      "sequencer",
+      "secuenciador",
+      "rhythm",
+      "ritmo"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {},
   "ports": [
-    { "id": "trig", "label": "Trig", "direction": "in", "type": "trig" },
-    { "id": "reset", "label": "Reset", "direction": "in", "type": "trig" },
-    { "id": "value", "label": "Load CV", "direction": "in", "type": "cv" },
-    { "id": "load", "label": "Load", "direction": "in", "type": "trig" },
-    { "id": "out", "label": "Out", "direction": "out", "type": "trig" }
+    {
+      "id": "trig",
+      "label": "Trig",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "reset",
+      "label": "Reset",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "value",
+      "label": "Load CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "load",
+      "label": "Load",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out",
+      "label": "Out",
+      "direction": "out",
+      "type": "trig"
+    }
   ],
   "telemetry": [],
   "export": {

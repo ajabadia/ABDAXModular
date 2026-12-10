@@ -6,20 +6,75 @@
     "family": "sequencer",
     "version": "1.0.0",
     "description": "Reparte un numero de golpes dentro de un compas de forma lo mas regular posible, el truco ritmico que usan las musicas africanas, el techno y casi cualquier patron de bateria que suene vivo. Eliges cuantos pasos tiene el ciclo, cuantos golpes suenan y en que punto empieza el giro; la salida de disparo alimenta un envelope o una bateria y la de acento marca los golpes que abren cada grupo.",
-    "tags": ["euclidean", "rhythm", "sequencer", "clock", "trigger", "industrial"],
+    "tags": [
+      "euclidean",
+      "rhythm",
+      "sequencer",
+      "clock",
+      "trigger",
+      "industrial",
+      "seq",
+      "secuenciador",
+      "ritmo",
+      "pattern",
+      "reloj"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "steps": { "label": "Steps", "min": 1, "max": 16, "default": 8, "step": 1, "units": "" },
-    "pulses": { "label": "Pulses", "min": 0, "max": 16, "default": 5, "step": 1, "units": "" },
-    "rotation": { "label": "Rotate", "min": 0, "max": 15, "default": 0, "step": 1, "units": "" }
+    "steps": {
+      "label": "Steps",
+      "min": 1,
+      "max": 16,
+      "default": 8,
+      "step": 1,
+      "units": ""
+    },
+    "pulses": {
+      "label": "Pulses",
+      "min": 0,
+      "max": 16,
+      "default": 5,
+      "step": 1,
+      "units": ""
+    },
+    "rotation": {
+      "label": "Rotate",
+      "min": 0,
+      "max": 15,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "clock",  "label": "CLOCK",  "direction": "in",  "type": "gate" },
-    { "id": "reset",  "label": "RESET",  "direction": "in",  "type": "trig" },
-    { "id": "trig",   "label": "TRIG",   "direction": "out", "type": "trig" },
-    { "id": "accent", "label": "ACCENT", "direction": "out", "type": "trig" }
+    {
+      "id": "clock",
+      "label": "CLOCK",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "reset",
+      "label": "RESET",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "out",
+      "type": "trig"
+    },
+    {
+      "id": "accent",
+      "label": "ACCENT",
+      "direction": "out",
+      "type": "trig"
+    }
   ],
   "telemetry": [],
   "export": {

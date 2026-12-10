@@ -12,11 +12,11 @@ import { mountAbdmNavbar } from '../ui/abdmNavbar.mjs';
 import { createAbdmSettingsModal } from '../ui/abdmSettingsModal.mjs';
 import { applyMacroUpdatesToDom, buildModuleMacroMap, createMacroMenuHandler } from '../ui/macroContextMenu.mjs';
 import { mountRackKnobTooltip } from '../ui/rackKnobTooltip.mjs';
-import { mountRackZoom } from './rackZoom.mjs'; import { mountRackMinimap } from './rackMinimap.mjs'; import { mountAxoLoadIndicator } from './axolotiLoadUi.mjs'; import { mountCpuMeter } from './cpuMeterUi.mjs';
+import { mountRackZoom } from './rackZoom.mjs'; import { mountRackMinimap } from './rackMinimap.mjs'; import { mountSignalProbeTooltip } from './signalProbeTooltip.mjs'; import { mountAxoLoadIndicator } from './axolotiLoadUi.mjs'; import { mountCpuMeter } from './cpuMeterUi.mjs';
 import { createNoticeLogModal, createPatchNotesModal, createShortcutsModal } from '../ui/abdmInfoModals.mjs';
 import { mountAbdmKeyboardDock } from '../ui/keyboardDock.mjs';
 import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
-import { parseAndValidateAbdmod, serializeAbdmod, stringifyAbdmod } from '../io/patchSerializer.mjs';
+import { parseAndValidateAbdmod, serializeAbdmod, stringifyAbdmod } from '../io/patchSerializer.mjs'; import { validateSnapshotCables } from '../io/cableValidate.mjs';
 import { MODULE_IDS, DEMO_EXTRAS, el, fetchJson, cloneState, normalizeModules, downloadTextFile, installInteractionGuards, createModuleItemHandlers, openAddModuleModal, createLazyAuditController } from './rackState.mjs';
 import { traceInit, failInit } from './initTrace.mjs';
 import { loadWorkingDirModules } from './workingDirModules.mjs';
@@ -71,8 +71,7 @@ export const init = async () => { traceInit('started');
 
   const exportFormat = createExportFormat({ buildCurrentPatch, specsById, notices, notify }); const moduleEditsRef = { current: null };
 
-  let settingsModal = null;
-  let notesModal = null;
+  let settingsModal = null; let notesModal = null;
   const shortcutsModal = createShortcutsModal(); const noticeLogModal = createNoticeLogModal({ getLog: () => notices.getLog(), onClear: () => notices.clearLog() });
   const navbar = mountAbdmNavbar($('abdm-navbar-host'), {
     onInitPatch: () => loadPatchData(initFixture),
@@ -117,11 +116,11 @@ export const init = async () => { traceInit('started');
     onToggleAudit: () => auditCtrl.toggle(), onZoomReset: () => mountEl.__abdmRackZoom?.reset(), onToggleMinimap: () => { const open = mountEl.__abdmRackMinimap?.toggle(); if (open !== undefined) navbar.updateState({ minimapOpen: open }); }, onToggleCpuMeter: () => cpuMeter.toggle(),
   });
 
-  const liveRecording = createLiveRecording({ getBridge: () => audioCtrl.bridge, onStateChange: (next) => navbar.updateState(next), onError: (err) => notify(t('status.recordFailed', { reason: err?.message ?? String(err) }), 'error') });
+  const liveRecording = createLiveRecording({ getBridge: () => audioCtrl.bridge, getDefaultName: () => patchMeta.name, getLocale: () => navbar.getLocale?.() || 'es', onStateChange: (next) => navbar.updateState(next), onError: (err) => notify(t('status.recordFailed', { reason: err?.message ?? String(err) }), 'error') });
   const axoLoad = mountAxoLoadIndicator(() => ({ patch: buildCurrentPatch(), catalog: specsById, axpProfile: window.__abdmAxpProfile || 'stock' }));
-  const audioCtrl = createAudioController({ toggleBtn: $('audio-toggle-btn'), panicBtn: $('panic-btn'), statusEl: $('audio-status'), mountEl, getRackState: () => ({ modules: allModules, cables: cableManager.cablesArray, specsById, macroMap }) });
+  const audioCtrl = createAudioController({ toggleBtn: $('audio-toggle-btn'), panicBtn: $('panic-btn'), statusEl: $('audio-status'), mountEl, getRackState: () => ({ modules: allModules, cables: cableManager.cablesArray, specsById, macroMap }), onNotice: (msg, sev) => notify(msg, sev), onStateChange: (audioState, nativeMode) => navbar.updateState({ audioRunning: audioState === 'running', nativeMode }) });
   const cpuMeter = mountCpuMeter({ mountEl, getKeyRegistry: () => audioCtrl.keyRegistry, getBridge: () => audioCtrl, onToggleChange: (on) => navbar.updateState({ cpuMeterEnabled: on }) }); audioCtrl.onTelemetry((tel) => cpuMeter.update(tel));
-  const knobTooltip = mountRackKnobTooltip({ mountEl, getModules: () => allModules, getSpecsById: () => specsById, getMacroMap: () => macroMap }); mountEl.__abdmRackZoom = mountRackZoom({ mountEl, onChange: () => syncUi() }); mountEl.__abdmRackMinimap = mountRackMinimap({ mountEl, stageEl, zoomCtl: mountEl.__abdmRackZoom });
+  const knobTooltip = mountRackKnobTooltip({ mountEl, getModules: () => allModules, getSpecsById: () => specsById, getMacroMap: () => macroMap }); mountSignalProbeTooltip({ mountEl, audioCtrl }); mountEl.__abdmRackZoom = mountRackZoom({ mountEl, onChange: () => syncUi() }); mountEl.__abdmRackMinimap = mountRackMinimap({ mountEl, stageEl, zoomCtl: mountEl.__abdmRackZoom });
   audioCtrl.onMacroValues((updates) => applyMacroUpdatesToDom({ mountEl, allModules, updates }));
   const onOpenMacroMenu = createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, allModules, cableManager, cloneState, buildRows, measureAvail, setNotice: (m) => notify(m), onBeforeOpen: () => knobTooltip.hide() });
 
@@ -170,11 +169,12 @@ export const init = async () => { traceInit('started');
 
   function applySnapshotState(state) {
     if (!state?.rack?.modules) return;
+    const restored = validateSnapshotCables(state.cables ?? [], state.rack.modules, specsById); if (restored.dropped.length) notify(t('notice.snapshotCablesDropped', { n: restored.dropped.length, reason: restored.dropped[0].reason }), 'warning');
     suppressAudioSync = true;
     allModules.length = 0; allModules.push(...normalizeModules(state.rack.modules, specsById)); allModules.forEach(registerPorts);
     Object.keys(macroMap).forEach((k) => delete macroMap[k]); Object.assign(macroMap, state.macros ?? {});
     if (state.metadata) patchMeta = { ...patchMeta, ...state.metadata };
-    cableManager.loadInitialState(state.cables ?? [], portTypes);
+    cableManager.loadInitialState(restored.cables, portTypes);
     suppressAudioSync = false;
     buildRows(measureAvail()); setStatusSubtitle(); audioCtrl.syncRack();
   }

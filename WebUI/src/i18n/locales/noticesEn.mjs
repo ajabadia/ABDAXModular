@@ -9,6 +9,7 @@ export const NOTICE_LABELS = {
     pchSummary: '{name}: {n} modules and {c} cables imported', pchUnsupported: '; {n} without equivalent ({types})',
     pchWarnings: '; {n} warnings', pchNoModules: 'no module has an ABDModular equivalent ({n} objects skipped)',
     pchUnreadable: 'could not read the .pch',
+    snapshotCablesDropped: 'Snapshot restored without {n} invalid cables ({reason})', syncCableDropped: 'Cable dropped while syncing: {detail}',
     userModulesLoaded: 'Loaded {n} user modules', userModuleSkipped: 'User module skipped: {file} ({reason})',
     userModulesFailed: 'Could not read user modules: {reason}', userModulesHttp: 'Could not read user modules (HTTP {status})',
     userModuleNoId: 'the manifest has no id',

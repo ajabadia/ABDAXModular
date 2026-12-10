@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <queue>
 #include <unordered_map>
@@ -142,8 +143,12 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
         slot.instanceKey = sp.instanceKey;
         slot.module = sp.module;
         slot.bypassed = sp.bypassed;
-        slot.isAudioIn = (audioInKey != 0 && sp.instanceKey == audioInKey) || (sp.moduleId == spec::ModuleId::audio_in);
-        slot.isAudioOut = (audioOutKey != 0 && sp.instanceKey == audioOutKey) || (sp.moduleId == spec::ModuleId::audio_out);
+        slot.isAudioIn = (audioInKey != 0 && sp.instanceKey == audioInKey)
+            || (sp.moduleId == spec::ModuleId::audio_in)
+            || (sp.moduleId == spec::ModuleId::audio_in_8);
+        slot.isAudioOut = (audioOutKey != 0 && sp.instanceKey == audioOutKey)
+            || (sp.moduleId == spec::ModuleId::audio_out)
+            || (sp.moduleId == spec::ModuleId::audio_out_8);
         const AudioBusPairSpec& bus = audioBusByKey.count(sp.instanceKey) > 0
             ? audioBusByKey[sp.instanceKey] : defaultBus;
         slot.audioInL = bus.chL;
@@ -152,10 +157,14 @@ std::unique_ptr<CompiledGraph> CompiledGraph::build(
         slot.audioOutR = bus.chR;
         slot.inOffset = totalIn;
         slot.numInputs = sp.numInputs;
-        slot.allocInputs = slot.isAudioIn ? std::max<std::uint16_t>(2, sp.numInputs) : sp.numInputs;
+        slot.allocInputs = slot.isAudioIn
+            ? std::max<std::uint16_t>(sp.moduleId == spec::ModuleId::audio_in_8 ? 8 : 2, sp.numInputs)
+            : sp.numInputs;
         slot.outOffset = totalOut;
         slot.numOutputs = sp.numOutputs;
-        slot.allocOutputs = slot.isAudioOut ? std::max<std::uint16_t>(2, sp.numOutputs) : sp.numOutputs;
+        slot.allocOutputs = slot.isAudioOut
+            ? std::max<std::uint16_t>(sp.moduleId == spec::ModuleId::audio_out_8 ? 8 : 2, sp.numOutputs)
+            : sp.numOutputs;
         totalIn += slot.allocInputs;
         totalOut += slot.allocOutputs;
         graph->execKeys_.push_back(slot.instanceKey);
@@ -327,6 +336,83 @@ void CompiledGraph::resetCpuAccumulators() noexcept
     std::fill(nodeCpuNs_.begin(), nodeCpuNs_.end(), 0.0f);
 }
 
+void CompiledGraph::setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept
+{
+    if (instanceKey == 0)
+    {
+        clearTarget();
+        return;
+    }
+    probeActive_.store(false, std::memory_order_relaxed);
+    probeInstanceKey_.store(instanceKey, std::memory_order_relaxed);
+    probePortIndex_.store(portIndex, std::memory_order_relaxed);
+    probeInput_.store(input, std::memory_order_relaxed);
+    probeValue_.store(0.0f, std::memory_order_relaxed);
+    probePeak_.store(0.0f, std::memory_order_relaxed);
+    probeChannels_.store(1u, std::memory_order_relaxed);
+    probeValid_.store(false, std::memory_order_relaxed);
+    probeActive_.store(true, std::memory_order_release);
+}
+
+void CompiledGraph::clearTarget() noexcept
+{
+    probeActive_.store(false, std::memory_order_release);
+    probeValid_.store(false, std::memory_order_relaxed);
+    probeValue_.store(0.0f, std::memory_order_relaxed);
+    probePeak_.store(0.0f, std::memory_order_relaxed);
+    probeChannels_.store(1u, std::memory_order_relaxed);
+}
+
+SignalProbeSnapshot CompiledGraph::readSignalProbe() const noexcept
+{
+    if (!probeActive_.load(std::memory_order_acquire)) return {};
+    return SignalProbeSnapshot{
+        probeValue_.load(std::memory_order_relaxed),
+        probePeak_.load(std::memory_order_relaxed),
+        std::clamp(probeChannels_.load(std::memory_order_relaxed), 1u, static_cast<std::uint32_t>(kMaxPolyVoices)),
+        probeValid_.load(std::memory_order_acquire),
+    };
+}
+
+void CompiledGraph::updateSignalProbe() noexcept
+{
+    if (!probeActive_.load(std::memory_order_relaxed)) return;
+
+    float value = 0.0f;
+    float peak = 0.0f;
+    std::uint32_t channels = 1u;
+    bool valid = false;
+    const std::uint32_t instanceKey = probeInstanceKey_.load(std::memory_order_relaxed);
+    const std::uint16_t portIndex = probePortIndex_.load(std::memory_order_relaxed);
+    const bool input = probeInput_.load(std::memory_order_relaxed);
+
+    for (const auto& node : nodes_)
+    {
+        if (node.instanceKey != instanceKey) continue;
+        const std::uint16_t portLimit = input ? node.allocInputs : node.allocOutputs;
+        if (portIndex >= portLimit) break;
+
+        const auto& bus = input ? inBuses_[node.inOffset + portIndex] : outBuses_[node.outOffset + portIndex];
+        channels = std::clamp(bus.activeChannels, 1u, static_cast<std::uint32_t>(kMaxPolyVoices));
+        value = PortBus::sanitizeSample(bus.data[0][0]);
+        for (std::uint32_t channel = 0; channel < channels; ++channel)
+        {
+            for (std::size_t sample = 0; sample < kSubBlockSize; ++sample)
+            {
+                const float x = PortBus::sanitizeSample(bus.data[channel][sample]);
+                peak = std::max(peak, std::fabs(x));
+            }
+        }
+        valid = true;
+        break;
+    }
+
+    probeValue_.store(value, std::memory_order_relaxed);
+    probePeak_.store(peak, std::memory_order_relaxed);
+    probeChannels_.store(channels, std::memory_order_relaxed);
+    probeValid_.store(valid, std::memory_order_release);
+}
+
 void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView& audio) noexcept
 {
     processSubBlock(ctx, audio, false);
@@ -350,8 +436,17 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView
         for (std::uint16_t p = 0; p < node.allocInputs; ++p)
         {
             inBuses_[node.inOffset + p].clear();
+            inBuses_[node.inOffset + p].activeChannels = 0; // no wire; connected mono remains 1 after copyFrom
         }
-        if (node.isAudioIn && node.allocInputs >= 2 && audio.inputs != nullptr)
+        if (node.isAudioIn && node.allocInputs >= 8 && audio.inputs != nullptr)
+        {
+            for (std::uint32_t ch = 0; ch < 8 && ch < numIn; ++ch)
+            {
+                if (audio.inputs[ch] != nullptr)
+                    std::memcpy(inBuses_[node.inOffset + ch].data[0], audio.inputs[ch], nSamples * sizeof(float));
+            }
+        }
+        else if (node.isAudioIn && node.allocInputs >= 2 && audio.inputs != nullptr)
         {
             const std::uint32_t chL = node.audioInL;
             const std::uint32_t chR = node.audioInR;
@@ -403,10 +498,31 @@ void CompiledGraph::processSubBlock(const ProcessContext& ctx, const AudioIoView
         std::memcpy(prevOutBuses_.data(), outBuses_.data(), outBuses_.size() * sizeof(PortBus));
     }
 
-    if (audio.outputs == nullptr) return;
+    updateSignalProbe();
+
+    if (audio.outputs == nullptr || numOut == 0) return;
     for (const auto& outNode : nodes_)
     {
         if (!outNode.isAudioOut || outNode.allocOutputs < 2) continue;
+        if (outNode.allocOutputs >= 8)
+        {
+            for (std::uint32_t ch = 0; ch < 8; ++ch)
+            {
+                const std::uint32_t dstCh = ch < numOut ? ch : (ch % numOut);
+                if (audio.outputs[dstCh] == nullptr) continue;
+                const float* src = outBuses_[outNode.outOffset + ch].data[0];
+                if (ch < numOut)
+                {
+                    std::memcpy(audio.outputs[dstCh], src, nSamples * sizeof(float));
+                }
+                else
+                {
+                    for (std::uint32_t i = 0; i < nSamples; ++i)
+                        audio.outputs[dstCh][i] += src[i];
+                }
+            }
+            continue;
+        }
         const std::uint32_t chL = outNode.audioOutL;
         const std::uint32_t chR = outNode.audioOutR;
         if (chL >= numOut || chR >= numOut) continue;

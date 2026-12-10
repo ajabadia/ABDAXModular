@@ -36,6 +36,14 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/Wave31AnalysisModules.cpp
     Source/DSP/Modules/Wave32CreativeModules.cpp
     Source/DSP/Modules/Wave33MutableModules.cpp
+    Source/DSP/Modules/Wave34MutableModules.cpp
+    Source/DSP/Modules/Wave35PoleZeroModules.cpp
+    Source/DSP/Modules/Wave36FftModules.cpp
+    Source/DSP/Modules/Wave37PdDspModules.cpp
+    Source/DSP/Modules/Wave38MutableModules.cpp
+    Source/DSP/Modules/BrdsPortModules.cpp
+    Source/DSP/Modules/CldsModule.cpp
+    Source/DSP/Modules/Wave39PortableModules.cpp
     Source/DSP/Modules/UtilityModules.cpp
     Source/DSP/Modules/Wave2Modules.cpp
     Source/DSP/Modules/Wave6Modules.cpp

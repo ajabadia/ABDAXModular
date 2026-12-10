@@ -26,7 +26,7 @@ export function createSelectionWiring({ allModules, cableManager, specsById, bui
     const file = await pickFile();
     if (!file) return;
     const text = await file.text();
-    const res = validateSelection(text);
+    const res = validateSelection(text, specsById);
     if (!res.ok) { notify?.(t('ctx.presetInvalid', { reason: res.detail ?? res.reason }), 'error'); return; }
     const pruned = pruneSelection(res.selection, specsById);
     if (!pruned.selection.modules.length) { notify?.(t('ctx.selectionEmpty'), 'error'); return; }

@@ -6,20 +6,80 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Bombo sintetizado con cuerpo senoidal, caída de tono y saturación. Tune, decay, punch y drive para golpes con pegada sin muestras.",
-    "tags": ["kick", "drum", "edrum", "sine", "percussion", "portable"],
+    "tags": [
+      "kick",
+      "drum",
+      "edrum",
+      "sine",
+      "percussion",
+      "portable",
+      "osc",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "percusion",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "tune":  { "label": "Tune",  "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
-    "decay": { "label": "Decay", "min": 0, "max": 1, "default": 0.3,  "step": 0.01, "units": "" },
-    "punch": { "label": "Punch", "min": 0, "max": 1, "default": 0.5,  "step": 0.01, "units": "" },
-    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0.2,  "step": 0.01, "units": "" }
+    "tune": {
+      "label": "Tune",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "punch": {
+      "label": "Punch",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.2,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "trigger",  "label": "TRIG",  "direction": "in",  "type": "trig" },
-    { "id": "pitch_cv", "label": "PITCH", "direction": "in",  "type": "cv" },
-    { "id": "out",      "label": "OUT",   "direction": "out", "type": "audio" }
+    {
+      "id": "trigger",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "pitch_cv",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

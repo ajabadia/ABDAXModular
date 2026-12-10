@@ -6,24 +6,62 @@
     "family": "sequencer",
     "version": "1.0.0",
     "description": "Reloj maestro compartido con división y control de transporte. Entrega pulso, reset, run y BPM en CV al resto del patch.",
-    "tags": ["clock", "sync", "transport"],
+    "tags": [
+      "clock",
+      "sync",
+      "transport",
+      "seq",
+      "sequencer",
+      "secuenciador",
+      "rhythm",
+      "ritmo",
+      "pattern",
+      "reloj"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "bpm": { "label": "BPM", "min": 30, "max": 240, "default": 120, "step": 1, "units": "BPM" },
+    "bpm": {
+      "label": "BPM",
+      "min": 30,
+      "max": 240,
+      "default": 120,
+      "step": 1,
+      "units": "BPM"
+    },
     "div": {
       "label": "Division",
       "min": 0,
       "max": 5,
       "default": 0,
       "choices": [
-        { "label": "1/1", "value": 0 },
-        { "label": "1/2", "value": 1 },
-        { "label": "1/4", "value": 2 },
-        { "label": "1/8", "value": 3 },
-        { "label": "1/16", "value": 4 },
-        { "label": "1/32", "value": 5 }
+        {
+          "label": "1/1",
+          "value": 0
+        },
+        {
+          "label": "1/2",
+          "value": 1
+        },
+        {
+          "label": "1/4",
+          "value": 2
+        },
+        {
+          "label": "1/8",
+          "value": 3
+        },
+        {
+          "label": "1/16",
+          "value": 4
+        },
+        {
+          "label": "1/32",
+          "value": 5
+        }
       ]
     },
     "sync_host": {
@@ -32,21 +70,58 @@
       "max": 1,
       "default": 1,
       "choices": [
-        { "label": "Int", "value": 0 },
-        { "label": "Host", "value": 1 }
+        {
+          "label": "Int",
+          "value": 0
+        },
+        {
+          "label": "Host",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "reset", "label": "RESET", "direction": "in", "type": "trig" },
-    { "id": "clk", "label": "CLK", "direction": "out", "type": "trig" },
-    { "id": "rst", "label": "RST", "direction": "out", "type": "trig" },
-    { "id": "run", "label": "RUN", "direction": "out", "type": "gate" },
-    { "id": "bpm_cv", "label": "BPM CV", "direction": "out", "type": "cv" }
+    {
+      "id": "reset",
+      "label": "RESET",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "clk",
+      "label": "CLK",
+      "direction": "out",
+      "type": "trig"
+    },
+    {
+      "id": "rst",
+      "label": "RST",
+      "direction": "out",
+      "type": "trig"
+    },
+    {
+      "id": "run",
+      "label": "RUN",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "bpm_cv",
+      "label": "BPM CV",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [
-    { "id": "clk_led", "kind": "led" },
-    { "id": "run_led", "kind": "led" }
+    {
+      "id": "clk_led",
+      "kind": "led"
+    },
+    {
+      "id": "run_led",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "desktop_only",

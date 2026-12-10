@@ -6,9 +6,20 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Ruido blanco y sample & hold a tasa de audio. Genera aleatoriedad continua o escalonada para modulaciones y texturas.",
-    "tags": ["noise", "sample-and-hold", "utility"],
+    "tags": [
+      "noise",
+      "sample-and-hold",
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing",
+      "ruido"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
     "mode": {
@@ -17,14 +28,30 @@
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "White", "value": 0 },
-        { "label": "Pink", "value": 1 }
+        {
+          "label": "White",
+          "value": 0
+        },
+        {
+          "label": "Pink",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rfft",
+  "metadata": {
+    "name": "Real FFT",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Transformada rápida de Fourier real por bloques. Convierte audio en corrientes de parte real (re) e imaginaria (im) para procesamiento espectral.",
+    "tags": [
+      "fft",
+      "spectral",
+      "analysis",
+      "pd",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "size": {
+      "label": "Size",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        {
+          "label": "64",
+          "value": 0
+        },
+        {
+          "label": "128",
+          "value": 1
+        },
+        {
+          "label": "256",
+          "value": 2
+        },
+        {
+          "label": "512",
+          "value": 3
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "re",
+      "label": "RE",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "im",
+      "label": "IM",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

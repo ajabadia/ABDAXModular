@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rngs_chorus",
+  "metadata": {
+    "name": "Rings Chorus",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Chorus stereo Rings (Axoloti fx/rngs/chorus) con amount y depth.",
+    "tags": ["fx","chorus","rings","axoloti","portable","stereo","modulation"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 8 }
+  },
+  "params": {
+    "amount": { "label": "Amount", "min": 0, "max": 127, "default": 32, "step": 1, "units": "" },
+    "depth":  { "label": "Depth",  "min": 0, "max": 127, "default": 32, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "l", "label": "L", "direction": "in", "type": "audio" },
+    { "id": "r", "label": "R", "direction": "in", "type": "audio" },
+    { "id": "l_out", "label": "L", "direction": "out", "type": "audio" },
+    { "id": "r_out", "label": "R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "fx/rngs/chorus",
+      "paramMap": { "amount": "amount", "depth": "depth" },
+      "portMap": { "l": "l", "r": "r", "l_out": "l", "r_out": "r" }
+    }
+  }
+}

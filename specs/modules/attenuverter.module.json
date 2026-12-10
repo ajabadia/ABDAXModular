@@ -10,7 +10,13 @@
       "attenuator",
       "attenuverter",
       "polarity",
-      "utility"
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing",
+      "pitch",
+      "afinacion"
     ],
     "defaultSkin": "inherit",
     "rack": {

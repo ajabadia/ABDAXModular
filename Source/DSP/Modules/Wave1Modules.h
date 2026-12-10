@@ -245,6 +245,35 @@ private:
     float pan_{0.0f};
 };
 
+class AudioIn8Module final : public IModuleDsp
+{
+public:
+    spec::ModuleId id() const noexcept override { return spec::ModuleId::audio_in_8; }
+    void prepare(double sampleRate, std::uint32_t maxBlock) noexcept override;
+    void reset() noexcept override;
+    void setParam(spec::ParamId param, float value) noexcept override;
+    void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
+
+private:
+    abd::synth::LinearSmoother<float> gainSmoother_{1.0f};
+    float gain_{1.0f};
+};
+
+class AudioOut8Module final : public IModuleDsp
+{
+public:
+    spec::ModuleId id() const noexcept override { return spec::ModuleId::audio_out_8; }
+    void prepare(double sampleRate, std::uint32_t maxBlock) noexcept override;
+    void reset() noexcept override;
+    void setParam(spec::ParamId param, float value) noexcept override;
+    void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
+
+private:
+    abd::synth::LinearSmoother<float> levelSmoother_{0.8f};
+    float level_{0.8f};
+    bool limiter_{true};
+};
+
 class ClockSyncModule final : public IModuleDsp
 {
 public:

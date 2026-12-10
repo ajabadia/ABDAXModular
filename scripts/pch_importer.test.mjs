@@ -137,7 +137,8 @@ test('conserva todos los cables de [CableDump]: cada fila acaba en cable o en av
     const conservation = res.cableCount + res.omittedCables + sinModulo;
     if (res.auxiliaryModules) assert.ok(conservation >= parsed.cables.length, `${f}: se pierden cables sin aviso`);
     else assert.equal(conservation, parsed.cables.length, `${f}: se pierden cables sin aviso`);
-    assert.equal(res.warnings.length, res.omittedCables, `${f}: todo cable omitido debe avisar`);
+    assert.equal(res.warnings.length + res.infoPinLabels.length, res.omittedCables, `${f}: todo cable omitido avisa o se informa`);
+    assert.equal(res.lostCables, res.warnings.length, `${f}: solo los cables que avisan cuentan como perdida`);
     if (!res.omittedCables && !sinModulo) exact.push(f);
   }
   assert.deepEqual(exact, ['B3bigPG+.pch', 'CommonThief.pch', 'CrazyVocoder.pch', 'FME-Bass.pch', 'FatSquare.pch']);

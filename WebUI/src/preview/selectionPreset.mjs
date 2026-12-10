@@ -4,6 +4,7 @@
    hay dos maneras distintas de meter modulos en el rack. Sin DOM, audio ni historial. */
 
 import { mergeRackAppend } from './fileDropPipeline.mjs';
+import { cableIssue } from '../io/cableValidate.mjs';
 
 export const SELECTION_FORMAT = 'abdm-selection';
 export const SELECTION_VERSION = 1;
@@ -50,7 +51,7 @@ export const buildSelectionPreset = ({ name = '', ids = [], allModules = [], cab
 };
 
 /** Valida el JSON de un sub-patch. Devuelve `{ ok: true, selection }` o `{ ok:false, reason, detail }`. */
-export const validateSelection = (jsonText) => {
+export const validateSelection = (jsonText, specsById) => {
   let parsed;
   try {
     parsed = JSON.parse(jsonText);
@@ -66,6 +67,17 @@ export const validateSelection = (jsonText) => {
   if (!modules?.length) return { ok: false, reason: 'empty', detail: 'modules' };
   if (modules.some((inst) => !inst?.instanceId || !inst?.moduleId)) return { ok: false, reason: 'invalid', detail: 'module' };
   if (parsed.cables !== undefined && !Array.isArray(parsed.cables)) return { ok: false, reason: 'invalid', detail: 'cables' };
+  // Con specs se revisan los puertos de los cables internos. Un modulo fuera del catalogo no
+  // es un cable roto: lo poda `pruneSelection` y se avisa alli.
+  if (specsById) {
+    const specs = specsById instanceof Map ? specsById : new Map(Object.entries(specsById));
+    const modulesById = new Map(modules.map((m) => [m.instanceId, m]));
+    const declared = (inst) => specs.has(modulesById.get(inst)?.moduleId);
+    const issue = (parsed.cables ?? [])
+      .filter((c) => declared(c?.from?.instance) && declared(c?.to?.instance))
+      .map((c) => cableIssue(c, modulesById, specs)).find(Boolean);
+    if (issue) return { ok: false, reason: 'invalid', detail: issue };
+  }
   return { ok: true, selection: { ...parsed, modules, cables: parsed.cables ?? [] } };
 };
 

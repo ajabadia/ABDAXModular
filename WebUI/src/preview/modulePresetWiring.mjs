@@ -84,7 +84,7 @@ export function createModulePresetWiring({
   // Importar un sub-patch: se poda al catalogo, se suma al patch actual (`mergeRackAppend`) y se
   // aplica con el cargador de patches, que deja una sola entrada de historial y sincroniza motor.
   const applySelection = (fileName, text) => {
-    const res = validateSelection(text);
+    const res = validateSelection(text, specsById);
     if (!res.ok) return notify?.(t('ctx.presetInvalid', { reason: res.detail ?? res.reason }), 'error');
     const pruned = pruneSelection(res.selection, specsById);
     if (!pruned.selection.modules.length) return notify?.(t('ctx.selectionEmpty'), 'error');
@@ -121,7 +121,7 @@ export function createModulePresetWiring({
       return writePreset('patch', name, buildPatchPreset({ name, patch: buildCurrentPatch?.() }));
     },
     onLoadPatchPreset: () => openStoredPreset('patch', (fileName, text) => {
-      const res = validatePatchPreset(text);
+      const res = validatePatchPreset(text, specsById);
       if (!res.ok) return notify?.(t('ctx.presetInvalid', { reason: res.detail }), 'error');
       loadPatchData?.(JSON.stringify(res.preset.patch), { fileName, mode: 'replace' });
       notify?.(t('ctx.presetLoaded', { file: fileName }), 'success');

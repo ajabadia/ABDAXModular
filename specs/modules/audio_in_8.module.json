@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "id": "audio_in_8",
+  "metadata": {
+    "name": "ABD Audio In 8",
+    "family": "io",
+    "version": "1.0.0",
+    "description": "Entrada de audio multicanal de hasta 8 canales con ganancia común. En hosts estéreo entrega canales 1 y 2 y silencia 3–8; en interfaces o DAW multisalida expone los 8 canales discretos.",
+    "tags": [
+      "input",
+      "audio",
+      "interface",
+      "multichannel",
+      "desktop",
+      "io",
+      "midi"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "gain": {
+      "label": "Gain",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_3",
+      "label": "OUT 3",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_4",
+      "label": "OUT 4",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_5",
+      "label": "OUT 5",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_6",
+      "label": "OUT 6",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_7",
+      "label": "OUT 7",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_8",
+      "label": "OUT 8",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

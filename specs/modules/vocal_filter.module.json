@@ -6,27 +6,124 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Filtro formántico de tres vocales seleccionables (F1/F2/F3) con morphing continuo entre izquierda, centro y derecha, desplazamiento de frecuencia y resonancia ajustable.",
-    "tags": ["vocal", "formant", "filter", "morph", "g1"],
+    "tags": [
+      "vocal",
+      "formant",
+      "filter",
+      "morph",
+      "g1",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "vowel_l": { "label": "Vowel L", "min": 0, "max": 8, "default": 0, "step": 1, "units": "" },
-    "vowel_m": { "label": "Vowel M", "min": 0, "max": 8, "default": 2, "step": 1, "units": "" },
-    "vowel_r": { "label": "Vowel R", "min": 0, "max": 8, "default": 4, "step": 1, "units": "" },
-    "in_gain": { "label": "In Gain", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "vowel_sel": { "label": "Vowel Sel", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "vowel_mod": { "label": "Vowel Mod", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "freq": { "label": "Freq", "min": 0.25, "max": 4, "default": 1, "step": 0.01, "units": "x" },
-    "freq_mod": { "label": "Freq Mod", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "resonance": { "label": "Reso", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+    "vowel_l": {
+      "label": "Vowel L",
+      "min": 0,
+      "max": 8,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "vowel_m": {
+      "label": "Vowel M",
+      "min": 0,
+      "max": 8,
+      "default": 2,
+      "step": 1,
+      "units": ""
+    },
+    "vowel_r": {
+      "label": "Vowel R",
+      "min": 0,
+      "max": 8,
+      "default": 4,
+      "step": 1,
+      "units": ""
+    },
+    "in_gain": {
+      "label": "In Gain",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "vowel_sel": {
+      "label": "Vowel Sel",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "vowel_mod": {
+      "label": "Vowel Mod",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "freq": {
+      "label": "Freq",
+      "min": 0.25,
+      "max": 4,
+      "default": 1,
+      "step": 0.01,
+      "units": "x"
+    },
+    "freq_mod": {
+      "label": "Freq Mod",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "resonance": {
+      "label": "Reso",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "vowel_cv", "label": "VOW CV", "direction": "in", "type": "cv" },
-    { "id": "freq_cv", "label": "FRQ CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "vowel_cv",
+      "label": "VOW CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "freq_cv",
+      "label": "FRQ CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

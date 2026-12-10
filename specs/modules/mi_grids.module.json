@@ -12,7 +12,15 @@
       "sequencer",
       "topographic",
       "mutable",
-      "desktop_only"
+      "desktop_only",
+      "seq",
+      "secuenciador",
+      "rhythm",
+      "ritmo",
+      "pattern",
+      "percussion",
+      "percusion",
+      "drum"
     ],
     "defaultSkin": "moog",
     "rack": {

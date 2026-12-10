@@ -6,13 +6,31 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Ruido con distribución de campana en vez de plano: los picos grandes son raros y el resultado suena más natural que el ruido blanco. Va bien para viento, mar, respiraciones y para excitar resonadores sin que chasquee.",
-    "tags": ["noise", "gaussian", "texture", "portable"],
+    "tags": [
+      "noise",
+      "gaussian",
+      "texture",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "ruido"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {},
   "ports": [
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

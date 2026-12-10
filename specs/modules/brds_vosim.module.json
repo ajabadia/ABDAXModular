@@ -11,7 +11,12 @@
       "vosim",
       "braids",
       "axoloti",
-      "portable"
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "mutable"
     ],
     "defaultSkin": "moog",
     "rack": {

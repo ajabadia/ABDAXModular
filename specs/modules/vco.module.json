@@ -6,9 +6,20 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Oscilador PolyBLEP con suboscilador, FM y PWM. Genera la base tonal con sierra, cuadrada, triángulo y seno.",
-    "tags": ["oscillator", "polyblep", "analog"],
+    "tags": [
+      "oscillator",
+      "polyblep",
+      "analog",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "poly"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
     "waveform": {
@@ -17,26 +28,102 @@
       "max": 4,
       "default": 2,
       "choices": [
-        { "label": "Sine", "value": 0 },
-        { "label": "Triangle", "value": 1 },
-        { "label": "Saw", "value": 2 },
-        { "label": "Square", "value": 3 },
-        { "label": "Pulse", "value": 4 }
+        {
+          "label": "Sine",
+          "value": 0
+        },
+        {
+          "label": "Triangle",
+          "value": 1
+        },
+        {
+          "label": "Saw",
+          "value": 2
+        },
+        {
+          "label": "Square",
+          "value": 3
+        },
+        {
+          "label": "Pulse",
+          "value": 4
+        }
       ]
     },
-    "coarse": { "label": "Coarse", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "fine": { "label": "Fine", "min": -100, "max": 100, "default": 0, "units": "ct" },
-    "pulse_width": { "label": "PW", "min": 0.05, "max": 0.95, "default": 0.5, "units": "" },
-    "fm_amount": { "label": "FM Amt", "min": 0.0, "max": 1.0, "default": 0.0, "exponent": 2, "units": "" }
+    "coarse": {
+      "label": "Coarse",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "fine": {
+      "label": "Fine",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "units": "ct"
+    },
+    "pulse_width": {
+      "label": "PW",
+      "min": 0.05,
+      "max": 0.95,
+      "default": 0.5,
+      "units": ""
+    },
+    "fm_amount": {
+      "label": "FM Amt",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "exponent": 2,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
-    { "id": "fm", "label": "FM", "direction": "in", "type": "cv" },
-    { "id": "pwm", "label": "PWM", "direction": "in", "type": "cv" },
-    { "id": "sync", "label": "SYNC", "direction": "in", "type": "gate" },
-    { "id": "amp_cv", "label": "AMP", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" },
-    { "id": "sub_out", "label": "SUB", "direction": "out", "type": "audio" }
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "fm",
+      "label": "FM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "pwm",
+      "label": "PWM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sync",
+      "label": "SYNC",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "amp_cv",
+      "label": "AMP",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "sub_out",
+      "label": "SUB",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

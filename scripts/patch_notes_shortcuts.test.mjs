@@ -15,7 +15,7 @@ const specsById = new Map(
 );
 
 test('abdmMenus incluye Patch Notes (Ctrl+T) y Keyboard Shortcuts', () => {
-  const menus = buildAbdmMenus(false, { isNative: true });
+  const menus = buildAbdmMenus({ isNative: true });
   const rack = menus.find((m) => m.items?.some((it) => it.action === 'patchNotes'));
   const help = menus.find((m) => m.items?.some((it) => it.action === 'shortcuts'));
   assert.ok(rack.items.some((it) => it.action === 'patchNotes' && it.shortcut === 'Ctrl+T'));

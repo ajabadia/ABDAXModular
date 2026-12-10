@@ -6,20 +6,76 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Ecualizador de cinco bandas fijas: graves por debajo de 100 Hz, dos medios en 500 Hz y 2 kHz, medios altos en 6 kHz y un estante de agudos. Cada banda sube o baja nueve decibelios, suficiente para quitar barro, adelantar una voz o domar una caja sin tocar el resto.",
-    "tags": ["equalizer", "eq", "tone", "five-band", "portable"],
+    "tags": [
+      "equalizer",
+      "eq",
+      "tone",
+      "five-band",
+      "portable",
+      "filter",
+      "filtro",
+      "vcf"
+    ],
     "defaultSkin": "ms2000",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "low": { "label": "100 Hz", "min": -9, "max": 9, "default": 0, "step": 1, "units": "dB" },
-    "low_mid": { "label": "500 Hz", "min": -9, "max": 9, "default": 0, "step": 1, "units": "dB" },
-    "mid": { "label": "2 kHz", "min": -9, "max": 9, "default": 0, "step": 1, "units": "dB" },
-    "high_mid": { "label": "6 kHz", "min": -9, "max": 9, "default": 0, "step": 1, "units": "dB" },
-    "high": { "label": "Air", "min": -9, "max": 9, "default": 0, "step": 1, "units": "dB" }
+    "low": {
+      "label": "100 Hz",
+      "min": -9,
+      "max": 9,
+      "default": 0,
+      "step": 1,
+      "units": "dB"
+    },
+    "low_mid": {
+      "label": "500 Hz",
+      "min": -9,
+      "max": 9,
+      "default": 0,
+      "step": 1,
+      "units": "dB"
+    },
+    "mid": {
+      "label": "2 kHz",
+      "min": -9,
+      "max": 9,
+      "default": 0,
+      "step": 1,
+      "units": "dB"
+    },
+    "high_mid": {
+      "label": "6 kHz",
+      "min": -9,
+      "max": 9,
+      "default": 0,
+      "step": 1,
+      "units": "dB"
+    },
+    "high": {
+      "label": "Air",
+      "min": -9,
+      "max": 9,
+      "default": 0,
+      "step": 1,
+      "units": "dB"
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

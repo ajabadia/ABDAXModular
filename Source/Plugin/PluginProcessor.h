@@ -68,6 +68,10 @@ public:
     void setCpuMeterEnabled(bool enabled) noexcept;
     [[nodiscard]] bool isCpuMeterEnabled() const noexcept;
     void readCpuTelemetry(float& outTotalPct, std::uint32_t* dstKeys, float* dstPct, int maxNodes, int& outCount) const noexcept;
+    void setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept;
+    void clearTarget() noexcept;
+    [[nodiscard]] bool isSignalProbeActive() const noexcept;
+    [[nodiscard]] dsp::SignalProbeSnapshot readSignalProbe() const noexcept;
     [[nodiscard]] bool isStandaloneApp() const noexcept { return wrapperType == wrapperType_Standalone; }
     void setHardwareMidiInput(const juce::String& deviceId);
     [[nodiscard]] const juce::String& activeMidiInputId() const noexcept { return activeMidiInputId_; }

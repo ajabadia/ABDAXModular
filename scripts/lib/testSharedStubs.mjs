@@ -8,6 +8,26 @@ export const createModalDialog = () => ({
   close() {},
   destroy() {},
 });
+const stubEl = () => ({
+  className: '',
+  dataset: {},
+  style: {},
+  children: [],
+  childElementCount: 0,
+  setAttribute() {},
+  append(...nodes) { this.children.push(...nodes); this.childElementCount = this.children.length; },
+  appendChild(node) { this.children.push(node); this.childElementCount = this.children.length; return node; },
+});
+export const createPortJack = () => stubEl();
+export const createPortSocket = () => ({ el: stubEl(), jack: stubEl(), labelEl: stubEl() });
+export const createUnitRackShell = () => ({
+  el: stubEl(),
+  header: stubEl(),
+  titleEl: stubEl(),
+  hpEl: stubEl(),
+  controls: stubEl(),
+  jacks: stubEl(),
+});
 `;
 
 const I18N = `

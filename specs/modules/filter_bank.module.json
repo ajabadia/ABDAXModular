@@ -6,40 +6,168 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Banco fijo de 14 filtros pasa banda resonantes (50 Hz a 8.3 kHz) para esculpir formantes, cuerpos acústicos y ecualización espectral clásica.",
-    "tags": ["filterbank", "formant", "eq", "spectral", "g1"],
+    "tags": [
+      "filterbank",
+      "formant",
+      "eq",
+      "spectral",
+      "g1",
+      "filter",
+      "filtro",
+      "vcf",
+      "tone"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 12 }
+    "rack": {
+      "hp": 12
+    }
   },
   "params": {
-    "b50": { "label": "50Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b75": { "label": "75Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b110": { "label": "110Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b170": { "label": "170Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b250": { "label": "250Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b380": { "label": "380Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b570": { "label": "570Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b850": { "label": "850Hz", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b1300": { "label": "1.3k", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b1900": { "label": "1.9k", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b2900": { "label": "2.9k", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b4200": { "label": "4.2k", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b6400": { "label": "6.4k", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "b8300": { "label": "8.3k", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
+    "b50": {
+      "label": "50Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b75": {
+      "label": "75Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b110": {
+      "label": "110Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b170": {
+      "label": "170Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b250": {
+      "label": "250Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b380": {
+      "label": "380Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b570": {
+      "label": "570Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b850": {
+      "label": "850Hz",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b1300": {
+      "label": "1.3k",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b1900": {
+      "label": "1.9k",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b2900": {
+      "label": "2.9k",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b4200": {
+      "label": "4.2k",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b6400": {
+      "label": "6.4k",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "b8300": {
+      "label": "8.3k",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
     "bypass": {
       "label": "Bypass",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "On", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

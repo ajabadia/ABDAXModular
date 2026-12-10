@@ -12,7 +12,11 @@
       "ring",
       "folder",
       "mutable",
-      "desktop_only"
+      "desktop_only",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
     ],
     "defaultSkin": "moog",
     "rack": {

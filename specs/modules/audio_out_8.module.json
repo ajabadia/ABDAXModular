@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "audio_out_8",
+  "metadata": {
+    "name": "ABD Audio Out 8",
+    "family": "io",
+    "version": "1.0.0",
+    "description": "Salida maestra multicanal de hasta 8 canales con nivel y limitador suave. En hosts multisalida enruta 1–8 de forma discreta; en hosts estéreo o web mezcla automáticamente pares e impares a L/R.",
+    "tags": [
+      "output",
+      "master",
+      "limiter",
+      "multichannel",
+      "desktop",
+      "io",
+      "midi",
+      "audio",
+      "interface"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "level": {
+      "label": "Level",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "units": ""
+    },
+    "limiter": {
+      "label": "Limiter",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_3",
+      "label": "IN 3",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_4",
+      "label": "IN 4",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_5",
+      "label": "IN 5",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_6",
+      "label": "IN 6",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_7",
+      "label": "IN 7",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_8",
+      "label": "IN 8",
+      "direction": "in",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

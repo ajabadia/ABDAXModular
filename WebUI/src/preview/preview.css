@@ -6,6 +6,7 @@
 @import '@abdsynths/shared/themes/deepmind.css';
 @import '@abdsynths/shared/styles/components/navbar.css';
 @import '@abdsynths/shared/components/webframe/modal-dialog.css';
+@import '@abdsynths/shared/styles/components/about-dialog.css';
 @import '@abdsynths/shared/styles/components/unit-kit-tooltip.css';
 @import '@abdsynths/midi-keyb/keyboard.css';
 @import '@abdsynths/shared/styles/components/keyboard.css';
@@ -27,9 +28,6 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 /* Anclado a la caja del navbar (que es position: relative): asi sigue a la barra si cambia de alto. */
 .navbar .nav-brand .brand-subtitle { position: absolute; top: calc(100% + 8px); right: 14px; z-index: 30; max-width: 70vw; padding: 5px 10px; border: 1px solid var(--cab-cheek-border); border-radius: var(--radius-sm, 4px); background: color-mix(in srgb, var(--cab-cheek-bg) 92%, transparent); box-shadow: 0 6px 18px var(--mod-shadow-color); color: var(--mod-ink); font-size: 11px; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .abdm-nav-right-controls { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; justify-content: flex-end; flex: 1 1 auto; min-width: 0; }
-.abdm-nav-overflow-menu { position: fixed; z-index: 9999; display: flex; flex-direction: column; gap: 3px; min-width: 132px; padding: 5px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--cab-cheek-border); background: var(--cab-cheek-bg); box-shadow: 0 8px 24px var(--mod-shadow-color); }
-.abdm-nav-overflow-item { appearance: none; text-align: left; padding: 5px 8px; border: 1px solid transparent; border-radius: var(--radius-sm, 4px); background: transparent; color: var(--mod-ink); font-family: var(--mod-font-label); font-size: 11px; cursor: pointer; }
-.abdm-nav-overflow-item:hover, .abdm-nav-overflow-item.is-active { border-color: var(--sig-cv); background: color-mix(in srgb, var(--sig-cv) 18%, var(--cab-bg)); }
 @media (max-width: 1700px) { /* El transporte completo (654 px) no deja sitio a los seis botones de superficie. */
   .preview-audio-status, #rack-axo-load { display: none; }
   .preview-toggle, .preview-action { padding: 4px 7px; font-size: 10px; }
@@ -195,5 +193,4 @@ input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-sele
 .module-chassis[data-selected="true"] { outline: 2px solid var(--sig-cv); outline-offset: -2px; }
 .cable-path[data-rack-selected="true"] { stroke-width: 6; opacity: 1; filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 3px 3px var(--mod-shadow-color)); }
 body:not(.is-ready) .abdm-keyboard-dock { visibility: hidden; }
-.abdm-boot-splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.72; pointer-events: none; z-index: 9000; }
-body.is-ready .abdm-boot-splash { display: none; }
+.abdm-boot-splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.72; pointer-events: none; z-index: 9000; } body.is-ready .abdm-boot-splash { display: none; }

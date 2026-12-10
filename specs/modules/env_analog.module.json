@@ -6,9 +6,20 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente ADSR analógica con curvatura ajustable por etapa, modulación dinámica y modo loop. Da al patch un contorno clásico con más control.",
-    "tags": ["envelope", "adsr", "analog", "curve"],
+    "tags": [
+      "envelope",
+      "adsr",
+      "analog",
+      "curve",
+      "env",
+      "envolvente",
+      "mod",
+      "contour"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "attack": {
@@ -44,8 +55,18 @@
     }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "env_out", "label": "ENV", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "env_out",
+      "label": "ENV",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

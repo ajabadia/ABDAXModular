@@ -6,21 +6,89 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Bombo analógico de una sola voz: un seno con caída de tono rápida, envolvente de amplitud y una etapa de saturación polinómica que le da el golpe compacto de las cajas de ritmos clásicas. punch controla la velocidad de la caída de tono, decay la longitud de la cola, tune la afinación base y drive/sat la cantidad de saturación y su compensación de nivel. pitch_cv permite tocar el bombo desde un secuenciador sin retocar la afinación a mano.",
-    "tags": ["kick", "bass drum", "analog", "percussion", "saturation", "808"],
+    "tags": [
+      "kick",
+      "bass drum",
+      "analog",
+      "percussion",
+      "saturation",
+      "808",
+      "osc",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "percusion",
+      "drum",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "tune": { "label": "Tune", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "decay": { "label": "Decay", "min": 0, "max": 1, "default": 0.45, "step": 0.01, "units": "" },
-    "punch": { "label": "Punch", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
-    "sat": { "label": "Saturation", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" }
+    "tune": {
+      "label": "Tune",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.45,
+      "step": 0.01,
+      "units": ""
+    },
+    "punch": {
+      "label": "Punch",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "sat": {
+      "label": "Saturation",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "pitch_cv", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "pitch_cv",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

@@ -6,24 +6,81 @@
     "family": "io",
     "version": "1.0.0",
     "description": "Convierte MIDI en voltaje por octava, compuerta, trigger, velocidad y modulación. Es el puente entre el teclado y el patch.",
-    "tags": ["midi", "cv", "interface"],
+    "tags": [
+      "midi",
+      "cv",
+      "interface",
+      "io",
+      "audio"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "channel": { "label": "Channel", "min": 0, "max": 16, "default": 0, "step": 1, "units": "" },
-    "bend_range": { "label": "Bend", "min": 1, "max": 24, "default": 2, "step": 1, "units": "st" },
-    "voices": { "label": "Voices", "min": 1, "max": 16, "default": 1, "step": 1, "units": "" }
+    "channel": {
+      "label": "Channel",
+      "min": 0,
+      "max": 16,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "bend_range": {
+      "label": "Bend",
+      "min": 1,
+      "max": 24,
+      "default": 2,
+      "step": 1,
+      "units": "st"
+    },
+    "voices": {
+      "label": "Voices",
+      "min": 1,
+      "max": 16,
+      "default": 1,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "v_oct", "label": "V/OCT", "direction": "out", "type": "cv" },
-    { "id": "gate", "label": "GATE", "direction": "out", "type": "gate" },
-    { "id": "trig", "label": "TRIG", "direction": "out", "type": "trig" },
-    { "id": "vel", "label": "VEL", "direction": "out", "type": "cv" },
-    { "id": "mod", "label": "MOD", "direction": "out", "type": "cv" }
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "out",
+      "type": "trig"
+    },
+    {
+      "id": "vel",
+      "label": "VEL",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "mod",
+      "label": "MOD",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [
-    { "id": "gate_led", "kind": "led" }
+    {
+      "id": "gate_led",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "portable",

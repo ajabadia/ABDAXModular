@@ -10,7 +10,11 @@
       "slew",
       "glide",
       "portamento",
-      "utility"
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing"
     ],
     "defaultSkin": "inherit",
     "rack": {

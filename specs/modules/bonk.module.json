@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bonk",
+  "metadata": {
+    "name": "Bonk Transient",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Detector de ataques y transientes en audio real. Emite pulso trig, velocidad retenida (vel) y envolvente rápida con umbral, enmascaramiento y tiempo muerto.",
+    "tags": [
+      "transient",
+      "onset",
+      "trigger",
+      "drum",
+      "pd",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "percussion",
+      "percusion"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "thresh": {
+      "label": "Threshold",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.25,
+      "units": ""
+    },
+    "min_time": {
+      "label": "Min Time",
+      "min": 10,
+      "max": 500,
+      "default": 50,
+      "units": "ms"
+    },
+    "mask": {
+      "label": "Mask",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "out",
+      "type": "trig"
+    },
+    {
+      "id": "vel",
+      "label": "VEL",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "env",
+      "label": "ENV",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

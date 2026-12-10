@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "id": "brds_vowel",
+  "metadata": {
+    "name": "Brds Vowel",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador vocal/formante de Braids con timbre y color para barrido de vocales.",
+    "tags": [
+      "oscillator",
+      "braids",
+      "axoloti",
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "mutable",
+      "vowel",
+      "formant",
+      "voice"
+    ],
+    "defaultSkin": "moog",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "pitch": {
+      "label": "Pitch",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "timbre": {
+      "label": "Timbre",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "color": {
+      "label": "Color",
+      "min": 0,
+      "max": 127,
+      "default": 32,
+      "step": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "timbre",
+      "label": "TIMBRE",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "color",
+      "label": "COLOR",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sync",
+      "label": "SYNC",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "wave",
+      "label": "WAVE",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "osc/brds/vowel",
+      "paramMap": {
+        "pitch": "pitch",
+        "timbre": "timbre",
+        "color": "color"
+      },
+      "portMap": {
+        "pitch": "pitch",
+        "timbre": "timbre",
+        "color": "color",
+        "sync": "sync",
+        "wave": "wave"
+      }
+    }
+  }
+}

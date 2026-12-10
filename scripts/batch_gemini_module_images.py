@@ -159,6 +159,40 @@ def save_image_src(page, src: str, dest_no_ext: Path) -> Path:
     return dest
 
 
+def ensure_cdp_browser(cdp_url: str) -> None:
+    import os
+    import urllib.request
+    version_url = cdp_url.rstrip("/") + "/json/version"
+    try:
+        urllib.request.urlopen(version_url, timeout=1).close()
+        return
+    except Exception:
+        pass
+    candidates = [
+        Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+        Path(os.environ.get("LOCALAPPDATA", "")) / r"Google\Chrome\Application\chrome.exe",
+        Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+        Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
+    ]
+    exe = next((c for c in candidates if c.is_file()), None)
+    if exe is None:
+        print("No se encontro Chrome/Edge para lanzar CDP en", cdp_url)
+        return
+    user_dir = Path(r"C:\temp\chrome-cdp")
+    user_dir.mkdir(parents=True, exist_ok=True)
+    port = cdp_url.rstrip("/").rsplit(":", 1)[-1]
+    subprocess.Popen([str(exe), f"--remote-debugging-port={port}", f"--user-data-dir={user_dir}"])
+    for _ in range(20):
+        time.sleep(0.5)
+        try:
+            urllib.request.urlopen(version_url, timeout=1).close()
+            return
+        except Exception:
+            pass
+    print("Aviso: el navegador no abrio el puerto CDP", port, "a tiempo.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--txt", default=str(DEFAULT_TXT))
@@ -204,6 +238,7 @@ def main() -> int:
         if not args.no_convert:
             subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "convert_module_images.py"), "--src", str(out_dir)], check=True)
         return 0
+    ensure_cdp_browser(args.cdp)
     with sync_playwright() as p:
         browser = p.chromium.connect_over_cdp(args.cdp)
         page = find_gemini_page(browser, args.url)

@@ -10,7 +10,13 @@
       "quantizer",
       "scale",
       "note",
-      "utility"
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing",
+      "pitch",
+      "afinacion"
     ],
     "defaultSkin": "inherit",
     "rack": {

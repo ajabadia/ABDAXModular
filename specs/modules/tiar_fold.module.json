@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tiar_fold",
+  "metadata": {
+    "name": "Tiar Fold",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Plegador de onda tiar/dist/fold con control de ganancia.",
+    "tags": ["fx","distortion","wavefolder","tiar","axoloti","portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "gain": { "label": "Gain", "min": 0, "max": 127, "default": 32, "step": 1, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "tiar/dist/fold",
+      "paramMap": { "gain": "gain" },
+      "portMap": { "in": "in", "out": "out" }
+    }
+  }
+}

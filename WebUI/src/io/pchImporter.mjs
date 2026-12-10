@@ -2,6 +2,7 @@ import { serializeAbdmod } from './patchSerializer.mjs';
 import { NM_MODULES } from './pchTables.mjs';
 import { wireCables } from './pchCables.mjs';
 import { cableLosses } from './pchLosses.mjs';
+import { splitOmitted } from './pchInfoPins.mjs';
 import { extractPchControls, keyQuantToQuantizer } from './pchControls.mjs';
 
 const asCatalog = (catalogSpecs) => {
@@ -170,12 +171,10 @@ export function importPchToAbdmod(pchText, catalogSpecs, { name = 'Nord Modular 
   const rows = parsed.cables.filter((c) => keyToInstance.has(`${c.area}:${c.srcMod}`) && keyToInstance.has(`${c.area}:${c.dstMod}`));
   const existingInstanceIds = [...originModules.keys()];
   const wired = wireCables(rows, endpoint, { originOfInstance: (instanceId) => originModules.get(instanceId) ?? null, existingInstanceIds });
-  for (const o of wired.omitted) {
-    const c = o.cable;
-    warnings.push(`Cable ${c.srcMod}:${c.srcPin} -> ${c.dstMod}:${c.dstPin} omitido: ${o.reason}`);
-  }
+  const split = splitOmitted(wired.omitted, (area, mod) => keyToInstance.get(`${area}:${mod}`)?.def ?? null);
+  warnings.push(...split.warnings);
   const { cablesToUnsupported, lostCablesByTypeId } = cableLosses({
-    modules: parsed.modules, cables: parsed.cables, links: keyToInstance, omitted: wired.omitted,
+    modules: parsed.modules, cables: parsed.cables, links: keyToInstance, omitted: split.lost,
   });
   const externos = new Set(wired.cables.map((c) => `${c.to.instance}.${c.to.port}`));
   const internos = internal.filter((c) => !externos.has(`${c.to.instance}.${c.to.port}`));
@@ -192,6 +191,7 @@ export function importPchToAbdmod(pchText, catalogSpecs, { name = 'Nord Modular 
   });
   return {
     patch, mappedCount: rackModules.length + (wired.auxiliaryModules?.length ?? 0), cableCount: cIdx, internalCables: internos.length, auxiliaryModules: wired.auxiliaryModules?.length ?? 0,
-    omittedCables, cablesToUnsupported, lostCablesByTypeId, unsupportedObjects, warnings,
+    omittedCables, lostCables: split.lost.length, cablesToUnsupported, lostCablesByTypeId,
+    unsupportedObjects, warnings, infoPinLabels: split.info,
   };
 }

@@ -6,22 +6,51 @@
     "family": "telemetry",
     "version": "1.0.0",
     "description": "Monitor de telemetría MIDI con puente visual. Muestra la actividad sin alterar la señal que lo atraviesa.",
-    "tags": ["midi", "telemetry", "monitor"],
+    "tags": [
+      "midi",
+      "telemetry",
+      "monitor",
+      "meter",
+      "scope",
+      "analysis",
+      "analisis"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {},
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "gate" },
-    { "id": "thru", "label": "THRU", "direction": "out", "type": "gate" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "thru",
+      "label": "THRU",
+      "direction": "out",
+      "type": "gate"
+    }
   ],
   "telemetry": [
-    { "id": "last_note", "kind": "scalar" },
-    { "id": "activity", "kind": "led" }
+    {
+      "id": "last_note",
+      "kind": "scalar"
+    },
+    {
+      "id": "activity",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "visual_thru",
-    "bypassBridge": { "fromIn": "in", "toOut": "thru" },
+    "bypassBridge": {
+      "fromIn": "in",
+      "toOut": "thru"
+    },
     "axoloti": {
       "object": "telemetry/midi monitor"
     },

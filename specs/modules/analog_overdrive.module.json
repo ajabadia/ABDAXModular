@@ -6,20 +6,77 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Saturador asimétrico cálido con armónicos de diodo y transistor. Drive, simetría, tono y mezcla wet/dry para empujar el sonido sin clipping digital.",
-    "tags": ["overdrive", "distortion", "analog", "asymmetric", "warm", "soft clipping", "stereo"],
+    "tags": [
+      "overdrive",
+      "distortion",
+      "analog",
+      "asymmetric",
+      "warm",
+      "soft clipping",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "drive":      { "label": "Drive", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "symmetry":   { "label": "Symmetry", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "tone":       { "label": "Tone", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "mix":        { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "symmetry": {
+      "label": "Symmetry",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "tone": {
+      "label": "Tone",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in",  "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "drive_cv", "label": "DRIVE CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "drive_cv",
+      "label": "DRIVE CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -27,10 +84,12 @@
     "axoloti": {
       "object": "soft",
       "portMap": {
-        "in":  "in",
+        "in": "in",
         "out": "out"
       }
     },
-    "puredata": { "object": "softclip~" }
+    "puredata": {
+      "object": "softclip~"
+    }
   }
 }

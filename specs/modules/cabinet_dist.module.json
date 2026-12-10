@@ -6,26 +6,75 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Distorsión asimétrica de voz con resonador de cabina inspirada en el Korg MS2000. Drive y mezcla para voces, pads y graves con cuerpo de altavoz.",
-    "tags": ["distortion", "cabinet", "amp", "ms2000", "stereo", "fx"],
+    "tags": [
+      "distortion",
+      "cabinet",
+      "amp",
+      "ms2000",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "drive": { "label": "Drive", "min": 0, "max": 1, "default": 0.75, "step": 0.01, "units": "" },
-    "mix":   { "label": "Mix",   "min": 0, "max": 1, "default": 0.5,  "step": 0.01, "units": "" }
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.75,
+      "step": 0.01,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
     "axoloti": {
       "object": "abdsynths/cabinet_dist",
-      "paramMap": { "drive": "drive", "mix": "mix" },
+      "paramMap": {
+        "drive": "drive",
+        "mix": "mix"
+      },
       "portMap": {
         "in_l": "in_l",
         "in_r": "in_r",
@@ -33,6 +82,8 @@
         "out_r": "out_r"
       }
     },
-    "puredata": { "object": "cabinetdist~" }
+    "puredata": {
+      "object": "cabinetdist~"
+    }
   }
 }

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_peaks",
+  "metadata": {
+    "name": "MI Peaks",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Procesador modulador dual con modos Envelope, LFO, Tap LFO y Drum; dos canales independientes.",
+    "tags": [
+      "mutable",
+      "peaks",
+      "envelope",
+      "lfo",
+      "tap",
+      "drum",
+      "desktop_only",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "percussion",
+      "percusion"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "units": "",
+      "choices": [
+        {
+          "label": "Envelope",
+          "value": 0
+        },
+        {
+          "label": "LFO",
+          "value": 1
+        },
+        {
+          "label": "Tap LFO",
+          "value": 2
+        },
+        {
+          "label": "Drum",
+          "value": 3
+        }
+      ]
+    },
+    "p1_a": {
+      "label": "P1 A",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "p1_b": {
+      "label": "P1 B",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": ""
+    },
+    "p2_a": {
+      "label": "P2 A",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "p2_b": {
+      "label": "P2 B",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "trig_1",
+      "label": "TRIG 1",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "trig_2",
+      "label": "TRIG 2",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

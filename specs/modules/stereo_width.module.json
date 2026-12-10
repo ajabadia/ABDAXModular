@@ -6,22 +6,82 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Abre o cierra la imagen estéreo trabajando sobre la componente lateral: width en 0 deja el sonido en mono, en 1 lo deja como estaba y por encima lo ensancha hasta el doble. bass_mono pliega las frecuencias graves al centro para que el bombo y el bajo no se deshagan al ensanchar, y level compensa el nivel de salida. width_cv permite animar la anchura con una LFO o una envolvente.",
-    "tags": ["stereo", "width", "mid-side", "imaging", "mastering", "fx"],
+    "tags": [
+      "stereo",
+      "width",
+      "mid-side",
+      "imaging",
+      "mastering",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "width": { "label": "Width", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" },
-    "bass_mono": { "label": "Bass Mono", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "level": { "label": "Level", "min": 0, "max": 2, "default": 1, "step": 0.01, "units": "" }
+    "width": {
+      "label": "Width",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "bass_mono": {
+      "label": "Bass Mono",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "level": {
+      "label": "Level",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "R", "direction": "in", "type": "audio" },
-    { "id": "width_cv", "label": "WIDTH", "direction": "in", "type": "cv" },
-    { "id": "out_l", "label": "L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "width_cv",
+      "label": "WIDTH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_l",
+      "label": "L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

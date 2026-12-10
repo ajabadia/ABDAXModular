@@ -6,12 +6,30 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Oscilador de wavetables armónicas con cuatro bancos, selección por CV y control de timbre. El crossfade entre bancos mantiene transiciones suaves.",
-    "tags": ["oscillator", "wavetable", "axoloti"],
+    "tags": [
+      "oscillator",
+      "wavetable",
+      "axoloti",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "wave"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "coarse": { "label": "Coarse", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "coarse": {
+      "label": "Coarse",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
     "bank": {
       "label": "Bank",
       "min": 0,
@@ -19,19 +37,58 @@
       "default": 0,
       "step": 1,
       "choices": [
-        { "label": "Sine", "value": 0 },
-        { "label": "Triangle", "value": 1 },
-        { "label": "Saw", "value": 2 },
-        { "label": "Square", "value": 3 }
+        {
+          "label": "Sine",
+          "value": 0
+        },
+        {
+          "label": "Triangle",
+          "value": 1
+        },
+        {
+          "label": "Saw",
+          "value": 2
+        },
+        {
+          "label": "Square",
+          "value": 3
+        }
       ]
     },
-    "timbre": { "label": "Timbre", "min": 0, "max": 1, "default": 1, "step": 0.01, "units": "" }
+    "timbre": {
+      "label": "Timbre",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "timbre_cv", "label": "TIMBRE CV", "direction": "in", "type": "cv" },
-    { "id": "bank_cv", "label": "BANK CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "timbre_cv",
+      "label": "TIMBRE CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "bank_cv",
+      "label": "BANK CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

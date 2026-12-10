@@ -8,6 +8,7 @@
 #include "Modules/Wave1Modules.h"
 #include "Modules/UtilityModules.h"
 #include "Modules/Wave5Modules.h"
+#include "Modules/Wave6Modules.h"
 #include "Modules/Wave8Modules.h"
 #include "Modules/Wave9Modules.h"
 #include "Modules/Wave10Modules.h"
@@ -18,10 +19,13 @@
 #include "Modules/Wave33MutableModules.h"
 #include "Modules/Wave28GridsPatterns.h"
 #include "Modules/Wave28MutableModules.h"
+#include "Modules/Wave36FftModules.h"
+#include "Modules/Wave37PdDspModules.h"
 #include "stmlib/utils/random.h"
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <iostream>
@@ -29,6 +33,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -41,6 +46,25 @@ void check(bool cond, const char* msg)
 {
     if (!cond) throw std::runtime_error(msg);
 }
+
+class SignalProbeSourceNode final : public IModuleDsp
+{
+public:
+    spec::ModuleId id() const noexcept override { return spec::ModuleId::vu_scope; }
+    void prepare(double, std::uint32_t) noexcept override {}
+    void reset() noexcept override {}
+    void setParam(spec::ParamId, float) noexcept override {}
+    void process(const ProcessContext&, const PortBus*, PortBus* outputs) noexcept override
+    {
+        if (outputs == nullptr) return;
+        outputs[0].activeChannels = channels;
+        for (std::uint32_t ch = 0; ch < channels; ++ch)
+            for (int i = 0; i < kSubBlockSize; ++i) outputs[0].data[ch][i] = static_cast<float>(ch + 1) * value;
+    }
+
+    std::uint32_t channels{1};
+    float value{0.25f};
+};
 
 // Mock source that responds to vco_coarse as amplitude for param test
 class ParamSourceNode final : public IModuleDsp
@@ -6162,6 +6186,43 @@ void testVcoAmpCvScalesOutput()
     check(muted < base * 0.01f, "amp_cv -1 must mute the vco");
 }
 
+// setTimes debe dejar exactamente las mismas pendientes que los setters
+// individuales, tanto en el ADSREnvelope normal como en el modo MS2000.
+void testAdsrSetTimesParity()
+{
+    for (bool hardwareMS2000 : {false, true})
+    {
+        abd::synth::ADSREnvelope individual;
+        abd::synth::ADSREnvelope batched;
+        for (abd::synth::ADSREnvelope* env : {&individual, &batched})
+        {
+            env->prepare(48000.0);
+            env->setHardwareMS2000Mode(hardwareMS2000);
+        }
+
+        individual.setAttack(0.22f);
+        individual.setDecay(0.41f);
+        individual.setSustain(0.63f);
+        individual.setRelease(0.37f);
+        batched.setTimes(0.22f, 0.41f, 0.63f, 0.37f);
+
+        individual.noteOn(0.8f);
+        batched.noteOn(0.8f);
+        bool same = true;
+        for (int i = 0; i < 12000; ++i)
+            same = same && individual.getNextSample() == batched.getNextSample();
+
+        individual.noteOff();
+        batched.noteOff();
+        for (int i = 0; i < 12000; ++i)
+            same = same && individual.getNextSample() == batched.getNextSample();
+
+        check(same, hardwareMS2000
+            ? "setTimes reproduce el ADSREnvelope MS2000 bit a bit"
+            : "setTimes reproduce el ADSREnvelope normal bit a bit");
+    }
+}
+
 void testAdsrTimeCvScaling()
 {
     const double kTolerance = 0.1; // 10 %: cuantizacion de bloque y umbrales
@@ -6337,6 +6398,101 @@ void testBlockGDriveResetAndMixCv()
     check(mixCvChanged, "ring_mod.mix_cv suma mix");
 }
 
+void testBrdsPortModules()
+{
+    ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
+    const spec::ModuleId ids[] = {
+        spec::ModuleId::brds_csaw, spec::ModuleId::brds_vowel, spec::ModuleId::brds_wavetables,
+        spec::ModuleId::brds_blown, spec::ModuleId::brds_bowed, spec::ModuleId::brds_fluted,
+    };
+    for (auto id : ids)
+    {
+        auto m = createWave1Module(id);
+        check(m != nullptr, "brds portable adapter");
+        m->prepare(48000.0, 16);
+        m->reset();
+        PortBus in[12]{};
+        PortBus out[12]{};
+        float energy = 0.0f;
+        for (int chunk = 0; chunk < 48; ++chunk)
+        {
+            for (int i = 0; i < 16; ++i)
+            {
+                in[0].data[0][i] = 0.0f;      // pitch
+                in[1].data[0][i] = 0.5f;      // timbre
+                in[2].data[0][i] = 0.3f;      // color
+                in[3].data[0][i] = (chunk == 1 && i == 0) ? 1.0f : 0.0f; // sync/strike
+            }
+            m->process(ctx, in, out);
+            for (int i = 0; i < 16; ++i)
+            {
+                const float s = out[0].data[0][i];
+                check(std::isfinite(s), "brds portable finite");
+                energy += std::fabs(s);
+            }
+        }
+        check(energy > 1e-4f, "brds portable musical response");
+    }
+}
+
+void testWave38MutableModules()
+{
+    ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
+    auto beads = createWave1Module(spec::ModuleId::mi_beads); check(beads != nullptr, "mi_beads adapter");
+    beads->prepare(48000.0, 16); beads->reset();
+    PortBus in[12]{}; PortBus out[12]{}; bool musical = false;
+    for (int chunk = 0; chunk < 64; ++chunk)
+    {
+        for (int i = 0; i < 16; ++i) { in[0].data[0][i] = std::sin((chunk * 16 + i) * 0.1f) * 0.4f; in[1].data[0][i] = in[0].data[0][i]; in[2].data[0][i] = (chunk == 1 && i == 0) ? 1.0f : 0.0f; }
+        beads->process(ctx, in, out);
+        for (int i = 0; i < 16; ++i) { check(std::isfinite(out[0].data[0][i]) && std::isfinite(out[1].data[0][i]), "mi_beads finite"); if (std::fabs(out[0].data[0][i]) + std::fabs(out[1].data[0][i]) > 1e-5f) musical = true; }
+    }
+    check(musical, "mi_beads musical response");
+}
+void testWave34MutableModules()
+{
+    ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
+
+    auto elements = createWave1Module(spec::ModuleId::mi_elements); check(elements != nullptr, "mi_elements adapter"); elements->prepare(48000.0, 16); elements->reset();
+    PortBus elementIn[12]{}; PortBus elementOut[12]{}; bool elementMusical = false;
+    for (int chunk = 0; chunk < 48; ++chunk)
+    {
+        for (int i = 0; i < 16; ++i) { elementIn[1].data[0][i] = chunk == 0 && i == 0 ? 1.0f : 0.0f; elementIn[4].data[0][i] = 0.75f; }
+        elements->process(ctx, elementIn, elementOut);
+        for (int i = 0; i < 16; ++i) { check(std::isfinite(elementOut[0].data[0][i]) && std::isfinite(elementOut[1].data[0][i]), "mi_elements finite"); if (std::fabs(elementOut[0].data[0][i]) + std::fabs(elementOut[1].data[0][i]) > 1e-5f) elementMusical = true; }
+    }
+    check(elementMusical, "mi_elements modal response");
+
+    const auto renderFrames = [&](float frame) { auto frames = createWave1Module(spec::ModuleId::mi_frames); frames->prepare(48000.0, 16); frames->reset(); frames->setParam(spec::ParamId::mi_frames_frame, frame); PortBus in[12]{}; PortBus out[12]{}; for (int i = 0; i < 16; ++i) { in[0].data[0][i] = in[1].data[0][i] = in[2].data[0][i] = in[3].data[0][i] = 0.5f; } frames->process(ctx, in, out); for (int ch = 0; ch < 5; ++ch) check(std::isfinite(out[ch].data[0][0]), "mi_frames finite"); return out[0].data[0][0]; };
+    const float frameA = renderFrames(0.0f); const float frameB = renderFrames(1.0f); check(frameA > 1e-4f && frameB > 1e-4f, "mi_frames output"); check(std::fabs(frameA - frameB) > 1e-4f, "mi_frames keyframe morph");
+
+    auto edges = createWave1Module(spec::ModuleId::mi_edges); edges->prepare(48000.0, 16); edges->reset(); PortBus edgeIn[12]{}; PortBus edgeOut[12]{}; bool edgeMusical = false; edgeIn[0].activeChannels = 1; edgeIn[0].data[0][0] = 0.5f; edgeIn[1].activeChannels = edgeIn[2].activeChannels = edgeIn[3].activeChannels = 0;
+    for (int chunk = 0; chunk < 32; ++chunk) { edges->process(ctx, edgeIn, edgeOut); for (int i = 0; i < 16; ++i) { check(std::isfinite(edgeOut[0].data[0][i]) && std::isfinite(edgeOut[1].data[0][i]), "mi_edges finite"); if (std::fabs(edgeOut[0].data[0][i]) > 1e-4f) edgeMusical = true; } for (int i = 1; i < 16; ++i) edgeIn[0].data[0][i] = 0.0f; }
+    check(edgeMusical, "mi_edges chiptune response");
+
+    const auto renderPeaks = [&](int mode) { auto peaks = createWave1Module(spec::ModuleId::mi_peaks); peaks->prepare(48000.0, 16); peaks->reset(); peaks->setParam(spec::ParamId::mi_peaks_mode, static_cast<float>(mode)); PortBus in[12]{}; PortBus out[12]{}; float energy = 0.0f; for (int chunk = 0; chunk < 32; ++chunk) { for (int i = 0; i < 16; ++i) in[0].data[0][i] = in[1].data[0][i] = chunk % 8 < 4 ? 1.0f : 0.0f; peaks->process(ctx, in, out); for (int i = 0; i < 16; ++i) { check(std::isfinite(out[0].data[0][i]) && std::isfinite(out[1].data[0][i]), "mi_peaks finite"); energy += std::fabs(out[0].data[0][i]) + std::fabs(out[1].data[0][i]); } } return energy; };
+    check(renderPeaks(0) > 1e-4f, "mi_peaks envelope"); check(renderPeaks(1) > 1e-4f, "mi_peaks LFO"); check(renderPeaks(3) > 1e-4f, "mi_peaks drum");
+}
+
+void testSignalProbe()
+{
+    auto source = std::make_shared<SignalProbeSourceNode>();
+    GraphNodeSpec node{1u, spec::ModuleId::vu_scope, 0, 1, source, false};
+    auto graph = CompiledGraph::build({node}, {});
+    ProcessContext ctx{}; ctx.numSamples = static_cast<std::uint32_t>(kSubBlockSize); ctx.sampleRate = 48000.0;
+    const AudioIoView audio{nullptr, 0, nullptr, 0};
+
+    check(!graph->readSignalProbe().valid, "signal probe inactive invalid"); check(!graph->signalProbeActive(), "signal probe inactive");
+    source->channels = 1; source->value = 0.25f; graph->setSignalProbeTarget(1u, 0, false); check(graph->signalProbeActive(), "signal probe target active");
+    graph->processSubBlock(ctx, audio); const auto mono = graph->readSignalProbe();
+    check(mono.valid && mono.activeChannels == 1, "signal probe 1 ch"); check(std::abs(mono.value - 0.25f) < 1e-6f && std::abs(mono.peak - 0.25f) < 1e-6f, "signal probe mono value peak");
+
+    source->channels = 4; graph->processSubBlock(ctx, audio); const auto poly = graph->readSignalProbe();
+    check(poly.valid && poly.activeChannels == 4, "signal probe POLY N ch"); check(std::abs(poly.peak - 1.0f) < 1e-6f, "signal probe poly peak");
+    graph->setSignalProbeTarget(1u, 99, false); graph->processSubBlock(ctx, audio); check(!graph->readSignalProbe().valid, "signal probe invalid port");
+    graph->clearTarget(); check(!graph->readSignalProbe().valid && !graph->signalProbeActive(), "signal probe clearTarget");
+}
+
 void testWave33MutableModules()
 {
     ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
@@ -6383,6 +6539,186 @@ void testWave33MutableModules()
     const float envelope = renderStreams(0); const float compressor = renderStreams(3); check(envelope > 1e-4f && compressor > 1e-4f, "mi_streams musical response"); check(std::fabs(envelope - compressor) > 1e-3f, "mi_streams dynamics modes");
 }
 
+void testTextParamBuffers()
+{
+    // Buffer fijo: truncado silencioso y NUL final, sin heap.
+    std::array<char, 8> small{};
+    ModularSession::copyTextParam(small.data(), small.size(), "1234567890");
+    check(std::strcmp(small.data(), "1234567") == 0, "text param trunca al tamano fijo");
+    ModularSession::copyTextParam(small.data(), small.size(), nullptr);
+    check(small[0] == '\0', "text param sin texto queda vacio");
+
+    std::array<char, ModularSession::kMaxTextParamBytes> big{};
+    const std::string longText(3000, 'x');
+    ModularSession::copyTextParam(big.data(), big.size(), longText.c_str());
+    check(std::strlen(big.data()) == ModularSession::kMaxTextParamBytes - 1, "text param tope de 1024 caracteres");
+
+    ModularSession session{};
+    session.prepare(48000.0, 64);
+    check(!session.setTextParam(1, spec::TextParamId::none, "x"), "text param rechaza none");
+    check(!session.setTextParam(0, static_cast<spec::TextParamId>(1), "x"), "text param rechaza instanceKey 0");
+    check(std::strcmp(session.textParam(1, spec::TextParamId::none), "") == 0, "text param vacio por defecto");
+    // El catalogo declara un parametro de texto (expr_audio formula): ids validos 1..kTextParams.size().
+    check(!session.setTextParam(1, static_cast<spec::TextParamId>(spec::kTextParams.size() + 1), "x"), "text param rechaza id fuera de tabla");
+    check(abdm_set_text_param(1, 0, "x") == 0, "ABI rechaza textParamId 0");
+    check(abdm_set_text_param(1, static_cast<std::uint16_t>(spec::kTextParams.size() + 1), "x") == 0, "ABI rechaza id fuera de tabla");
+    check(abdm_set_text_param(1, 1, nullptr) == 0, "ABI rechaza puntero nulo");
+
+    // Viaje completo: instancia expr_audio viva y texto guardado en el buffer fijo con truncado.
+    ModularSession live{};
+    live.prepare(48000.0, 16);
+    const std::vector<std::pair<std::uint32_t, spec::ModuleId>> exprModules{{1, spec::ModuleId::expr_audio}};
+    check(live.applyGraph(exprModules, {}, {}, 0, 0), "expr_audio graph must build");
+    check(live.setTextParam(1, spec::TextParamId::expr_audio_formula, "sin(t) * 0.5"), "expr_audio formula acepta texto");
+    check(std::strcmp(live.textParam(1, spec::TextParamId::expr_audio_formula), "sin(t) * 0.5") == 0, "formula guardada en el buffer");
+    check(live.setTextParam(1, spec::TextParamId::expr_audio_formula, longText.c_str()), "expr_audio formula acepta texto largo");
+    check(std::strlen(live.textParam(1, spec::TextParamId::expr_audio_formula)) == ModularSession::kMaxTextParamBytes - 1, "formula truncada a 1024 en el buffer");
+    check(!live.setTextParam(1, spec::TextParamId::expr_audio_formula, nullptr), "expr_audio formula rechaza puntero nulo");
+}
+
+void testButtercoef3Module()
+{
+    // Coeficientes de la abstraccion Pd buttercoef3: radio por frecuencia y angulo fijo de pi/3.
+    ProcessContext ctx; ctx.sampleRate = 48000.0; ctx.numSamples = 16;
+    Buttercoef3Module mod; mod.prepare(48000.0, 16); mod.reset();
+    std::array<PortBus, 2> in{}; std::array<PortBus, 6> out{};
+    for (auto& bus : in) bus.activeChannels = 1;
+    const auto run = [&](float freq, float norm) {
+        for (int i = 0; i < 16; ++i) { in[0].data[0][i] = freq; in[1].data[0][i] = norm; }
+        mod.process(ctx, in.data(), out.data());
+    };
+
+    run(0.0f, 0.0f);
+    check(std::fabs(out[2].data[0][0] - 1.0f) < 1.0e-5f, "buttercoef3 freq=0 real1=1");
+    check(std::fabs(out[3].data[0][0] - 1.0f) < 1.0e-5f, "buttercoef3 freq=0 real2=1");
+    check(std::fabs(out[4].data[0][0]) < 1.0e-5f, "buttercoef3 freq=0 imag2a=0");
+    check(std::fabs(out[0].data[0][0]) < 1.0e-5f, "buttercoef3 freq=0 norm1=0");
+    check(std::fabs(out[1].data[0][0]) < 1.0e-5f, "buttercoef3 freq=0 norm2=0");
+
+    run(0.25f, 0.5f);
+    check(std::fabs(out[2].data[0][0] - 0.4142f) < 1.0e-3f, "buttercoef3 real1 con freq 0.25");
+    check(std::fabs(out[3].data[0][0] - 0.5224f) < 1.0e-3f, "buttercoef3 real2 con freq 0.25");
+    check(std::fabs(out[4].data[0][0] - 0.4524f) < 1.0e-3f, "buttercoef3 imag2a con freq 0.25");
+    check(std::fabs(out[5].data[0][0] + out[4].data[0][0]) < 1.0e-6f, "buttercoef3 imag2b es la conjugada");
+    check(std::fabs(out[0].data[0][0] - 0.4142f) < 1.0e-3f, "buttercoef3 norm1 = |gain-real1|");
+    check(std::fabs(out[1].data[0][0] - 0.4776f) < 1.0e-3f, "buttercoef3 norm2 = (gain-real2)^2+imag^2");
+}
+
+void testExprAudioModule()
+{
+    // El texto se compila en el setter (hilo de control) y process solo evalua el programa.
+    ProcessContext ctx; ctx.sampleRate = 48000.0; ctx.numSamples = 16;
+    ExprAudioModule mod; mod.prepare(48000.0, 16); mod.reset();
+    std::array<PortBus, 2> in{}; std::array<PortBus, 1> out{};
+    in[0].activeChannels = 1; in[1].activeChannels = 1;
+    for (int i = 0; i < 16; ++i) { in[0].data[0][i] = 0.4f; in[1].data[0][i] = 0.1f; }
+    const auto run = [&]() { mod.process(ctx, in.data(), out.data()); return out[0].data[0][0]; };
+
+    check(std::fabs(run() - 0.4f) < 1.0e-6f, "expr_audio sin formula pasa la entrada");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "$v1");
+    check(std::fabs(run() - 0.4f) < 1.0e-6f, "expr_audio $v1 copia la entrada");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "$v2 * 4");
+    check(std::fabs(run() - 0.4f) < 1.0e-6f, "expr_audio $v2 lee la segunda entrada");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x2 * 2");
+    check(std::fabs(run() - 0.2f) < 1.0e-6f, "expr_audio x2 lee la segunda entrada");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x + in2");
+    check(std::fabs(run() - 0.5f) < 1.0e-6f, "expr_audio suma las dos entradas");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x * 0.5");
+    check(std::fabs(run() - 0.2f) < 1.0e-6f, "expr_audio x * 0.5 divide la amplitud");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x + 0.25");
+    check(std::fabs(run() - 0.65f) < 1.0e-6f, "expr_audio x + 0.25 suma un desplazamiento");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "sin(x) * 2");
+    check(std::fabs(run() - 2.0f * std::sin(0.4f)) < 1.0e-5f, "expr_audio usa funciones y parentesis");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x *");
+    check(std::fabs(run() - 0.4f) < 1.0e-6f, "expr_audio con formula invalida pasa la entrada");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "1 / (x - x)");
+    check(std::fabs(run()) < 1.0e-6f, "expr_audio protege la division por cero");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "(x - x) * q");
+    check(std::fabs(run() - 0.4f) < 1.0e-6f, "expr_audio rechaza nombres desconocidos");
+
+    // Dos ediciones seguidas sin bloque entre medias: manda la ultima y no hay mezcla.
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x * 0.5");
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x * 0.25");
+    check(std::fabs(run() - 0.1f) < 1.0e-6f, "expr_audio dos ediciones seguidas: manda la ultima");
+}
+
+// Sonda de prueba: fija el puntero publicado sin pasar por compile, para forzar el
+// caso de reintentos agotados en process. Vive en el espacio de nombres del modulo
+// porque es amiga de ExprAudioModule.
+namespace abd::axmod::dsp
+{
+struct ExprAudioTestProbe
+{
+    static const void* active(const ExprAudioModule& mod) noexcept { return mod.active_.load(std::memory_order_seq_cst); }
+    static void storeActive(ExprAudioModule& mod, const void* program) noexcept
+    {
+        mod.active_.store(static_cast<const ExprAudioModule::Program*>(program), std::memory_order_seq_cst);
+    }
+};
+}
+
+void testExprAudioSwapIsSafe()
+{
+    // Un hilo de audio lee mientras el control cambia la formula: cada bloque debe dar
+    // una de las dos respuestas validas, nunca una mezcla ni el paso directo.
+    ProcessContext ctx; ctx.sampleRate = 48000.0; ctx.numSamples = 64;
+    ExprAudioModule mod; mod.prepare(48000.0, 64); mod.reset();
+    std::array<PortBus, 2> in{};
+    in[0].activeChannels = 1; in[1].activeChannels = 1;
+    for (auto& v : in[0].data[0]) v = 0.4f;
+    for (auto& v : in[1].data[0]) v = 0.1f;
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x * 0.5");
+    std::atomic<bool> stop{false};
+    std::atomic<int> bad{0};
+    std::thread audio([&] {
+        std::array<PortBus, 1> localOut{};
+        while (!stop.load(std::memory_order_relaxed))
+        {
+            mod.process(ctx, in.data(), localOut.data());
+            const float value = localOut[0].data[0][3];
+            // Valores validos: cualquiera de los dos programas; con los reintentos agotados
+            // ahora tambien es valido el paso directo de la entrada (0.4). Nunca una mezcla.
+            const bool valid = std::fabs(value - 0.2f) <= 1.0e-5f || std::fabs(value - 0.1f) <= 1.0e-5f
+                || std::fabs(value - 0.4f) <= 1.0e-5f;
+            if (!valid) bad.fetch_add(1);
+        }
+    });
+    for (int k = 0; k < 200000; ++k)
+        mod.setTextParam(spec::TextParamId::expr_audio_formula, (k % 2) ? "x * 0.25" : "x * 0.5");
+    stop.store(true, std::memory_order_relaxed);
+    audio.join();
+    check(bad.load() == 0, "expr_audio no lee un programa a medio escribir (solo resultado o paso directo)");
+
+    // Reintentos agotados: otro hilo cambia el puntero publicado en cada vuelta, asi que
+    // process casi nunca confirma. Tras kAcquireTries intentos debe dejar pasar la entrada
+    // (0.4) y nunca devolver una mezcla.
+    const void* slotA = ExprAudioTestProbe::active(mod);
+    mod.setTextParam(spec::TextParamId::expr_audio_formula, "x * 0.25");
+    const void* slotB = ExprAudioTestProbe::active(mod);
+    check(slotA != nullptr && slotB != nullptr && slotA != slotB, "expr_audio publica en un hueco nuevo");
+    std::atomic<bool> flip{false};
+    std::atomic<int> passthrough{0};
+    std::atomic<int> garbage{0};
+    std::thread flipper([&] {
+        const void* pins[2] = {slotA, slotB};
+        int k = 0;
+        while (!flip.load(std::memory_order_relaxed))
+            ExprAudioTestProbe::storeActive(mod, pins[k++ & 1]);
+    });
+    std::array<PortBus, 1> localOut{};
+    for (int block = 0; block < 200000; ++block)
+    {
+        mod.process(ctx, in.data(), localOut.data());
+        const float value = localOut[0].data[0][3];
+        if (std::fabs(value - 0.4f) <= 1.0e-5f) passthrough.fetch_add(1);
+        else if (std::fabs(value - 0.2f) > 1.0e-5f && std::fabs(value - 0.1f) > 1.0e-5f) garbage.fetch_add(1);
+    }
+    flip.store(true, std::memory_order_relaxed);
+    flipper.join();
+    check(garbage.load() == 0, "expr_audio no mezcla programas con reintentos agotados");
+    check(passthrough.load() > 0, "expr_audio deja pasar la entrada con reintentos agotados");
+}
+
 void testBlockGRemainingModules()
 {
     ProcessContext ctx; ctx.sampleRate=1000.0; ctx.numSamples=16; ctx.transportPlaying=true;
@@ -6409,6 +6745,143 @@ void testBlockGRemainingModules()
     for(int chunk=0;chunk<32;++chunk){for(int i=0;i<16;i++){plainIn[0].data[0][i]=.5f;plainIn[1].data[0][i]=.5f;scIn[0].data[0][i]=.5f;scIn[1].data[0][i]=.5f;scIn[2].data[0][i]=1.0f;}noSc.process(ctx,plainIn,plainOut);sc.process(ctx,scIn,scOut);noScLast=plainOut[0].data[0][15];scLast=scOut[0].data[0][15];}
     check(scLast<noScLast,"fair_comp sidechain controla detector sobre in_l/in_r");check(std::isfinite(scLast),"fair_comp sidechain finite");
     FairCompModule nullSc;nullSc.prepare(48000.0,16);nullSc.reset();PortBus nullOut[4]{};nullSc.process(ctx,nullptr,nullOut);check(std::isfinite(nullOut[0].data[0][15]) && std::isfinite(nullOut[1].data[0][15]),"fair_comp sin sidechain nullptr");
+}
+
+void testWave37PdDspModules()
+{
+    constexpr std::uint32_t kN = static_cast<std::uint32_t>(kSubBlockSize);
+    const ProcessContext ctx{48000.0, kN, 120.0, true, nullptr};
+    auto hilb = createWave1Module(spec::ModuleId::hilbert);
+    auto cmod = createWave1Module(spec::ModuleId::complex_mod);
+    auto bonk = createWave1Module(spec::ModuleId::bonk);
+    auto mtap = createWave1Module(spec::ModuleId::multi_tap_delay);
+    check(hilb && cmod && bonk && mtap, "wave37 modules must exist");
+    hilb->prepare(48000.0, kN); cmod->prepare(48000.0, kN);
+    bonk->prepare(48000.0, kN); mtap->prepare(48000.0, kN);
+
+    PortBus hIn[1]{}; PortBus hOut[2]{}; hIn[0].activeChannels = 1;
+    double dot = 0.0, eRe = 0.0, eIm = 0.0;
+    for (int b = 0; b < 256; ++b)
+    {
+        for (std::uint32_t i = 0; i < kN; ++i)
+        {
+            const std::uint32_t sampleIdx = static_cast<std::uint32_t>(b) * kN + i;
+            hIn[0].data[0][i] = 0.5f * std::sin(6.2831853f * 1500.0f * static_cast<float>(sampleIdx) / 48000.0f);
+        }
+        hilb->process(ctx, hIn, hOut);
+        if (b >= 252)
+        {
+            for (std::uint32_t i = 0; i < kN; ++i)
+            {
+                dot += hOut[0].data[0][i] * hOut[1].data[0][i];
+                eRe += hOut[0].data[0][i] * hOut[0].data[0][i];
+                eIm += hOut[1].data[0][i] * hOut[1].data[0][i];
+            }
+        }
+    }
+    check(eRe > 1.0 && eIm > 1.0 && std::abs(dot) < 0.1 * std::sqrt(eRe * eIm), "hilbert outputs must be quadrature");
+
+    PortBus cmIn[4]{}; PortBus cmOut[2]{};
+    cmIn[0].data[0][0] = 2.0f; cmIn[1].data[0][0] = 3.0f;
+    cmIn[2].data[0][0] = 4.0f; cmIn[3].data[0][0] = -1.0f;
+    cmod->process(ctx, cmIn, cmOut);
+    check(std::abs(cmOut[0].data[0][0] - 11.0f) < 1e-4f && std::abs(cmOut[1].data[0][0] - 10.0f) < 1e-4f, "complex_mod formula");
+
+    PortBus bIn[1]{}; PortBus bOut[3]{}; bIn[0].activeChannels = 1; bIn[0].data[0][0] = 0.9f;
+    bonk->process(ctx, bIn, bOut);
+    check(bOut[0].data[0][0] > 0.5f && bOut[1].data[0][0] > 0.8f, "bonk triggers on onset");
+
+    mtap->setParam(spec::ParamId::multi_tap_delay_time_1, 0.005f);
+    mtap->setParam(spec::ParamId::multi_tap_delay_time_2, 0.010f);
+    PortBus mIn[2]{}; PortBus mOut[5]{}; mIn[0].activeChannels = 1; mIn[0].data[0][0] = 1.0f;
+    mtap->process(ctx, mIn, mOut);
+    mIn[0].data[0][0] = 0.0f;
+    double tapEnergy = 0.0;
+    for (int b = 0; b < 40; ++b)
+    {
+        mtap->process(ctx, mIn, mOut);
+        for (std::uint32_t i = 0; i < kN; ++i) tapEnergy += std::abs(mOut[0].data[0][i]) + std::abs(mOut[1].data[0][i]);
+    }
+    check(tapEnergy > 0.5, "multi_tap_delay must emit delayed taps");
+}
+
+void testWave36FftModules()
+{
+    const ProcessContext ctx{48000.0, 64, 120.0, true, nullptr};
+    RfftModule rfft; RifftModule rifft;
+    rfft.prepare(48000.0, 64); rifft.prepare(48000.0, 64);
+    rifft.setParam(spec::ParamId::rifft_normalize, 1.0f);
+    PortBus in[2]{}; PortBus mid[2]{}; PortBus out[2]{};
+    in[0].activeChannels = 1;
+    for (int i = 0; i < 64; ++i) in[0].data[0][i] = 0.5f * std::sin(6.2831853f * 4.0f * static_cast<float>(i) / 64.0f);
+    for (int b = 0; b < 3; ++b) { rfft.process(ctx, in, mid); rifft.process(ctx, mid, out); }
+    check(std::abs(out[0].data[0][16] - in[0].data[0][16]) < 1e-4f, "rfft->rifft normalized roundtrip");
+
+    FftComplexModule cfft; IfftComplexModule cifft;
+    cfft.prepare(48000.0, 64); cifft.prepare(48000.0, 64);
+    cifft.setParam(spec::ParamId::ifft_complex_normalize, 1.0f);
+    for (int b = 0; b < 3; ++b) { cfft.process(ctx, in, mid); cifft.process(ctx, mid, out); }
+    check(std::abs(out[0].data[0][16] - in[0].data[0][16]) < 1e-4f, "fft_complex->ifft_complex normalized roundtrip");
+
+    FftFilterModule flt;
+    flt.prepare(48000.0, 64);
+    flt.setParam(spec::ParamId::fft_filter_mode, 0.0f);
+    flt.setParam(spec::ParamId::fft_filter_cutoff, 0.1f);
+    PortBus fIn[3]{}; PortBus fOut[1]{}; fIn[0].activeChannels = 1;
+    double highEnergy = 0.0;
+    for (int b = 0; b < 10; ++b)
+    {
+        for (int i = 0; i < 64; ++i) fIn[0].data[0][i] = 0.5f * std::sin(6.2831853f * 20.0f * static_cast<float>(i) / 64.0f);
+        flt.process(ctx, fIn, fOut);
+        if (b >= 6) for (int i = 0; i < 64; ++i) highEnergy += fOut[0].data[0][i] * fOut[0].data[0][i];
+    }
+    check(std::isfinite(highEnergy) && highEnergy < 0.5, "fft_filter lowpass attenuates high frequencies");
+}
+
+void testAudioIo8Multichannel()
+{
+    ModularSession session;
+    session.prepare(48000.0, 64);
+
+    const std::vector<std::pair<std::uint32_t, spec::ModuleId>> modules{
+        {1, spec::ModuleId::audio_in_8},
+        {2, spec::ModuleId::audio_out_8},
+    };
+    std::vector<GraphWireSpec> wires;
+    for (std::uint16_t ch = 0; ch < 8; ++ch)
+        wires.push_back({1, ch, 2, ch, false});
+    const std::vector<SessionParamInit> initParams{
+        {2, spec::ParamId::audio_out_8_level, 1.0f},
+        {2, spec::ParamId::audio_out_8_limiter, 0.0f},
+    };
+    check(session.applyGraph(modules, wires, initParams, 1, 2), "audio_in_8 -> audio_out_8 patch must load");
+
+    std::array<std::array<float, 32>, 8> inBuf{};
+    std::array<std::array<float, 32>, 8> outBuf{};
+    const float* inPtrs[8]{};
+    float* outPtrs[8]{};
+    for (int ch = 0; ch < 8; ++ch)
+    {
+        for (int s = 0; s < 32; ++s)
+            inBuf[ch][s] = 0.05f * static_cast<float>(ch + 1) * std::sin(6.2831853f * static_cast<float>(s) / 32.0f);
+        inPtrs[ch] = inBuf[ch].data();
+        outPtrs[ch] = outBuf[ch].data();
+    }
+    session.beginAudioCallback();
+    for (int b = 0; b < 12; ++b)
+        session.processBlock(inPtrs, 8, outPtrs, 8, 32);
+    session.endAudioCallback();
+    const float refWave = std::sin(6.2831853f * 8.0f / 32.0f);
+    for (int ch = 0; ch < 8; ++ch)
+        check(std::abs(outBuf[ch][8] - 0.05f * static_cast<float>(ch + 1) * refWave) < 0.01f, "audio_out_8 8ch discrete routing");
+
+    // Host estereo (2 salidas): impares (0,2,4,6 -> 0.05*(1+3+5+7)=0.8) a L y pares (0.05*(2+4+6+8)=1.0) a R.
+    for (auto& b : outBuf) b.fill(0.0f);
+    session.beginAudioCallback();
+    session.processBlock(inPtrs, 8, outPtrs, 2, 32);
+    session.endAudioCallback();
+    check(std::abs(outBuf[0][8] - 0.8f * refWave) < 0.05f, "audio_out_8 stereo folddown L");
+    check(std::abs(outBuf[1][8] - 1.0f * refWave) < 0.05f, "audio_out_8 stereo folddown R");
 }
 
 int main()
@@ -6491,11 +6964,49 @@ int main()
         testTunerAndCvMeterModules();
         testVcoAmpCvScalesOutput();
         testAdsrTimeCvScaling();
+        testAdsrSetTimesParity();
         testAdsrKnobDoesNotOverrideCv();
         testBlockGDriveResetAndMixCv();
+        testTextParamBuffers();
+        testButtercoef3Module();
+        testExprAudioModule();
+        testExprAudioSwapIsSafe();
         testBlockGRemainingModules();
         testWave33MutableModules();
-        std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (78/78)\n";
+        testWave34MutableModules();
+        testWave38MutableModules();
+        testBrdsPortModules();
+        // clds smoke
+        {
+            auto m = createWave1Module(spec::ModuleId::clds); check(m != nullptr, "clds adapter");
+            m->prepare(48000.0, 16); m->reset();
+            ProcessContext ctx{48000.0,16,120.0,false,nullptr}; PortBus in[20]{}; PortBus out[4]{}; float e=0.0f;
+            for(int chunk=0; chunk<64; ++chunk){ for(int i=0;i<16;++i){ in[0].data[0][i]=0.2f*std::sin((chunk*16+i)*0.05f); in[1].data[0][i]=in[0].data[0][i]; in[3].data[0][i]=(chunk==1&&i==0)?1.0f:0.0f; } m->process(ctx,in,out); for(int i=0;i<16;++i){ check(std::isfinite(out[0].data[0][i]) && std::isfinite(out[1].data[0][i]), "clds finite"); e+=std::fabs(out[0].data[0][i])+std::fabs(out[1].data[0][i]); } }
+            check(e>1e-4f, "clds musical response");
+        }
+        testSignalProbe();
+        testAudioIo8Multichannel();
+        testWave36FftModules();
+        testWave37PdDspModules();
+        // rngs/tiar/drj portable smoke
+        {
+            const spec::ModuleId ids[] = {spec::ModuleId::rngs_chorus, spec::ModuleId::rngs_ensemble, spec::ModuleId::tiar_fold, spec::ModuleId::tiar_lphp1, spec::ModuleId::drj_glide_fast, spec::ModuleId::drj_sin_ph_b};
+            const char* names[] = {"rngs_chorus","rngs_ensemble","tiar_fold","tiar_lphp1","drj_glide_fast","drj_sin_ph_b"};
+            for (int m=0;m<6;++m) {
+                auto mod = createWave1Module(ids[m]); check(mod != nullptr, names[m]);
+                ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
+                PortBus in[24]{}; PortBus out[4]{}; for(auto& b:in){b.activeChannels=1; std::memset(b.data,0,sizeof(b.data));} for(auto& b:out){b.activeChannels=1; std::memset(b.data,0,sizeof(b.data));}
+                mod->prepare(48000.0,16); mod->reset(); float e=0.0f;
+                for(int chunk=0; chunk<32; ++chunk){
+                    for(int i=0;i<16;++i){ in[0].data[0][i]=0.3f*std::sin((chunk*16+i)*0.07f); in[1].data[0][i]=in[0].data[0][i]*0.8f; in[2].data[0][i]=(chunk==2&&i==0)?1.0f:0.0f; }
+                    mod->process(ctx,in,out);
+                    for(int i=0;i<16;++i){ check(std::isfinite(out[0].data[0][i]), "portable finite"); e+=std::fabs(out[0].data[0][i]); }
+                }
+                (void)e; (void)names;
+            }
+        }
+
+        std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (88/88)\n";
         return 0;
     }
     catch (const std::exception& ex)

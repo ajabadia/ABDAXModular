@@ -871,3 +871,21 @@ xy_pad: industrial dark Eurorack tactile X/Y performance controller module with 
 mi_blades: Mutable Instruments Blades-inspired silver aluminum Eurorack 8HP dual morphable analog SVF filter module with freq, res, morph, drive, fold, crossfade and mode knobs, cyan/amber filter mode LEDs, in_1, in_2, v_oct, freq_cv, res_cv, morph_cv, out_1 and out_2 3.5mm jacks
 mi_stages: Mutable Instruments Stages-inspired silver aluminum Eurorack 10HP 6-segment multi-stage generator module with 6 vertical illuminated segment sliders/LEDs (green/amber/red), segments, mode, shape, level and time knobs, gate, trig, cv, level and out_1..out_6 3.5mm jacks
 mi_streams: Mutable Instruments Streams-inspired silver aluminum Eurorack 6HP dual dynamic gate/compressor/LPG module with mode LED bar, shape, mod and level knobs, in_1, in_2, excite_1, excite_2, out_1 and out_2 3.5mm jacks
+mi_elements: Mutable Instruments Elements-inspired silver aluminum Eurorack 14HP modal physical synthesis module with exciter, geometry, brightness, damping, position, space knobs, v_oct, gate, blow_in, strike_in, strength, fm, stereo out_l and out_r 3.5mm jacks
+mi_frames: Mutable Instruments Frames-inspired silver aluminum Eurorack 10HP four-channel keyframe morph mixer with frame, modulation, shift and ch_1..ch_4 knobs, in_1..in_4, frame_cv, out_1..out_4 and mix 3.5mm jacks
+mi_edges: original MIT silver aluminum Eurorack 8HP four-voice 8-bit chiptune module with pw_1, pw_2, tri_bits, lfsr_mode and level_1..level_4 knobs, v_oct_1..v_oct_4, out and aux 3.5mm jacks
+mi_peaks: Mutable Instruments Peaks-inspired silver aluminum Eurorack 8HP dual modulation processor with mode LED bar, p1_a, p1_b, p2_a, p2_b knobs, trig_1, trig_2, out_1 and out_2 3.5mm jacks
+brds_blown: Mutable Instruments Braids-inspired silver aluminum Eurorack 8HP blown reed physical modeling oscillator module with pitch, timbre, color knobs and pitch, timbre, color, strike, out 3.5mm jacks
+brds_bowed: Mutable Instruments Braids-inspired silver aluminum Eurorack 8HP bowed string physical modeling oscillator module with pitch, timbre, color knobs and pitch, timbre, color, strike, out 3.5mm jacks
+brds_csaw: Mutable Instruments Braids-inspired silver aluminum Eurorack 8HP contrast sawtooth oscillator module with pitch, timbre, color knobs and pitch, timbre, color, out 3.5mm jacks
+brds_fluted: Mutable Instruments Braids-inspired silver aluminum Eurorack 8HP flute physical modeling oscillator module with pitch, timbre, color knobs and pitch, timbre, color, strike, out 3.5mm jacks
+brds_vowel: Mutable Instruments Braids-inspired silver aluminum Eurorack 8HP formant vowel oscillator module with pitch, timbre, color knobs and pitch, timbre, color, sync, out 3.5mm jacks
+brds_wavetables: Mutable Instruments Braids-inspired silver aluminum Eurorack 8HP wavetable oscillator module with pitch, timbre, color knobs and pitch, timbre, color, out 3.5mm jacks
+clds: Mutable Instruments Clouds-inspired silver aluminum Eurorack 14HP granular texture synthesizer module with position, size, density, texture, pitch, feedback, reverb knobs, stereo in/out and CV 3.5mm jacks
+drj_glide_fast: industrial matte black Eurorack 6HP fast portamento slew limiter module with glide time knob and in, out 3.5mm jacks
+drj_sin_ph_b: industrial matte black Eurorack 6HP phase-modulable sine LFO module with freq, phase knobs and freq, phase, out 3.5mm jacks
+mi_beads: Mutable Instruments Beads-inspired silver aluminum Eurorack 14HP granular texture synthesizer and delay module with time, density, size, pitch, feedback, dry_wet knobs, freeze button, stereo in/out and CV 3.5mm jacks
+rngs_chorus: Mutable Instruments Rings-inspired silver aluminum Eurorack 8HP stereo chorus effect module with amount, depth knobs and stereo in/out 3.5mm jacks
+rngs_ensemble: Mutable Instruments Rings-inspired silver aluminum Eurorack 8HP stereo ensemble string chorus module with amount, depth knobs and stereo in/out 3.5mm jacks
+tiar_fold: industrial matte black Eurorack 6HP wavefolder distortion module with drive, symmetry knobs and in, drive_cv, out 3.5mm jacks
+tiar_lphp1: industrial matte black Eurorack 6HP 1-pole lowpass/highpass morph filter module with cutoff, morph knobs and in, cutoff_cv, out 3.5mm jacks

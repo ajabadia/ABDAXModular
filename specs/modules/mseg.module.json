@@ -6,27 +6,65 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente y LFO multi-segmento editable por puntos con tensión Bézier.",
-    "tags": ["mseg", "envelope", "lfo", "modulation"],
+    "tags": [
+      "mseg",
+      "envelope",
+      "lfo",
+      "modulation",
+      "env",
+      "envolvente",
+      "mod",
+      "contour"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 12 }
+    "rack": {
+      "hp": 12
+    }
   },
   "params": {
-    "rate_hz": { "label": "Rate", "min": 0.05, "max": 20.0, "default": 1.0, "units": "Hz" },
+    "rate_hz": {
+      "label": "Rate",
+      "min": 0.05,
+      "max": 20,
+      "default": 1,
+      "units": "Hz"
+    },
     "mode": {
       "label": "Mode",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Env", "value": 0 },
-        { "label": "LFO", "value": 1 }
+        {
+          "label": "Env",
+          "value": 0
+        },
+        {
+          "label": "LFO",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "gate" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "export": {
     "profile": "desktop_only"

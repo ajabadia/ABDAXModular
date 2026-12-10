@@ -57,6 +57,9 @@ test('#record-wav alterna aria-pressed, descarga y detiene sin errores', async (
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
   const errorsBefore = problems.length;
   await record.click();
+  const startBtn = page.locator('dialog.abd-modal-dialog [data-start]');
+  await startBtn.waitFor({ state: 'visible', timeout: 5000 });
+  await startBtn.click();
   await page.waitForFunction(() => document.getElementById('record-wav')?.getAttribute('aria-pressed') === 'true', null, { timeout: 5000 });
   await page.waitForTimeout(300);
   await record.click(); // detener descarga

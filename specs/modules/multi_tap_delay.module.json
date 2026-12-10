@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0",
+  "id": "multi_tap_delay",
+  "metadata": {
+    "name": "Multi-Tap Delay 4",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Línea de retardo única con 4 taps independientes de hasta 2 segundos, realimentación global y mezcla. Permite extraer ecos rítmicos separados o su suma en mix.",
+    "tags": [
+      "delay",
+      "multitap",
+      "echo",
+      "pd",
+      "desktop",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "time_1": {
+      "label": "Tap 1",
+      "min": 0.005,
+      "max": 2,
+      "default": 0.125,
+      "units": "s"
+    },
+    "time_2": {
+      "label": "Tap 2",
+      "min": 0.005,
+      "max": 2,
+      "default": 0.25,
+      "units": "s"
+    },
+    "time_3": {
+      "label": "Tap 3",
+      "min": 0.005,
+      "max": 2,
+      "default": 0.375,
+      "units": "s"
+    },
+    "time_4": {
+      "label": "Tap 4",
+      "min": 0.005,
+      "max": 2,
+      "default": 0.5,
+      "units": "s"
+    },
+    "feedback": {
+      "label": "Feedback",
+      "min": 0,
+      "max": 0.95,
+      "default": 0.25,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "fb_cv",
+      "label": "FB CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_1",
+      "label": "TAP 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_2",
+      "label": "TAP 2",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_3",
+      "label": "TAP 3",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_4",
+      "label": "TAP 4",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "mix",
+      "label": "MIX",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

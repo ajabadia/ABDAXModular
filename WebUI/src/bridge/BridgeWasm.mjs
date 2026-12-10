@@ -10,9 +10,7 @@ export class BridgeWasm {
     this.midiCcHandlers = new Set();
     this.midiOutHandlers = new Set();
     this.macroHandlers = new Set();
-    this.macros = new Map();
-    this.midiAccess = null;
-    this.readyPromise = null;
+    this.macros = new Map(); this.midiAccess = null; this.readyPromise = null; this._signalProbe = null;
   }
 
   async start(wasmUrl = '/src/wasm/abdm_dsp.wasm', workletUrl = '/src/wasm/abdmWorklet.js') {
@@ -50,6 +48,7 @@ export class BridgeWasm {
         } else if (msg.type === 'WASM_ERROR') {
           reject(new Error(msg.message || 'Error iniciando WASM'));
         } else if (msg.type === 'TELEMETRY') {
+          if (msg.signalProbe !== undefined) this._signalProbe = msg.signalProbe;
           for (const cb of this.telemetryHandlers) cb(msg);
         } else if (msg.type === 'MIDI_OUT') {
           routeMidiOut(this.midiAccess, msg.events || []);
@@ -106,8 +105,7 @@ export class BridgeWasm {
     this.node?.port.postMessage({ type: 'ALL_NOTES_OFF' });
   }
 
-  pitchBend() {}
-  modWheel() {}
+  pitchBend() {} modWheel() {}
   assignMacro(macroIndex, instanceKey, paramId, norm01 = -1) {
     const idx = Number(macroIndex) | 0;
     if (idx < 1 || idx > 16) return;
@@ -129,6 +127,7 @@ export class BridgeWasm {
     this.node?.port.postMessage({ type: 'SET_PARAM', instanceKey, paramId, value });
   }
 
+  setTextParam(instanceKey, textParamId, text) { this.node?.port.postMessage({ type: 'SET_TEXT_PARAM', instanceKey: Number(instanceKey), textParamId: Number(textParamId), text: String(text ?? '') }); }
   setTransport(bpm, playing) {
     this.node?.port.postMessage({ type: 'SET_TRANSPORT', bpm, playing });
   }
@@ -154,9 +153,10 @@ export class BridgeWasm {
     this.node.port.postMessage({ type: 'SET_MODULE_TUNING', instanceKey, table: t }, t ? [t.buffer] : []);
   }
 
-  onTelemetry(cb) { this.telemetryHandlers.add(cb); return () => this.telemetryHandlers.delete(cb); }
-  onMidiCc(cb) { this.midiCcHandlers.add(cb); return () => this.midiCcHandlers.delete(cb); }
-  onMidiOut(cb) { this.midiOutHandlers.add(cb); return () => this.midiOutHandlers.delete(cb); }
+  setSignalProbeTarget(instanceKey, portIndex, direction) { this._signalProbe = null; this.node?.port.postMessage({ type: 'SET_SIGNAL_PROBE_TARGET', instanceKey: instanceKey >>> 0, portIndex: Number(portIndex) | 0, direction }); }
+  clearTarget() { this._signalProbe = null; this.node?.port.postMessage({ type: 'CLEAR_TARGET' }); }
+  readSignalProbe() { return this._signalProbe ?? { value: 0, peak: 0, activeChannels: 1, valid: false }; }
+  onTelemetry(cb) { this.telemetryHandlers.add(cb); return () => this.telemetryHandlers.delete(cb); } onMidiCc(cb) { this.midiCcHandlers.add(cb); return () => this.midiCcHandlers.delete(cb); } onMidiOut(cb) { this.midiOutHandlers.add(cb); return () => this.midiOutHandlers.delete(cb); }
 
   loadLocalSettingsFallback() {
     const defaults = { workingDirectory: '', locale: 'es', colorScheme: 'dark' };

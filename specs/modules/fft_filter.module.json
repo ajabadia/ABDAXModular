@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fft_filter",
+  "metadata": {
+    "name": "FFT Spectral Filter",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro espectral por bins FFT con ventana Hann y OLA al 50%. Permite cortes quirúrgicos paso-bajo, paso-alto, paso-banda o rechazo e inclinación espectral.",
+    "tags": [
+      "fft",
+      "filter",
+      "spectral",
+      "eq",
+      "desktop",
+      "filtro",
+      "vcf",
+      "tone"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        {
+          "label": "Lowpass",
+          "value": 0
+        },
+        {
+          "label": "Highpass",
+          "value": 1
+        },
+        {
+          "label": "Bandpass",
+          "value": 2
+        },
+        {
+          "label": "Notch",
+          "value": 3
+        }
+      ]
+    },
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "width": {
+      "label": "Width",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.25,
+      "units": ""
+    },
+    "tilt": {
+      "label": "Tilt",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cutoff_cv",
+      "label": "CUT CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "tilt_cv",
+      "label": "TILT CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

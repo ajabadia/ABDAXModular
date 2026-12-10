@@ -19,7 +19,7 @@ const flattenKeys = (obj, prefix = '') => Object.entries(obj).flatMap(([k, v]) =
   v && typeof v === 'object' && !Array.isArray(v) ? flattenKeys(v, `${prefix}${k}.`) : [`${prefix}${k}`]
 ));
 const pick = (dict, path) => path.split('.').reduce((node, key) => node?.[key], dict);
-const IMPORT_KEYS = ['error', 'cancel', 'confirm'];
+const IMPORT_KEYS = ['error', 'cancel', 'confirm', 'silenced'];
 
 test('las claves de banco e importador existen en es y en', async () => {
   for (const locale of ['es', 'en']) {
@@ -30,6 +30,9 @@ test('las claves de banco e importador existen en es y en', async () => {
       }
       for (const key of IMPORT_KEYS) {
         assert.ok(String(dict.importModal?.[key] ?? '').length > 0, `${locale}: falta importModal.${key}`);
+      }
+      for (const key of ['snapshotCablesDropped', 'syncCableDropped']) {
+        assert.ok(String(dict.notice?.[key] ?? '').length > 0, `${locale}: falta notice.${key}`);
       }
       assert.match(dict.bank.loadedMemory, /\{name\}/);
       assert.match(dict.bank.merged, /\{n\}/);

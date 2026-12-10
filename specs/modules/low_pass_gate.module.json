@@ -6,26 +6,100 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Low pass gate West-Coast con modos VCA, VCF y ambos, ping de vactrol y control por compuerta. Cierra el sonido sin el golpe duro de un VCA lineal.",
-    "tags": ["low pass gate", "lpg", "west coast", "buchla", "serge", "vactrol", "ping", "vca", "vcf", "stereo"],
+    "tags": [
+      "low pass gate",
+      "lpg",
+      "west coast",
+      "buchla",
+      "serge",
+      "vactrol",
+      "ping",
+      "vca",
+      "vcf",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "mode":      { "label": "Mode", "min": 0, "max": 2, "default": 2, "step": 1, "units": "" },
-    "attack":    { "label": "Attack", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "s" },
-    "release":   { "label": "Release", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "s" },
-    "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "ping":      { "label": "Ping", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 2,
+      "step": 1,
+      "units": ""
+    },
+    "attack": {
+      "label": "Attack",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": "s"
+    },
+    "release": {
+      "label": "Release",
+      "min": 0,
+      "max": 1,
+      "default": 0.6,
+      "step": 0.01,
+      "units": "s"
+    },
+    "resonance": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "ping": {
+      "label": "Ping",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in",      "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "gate",    "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "trigger", "label": "TRIGGER", "direction": "in", "type": "trig" },
-    { "id": "lp_out",  "label": "LP", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "trigger",
+      "label": "TRIGGER",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "lp_out",
+      "label": "LP",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "lpg~" }
+    "puredata": {
+      "object": "lpg~"
+    }
   }
 }

@@ -865,6 +865,26 @@ void AbdmAudioProcessor::readCpuTelemetry(float& outTotalPct,
         : 0;
 }
 
+void AbdmAudioProcessor::setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept
+{
+    session_.setSignalProbeTarget(instanceKey, portIndex, input);
+}
+
+void AbdmAudioProcessor::clearTarget() noexcept
+{
+    session_.clearTarget();
+}
+
+bool AbdmAudioProcessor::isSignalProbeActive() const noexcept
+{
+    return session_.isSignalProbeActive();
+}
+
+dsp::SignalProbeSnapshot AbdmAudioProcessor::readSignalProbe() const noexcept
+{
+    return session_.readSignalProbe();
+}
+
 void AbdmAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
     const juce::ScopedLock sl(stateLock_);

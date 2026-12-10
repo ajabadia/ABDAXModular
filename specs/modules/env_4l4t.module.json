@@ -6,19 +6,88 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente libre bipolar de cuatro niveles y cuatro tiempos. Repeat y disparo externo para dibujar contornos complejos y rítmicos.",
-    "tags": ["envelope", "4l4t", "neuron", "bipolar", "cv", "modulation"],
+    "tags": [
+      "envelope",
+      "4l4t",
+      "neuron",
+      "bipolar",
+      "cv",
+      "modulation",
+      "env",
+      "envolvente",
+      "mod",
+      "contour"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "level1":  { "label": "Level 1",  "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "level2":  { "label": "Level 2",  "min": -1, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "level3":  { "label": "Level 3",  "min": -1, "max": 1, "default": -0.5, "step": 0.01, "units": "" },
-    "level4":  { "label": "Level 4",  "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "time1":   { "label": "Time 1",   "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "" },
-    "time2":   { "label": "Time 2",   "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" },
-    "time3":   { "label": "Time 3",   "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
-    "time4":   { "label": "Time 4",   "min": 0, "max": 1, "default": 0.25, "step": 0.01, "units": "" },
+    "level1": {
+      "label": "Level 1",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "level2": {
+      "label": "Level 2",
+      "min": -1,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "level3": {
+      "label": "Level 3",
+      "min": -1,
+      "max": 1,
+      "default": -0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "level4": {
+      "label": "Level 4",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "time1": {
+      "label": "Time 1",
+      "min": 0,
+      "max": 1,
+      "default": 0.1,
+      "step": 0.01,
+      "units": ""
+    },
+    "time2": {
+      "label": "Time 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01,
+      "units": ""
+    },
+    "time3": {
+      "label": "Time 3",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "time4": {
+      "label": "Time 4",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01,
+      "units": ""
+    },
     "repeat": {
       "label": "Repeat",
       "min": 0,
@@ -27,15 +96,36 @@
       "step": 1,
       "units": "",
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "On", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -59,6 +149,8 @@
         "out": "out"
       }
     },
-    "puredata": { "object": "env4l4t~" }
+    "puredata": {
+      "object": "env4l4t~"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { createModalDialog } from '@abdsynths/shared/components';
+import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
 import { getLocale, onLocaleChange, setLocale, t } from '../i18n/abdmI18n.mjs';
 import { presetDir } from '../io/presetStore.mjs';
 
@@ -89,22 +90,19 @@ export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSc
           </div>
           <span class="abdm-settings-hint">${esc(midiHint)}</span>
         </div>
-        <div class="abdm-settings-field abdm-settings-field--full">
-          <span class="abdm-settings-label">${esc(t('abdmSettings.ksolotiSection'))}</span>
-          <div class="abdm-midi-grid">
-            <input type="text" class="abdm-settings-input" data-ksoloti-path="axolotiFactory" value="${esc(state.ksolotiPaths?.axolotiFactory || '')}" placeholder="Ruta axoloti-factory..." />
-            <input type="text" class="abdm-settings-input" data-ksoloti-path="axolotiContrib" value="${esc(state.ksolotiPaths?.axolotiContrib || '')}" placeholder="Ruta axoloti-contrib..." />
-            <input type="text" class="abdm-settings-input" data-ksoloti-path="ksolotiObjects" value="${esc(state.ksolotiPaths?.ksolotiObjects || '')}" placeholder="Ruta ksoloti-objects..." />
-            <input type="text" class="abdm-settings-input" data-ksoloti-path="ksolotiContrib" value="${esc(state.ksolotiPaths?.ksolotiContrib || '')}" placeholder="Ruta ksoloti-contrib..." />
-          </div>
-        </div>
       </div>`;
 
     const dirIn = shell.body.querySelector('#abdm-set-workdir');
-    dirIn?.addEventListener('change', () => commit({ workingDirectory: dirIn.value.trim() }));
+    dirIn?.addEventListener('change', () => { commit({ workingDirectory: dirIn.value.trim() }); if (shell.isOpen()) render(); });
     shell.body.querySelector('#abdm-btn-browse')?.addEventListener('click', async () => {
-      const picked = await bridge?.chooseWorkingDir?.();
-      if (picked && dirIn) { dirIn.value = picked; commit({ workingDirectory: picked }); }
+      let picked = await bridge?.chooseWorkingDir?.();
+      if (!picked) {
+        try {
+          const res = await createWorkspaceStorageDriver().pickBanksRootDir?.();
+          picked = res?.banksRootDir || (typeof res === 'string' ? res : '');
+        } catch { /* cancelled */ }
+      }
+      if (picked && dirIn) { dirIn.value = picked; commit({ workingDirectory: picked }); if (shell.isOpen()) render(); }
     });
     shell.body.querySelector('#abdm-set-locale')?.addEventListener('change', (e) => {
       const nextLocale = e.target.value;
@@ -124,12 +122,6 @@ export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSc
       const toggle = () => bridge?.selectMidiInput?.(row.getAttribute('data-enabled') === '1' ? '' : row.getAttribute('data-midi-input-id'));
       row.addEventListener('click', toggle);
       row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    }
-    for (const kIn of shell.body.querySelectorAll('[data-ksoloti-path]')) {
-      kIn.addEventListener('change', () => {
-        const key = kIn.getAttribute('data-ksoloti-path');
-        commit({ ksolotiPaths: { ...(state.ksolotiPaths || {}), [key]: kIn.value.trim() } });
-      });
     }
   };
 

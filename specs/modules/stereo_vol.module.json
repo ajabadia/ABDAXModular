@@ -6,24 +6,69 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Control de volumen estéreo con entrada de volumen por CV: escala las dos entradas left y right por el valor de volume y entrega el resultado en left y right.",
-    "tags": ["utility", "volume", "stereo", "vca", "portable"],
+    "tags": [
+      "utility",
+      "volume",
+      "stereo",
+      "vca",
+      "portable",
+      "util",
+      "utilidad",
+      "cv",
+      "routing",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {},
   "ports": [
-    { "id": "left", "label": "L", "direction": "in", "type": "audio" },
-    { "id": "right", "label": "R", "direction": "in", "type": "audio" },
-    { "id": "volume", "label": "VOL", "direction": "in", "type": "cv" },
-    { "id": "out_l", "label": "L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "R", "direction": "out", "type": "audio" }
+    {
+      "id": "left",
+      "label": "L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "right",
+      "label": "R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "volume",
+      "label": "VOL",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_l",
+      "label": "L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "portable",
     "axoloti": {
       "object": "drj/audio/stereo_vol",
-      "portMap": { "left": "left", "right": "right", "volume": "volume", "out_l": "left", "out_r": "right" },
+      "portMap": {
+        "left": "left",
+        "right": "right",
+        "volume": "volume",
+        "out_l": "left",
+        "out_r": "right"
+      },
       "paramMap": {}
     }
   }

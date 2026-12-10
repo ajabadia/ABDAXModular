@@ -6,25 +6,56 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Una tensión fija a mano: el módulo que faltaba para afinar un VCO sin teclado, abrir un VCA a un nivel concreto o fijar el cutoff de un filtro. En modo bipolar entrega de -1 a +1 y en unipolar de 0 a 1, así que sirve tanto de referencia de cero como de offset para cualquier modulación.",
-    "tags": ["constant", "offset", "reference", "bipolar", "unipolar", "utility"],
+    "tags": [
+      "constant",
+      "offset",
+      "reference",
+      "bipolar",
+      "unipolar",
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "value": { "label": "Value", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
+    "value": {
+      "label": "Value",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
     "mode": {
       "label": "Mode",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Bipolar", "value": 0 },
-        { "label": "Unipolar", "value": 1 }
+        {
+          "label": "Bipolar",
+          "value": 0
+        },
+        {
+          "label": "Unipolar",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

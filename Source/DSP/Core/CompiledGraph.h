@@ -4,6 +4,7 @@
 #include "Core/PortBus.h"
 #include "Core/Routing.h"
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -47,6 +48,14 @@ struct WireOp
     bool isFeedback{false};
 };
 
+struct SignalProbeSnapshot
+{
+    float value{0.0f};
+    float peak{0.0f};
+    std::uint32_t activeChannels{1};
+    bool valid{false};
+};
+
 class CompiledGraph
 {
 public:
@@ -77,6 +86,12 @@ public:
     void processSubBlock(const ProcessContext& ctx, const AudioIoView& audio, bool measureCpu) noexcept;
 
     void resetCpuAccumulators() noexcept;
+
+    void setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept;
+    void clearTarget() noexcept;
+    [[nodiscard]] SignalProbeSnapshot readSignalProbe() const noexcept;
+    [[nodiscard]] bool signalProbeActive() const noexcept { return probeActive_.load(std::memory_order_relaxed); }
+
     [[nodiscard]] const std::vector<float>& nodeCpuNs() const noexcept { return nodeCpuNs_; }
 
     [[nodiscard]] std::size_t nodeCount() const noexcept { return nodes_.size(); }
@@ -85,6 +100,8 @@ public:
     [[nodiscard]] const std::vector<std::uint32_t>& executionOrderKeys() const noexcept { return execKeys_; }
 
 private:
+    void updateSignalProbe() noexcept;
+
     struct NodeSlot
     {
         std::uint32_t instanceKey{0};
@@ -123,6 +140,15 @@ private:
     std::vector<MidiRouteSlot> midiRoutes_;
     std::size_t totalWires_{0};
     std::size_t feedbackWires_{0};
+
+    std::atomic<bool> probeActive_{false};
+    std::atomic<bool> probeInput_{true};
+    std::atomic<std::uint32_t> probeInstanceKey_{0};
+    std::atomic<std::uint16_t> probePortIndex_{0};
+    std::atomic<float> probeValue_{0.0f};
+    std::atomic<float> probePeak_{0.0f};
+    std::atomic<std::uint32_t> probeChannels_{1};
+    std::atomic<bool> probeValid_{false};
 };
 
 } // namespace abd::axmod::dsp

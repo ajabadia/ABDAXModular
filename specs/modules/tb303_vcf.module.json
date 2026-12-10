@@ -6,9 +6,20 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Ladder de diodos de cuatro polos con sobremuestreo doble y filtro posterior de agudos. Aprieta el carácter ácido del 303 sin perder el golpe.",
-    "tags": ["filter", "ladder", "diodo", "tb303"],
+    "tags": [
+      "filter",
+      "ladder",
+      "diodo",
+      "tb303",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
     "cutoff": {
@@ -28,10 +39,30 @@
     }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "cutoff_cv", "label": "CV", "direction": "in", "type": "cv" },
-    { "id": "res_cv", "label": "CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cutoff_cv",
+      "label": "CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "res_cv",
+      "label": "CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -48,14 +79,90 @@
     "layout": {
       "gridSnap": 5,
       "containers": [
-        { "id": "acid_sec", "label": "DIODE 303", "pos": { "x": 10, "y": 40 }, "size": { "w": 130, "h": 240 }, "variant": "section" }
+        {
+          "id": "acid_sec",
+          "label": "DIODE 303",
+          "pos": {
+            "x": 10,
+            "y": 40
+          },
+          "size": {
+            "w": 130,
+            "h": 240
+          },
+          "variant": "section"
+        }
       ]
     },
     "controls": [
-      { "id": "cutoff", "bind": "cutoff", "pos": { "x": 45, "y": 60 }, "presentation": { "container": "acid_sec", "component": "knob", "variant": "xl_amber", "size": { "w": 55, "h": 55 } } },
-      { "id": "reso_led", "bind": "resonance", "pos": { "x": 115, "y": 65 }, "presentation": { "container": "acid_sec", "component": "led", "variant": "5mm_red", "size": { "w": 10, "h": 10 } } },
-      { "id": "resonance", "bind": "resonance", "pos": { "x": 20, "y": 150 }, "presentation": { "container": "acid_sec", "component": "knob", "variant": "lg_cyan", "size": { "w": 45, "h": 45 } } },
-      { "id": "cutoff_disp", "bind": "cutoff", "pos": { "x": 75, "y": 160 }, "presentation": { "container": "acid_sec", "component": "display", "variant": "oled_amber", "size": { "w": 55, "h": 30 } } }
+      {
+        "id": "cutoff",
+        "bind": "cutoff",
+        "pos": {
+          "x": 45,
+          "y": 60
+        },
+        "presentation": {
+          "container": "acid_sec",
+          "component": "knob",
+          "variant": "xl_amber",
+          "size": {
+            "w": 55,
+            "h": 55
+          }
+        }
+      },
+      {
+        "id": "reso_led",
+        "bind": "resonance",
+        "pos": {
+          "x": 115,
+          "y": 65
+        },
+        "presentation": {
+          "container": "acid_sec",
+          "component": "led",
+          "variant": "5mm_red",
+          "size": {
+            "w": 10,
+            "h": 10
+          }
+        }
+      },
+      {
+        "id": "resonance",
+        "bind": "resonance",
+        "pos": {
+          "x": 20,
+          "y": 150
+        },
+        "presentation": {
+          "container": "acid_sec",
+          "component": "knob",
+          "variant": "lg_cyan",
+          "size": {
+            "w": 45,
+            "h": 45
+          }
+        }
+      },
+      {
+        "id": "cutoff_disp",
+        "bind": "cutoff",
+        "pos": {
+          "x": 75,
+          "y": 160
+        },
+        "presentation": {
+          "container": "acid_sec",
+          "component": "display",
+          "variant": "oled_amber",
+          "size": {
+            "w": 55,
+            "h": 30
+          }
+        }
+      }
     ]
   }
 }

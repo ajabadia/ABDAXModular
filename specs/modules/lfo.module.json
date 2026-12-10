@@ -9,7 +9,9 @@
     "tags": [
       "lfo",
       "modulation",
-      "sample-and-hold"
+      "sample-and-hold",
+      "mod",
+      "modulacion"
     ],
     "defaultSkin": "inherit",
     "rack": {

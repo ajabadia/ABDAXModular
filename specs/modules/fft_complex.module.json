@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fft_complex",
+  "metadata": {
+    "name": "Complex FFT",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Transformada rápida de Fourier compleja por bloques. Toma entradas real e imaginaria y emite el espectro complejo (re_out, im_out).",
+    "tags": [
+      "fft",
+      "complex",
+      "spectral",
+      "pd",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "size": {
+      "label": "Size",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        {
+          "label": "64",
+          "value": 0
+        },
+        {
+          "label": "128",
+          "value": 1
+        },
+        {
+          "label": "256",
+          "value": 2
+        },
+        {
+          "label": "512",
+          "value": 3
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "re_in",
+      "label": "RE IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "im_in",
+      "label": "IM IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "re_out",
+      "label": "RE OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "im_out",
+      "label": "IM OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

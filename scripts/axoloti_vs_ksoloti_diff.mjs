@@ -31,6 +31,17 @@ if (isMain) {
 
   const result = audit(axoRoot, DEFAULT_AXO_ROOT);
   const report = formatReport(result);
+  if (process.argv.includes('--check'))
+  {
+    const current = fs.existsSync(DOC_FILE) ? fs.readFileSync(DOC_FILE, 'utf8') : '';
+    if (current !== `${report}\n`)
+    {
+      console.error('informe desactualizado: ejecuta node scripts/axoloti_vs_ksoloti_diff.mjs');
+      process.exit(1);
+    }
+    console.log('docs/axoloti-vs-ksoloti.md al dia');
+    process.exit(0);
+  }
   fs.writeFileSync(DOC_FILE, `${report}\n`, 'utf8');
   process.stdout.write(`${report}\n`);
   console.log('');

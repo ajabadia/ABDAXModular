@@ -3,6 +3,8 @@
 // mapeados por un puerto sin equivalente. Cada cable se atribuye a un solo typeId: al extremo que
 // falta y, si estan los dos mapeados, al de origen. Un cable que apunta a un modulo que ni siquiera
 // esta en el dump suma en cablesToUnsupported pero no en el desglose: no hay typeId al que culpar.
+// `omitted` trae solo los cables con perdida real: los pines sin ruta de audio (sync/link/gclk,
+// spectral shape mod) los separa splitOmitted porque se informan, no se pierden.
 export function cableLosses({ modules = [], cables = [], links, omitted = [] }) {
   const typeOf = new Map(modules.map((mod) => [`${mod.area}:${mod.index}`, mod.typeId]));
   const lost = {};

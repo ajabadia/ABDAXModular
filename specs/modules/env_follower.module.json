@@ -6,9 +6,19 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Detector de envolvente a partir de audio con tiempos de ataque y liberación. Convierte el nivel de una señal en voltaje de control.",
-    "tags": ["envelope", "follower", "envelope follower", "env"],
+    "tags": [
+      "envelope",
+      "follower",
+      "envelope follower",
+      "env",
+      "envolvente",
+      "mod",
+      "contour"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
     "attack": {
@@ -33,14 +43,30 @@
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Linear", "value": 0 },
-        { "label": "Exponential", "value": 1 }
+        {
+          "label": "Linear",
+          "value": 0
+        },
+        {
+          "label": "Exponential",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

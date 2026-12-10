@@ -40,7 +40,8 @@ export const es = {
   importModal: {
     axpTitle: 'IMPORTAR KSOLOTI (.axp)', pdTitle: 'IMPORTAR PURE DATA (.pd)', pchTitle: 'IMPORTAR NORD MODULAR (.pch)', error: 'Error {ext}: {reason}', cancel: 'Cancelar', confirm: 'Importar al Rack',
     summaryOk: 'Se importaran {modules} modulos y {cables} cables; se reemplazara el rack actual.', summaryEmpty: 'No se ha encontrado ningun modulo compatible en este fichero {ext}.',
-    compatible: 'Compatibles: {ids}', unsupported: 'Omitidos sin equivalencia ({n}): {types}', warnings: 'Advertencias ({n}): {list}',
+    compatible: 'Compatibles: {ids}', unsupported: 'Omitidos sin equivalencia ({n}): {types}', warnings: 'Advertencias ({n}): {list}', silenced: 'Silenciados sin modulo ({n}): {message} de mensaje/datos, {gui} de GUI, {directive} de directivas.',
+    dropped: 'Conexiones descartadas ({n}): {causes}', dropWhy: { unmapped: 'sin modulo equivalente', port: 'puerto inexistente', multichannel: 'sin E/S multicanal', noOutlet: 'salida sin modulo', controlInlet: 'inlet de control', busTarget: 'bus sin destino', busSource: 'bus sin fuente', controlBus: 'bus de control', dangling: 'sin objeto' }, infoPins: 'Pines sin ruta de audio ({n}): {list}',
   },
   common: { close: 'Cerrar', cancel: 'Cancelar', apply: 'Aplicar' },
   routing: {
@@ -70,8 +71,8 @@ export const es = {
   },
   abdmSettings: {
     badge: 'SISTEMA', title: 'AJUSTES GLOBALES',
-    workDirLabel: 'Directorio de Trabajo', workDirPlaceholder: 'Ruta para Patches, Banks, Modules y Exports...',
-    workDirHint: 'Subcarpetas: Patches/ · Banks/ · Modules/ · Exports/ · MidiLearn/', browseBtn: 'Explorar...',
+    workDirLabel: 'Directorio de Trabajo', workDirPlaceholder: 'Ruta raiz de trabajo de la suite (ABDSynths/ABDModular/...)',
+    workDirHint: 'Subcarpetas en ABDSynths/ABDModular/: Banks/ · Presets/ · Modules/ · Exports/ · MidiLearn/', browseBtn: 'Explorar...',
     localeLabel: 'Idioma', uiSchemeLabel: 'Esquema UI',
     schemeDark: 'Oscuro', schemeLight: 'Claro',
     engineLabel: 'Motor de Audio / Sample Rate', engineNative: '{sr} Hz · JUCE Nativo',
@@ -80,17 +81,17 @@ export const es = {
     midiRefresh: 'Actualizar', midiEmpty: 'Sin puertos detectados',
     midiNativeHint: 'El ruteo MIDI Nativo/Standalone se gestiona desde los ajustes de audio del host.',
     midiWebHint: 'WebMIDI activo en navegador. Revisa permisos si falta tu controlador.', midiConnected: 'Activo',
-    midiDisconnected: 'Inactivo', savedNotice: 'Ajustes guardados', ksolotiSection: 'Librerias Ksoloti / Axoloti (opcional)',
+    midiDisconnected: 'Inactivo', savedNotice: 'Ajustes guardados',
     presetDirsSection: 'Directorios de Presets', presetModulesDir: 'Presets de modulos', presetPatchesDir: 'Presets de patch',
-    presetDirsHint: 'Se crean y escriben bajo el directorio de trabajo (Presets/Modules y Presets/Patches). Sin host nativo se descargan como fichero.',
+    presetDirsHint: 'Se crean bajo ABDSynths/ABDModular/Presets/ (Modules y Selections). Sin host nativo se descargan como fichero.',
   },
   presetPicker: {
     badge: 'PRESETS', titleModule: 'Presets de modulo', titlePatch: 'Presets de patch', titleSelection: 'Selecciones (sub-patches)',
     empty: 'Sin presets en este directorio. Guarda uno o elige otro fichero.', browse: 'Elegir otro fichero...',
   },
   nav: {
-    subtitle: 'Bajo Mono Clasico', seq: 'Sec', arp: 'Arp', chords: 'Acordes', pads: '16 Pads', deck: 'Deck', matrix: 'Matriz',
-    seqAria: 'Secuenciador', arpAria: 'Arpegiador', chordsAria: 'Memoria de acordes', padsAria: '16 Pads', deckAria: 'Superficie de interpretacion', matrixAria: 'Matriz de patchbay',
+    subtitle: 'Bajo Mono Clasico', seq: 'Sec', arp: 'Arp', chords: 'Acordes', pads: '16 Pads', deck: 'Deck', matrix: 'Matriz', bankMgr: 'BANK MGR',
+    seqAria: 'Secuenciador', arpAria: 'Arpegiador', chordsAria: 'Memoria de acordes', padsAria: '16 Pads', deckAria: 'Superficie de interpretacion', matrixAria: 'Matriz de patchbay', bankMgrAria: 'Gestor de Bancos',
   },
   status: {
     activateAudio: 'Activar Audio', audioOn: 'Audio: ON',
@@ -101,7 +102,7 @@ export const es = {
     audioPaused: 'Audio: PAUSA', audioError: 'Audio: ERROR', diag440NativeOnly: 'El tono de 440 Hz solo existe en el motor nativo',
     panicBtn: 'Panic', panicAria: 'Silenciar notas (Escape)', addModuleBtn: '+ Modulo',
     addModuleAria: 'Anadir modulo', aboutSubtitle: 'Sintetizador Modular Eurorack Virtual',
-    recordWav: 'Grabar WAV', recordingWav: 'Detener WAV {time}', recordFailed: 'No se pudo grabar WAV: {reason}',
+    recordWav: 'Grabar WAV', recordingWav: 'Detener WAV {time}', recordFailed: 'No se pudo grabar WAV: {reason}', recordDisabledNative: 'No disponible en plugin (graba desde el DAW)', recordDisabledAudio: 'Activa el audio primero para grabar WAV',
   },
   exportPanel: {
     title: 'Exportar', targetKsoloti: 'Ksoloti (.axp)',

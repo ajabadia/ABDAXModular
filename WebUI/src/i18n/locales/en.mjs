@@ -40,7 +40,8 @@ export const en = {
   importModal: {
     axpTitle: 'IMPORT KSOLOTI (.axp)', pdTitle: 'IMPORT PURE DATA (.pd)', pchTitle: 'IMPORT NORD MODULAR (.pch)', error: 'Error {ext}: {reason}', cancel: 'Cancel', confirm: 'Import into Rack',
     summaryOk: 'Will import {modules} modules and {cables} cables; the current rack will be replaced.', summaryEmpty: 'No compatible modules found in this {ext} file.',
-    compatible: 'Compatible: {ids}', unsupported: 'Skipped without equivalent ({n}): {types}', warnings: 'Warnings ({n}): {list}',
+    compatible: 'Compatible: {ids}', unsupported: 'Skipped without equivalent ({n}): {types}', warnings: 'Warnings ({n}): {list}', silenced: 'Silenced without a module ({n}): {message} message/data, {gui} GUI, {directive} directives.',
+    dropped: 'Dropped connections ({n}): {causes}', dropWhy: { unmapped: 'no equivalent module', port: 'missing port', multichannel: 'no multichannel I/O', noOutlet: 'output without module', controlInlet: 'control inlet', busTarget: 'bus without target', busSource: 'bus without source', controlBus: 'control bus', dangling: 'missing object' }, infoPins: 'Pins without an audio route ({n}): {list}',
   },
   common: { close: 'Close', cancel: 'Cancel', apply: 'Apply' },
   routing: {
@@ -69,8 +70,8 @@ export const en = {
   },
   abdmSettings: {
     badge: 'SYSTEM', title: 'GLOBAL SETTINGS',
-    workDirLabel: 'Working Directory', workDirPlaceholder: 'Path for Patches, Banks, Modules and Exports...',
-    workDirHint: 'Subfolders: Patches/ · Banks/ · Modules/ · Exports/ · MidiLearn/', browseBtn: 'Browse...',
+    workDirLabel: 'Working Directory', workDirPlaceholder: 'Path for Suite Working Folder (ABDSynths/ABDModular/...)',
+    workDirHint: 'Subfolders under ABDSynths/ABDModular/: Banks/ · Presets/ · Modules/ · Exports/ · MidiLearn/', browseBtn: 'Browse...',
     localeLabel: 'Language', uiSchemeLabel: 'UI Scheme',
     schemeDark: 'Dark', schemeLight: 'Light',
     engineLabel: 'Audio Engine / Sample Rate', engineNative: '{sr} Hz · JUCE Native',
@@ -79,17 +80,17 @@ export const en = {
     midiRefresh: 'Refresh', midiEmpty: 'No ports detected',
     midiNativeHint: 'Native Standalone/DAW MIDI routing is managed by the host audio settings.',
     midiWebHint: 'WebMIDI active in browser. Re-check permissions if your controller is missing.', midiConnected: 'Active',
-    midiDisconnected: 'Inactive', savedNotice: 'Settings saved', ksolotiSection: 'Ksoloti / Axoloti libraries (optional)',
+    midiDisconnected: 'Inactive', savedNotice: 'Settings saved',
     presetDirsSection: 'Preset Directories', presetModulesDir: 'Module presets', presetPatchesDir: 'Patch presets',
-    presetDirsHint: 'Created and written under the working directory (Presets/Modules and Presets/Patches). Without a native host they are downloaded as files.',
+    presetDirsHint: 'Created under ABDSynths/ABDModular/Presets/ (Modules and Selections). Without a native host they are downloaded as files.',
   },
   presetPicker: {
     badge: 'PRESETS', titleModule: 'Module presets', titlePatch: 'Patch presets', titleSelection: 'Selections (sub-patches)',
     empty: 'No presets in this directory. Save one or pick another file.', browse: 'Pick another file...',
   },
   nav: {
-    subtitle: 'Classic Mono Bass', seq: 'Seq', arp: 'Arp', chords: 'Chords', pads: '16 Pads', deck: 'Deck', matrix: 'Matrix',
-    seqAria: 'Sequencer', arpAria: 'Arpeggiator', chordsAria: 'Chord Memory', padsAria: '16 Pads', deckAria: 'Performance Deck', matrixAria: 'Patchbay Matrix',
+    subtitle: 'Classic Mono Bass', seq: 'Seq', arp: 'Arp', chords: 'Chords', pads: '16 Pads', deck: 'Deck', matrix: 'Matrix', bankMgr: 'BANK MGR',
+    seqAria: 'Sequencer', arpAria: 'Arpeggiator', chordsAria: 'Chord Memory', padsAria: '16 Pads', deckAria: 'Performance Deck', matrixAria: 'Patchbay Matrix', bankMgrAria: 'Bank Manager',
   },
   status: {
     activateAudio: 'Enable Audio', audioOn: 'Audio: ON',
@@ -100,7 +101,7 @@ export const en = {
     audioPaused: 'Audio: PAUSED', audioError: 'Audio: ERROR', diag440NativeOnly: 'The 440 Hz tone is only available in the native engine',
     panicBtn: 'Panic', panicAria: 'All Notes Off (Escape)', addModuleBtn: '+ Module',
     addModuleAria: 'Add module', aboutSubtitle: 'Virtual Eurorack Modular Synthesizer',
-    recordWav: 'Record WAV', recordingWav: 'Stop WAV {time}', recordFailed: 'Could not record WAV: {reason}',
+    recordWav: 'Record WAV', recordingWav: 'Stop WAV {time}', recordFailed: 'Could not record WAV: {reason}', recordDisabledNative: 'Unavailable in plugin mode (record from your DAW)', recordDisabledAudio: 'Enable audio first to record WAV',
   },
   exportPanel: {
     title: 'Export', targetKsoloti: 'Ksoloti (.axp)',

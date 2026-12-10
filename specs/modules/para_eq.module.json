@@ -6,22 +6,89 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Una banda de ecualizacion parametrica estereo: eliges la frecuencia, la estrechez y cuanto sube o baja. Sirve para dar cuerpo a una caja, domar el nasal de una voz o dibujar un pico resonante que se mueve con el rack. El conmutador de frecuencia duplica el punto de corte y el interruptor la deja pasar sin tocar.",
-    "tags": ["filter", "eq", "parametric", "peaking", "stereo", "portable"],
+    "tags": [
+      "filter",
+      "eq",
+      "parametric",
+      "peaking",
+      "stereo",
+      "portable",
+      "filtro",
+      "vcf",
+      "tone"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "pitch": { "label": "Frequency", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "reso": { "label": "Q", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "gain": { "label": "Gain", "min": -1, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "fx2": { "label": "2x Freq", "min": 0, "max": 1, "default": 0, "step": 1, "units": "" },
-    "on": { "label": "On", "min": 0, "max": 1, "default": 1, "step": 1, "units": "" }
+    "pitch": {
+      "label": "Frequency",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "reso": {
+      "label": "Q",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "gain": {
+      "label": "Gain",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "fx2": {
+      "label": "2x Freq",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "on": {
+      "label": "On",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

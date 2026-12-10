@@ -68,6 +68,9 @@ test('buildImportSummary resume modulos y cables del patch importado', () => {
   assert.deepEqual(view.moduleIds, ['vco', 'vcf', 'vca']);
   assert.equal(view.summaryText, 'Se importaran 3 modulos y 4 cables; se reemplazara el rack actual.');
   assert.equal(view.modulesText, 'Compatibles: vco, vcf, vca');
+  // .axp/.pch no devuelven `dropped`: sin causa que contar no se pinta la linea de perdidas.
+  assert.equal(view.droppedCount, 0);
+  assert.equal(view.droppedText, '');
 });
 
 test('buildImportSummary incluye omitidos sin equivalencia y advertencias', () => {
@@ -76,15 +79,74 @@ test('buildImportSummary incluye omitidos sin equivalencia y advertencias', () =
     patch: { rack: { modules: [{ moduleId: 'lfo' }], cables: [] } },
     unsupportedObjects: [{ type: 'obj-1' }, { type: 'obj-2' }],
     warnings: ['sin equivalente Axoloti: obj-1', 'puerto perdido: in2'],
+    dropped: { unmapped: 2, port: 1, busTarget: 0, busSource: 0, controlBus: 0, dangling: 0 },
   };
   const view = buildImportSummary(res, 'pd');
   assert.equal(view.cableCount, 0);
+  assert.equal(view.droppedCount, 3);
+  assert.equal(view.droppedText, 'Conexiones descartadas (3): sin modulo equivalente (2), puerto inexistente (1)');
   assert.equal(view.unsupportedText, 'Omitidos sin equivalencia (2): obj-1, obj-2');
   assert.equal(view.warningsText, 'Advertencias (2): sin equivalente Axoloti: obj-1 | puerto perdido: in2');
 });
 
+test('buildImportSummary declara los objetos silenciados que no llegan a omitidos', () => {
+  const res = {
+    mappedCount: 1,
+    patch: { rack: { modules: [{ moduleId: 'vco' }], cables: [] } },
+    ignoredObjects: [{ type: 't', kind: 'message' }],
+    ignoredByKind: { message: 2, gui: 1, directive: 0 },
+    ignoredCount: 3,
+    unsupportedObjects: [],
+  };
+  const view = buildImportSummary(res, 'pd');
+  assert.equal(view.ignoredCount, 3);
+  assert.equal(view.ignoredText, 'Silenciados sin modulo (3): 2 de mensaje/datos, 1 de GUI, 0 de directivas.');
+  assert.equal(view.unsupportedText, '', 'silenciar no es omitir: no se mezclan');
+});
+
+test('buildImportSummary muestra los avisos agrupados por tipo con recuento', () => {
+  const res = {
+    mappedCount: 2,
+    patch: { rack: { modules: [{ moduleId: 'vco' }], cables: [] } },
+    unsupportedObjects: [{ type: 'snake~' }, { type: 'snake~' }, { type: 'cpole~' }],
+    unsupportedByType: [{ type: 'snake~', count: 2 }, { type: 'cpole~', count: 1 }],
+    warnings: ['objeto Pd no soportado: snake~', 'objeto Pd no soportado: snake~', 'objeto Pd no soportado: cpole~'],
+    warningGroups: [
+      { message: 'objeto Pd no soportado: snake~', count: 2 },
+      { message: 'objeto Pd no soportado: cpole~', count: 1 },
+    ],
+  };
+  const view = buildImportSummary(res, 'pd');
+  assert.equal(view.unsupportedText, 'Omitidos sin equivalencia (3): snake~ (2), cpole~');
+  assert.equal(view.warningsText, 'Advertencias (3): objeto Pd no soportado: snake~ (2) | objeto Pd no soportado: cpole~');
+});
+
+test('buildImportSummary agrupa los repetidos aunque el importador no los agrupe', () => {
+  const res = {
+    mappedCount: 1,
+    patch: { rack: { modules: [{ moduleId: 'vco' }], cables: [] } },
+    unsupportedObjects: [{ type: 'obj-1' }, { type: 'obj-1' }],
+    warnings: ['sin equivalente: obj-1', 'sin equivalente: obj-1', 'puerto perdido: in2'],
+  };
+  const view = buildImportSummary(res, 'axp');
+  assert.equal(view.unsupportedText, 'Omitidos sin equivalencia (2): obj-1 (2)');
+  assert.equal(view.warningsText, 'Advertencias (3): sin equivalente: obj-1 (2) | puerto perdido: in2');
+});
+
+test('buildImportSummary lista todos los tipos agrupados, sin recortar', () => {
+  const warnings = [];
+  for (let i = 0; i < 9; i += 1) warnings.push(`aviso tipo ${i}`, `aviso tipo ${i}`);
+  const res = { mappedCount: 1, patch: { rack: { modules: [{ moduleId: 'vco' }], cables: [] } }, warnings };
+  const view = buildImportSummary(res, 'pd');
+  assert.equal(view.warningsText,
+    'Advertencias (18): aviso tipo 0 (2) | aviso tipo 1 (2) | aviso tipo 2 (2) | aviso tipo 3 (2) | aviso tipo 4 (2) | aviso tipo 5 (2) | aviso tipo 6 (2) | aviso tipo 7 (2) | aviso tipo 8 (2)');
+  assert.equal('warningsDetailText' in view, false, 'el bloque con scroll ya ensena todos los tipos');
+});
+
 test('buildImportSummary tolera resultados incompletos y formatos desconocidos', () => {
   const view = buildImportSummary(undefined);
+  assert.equal(view.ignoredText, '');
+  assert.equal(view.ignoredCount, 0);
   assert.equal(view.format, 'axp');
   assert.equal(view.canImport, false);
   assert.equal(view.summaryText, 'No se ha encontrado ningun modulo compatible en este fichero .axp.');
@@ -99,4 +161,16 @@ test('formatImportError usa la extension del formato', () => {
   assert.equal(formatImportError('pd', 'XML roto'), 'Error .pd: XML roto');
   assert.equal(formatImportError('axp', 'XML roto'), 'Error .axp: XML roto');
   assert.equal(formatImportError(undefined, 'sin catalogo'), 'Error .axp: sin catalogo');
+});
+
+test('buildImportSummary informa los pines sin ruta de audio sin contarlos como aviso', () => {
+  const view = buildImportSummary({
+    mappedCount: 2,
+    patch: { rack: { modules: [{ moduleId: 'step_seq_16' }, { moduleId: 'vco' }] }, cables: [] },
+    infoPinLabels: ['sync', 'sync', 'link'],
+  }, 'pch');
+  assert.equal(view.infoCount, 3);
+  assert.equal(view.infoText, 'Pines sin ruta de audio (3): sync (2), link');
+  assert.equal(view.warningsText, '');
+  assert.equal(buildImportSummary({ mappedCount: 1 }, 'pch').infoText, '');
 });

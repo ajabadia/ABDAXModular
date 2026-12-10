@@ -12,7 +12,10 @@
       "envelope",
       "lfo",
       "mutable",
-      "desktop_only"
+      "desktop_only",
+      "mod",
+      "modulation",
+      "modulacion"
     ],
     "defaultSkin": "moog",
     "rack": {

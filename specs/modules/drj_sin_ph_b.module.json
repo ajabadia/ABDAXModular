@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "drj_sin_ph_b",
+  "metadata": {
+    "name": "DRJ Sin Phase B",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO seno con entrada de fase y reset (drj/lfo/phase_sine).",
+    "tags": ["lfo","sine","phase","drj","axoloti","portable","modulation"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -64, "max": 64, "default": -16, "step": 1, "units": "st" }
+  },
+  "ports": [
+    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
+    { "id": "phase", "label": "PHASE", "direction": "in", "type": "cv" },
+    { "id": "reset", "label": "RESET", "direction": "in", "type": "gate" },
+    { "id": "sine", "label": "SINE", "direction": "out", "type": "cv" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "drj/lfo/phase_sine",
+      "paramMap": { "pitch": "pitch" },
+      "portMap": { "pitch": "pitch", "phase": "phase", "reset": "reset", "sine": "sine" }
+    }
+  }
+}

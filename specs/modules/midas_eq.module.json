@@ -6,41 +6,150 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Ecualizador musical de consola Midas con estantes de graves y agudos y dos bandas paramétricas de medios. Ganancia, frecuencia y Q por banda.",
-    "tags": ["eq", "midas", "console", "filter", "fx"],
+    "tags": [
+      "eq",
+      "midas",
+      "console",
+      "filter",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 12 }
+    "rack": {
+      "hp": 12
+    }
   },
   "params": {
-    "low_gain": { "label": "Low Gain", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "low_freq": { "label": "Low Freq", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "low_mid_gain": { "label": "Lo-Mid Gain", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "low_mid_freq": { "label": "Lo-Mid Freq", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "low_mid_q": { "label": "Lo-Mid Q", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "high_mid_gain": { "label": "Hi-Mid Gain", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "high_mid_freq": { "label": "Hi-Mid Freq", "min": 0, "max": 1, "default": 0.7, "step": 0.01, "units": "" },
-    "high_mid_q": { "label": "Hi-Mid Q", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "high_shelf_gain": { "label": "High Gain", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "high_shelf_freq": { "label": "High Freq", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
+    "low_gain": {
+      "label": "Low Gain",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "low_freq": {
+      "label": "Low Freq",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "low_mid_gain": {
+      "label": "Lo-Mid Gain",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "low_mid_freq": {
+      "label": "Lo-Mid Freq",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "low_mid_q": {
+      "label": "Lo-Mid Q",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "high_mid_gain": {
+      "label": "Hi-Mid Gain",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "high_mid_freq": {
+      "label": "Hi-Mid Freq",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "step": 0.01,
+      "units": ""
+    },
+    "high_mid_q": {
+      "label": "Hi-Mid Q",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "high_shelf_gain": {
+      "label": "High Gain",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "high_shelf_freq": {
+      "label": "High Freq",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
     "eq_in": {
       "label": "EQ In",
       "min": 0,
       "max": 1,
       "default": 1,
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "On", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "eq~" }
+    "puredata": {
+      "object": "eq~"
+    }
   }
 }

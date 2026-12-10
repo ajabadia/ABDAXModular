@@ -1,7 +1,6 @@
 import { resolveExport } from './resolveExport.mjs';
 import { ABD_CUSTOM_AXO_PACK, emitAxp } from './emitAxp.mjs';
-import { emitPd } from './emitPd.mjs';
-
+import { emitPd } from './emitPd.mjs'; import { checkTextParams, normalizeTextParams } from './textParams.mjs';
 const asMap = (m) => (m instanceof Map ? m : new Map(Object.entries(m ?? {})));
 const hasPort = (spec, direction, portId) => (spec?.ports ?? []).some((p) => p.direction === direction && p.id === portId);
 const hasParam = (spec, paramId) => Boolean(spec?.params && Object.hasOwn(spec.params, paramId));
@@ -32,6 +31,7 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
     ...(Array.isArray(m.tuningTable) ? { tuningTable: Array.from(m.tuningTable) } : {}),
     ...(m.locked ? { locked: true, lockedRow: Number(m.lockedRow ?? 0), lockedCol: Number(m.lockedCol ?? 0) } : {}),
     ...(m.targetRow != null ? { targetRow: Number(m.targetRow) } : {}),
+    ...(normalizeTextParams(m.textParams) ? { textParams: normalizeTextParams(m.textParams) } : {}),
     params: { ...(m.params ?? {}) },
   }));
 
@@ -115,6 +115,7 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
     const mid = typeof mod?.moduleId === 'string' ? mod.moduleId.trim() : '';
     if (!mid || !specs.has(mid)) errors.push(`moduleId desconocido en ${iid}: ${String(mod?.moduleId)}`);
     else specByInstance.set(iid, specs.get(mid));
+    checkTextParams(mod?.textParams, iid, specByInstance.get(iid), errors);
   }
 
   for (const c of raw.cables ?? []) {
@@ -136,7 +137,11 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
   for (const [k, v] of Object.entries(raw.macros ?? {})) {
     const iid = typeof v?.instanceId === 'string' ? v.instanceId : '';
     const pid = typeof v?.paramId === 'string' ? v.paramId : '';
-    if (!seenIds.has(iid) || !pid) continue;
+    if (!seenIds.has(iid)) {
+      errors.push(`Macro ${k} apunta a instancia inexistente: ${iid || '(vacia)'}`);
+      continue;
+    }
+    if (!pid) continue;
     const spec = specByInstance.get(iid);
     if (spec && !hasParam(spec, pid)) {
       errors.push(`Macro ${k} parametro inexistente en ${iid}: ${pid}`);
@@ -182,7 +187,8 @@ export function exportPatchText({ patch, catalog, format = 'axp', axpProfile = '
   const coveredCustom = fmt === 'axp' && portable.length === graph.modules.length;
   const text = blocked ? '' : fmt === 'axp' ? emitAxp(graph, warnings, { axpProfile }) : emitPd(graph, warnings);
   return {
-    ok: !blocked && (graph.status !== 'desktop_only' || coveredCustom),
+    // Un .pd no depende del hardware: los desktop_only se emiten desde `allowDesktop` y el texto es valido.
+    ok: !blocked && (fmt === 'pd' || graph.status !== 'desktop_only' || coveredCustom),
     blocked,
     omitted,
     text,

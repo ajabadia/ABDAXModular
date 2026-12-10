@@ -6,22 +6,68 @@
     "family": "io",
     "version": "1.0.0",
     "description": "Traduce voltaje por octava, compuerta, velocidad y una tensión de control a eventos MIDI. Lleva el rack hacia sintetizadores externos, samplers o el host.",
-    "tags": ["midi", "cv", "interface", "axoloti"],
+    "tags": [
+      "midi",
+      "cv",
+      "interface",
+      "axoloti",
+      "io",
+      "audio"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "channel": { "label": "Channel", "min": 1, "max": 16, "default": 1, "step": 1, "units": "" },
-    "cc_num": { "label": "CC", "min": 0, "max": 127, "default": 1, "step": 1, "units": "" }
+    "channel": {
+      "label": "Channel",
+      "min": 1,
+      "max": 16,
+      "default": 1,
+      "step": 1,
+      "units": ""
+    },
+    "cc_num": {
+      "label": "CC",
+      "min": 0,
+      "max": 127,
+      "default": 1,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "vel", "label": "VEL", "direction": "in", "type": "cv" },
-    { "id": "cc_in", "label": "CC IN", "direction": "in", "type": "cv" }
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "vel",
+      "label": "VEL",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "cc_in",
+      "label": "CC IN",
+      "direction": "in",
+      "type": "cv"
+    }
   ],
   "telemetry": [
-    { "id": "activity_led", "kind": "led" }
+    {
+      "id": "activity_led",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "portable",

@@ -6,9 +6,27 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Reproductor de one-shots con cuatro bancos: percusivo, transitorios, cuerdas cortas y ruido band-limited. Start, pitch, decay y reverse por disparo.",
-    "tags": ["sample", "one-shot", "drum", "wavetable", "osc", "desktop_only"],
+    "tags": [
+      "sample",
+      "one-shot",
+      "drum",
+      "wavetable",
+      "osc",
+      "desktop_only",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "percussion",
+      "percusion",
+      "wave",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "bank": {
@@ -18,15 +36,48 @@
       "default": 0,
       "step": 1,
       "choices": [
-        { "label": "Percusivo", "value": 0 },
-        { "label": "Transitorios", "value": 1 },
-        { "label": "Cuerdas cortas", "value": 2 },
-        { "label": "Ruido band-limited", "value": 3 }
+        {
+          "label": "Percusivo",
+          "value": 0
+        },
+        {
+          "label": "Transitorios",
+          "value": 1
+        },
+        {
+          "label": "Cuerdas cortas",
+          "value": 2
+        },
+        {
+          "label": "Ruido band-limited",
+          "value": 3
+        }
       ]
     },
-    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "start": { "label": "Start", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "decay": { "label": "Decay", "min": 0.01, "max": 4, "default": 0.4, "step": 0.01, "units": "s" },
+    "pitch": {
+      "label": "Pitch",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "start": {
+      "label": "Start",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0.01,
+      "max": 4,
+      "default": 0.4,
+      "step": 0.01,
+      "units": "s"
+    },
     "reverse": {
       "label": "Reverse",
       "min": 0,
@@ -34,20 +85,48 @@
       "default": 0,
       "step": 1,
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "On", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "pitch_cv", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "start_cv", "label": "START", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "pitch_cv",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "start_cv",
+      "label": "START",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "readsf~" }
+    "puredata": {
+      "object": "readsf~"
+    }
   }
 }

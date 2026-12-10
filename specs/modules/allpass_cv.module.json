@@ -6,17 +6,53 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Celda allpass de retardo corto cuyo coeficiente se mueve por CV: dispersa las frecuencias sin cambiar el balance tonal y, al mover la modulacion, la fase gira y el sonido se abre como un phaser lento o se vuelve vidrioso. Encadenando varias se construyen reverberaciones difusas y coros metalicos.",
-    "tags": ["allpass", "diffusion", "phase", "phaser", "reverb", "portable"],
+    "tags": [
+      "allpass",
+      "diffusion",
+      "phase",
+      "phaser",
+      "reverb",
+      "portable",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "reverberacion"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "delay": { "label": "Delay", "min": 1, "max": 200, "default": 20, "step": 1, "units": "ms" }
+    "delay": {
+      "label": "Delay",
+      "min": 1,
+      "max": 200,
+      "default": 20,
+      "step": 1,
+      "units": "ms"
+    }
   },
   "ports": [
-    { "id": "in",  "label": "IN",  "direction": "in",  "type": "audio" },
-    { "id": "mod", "label": "MOD", "direction": "in",  "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "mod",
+      "label": "MOD",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

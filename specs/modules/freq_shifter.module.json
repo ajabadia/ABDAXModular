@@ -6,26 +6,96 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Desplazador de frecuencia inarmónico con LFO y realimentación. Convierte cualquier timbre en campanas, metales y texturas robóticas.",
-    "tags": ["freq shifter", "bode", "hilbert", "ssb", "metallic", "stereo"],
+    "tags": [
+      "freq shifter",
+      "bode",
+      "hilbert",
+      "ssb",
+      "metallic",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "mix":          { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "shift_norm":   { "label": "Shift", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "lfo_rate":     { "label": "LFO Rate", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "lfo_depth":    { "label": "LFO Depth", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "feedback":     { "label": "Feedback", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "shift_norm": {
+      "label": "Shift",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "lfo_rate": {
+      "label": "LFO Rate",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "lfo_depth": {
+      "label": "LFO Depth",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "feedback": {
+      "label": "Feedback",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "freqshift~" }
+    "puredata": {
+      "object": "freqshift~"
+    }
   }
 }

@@ -63,45 +63,22 @@ test('los 5 patches de ejemplo validan y exportan XML .axp valido contra Ksoloti
   }
 });
 
-test('el menu File carga el banco Ksoloti Portable sin dialogo de fichero', async () => {
-  const { buildAbdmMenus } = await import('../WebUI/src/ui/abdmMenus.mjs');
-  const item = buildAbdmMenus(false, {}).find((m) => Array.isArray(m.items) && m.items.some((i) => i.action === 'openPatch')).items.find((i) => i.action === 'openShowcaseBank');
-  assert.ok(item, 'falta la entrada del banco Ksoloti Portable en File');
-  assert.equal(item.label, 'Banco Ksoloti Portable');
-  assert.equal(item.value, undefined, 'la carga debe ser directa, sin selector de fichero');
-});
+const flatItems = (list = []) => list.flatMap((i) => (i.submenu ? [i, ...flatItems(i.submenu)] : [i]));
+const findFileMenu = (buildAbdmMenus) => buildAbdmMenus({}).find((m) => Array.isArray(m.items) && flatItems(m.items).some((i) => i.action === 'openPatch'));
 
-test('el menu File carga el banco de fabrica junto al Ksoloti Portable', async () => {
+test('el menu File no duplica bancos y la barra superior expone BANK MGR unificado', async () => {
   const { buildAbdmMenus } = await import('../WebUI/src/ui/abdmMenus.mjs');
-  const items = buildAbdmMenus(false, {}).find((m) => Array.isArray(m.items) && m.items.some((i) => i.action === 'openPatch')).items;
-  const factory = items.find((i) => i.action === 'openFactoryBank');
-  assert.ok(factory, 'falta la entrada del banco de fabrica en File');
-  assert.equal(factory.id, 1109);
-  assert.equal(factory.label, 'Banco de fabrica');
-  assert.equal(factory.value, undefined, 'la carga debe ser directa, sin selector de fichero');
-  const firstBank = items.findIndex((i) => i.action === 'openShowcaseBank');
-  assert.deepEqual(items.slice(firstBank, firstBank + 3).map((i) => i.action), ['openShowcaseBank', 'openMutableBank', 'openFactoryBank'], 'los bancos en memoria van juntos en File');
+  const banksGroup = findFileMenu(buildAbdmMenus).items.find((i) => i.id === 1100);
+  assert.equal(banksGroup, undefined, 'no debe duplicarse Banks... en File');
   const navbar = fs.readFileSync(path.join(root, 'WebUI', 'src', 'ui', 'abdmNavbar.mjs'), 'utf8');
-  assert.match(navbar, /openFactoryBank: \(\) => openBankManagerModal\(\{[^}]*initialBank: loadFactoryBankText/, 'abdmNavbar: openFactoryBank sin loadFactoryBankText');
-});
-
-test('las entradas de banco del menu File cargan en memoria sin pisar el banco guardado', async () => {
-  const navbar = fs.readFileSync(path.join(root, 'WebUI', 'src', 'ui', 'abdmNavbar.mjs'), 'utf8');
-  for (const [action, loader] of [['openFactoryBank', 'loadFactoryBankText'], ['openShowcaseBank', 'loadShowcaseBankText']]) {
-    const call = navbar.match(new RegExp(`${action}: \\(\\) => openBankManagerModal\\(\\{[^}]*\\}`));
-    assert.ok(call, `abdmNavbar: falta ${action}`);
-    assert.match(call[0], new RegExp(`initialBank: ${loader}\\b`), `${action}: no carga ${loader}`);
-    assert.match(call[0], /persistInitial: false/, `${action}: no debe guardar el banco al cargarlo`);
-  }
-  // El gestor abierto por el usuario (sin banco inicial) sigue guardando con el valor por defecto.
-  assert.match(navbar, /openBankManager: \(\) => openBankManagerModal\(\{[^}]*\}\)/, 'abdmNavbar: falta openBankManager');
-  assert.equal(/openBankManager: \(\) => openBankManagerModal\(\{[^}]*persistInitial/.test(navbar), false, 'openBankManager no debe pasar persistInitial');
+  assert.match(navbar, /abdm-bank-mgr-btn/, 'abdmNavbar debe exponer el boton BANK MGR en la barra superior');
+  assert.match(navbar, /openModularUnifiedBankModal/, 'BANK MGR debe abrir la modal unificada');
 });
 
 test('el submenu de patches de ejemplo expone los 15 slugs reales', async () => {
   const { buildAbdmMenus } = await import('../WebUI/src/ui/abdmMenus.mjs');
-  const fileMenu = buildAbdmMenus(false, {}).find((m) => Array.isArray(m.items) && m.items.some((i) => i.action === 'openPatch'));
-  const examples = fileMenu.items.find((i) => i.submenu);
+  const fileMenu = findFileMenu(buildAbdmMenus);
+  const examples = fileMenu.items.find((i) => i.id === 105);
   assert.ok(examples, 'falta submenu de patches de ejemplo');
   assert.deepEqual(examples.submenu.map((s) => s.value), [
     ...FIXTURES,

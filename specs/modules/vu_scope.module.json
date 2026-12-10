@@ -6,26 +6,69 @@
     "family": "telemetry",
     "version": "1.0.0",
     "description": "Vúmetro y osciloscopio de auditoría. Muestra nivel y forma de onda sin procesar la señal.",
-    "tags": ["meter", "scope", "telemetry"],
+    "tags": [
+      "meter",
+      "scope",
+      "telemetry",
+      "analysis",
+      "analisis",
+      "monitor"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "timebase": { "label": "Time/Div", "min": 0.1, "max": 10.0, "default": 1.0, "units": "x" },
-    "gain": { "label": "Gain", "min": 0.1, "max": 4.0, "default": 1.0, "units": "x" }
+    "timebase": {
+      "label": "Time/Div",
+      "min": 0.1,
+      "max": 10,
+      "default": 1,
+      "units": "x"
+    },
+    "gain": {
+      "label": "Gain",
+      "min": 0.1,
+      "max": 4,
+      "default": 1,
+      "units": "x"
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "thru", "label": "THRU", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "thru",
+      "label": "THRU",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [
-    { "id": "rms_db", "kind": "scalar" },
-    { "id": "clip", "kind": "led" },
-    { "id": "wave_stream", "kind": "scope_tap" }
+    {
+      "id": "rms_db",
+      "kind": "scalar"
+    },
+    {
+      "id": "clip",
+      "kind": "led"
+    },
+    {
+      "id": "wave_stream",
+      "kind": "scope_tap"
+    }
   ],
   "export": {
     "profile": "visual_thru",
-    "bypassBridge": { "fromIn": "in", "toOut": "thru" },
+    "bypassBridge": {
+      "fromIn": "in",
+      "toOut": "thru"
+    },
     "puredata": {
       "object": "vu"
     }

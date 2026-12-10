@@ -6,27 +6,100 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Congelador rítmico que captura audio y lo repite con crossfade. Gate, trigger, longitud y regeneración para stutters y bucles vivos.",
-    "tags": ["freeze", "loop", "ambient", "gate", "fx"],
+    "tags": [
+      "freeze",
+      "loop",
+      "ambient",
+      "gate",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "granular",
+      "grain"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "length": { "label": "Length", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "feedback": { "label": "Feedback", "min": 0, "max": 1, "default": 0.6, "step": 0.01, "units": "" },
-    "regenerate": { "label": "Regenerate", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" }
+    "length": {
+      "label": "Length",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "feedback": {
+      "label": "Feedback",
+      "min": 0,
+      "max": 1,
+      "default": 0.6,
+      "step": 0.01,
+      "units": ""
+    },
+    "regenerate": {
+      "label": "Regenerate",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "freeze~" }
+    "puredata": {
+      "object": "freeze~"
+    }
   }
 }

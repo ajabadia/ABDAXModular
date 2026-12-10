@@ -6,14 +6,37 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Entrega la diferencia entre la muestra actual y la anterior, es decir, la pendiente de la senal. Con audio se comporta como un filtro que adelgaza y realza los bordes; con voltajes lentos convierte cada subida en un pulso, asi que un LFO o una envolvente se transforman en disparos.",
-    "tags": ["differentiator", "slope", "edge", "trigger", "portable"],
+    "tags": [
+      "differentiator",
+      "slope",
+      "edge",
+      "trigger",
+      "portable",
+      "filter",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {},
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

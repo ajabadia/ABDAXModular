@@ -59,6 +59,14 @@ public:
                          double sampleRate);
     bool setModuleTuning(std::uint32_t instanceKey, const float* table128, std::size_t count);
 
+    // Texto de un parametro de texto (p. ej. la formula de expr~). Solo lado de control, nunca
+    // desde el callback de audio. Sin heap: buffer fijo por instancia y parametro, con truncado
+    // silencioso; el modulo recibe el texto (y compila) en el setter, fuera de process().
+    static constexpr std::size_t kMaxTextParamBytes = 1025; // 1024 caracteres + NUL
+    static void copyTextParam(char* dst, std::size_t capacity, const char* src) noexcept;
+    bool setTextParam(std::uint32_t instanceKey, spec::TextParamId param, const char* text) noexcept;
+    [[nodiscard]] const char* textParam(std::uint32_t instanceKey, spec::TextParamId param) const noexcept;
+
     // Control / UI thread parameter & event setters (wait-free SPSC)
     bool setParam(std::uint32_t instanceKey, spec::ParamId param, float value) noexcept;
     void setMasterLevel(float level01) noexcept;
@@ -114,6 +122,10 @@ public:
     [[nodiscard]] double sampleRate() const noexcept { return sampleRate_; }
     void setCpuMeterEnabled(bool enabled) noexcept { engine_.setCpuMeterEnabled(enabled); }
     [[nodiscard]] bool isCpuMeterEnabled() const noexcept { return engine_.isCpuMeterEnabled(); }
+    void setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept { engine_.setSignalProbeTarget(instanceKey, portIndex, input); }
+    void clearTarget() noexcept { engine_.clearTarget(); }
+    [[nodiscard]] bool isSignalProbeActive() const noexcept { return engine_.signalProbeActive(); }
+    [[nodiscard]] SignalProbeSnapshot readSignalProbe() const noexcept { return engine_.readSignalProbe(); }
     [[nodiscard]] float totalCpuPct() const noexcept { return engine_.totalCpuPct(); }
     std::size_t readNodeCpu(std::uint32_t* dstKeys, float* dstPct, std::size_t maxCount) const noexcept
     {
@@ -126,6 +138,18 @@ private:
 
     bool pushControlEvent(const MidiEvent& ev) noexcept;
     void drainControlEvents() noexcept;
+
+    struct TextParamSlot
+    {
+        std::uint32_t instanceKey{0};
+        spec::TextParamId param{spec::TextParamId::none};
+        std::array<char, kMaxTextParamBytes> text{};
+    };
+    static constexpr std::size_t kMaxTextParamSlots = 64;
+
+    TextParamSlot* findTextSlot(std::uint32_t instanceKey, spec::TextParamId param) noexcept;
+    [[nodiscard]] const TextParamSlot* findTextSlot(std::uint32_t instanceKey, spec::TextParamId param) const noexcept;
+    void applyTextParamsTo(spec::ModuleId module, std::uint32_t instanceKey, IModuleDsp& mod) noexcept;
 
     static constexpr std::size_t kControlQueueCap = 256;
     static constexpr std::size_t kControlQueueMask = kControlQueueCap - 1;
@@ -140,6 +164,7 @@ private:
     std::unordered_map<std::uint32_t, std::shared_ptr<const UserSampleData>> liveSamples_{};
     std::vector<std::shared_ptr<const UserSampleData>> retiredSamples_{};
     std::unordered_map<std::uint32_t, std::array<float, 128>> liveTunings_{};
+    std::array<TextParamSlot, kMaxTextParamSlots> textSlots_{};
 
     // Lock-free atomic state shared with RT audio & telemetry
     std::atomic<VuScopeModule*> primaryScope_{nullptr};

@@ -1,3 +1,4 @@
+import { createPortJack } from '@abdsynths/shared/components/PatchCables/index.js';
 import { portLabel } from '../i18n/abdmI18n.mjs';
 
 export const el = (tag, cls, attrs = {}) => {
@@ -89,10 +90,14 @@ export function renderWidgetBody(o) {
         const port = (spec.ports || []).find((p) => p.id === portId);
         const dir = port?.direction || 'in'; const pType = port?.type || 'audio';
         const active = instance.activeJacks?.has(`${instance.instanceId}.${portId}`);
-        const jack = el('div', 'mod-jack', {
-            'data-jack-id': `${instance.instanceId}.${portId}`, 'data-jack-direction': dir, 'data-port-type': pType,
-            title: `${portLabel(port?.label || ctrl.label || portId)} (${dir.toUpperCase()} - ${pType})`,
-            style: `--jack-signal-color: var(--sig-${pType}); --jack-activity: ${active ? '0.92' : '0.25'};`,
+        const portTitleLabel = portLabel(port?.label || ctrl.label || portId);
+        const jack = createPortJack({
+            id: `${instance.instanceId}.${portId}`,
+            direction: dir,
+            signal: pType,
+            label: portTitleLabel,
+            title: `${portTitleLabel} (${dir.toUpperCase()} - ${pType})`,
+            active,
         });
         if (!label.textContent) label.textContent = portLabel(port?.label || portId);
         if (dir === 'out') label.classList.add('mod-port-label--out');

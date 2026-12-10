@@ -6,9 +6,20 @@
     "family": "lfo",
     "version": "1.0.0",
     "description": "LFO multiforma con sincronización, delay, slew y sample & hold. Modula con la irregularidad de un oscilador analógico en lugar de una rampa perfecta.",
-    "tags": ["lfo", "modulation", "s&h", "bpm"],
+    "tags": [
+      "lfo",
+      "modulation",
+      "s&h",
+      "bpm",
+      "mod",
+      "modulacion",
+      "delay",
+      "echo"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "waveform": {
@@ -17,13 +28,34 @@
       "max": 6,
       "default": 0,
       "choices": [
-        { "label": "Sine", "value": 0 },
-        { "label": "Triangle", "value": 1 },
-        { "label": "Square", "value": 2 },
-        { "label": "RampUp", "value": 3 },
-        { "label": "RampDown", "value": 4 },
-        { "label": "S&H", "value": 5 },
-        { "label": "S&G", "value": 6 }
+        {
+          "label": "Sine",
+          "value": 0
+        },
+        {
+          "label": "Triangle",
+          "value": 1
+        },
+        {
+          "label": "Square",
+          "value": 2
+        },
+        {
+          "label": "RampUp",
+          "value": 3
+        },
+        {
+          "label": "RampDown",
+          "value": 4
+        },
+        {
+          "label": "S&H",
+          "value": 5
+        },
+        {
+          "label": "S&G",
+          "value": 6
+        }
       ]
     },
     "rate": {
@@ -66,10 +98,30 @@
     }
   },
   "ports": [
-    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
-    { "id": "fm", "label": "FM", "direction": "in", "type": "cv" },
-    { "id": "reset", "label": "RST", "direction": "in", "type": "gate" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "fm",
+      "label": "FM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "reset",
+      "label": "RST",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

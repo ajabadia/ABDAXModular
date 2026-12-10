@@ -283,4 +283,26 @@ std::size_t GraphEngine::readNodeCpu(std::uint32_t* dstKeys, float* dstPct, std:
     return count;
 }
 
+void GraphEngine::setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept
+{
+    if (auto* graph = activeGraph_.load(std::memory_order_acquire)) graph->setSignalProbeTarget(instanceKey, portIndex, input);
+}
+
+void GraphEngine::clearTarget() noexcept
+{
+    if (auto* graph = activeGraph_.load(std::memory_order_acquire)) graph->clearTarget();
+}
+
+bool GraphEngine::signalProbeActive() const noexcept
+{
+    if (auto* graph = activeGraph_.load(std::memory_order_acquire)) return graph->signalProbeActive();
+    return false;
+}
+
+SignalProbeSnapshot GraphEngine::readSignalProbe() const noexcept
+{
+    if (auto* graph = activeGraph_.load(std::memory_order_acquire)) return graph->readSignalProbe();
+    return {};
+}
+
 } // namespace abd::axmod::dsp

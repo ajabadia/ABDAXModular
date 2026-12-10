@@ -83,12 +83,37 @@
     "param": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "min", "max", "default"],
+      "required": ["label"],
+      "if": { "required": ["type"] },
+      "then": {
+        "required": ["default"],
+        "properties": {
+          "default": { "type": "string" },
+          "maxLength": { "type": "integer", "minimum": 1, "maximum": 1024 }
+        },
+        "not": {
+          "anyOf": [
+            { "required": ["min"] },
+            { "required": ["max"] },
+            { "required": ["step"] },
+            { "required": ["exponent"] },
+            { "required": ["units"] },
+            { "required": ["choices"] }
+          ]
+        }
+      },
+      "else": {
+        "required": ["min", "max", "default"],
+        "properties": { "default": { "type": "number" } },
+        "not": { "required": ["maxLength"] }
+      },
       "properties": {
+        "type": { "const": "text" },
         "label": { "type": "string", "minLength": 1 },
         "min": { "type": "number" },
         "max": { "type": "number" },
-        "default": { "type": "number" },
+        "default": {},
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 1024 },
         "step": { "type": "number", "exclusiveMinimum": 0 },
         "exponent": { "type": "number", "exclusiveMinimum": 0 },
         "units": { "type": "string" },

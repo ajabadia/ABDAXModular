@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pole_zero",
+  "metadata": {
+    "name": "Pole / Zero",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro de un polo o de un cero con coeficiente numerico. En modo polo acumula la entrada con memoria y suaviza el sonido; en modo cero resta una copia retrasada y en reverso invierte el orden, igual que rpole~, rzero~ y rzero_rev~ de Pure Data.",
+    "tags": [
+      "filter",
+      "pole",
+      "zero",
+      "onepole",
+      "pd",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 4
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "choices": [
+        {
+          "label": "Pole",
+          "value": 0
+        },
+        {
+          "label": "Zero",
+          "value": 1
+        },
+        {
+          "label": "Zero Rev",
+          "value": 2
+        }
+      ]
+    },
+    "coef": {
+      "label": "Coef",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.001,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "coef_cv",
+      "label": "COEF",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": {
+      "object": "rpole~",
+      "allowDesktop": true
+    }
+  }
+}

@@ -21,12 +21,12 @@ test('filterModuleSpecs devuelve todos con query vacio y familia all', () => {
 
 test('filterModuleSpecs filtra por texto sobre nombre, id y tags', () => {
   assert.ok(filterModuleSpecs(specs, { query: 'clock' }).some((s) => s.id === 'clock_sync'));
-  assert.equal(filterModuleSpecs(specs, { query: 'audio_in' }).length, 1);
+  assert.equal(filterModuleSpecs(specs, { query: 'audio_in' }).length, 2);
   assert.ok(filterModuleSpecs(specs, { query: 'input' }).length >= 1);
 });
 
 test('filterModuleSpecs filtra por familia y bloque', () => {
-  assert.equal(filterModuleSpecs(specs, { family: 'io' }).length, 4);
+  assert.equal(filterModuleSpecs(specs, { family: 'io' }).length, 6);
   assert.ok(filterModuleSpecs(specs, { family: 'sequencer' }).some((s) => s.id === 'clock_sync'));
   assert.equal(filterModuleSpecs(specs, { family: 'noexiste' }).length, 0);
   assert.equal(filterModuleSpecs(specs, { family: 'all' }).length, specs.length);

@@ -623,6 +623,32 @@
       "en": "portable profile, exports as `logic/until` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
+  "buttercoef3": {
+    "summary": {
+      "es": "Calculadora de coeficientes Butterworth de 3 polos y 3 ceros. Convierte la frecuencia característica y la normalización en seis coeficientes para las celdas de polo y cero.",
+      "en": "Three-pole, three-zero Butterworth coefficient calculator. It turns the characteristic frequency and the normalization into six coefficients for the pole and zero cells."
+    },
+    "signalFlow": {
+      "es": "Entran CV por `freq` (0 en continua, 1 en Nyquist) y `norm` (0 normaliza en continua, 1 en Nyquist). Salen los seis coeficientes en el mismo orden que el objeto Pd: `norm_1`, `norm_2`, `real_1`, `real_2`, `imag_2a` e `imag_2b`.",
+      "en": "CV goes into `freq` (0 at DC, 1 at Nyquist) and `norm` (0 normalizes at DC, 1 at Nyquist). Six coefficients come out in the same order as the Pd object: `norm_1`, `norm_2`, `real_1`, `real_2`, `imag_2a` and `imag_2b`."
+    },
+    "tips": {
+      "es": [
+        "`imag_2b` es el conjugado de `imag_2a`: úsalo en la segunda celda compleja del par.",
+        "Con `freq` a cero los coeficientes de polo valen uno y la salida queda plana.",
+        "Mueve `norm` despues de fijar `freq`: cambia la ganancia del par complejo sin mover su ángulo."
+      ],
+      "en": [
+        "`imag_2b` is the conjugate of `imag_2a`: use it on the second complex cell of the pair.",
+        "With `freq` at zero the pole coefficients are one and the output stays flat.",
+        "Move `norm` after you set `freq`: it changes the gain of the complex pair without moving its angle."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el objeto Pd `buttercoef3` se importa y se exporta, pero no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: the Pd object `buttercoef3` is imported and exported, but there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
   "cabinet_dist": {
     "summary": {
       "es": "Distorsion asimetrica de voz con resonador de cabina inspirada en el Korg MS2000. Drive y mezcla para voces, pads y graves con cuerpo de altavoz.",
@@ -1507,6 +1533,32 @@
       "en": "`desktop_only` profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
+  "expr_audio": {
+    "summary": {
+      "es": "Módulo de audio con una fórmula de texto y dos entradas. Compila la expresión en el lado de control y la aplica a cada muestra de las entradas.",
+      "en": "Audio module with a text formula and two inputs. It compiles the expression on the control side and applies it to each input sample."
+    },
+    "signalFlow": {
+      "es": "Entra audio por `in` (entrada 1) y `in_2` (entrada 2) y sale por `out`; el campo `formula` guarda el texto y el motor lo compila al cambiarlo, fuera del hilo de audio. La fórmula usa x o $v1 como muestra de la entrada 1 y x2, in2 o $v2 como muestra de la entrada 2, números, sumas, restas, productos, divisiones, paréntesis y funciones como sin, cos, tanh, abs, exp, log, sqrt o floor. Si el texto no es válido, la salida copia la entrada. Si la fórmula cambia muchas veces por segundo, la salida puede copiar la entrada durante un bloque corto. En Pure Data el objeto es expr~ o fexpr~ y la fórmula va como argumento.",
+      "en": "Feed audio into `in` (input 1) and `in_2` (input 2) and take `out`; the `formula` field stores the text and the engine compiles it on change, outside the audio thread. The formula uses x or $v1 as the sample of input 1 and x2, in2 or $v2 as the sample of input 2, numbers, sums, subtractions, products, divisions, parentheses and functions such as sin, cos, tanh, abs, exp, log, sqrt or floor. If the text is not valid, the output copies the input. If the formula changes many times per second, the output can copy the input during a short block. In Pure Data the object is expr~ or fexpr~ and the formula goes as an argument."
+    },
+    "tips": {
+      "es": [
+        "Confirma el texto con Enter o al salir del campo: hasta entonces el motor no compila nada.",
+        "Si la fórmula tiene un error, la salida copia la entrada; si cambia muchas veces por segundo, también puede copiarla durante un bloque corto: revisa el texto antes de subir el nivel.",
+        "Guarda el patch después de cambiar la fórmula; el texto viaja con la instancia y el campo admite hasta 1024 caracteres."
+      ],
+      "en": [
+        "Confirm the text with Enter or by leaving the field: the engine compiles nothing before that.",
+        "If the formula has an error, the output copies the input; if it changes many times per second, it can also copy it during a short block: check the text before you raise the level.",
+        "Save the patch after you change the formula; the text travels with the instance and the field takes up to 1024 characters."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: la fórmula se compila en el escritorio; no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: the formula compiles on the desktop; there is no equivalent Ksoloti object and hardware export is blocked."
+    }
+  },
   "fair_comp": {
     "summary": {
       "es": "Compresor vari-mu estéreo de dos canales con seis constantes de tiempo y cuatro modos. Aprieta la mezcla con la suavidad del Fairchild 670.",
@@ -2235,12 +2287,98 @@
       "en": "Audio into `in_1`/`in_2`; `v_oct`, `freq_cv`, `res_cv` and `morph_cv` modulate cutoff, resonance and morph. Outputs `out_1`, `out_2`."
     },
     "tips": {
-      "es": ["Recorre `morph`: paso bajo al inicio, paso de banda en el centro y paso alto al final.", "`fold` pliega la senal antes de la no linealidad `drive`.", "`crossfade` mezcla los dos filtros; `mode` elige Dual, Series o Parallel."],
-      "en": ["Sweep `morph`: low-pass first, band-pass in the middle and high-pass at the end.", "`fold` folds the signal before `drive` shaping.", "`crossfade` blends both filters; `mode` chooses Dual, Series or Parallel."]
+      "es": [
+        "Recorre `morph`: paso bajo al inicio, paso de banda en el centro y paso alto al final.",
+        "`fold` pliega la senal antes de la no linealidad `drive`.",
+        "`crossfade` mezcla los dos filtros; `mode` elige Dual, Series o Parallel."
+      ],
+      "en": [
+        "Sweep `morph`: low-pass first, band-pass in the middle and high-pass at the end.",
+        "`fold` folds the signal before `drive` shaping.",
+        "`crossfade` blends both filters; `mode` chooses Dual, Series or Parallel."
+      ]
     },
     "ksolotiNote": {
       "es": "`desktop_only`: SVF TPT estereo dual por voz, sin objeto Ksoloti equivalente.",
       "en": "`desktop_only`: per-voice dual TPT SVF; no equivalent Ksoloti object."
+    }
+  },
+  "mi_elements": {
+    "summary": {
+      "es": "Sintesis fisica modal con exciters Bow, Blow, Strike, resonador inarmonico y space estereo.",
+      "en": "Modal physical synthesis with Bow, Blow, Strike exciters, inharmonic resonator and stereo space."
+    },
+    "signalFlow": {
+      "es": "`v_oct`, `gate`, `blow_in`, `strike_in`, `strength`, `fm`; salidas `out_l`, `out_r`.",
+      "en": "`v_oct`, `gate`, `blow_in`, `strike_in`, `strength`, `fm`; outputs `out_l`, `out_r`."
+    },
+    "tips": {
+      "es": [
+        "`geometry` cambia inarmonia; `brightness` abre parciales.",
+        "`damp`/`damping` controlan excitacion y caida; `position` mueve el pickup.",
+        "`space` anade reverb sin quitar respuesta seca."
+      ],
+      "en": [
+        "`geometry` changes inharmonicity; `brightness` opens partials.",
+        "`damp`/`damping` shape excitation and decay; `position` moves pickup.",
+        "`space` adds reverb without removing dry response."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "`desktop_only`, MIT; sin GPL v3 ni datos GPL.",
+      "en": "`desktop_only`, MIT; no GPL v3 or GPL data."
+    }
+  },
+  "mi_edges": {
+    "summary": {
+      "es": "Cuatro voces chiptune 8-bit: pulso variable, triangulo cuantizado, LFSR periodico corto y niveles.",
+      "en": "Four 8-bit chiptune voices: variable pulse, quantized triangle, short-period LFSR and levels."
+    },
+    "signalFlow": {
+      "es": "Entradas `v_oct_1`, `v_oct_2`, `v_oct_3`, `v_oct_4`; salidas `out`, `aux`.",
+      "en": "Inputs `v_oct_1`, `v_oct_2`, `v_oct_3`, `v_oct_4`; outputs `out`, `aux`."
+    },
+    "tips": {
+      "es": [
+        "`pw_1`, `pw_2`, `tri_bits`, `lfsr_mode`, `level_1`, `level_4`.",
+        "Entradas `v_oct_2` libres siguen `v_oct_1`.",
+        "Implementacion original MIT; no copia edges."
+      ],
+      "en": [
+        "`pw_1`, `pw_2`, `tri_bits`, `lfsr_mode`, `level_1`, `level_4`.",
+        "Unconnected `v_oct_2` follows `v_oct_1`.",
+        "Original MIT; no edges copying."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "`desktop_only`, MIT, sin GPL v3 ni tablas binarias.",
+      "en": "`desktop_only`, MIT, no GPL v3 or binary tables."
+    }
+  },
+  "mi_frames": {
+    "summary": {
+      "es": "Mixer morphing + keyframes de 4 canales con `frame`, `modulation`, `shift`.",
+      "en": "Four-channel morphing mixer + keyframes with `frame`, `modulation`, `shift`."
+    },
+    "signalFlow": {
+      "es": "Entradas `in_1`, `in_2`, `in_3`, `in_4`, `frame_cv`; salidas `out_1`, `out_2`, `out_3`, `out_4`, `mix`.",
+      "en": "Inputs `in_1`, `in_2`, `in_3`, `in_4`, `frame_cv`; outputs `out_1`, `out_2`, `out_3`, `out_4`, `mix`."
+    },
+    "tips": {
+      "es": [
+        "`ch_1`, `ch_2`, `ch_3`, `ch_4`.",
+        "`frame` recorre keyframes; `modulation` anade LFO; `shift` desplaza.",
+        "`mix` es la suma normalizada."
+      ],
+      "en": [
+        "`ch_1`, `ch_2`, `ch_3`, `ch_4`.",
+        "`frame` scans keyframes; `modulation` adds LFO; `shift` shifts.",
+        "`mix` returns normalized sum."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "`desktop_only`, MIT; keyframes sinteticos.",
+      "en": "`desktop_only`, MIT; synthetic keyframes."
     }
   },
   "mi_grids": {
@@ -2293,6 +2431,32 @@
     "ksolotiNote": {
       "es": "`desktop_only`: adapta el registro DEJA VU y el reparto de Marbles; `steps` cuantiza a 1-24 niveles. El disparo de `t_out` depende de `spread` porque el manifiesto no expone probabilidad propia.",
       "en": "`desktop_only`: adapts the DEJA VU register and the Marbles distribution; `steps` quantizes to 1-24 levels. The `t_out` trigger depends on `spread` because the manifest exposes no probability control."
+    }
+  },
+  "mi_peaks": {
+    "summary": {
+      "es": "Procesador modulador dual con Envelope, LFO, Tap LFO y Drum; dos canales independientes.",
+      "en": "Dual modulation processor with Envelope, LFO, Tap LFO and Drum; two independent channels."
+    },
+    "signalFlow": {
+      "es": "Entradas `trig_1`, `trig_2`; salidas `out_1`, `out_2`.",
+      "en": "Inputs `trig_1`, `trig_2`; outputs `out_1`, `out_2`."
+    },
+    "tips": {
+      "es": [
+        "`mode`, `p1_a`, `p1_b`, `p2_a`, `p2_b`.",
+        "Envelope attack/release; LFO rate/shape; Drum freq/tone.",
+        "Tap LFO reinicia por trigger."
+      ],
+      "en": [
+        "`mode`, `p1_a`, `p1_b`, `p2_a`, `p2_b`.",
+        "Envelope attack/release; LFO rate/shape; Drum freq/tone.",
+        "Tap LFO restarts on trigger."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "`desktop_only`, MIT; no GPL tests ni STM32.",
+      "en": "`desktop_only`, MIT; no GPL tests or STM32."
     }
   },
   "mi_plaits": {
@@ -2357,8 +2521,16 @@
       "en": "`gate`/`trig` start; `cv` modulates value and `level` scales; per-segment outputs `out_1`..`out_6`."
     },
     "tips": {
-      "es": ["`segments` recorta la cadena de 1 a 6; `type_1`, `type_6` elige Ramp, Step o Hold por tramo.", "`shape` curva las rampas; `time` fija la duracion total.", "En Loop el ciclo corre; en Gate sigue la puerta; en Trigger se dispara una vez."],
-      "en": ["`segments` trims the chain from 1 to 6; `type_1`, `type_6` chooses Ramp, Step or Hold per segment.", "`shape` curves ramps; `time` sets total duration.", "Loop runs continuously; Gate follows the gate; Trigger fires once."]
+      "es": [
+        "`segments` recorta la cadena de 1 a 6; `type_1`, `type_6` elige Ramp, Step o Hold por tramo.",
+        "`shape` curva las rampas; `time` fija la duracion total.",
+        "En Loop el ciclo corre; en Gate sigue la puerta; en Trigger se dispara una vez."
+      ],
+      "en": [
+        "`segments` trims the chain from 1 to 6; `type_1`, `type_6` chooses Ramp, Step or Hold per segment.",
+        "`shape` curves ramps; `time` sets total duration.",
+        "Loop runs continuously; Gate follows the gate; Trigger fires once."
+      ]
     },
     "ksolotiNote": {
       "es": "`desktop_only`: implementacion CV por voz inspirada en Stages; no emite `.axp`.",
@@ -2375,8 +2547,16 @@
       "en": "Audio `in_1`/`in_2`; excitation `excite_1`/`excite_2`; outputs `out_1`, `out_2`."
     },
     "tips": {
-      "es": ["`shape` cambia ataque/release; `mod` fija profundidad o ratio; `level` ajusta nivel.", "En Compressor, `excite_1` puede servir como detector externo.", "Prueba Vactrol con `excite_1` lento para abrir/cerrar la puerta."],
-      "en": ["`shape` changes attack/release; `mod` sets depth or ratio; `level` adjusts output.", "In Compressor, `excite_1` can act as an external detector.", "Try Vactrol with slow `excite_1` to open and close the gate."]
+      "es": [
+        "`shape` cambia ataque/release; `mod` fija profundidad o ratio; `level` ajusta nivel.",
+        "En Compressor, `excite_1` puede servir como detector externo.",
+        "Prueba Vactrol con `excite_1` lento para abrir/cerrar la puerta."
+      ],
+      "en": [
+        "`shape` changes attack/release; `mod` sets depth or ratio; `level` adjusts output.",
+        "In Compressor, `excite_1` can act as an external detector.",
+        "Try Vactrol with slow `excite_1` to open and close the gate."
+      ]
     },
     "ksolotiNote": {
       "es": "`desktop_only`: dos canales por voz, memoria fija y sin asignaciones en `process()`.",
@@ -4791,6 +4971,58 @@
       "en": "portable profile, exports as `math/window` on Ksoloti 1.1.0 and sounds the same in the desktop rack."
     }
   },
+  "pole_zero": {
+    "summary": {
+      "es": "Polo o cero de un coeficiente con memoria por voz. El modo polo acumula y suaviza; los modos cero y reverso restan una copia retrasada, igual que rpole~, rzero~ y rzero_rev~.",
+      "en": "One-pole or one-zero filter with per-voice memory. Pole mode accumulates and smooths; zero and reverse modes subtract a delayed copy, like rpole~, rzero~ and rzero_rev~."
+    },
+    "signalFlow": {
+      "es": "La senal entra por `in` y el coeficiente sale de `coef` mas `coef_cv`; `mode` elige polo, cero o reverso y el resultado sale por `out`.",
+      "en": "The signal enters at `in` and the coefficient comes from `coef` plus `coef_cv`; `mode` picks pole, zero or reverse and the result leaves at `out`."
+    },
+    "tips": {
+      "es": [
+        "Coeficientes cerca de 1 alargan el polo y lo vuelven resonante; bajalos si la salida satura. El mando va de -1 a 1, asi que un patch de Pd con valores mayores se limita al importar.",
+        "En modo cero, `coef` a 1 mezcla la entrada con su copia de un sample antes, que suena mas brillante.",
+        "Cambia `mode` mientras suena la misma senal para comparar polo y cero con el mismo coeficiente."
+      ],
+      "en": [
+        "Coefficients near 1 stretch the pole and make it ring; lower them if the output saturates. The control stops at -1 and 1, so a Pd patch with larger values is limited on import.",
+        "In zero mode, `coef` at 1 mixes the input with a copy one sample old, which sounds brighter.",
+        "Change `mode` while the same signal plays to compare pole and zero with the same coefficient."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay objeto .axo equivalente, asi que solo suena en el rack de escritorio.",
+      "en": "`desktop_only` profile: there is no equivalent .axo object, so it only runs in the desktop rack."
+    }
+  },
+  "pole_zero_c": {
+    "summary": {
+      "es": "Polo o cero complejo: dos entradas y dos salidas con un coeficiente real y otro imaginario. Cubre cpole~, czero~ y czero_rev~ con el mismo selector de modo.",
+      "en": "Complex pole or zero: two inputs and two outputs with a real and an imaginary coefficient. It covers cpole~, czero~ and czero_rev~ with the same mode switch."
+    },
+    "signalFlow": {
+      "es": "Las dos senales entran por `in_re` e `in_im`; `coef_re` mas `coef_re_cv` y `coef_im` mas `coef_im_cv` dan el coeficiente, y `mode` elige polo, cero o reverso. Las salidas salen por `out_re` y `out_im`.",
+      "en": "The two signals enter at `in_re` and `in_im`; `coef_re` plus `coef_re_cv` and `coef_im` plus `coef_im_cv` set the coefficient, and `mode` picks pole, zero or reverse. The outputs leave at `out_re` and `out_im`."
+    },
+    "tips": {
+      "es": [
+        "Un coeficiente imaginario distinto de cero gira la fase: util para resonancias que se mueven en estereo. Los dos coeficientes se limitan a -1..1 al importar.",
+        "Prueba `coef_re` a 0.9 y `coef_im` a 0.2 para una resonancia suave y giratoria en modo polo.",
+        "En modo reverso la senal se adelanta un sample; con coeficientes altos cambia el timbre sin ganar volumen."
+      ],
+      "en": [
+        "A non-zero imaginary coefficient rotates the phase: useful for resonances that move across the stereo field. Both coefficients stop at -1 and 1 on import.",
+        "Try `coef_re` at 0.9 and `coef_im` at 0.2 for a soft, spinning resonance in pole mode.",
+        "In reverse mode the signal runs one sample ahead; with high coefficients the timbre changes without gaining level."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: no hay objeto .axo equivalente y los dos canales solo existen en el rack de escritorio.",
+      "en": "`desktop_only` profile: there is no equivalent .axo object and both channels only exist in the desktop rack."
+    }
+  },
   "poly_merge": {
     "summary": {
       "es": "Empaqueta hasta dieciseis entradas mono en un solo cable polifonico.",
@@ -5159,6 +5391,628 @@
     "ksolotiNote": {
       "es": "Solo escritorio (desktop_only).",
       "en": "Desktop only (desktop_only)."
+    }
+  },
+  "audio_in_8": {
+    "summary": {
+      "es": "Entrada de audio multicanal de hasta 8 canales con ganancia comun.",
+      "en": "Multichannel audio input with up to 8 discrete channels and shared gain."
+    },
+    "signalFlow": {
+      "es": "Salidas out_1..out_8 segun el numero de entradas activas del host y ganancia gain.",
+      "en": "Outputs out_1..out_8 from active host input channels scaled by gain."
+    },
+    "tips": {
+      "es": [
+        "Ajusta gain segun el nivel de tu interfaz.",
+        "En hosts estereo los canales 3..8 quedan en silencio.",
+        "Modulo desktop_only para routing multicanal."
+      ],
+      "en": [
+        "Set gain to match your audio interface level.",
+        "On stereo hosts channels 3..8 stay silent.",
+        "desktop_only module for multichannel routing."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo desktop_only multicanal; no exportable a Ksoloti hardware.",
+      "en": "Multichannel desktop_only module; not exportable to Ksoloti hardware."
+    }
+  },
+  "audio_out_8": {
+    "summary": {
+      "es": "Salida maestra multicanal de hasta 8 canales con nivel y limitador suave.",
+      "en": "Multichannel master output with up to 8 channels, level, and soft limiter."
+    },
+    "signalFlow": {
+      "es": "Entradas in_1..in_8 con level y limiter. En hosts estereo mezcla automaticamente impares a L y pares a R.",
+      "en": "Inputs in_1..in_8 with level and limiter. On stereo hosts odd channels fold to L and even channels fold to R."
+    },
+    "tips": {
+      "es": [
+        "Conserva las 8 conexiones discretas aunque escuches en estereo.",
+        "Deja limiter activo al sumar varios canales hacia L/R.",
+        "Usa audio_out estandar si el patch solo requiere estereo portable."
+      ],
+      "en": [
+        "Keep all 8 discrete connections even when monitoring in stereo.",
+        "Keep limiter active when folding multiple channels to L/R.",
+        "Use standard audio_out if the patch only needs portable stereo."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo desktop_only multicanal; no exportable a Ksoloti hardware.",
+      "en": "Multichannel desktop_only module; not exportable to Ksoloti hardware."
+    }
+  },
+  "rfft": {
+    "summary": {
+      "es": "Transformada rapida de Fourier real por bloques de 64 a 512 muestras para analisis espectral en el grafo.",
+      "en": "Block-based real Fast Fourier Transform from 64 to 512 samples for spectral processing inside the patch."
+    },
+    "signalFlow": {
+      "es": "Recibe audio temporal en `in` y entrega corrientes espectrales `re` e `im` segun `size`.",
+      "en": "Takes time-domain audio on `in` and outputs real `re` and imaginary `im` streams by `size`."
+    },
+    "tips": {
+      "es": [
+        "Usa `size` en 64 para compatibilidad directa con bloques de Pure Data.",
+        "Conecta `re` e `im` a filtros o multiplicadores antes de rifft.",
+        "Modulo desktop_only pensado para cadenas espectrales."
+      ],
+      "en": [
+        "Use `size` at 64 for direct Pure Data block compatibility.",
+        "Route `re` and `im` through spectral math before rifft.",
+        "Desktop-only module designed for spectral chains."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de procesamiento FFT por bloques; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile for FFT block processing and cannot export to Ksoloti hardware."
+    }
+  },
+  "rifft": {
+    "summary": {
+      "es": "Transformada inversa real de Fourier por bloques para reconstruir audio temporal desde espectro complejo.",
+      "en": "Block-based inverse real Fast Fourier Transform reconstructing time-domain audio from spectral bins."
+    },
+    "signalFlow": {
+      "es": "Recibe las corrientes `re` e `im` y entrega audio reconstruido en `out` con `normalize` opcional.",
+      "en": "Takes `re` and `im` streams and outputs reconstructed time-domain audio on `out` with optional `normalize`."
+    },
+    "tips": {
+      "es": [
+        "Deja `normalize` en Off si el patch ya divide por N como en Pure Data.",
+        "Activa `normalize` en On para ganancia unitaria directa en rack.",
+        "Iguala `size` con el modulo rfft previo."
+      ],
+      "en": [
+        "Leave `normalize` Off if the patch already divides by N like Pure Data.",
+        "Enable `normalize` On for unity gain in rack patches.",
+        "Match `size` with the preceding rfft module."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de procesamiento FFT por bloques; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile for FFT block processing and cannot export to Ksoloti hardware."
+    }
+  },
+  "fft_complex": {
+    "summary": {
+      "es": "Transformada rapida de Fourier compleja por bloques para manipulacion espectral de fase y magnitud.",
+      "en": "Block-based complex Fast Fourier Transform for full magnitude and phase spectral manipulation."
+    },
+    "signalFlow": {
+      "es": "Recibe entradas `re_in` e `im_in` y entrega el espectro complejo en `re_out` e `im_out`.",
+      "en": "Takes complex `re_in` and `im_in` inputs and outputs the transformed spectrum on `re_out` and `im_out`."
+    },
+    "tips": {
+      "es": [
+        "Ideal para desplazamiento de frecuencia espectral o vocoders complejos.",
+        "Ajusta `size` igual que en ifft_complex.",
+        "Modulo desktop_only sin normalizacion en la ida."
+      ],
+      "en": [
+        "Ideal for complex frequency shifting or phase vocoders.",
+        "Match `size` with the companion ifft_complex module.",
+        "Unnormalized forward FFT in desktop_only profile."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de procesamiento FFT por bloques; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile for FFT block processing and cannot export to Ksoloti hardware."
+    }
+  },
+  "ifft_complex": {
+    "summary": {
+      "es": "Transformada inversa compleja de Fourier por bloques para reconstruir pares real e imaginario en el tiempo.",
+      "en": "Block-based inverse complex Fast Fourier Transform reconstructing real and imaginary time-domain streams."
+    },
+    "signalFlow": {
+      "es": "Recibe `re_in` e `im_in` y entrega la senal reconstruida en `re_out` e `im_out` con `normalize`.",
+      "en": "Takes `re_in` and `im_in` and outputs reconstructed streams on `re_out` and `im_out` with `normalize`."
+    },
+    "tips": {
+      "es": [
+        "Deja `normalize` en Off en cadenas importadas de Pure Data.",
+        "Activa `normalize` en On para ganancia unitaria directa.",
+        "Iguala `size` con el bloque fft_complex de entrada."
+      ],
+      "en": [
+        "Leave `normalize` Off for imported Pure Data chains.",
+        "Enable `normalize` On for unity gain output.",
+        "Match `size` with the upstream fft_complex block."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de procesamiento FFT por bloques; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile for FFT block processing and cannot export to Ksoloti hardware."
+    }
+  },
+  "fft_filter": {
+    "summary": {
+      "es": "Filtro espectral FFT por bins con ventana Hann y solapamiento OLA al 50% para cortes quirurgicos.",
+      "en": "Hann-windowed 50% overlap-add FFT spectral bin filter for surgical frequency shaping."
+    },
+    "signalFlow": {
+      "es": "Procesa `in` modulando `cutoff_cv` y `tilt_cv` con mezcla `mix` hacia `out`.",
+      "en": "Processes `in` with `cutoff_cv` and `tilt_cv` modulation and `mix` control to `out`."
+    },
+    "tips": {
+      "es": [
+        "Usa `mode` Bandpass o Notch para cortes espectrales estrechos.",
+        "`tilt` inclina el brillo global antes de reconstruir por IFFT.",
+        "Ajusta `width` para controlar la campana espectral."
+      ],
+      "en": [
+        "Use Bandpass or Notch `mode` for narrow spectral cuts.",
+        "`tilt` shapes overall brightness before IFFT synthesis.",
+        "Adjust `width` to control spectral bandwidth."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de procesamiento FFT por bloques; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile for FFT block processing and cannot export to Ksoloti hardware."
+    }
+  },
+  "hilbert": {
+    "summary": {
+      "es": "Transformador de Hilbert de 12 polos en cuadratura para obtener senales desfasadas 90 grados en cualquier frecuencia audible.",
+      "en": "12-pole quadrature Hilbert transformer providing 90-degree phase-shifted signals across the audible spectrum."
+    },
+    "signalFlow": {
+      "es": "Recibe audio en `in` y entrega salidas en cuadratura `re` (0 grados) e `im` (90 grados).",
+      "en": "Takes audio at `in` and outputs quadrature components `re` (0 deg) and `im` (90 deg)."
+    },
+    "tips": {
+      "es": [
+        "Combina `re` e `im` con complex_mod para desplazamiento de frecuencia SSB.",
+        "Usa `re` e `im` en estereo para ampliar la imagen espacial.",
+        "No requiere ajuste de parametros para funcionar."
+      ],
+      "en": [
+        "Combine `re` and `im` with complex_mod for single-sideband frequency shifting.",
+        "Route `re` and `im` to stereo channels for wide quadrature spacing.",
+        "Requires no parameter tuning to operate cleanly."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de DSP; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile and cannot export to Ksoloti hardware."
+    }
+  },
+  "complex_mod": {
+    "summary": {
+      "es": "Multiplicador complejo de cuatro cuadrantes pensado para modulacion de banda lateral unica (SSB) y rotacion espectral.",
+      "en": "Four-quadrant complex multiplier designed for single-sideband (SSB) frequency shifting and spectral rotation."
+    },
+    "signalFlow": {
+      "es": "Multiplica los pares complejos `a_re`/`a_im` y `b_re`/`b_im` escalados por `gain` hacia `re` e `im`.",
+      "en": "Multiplies complex pairs `a_re`/`a_im` and `b_re`/`b_im` scaled by `gain` to `re` and `im`."
+    },
+    "tips": {
+      "es": [
+        "Conecta un par Hilbert en `a_re`/`a_im` y una cuadratura de seno/coseno en `b_re`/`b_im`.",
+        "La salida `re` entrega la suma/diferencia desplazada sin portadora.",
+        "Ajusta `gain` para compensar el nivel de salida."
+      ],
+      "en": [
+        "Feed a Hilbert pair into `a_re`/`a_im` and quadrature sine/cosine into `b_re`/`b_im`.",
+        "The `re` output yields clean shifted frequencies without carrier bleed.",
+        "Adjust `gain` to compensate output headroom."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de DSP; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile and cannot export to Ksoloti hardware."
+    }
+  },
+  "bonk": {
+    "summary": {
+      "es": "Detector de ataques y transientes sobre audio real con pulso de disparo, velocidad retenida y envolvente rapida.",
+      "en": "Real-time audio onset and transient detector generating trigger pulses, peak velocity CV, and fast envelope."
+    },
+    "signalFlow": {
+      "es": "Analiza `in` segun `thresh`, `min_time` y `mask` para emitir `trig`, `vel` y `env`.",
+      "en": "Analyzes `in` using `thresh`, `min_time`, and `mask` to output `trig`, `vel`, and `env`."
+    },
+    "tips": {
+      "es": [
+        "Sube `thresh` si hay demasiados falsos disparos por ruido de fondo.",
+        "Usa `min_time` para evitar rebotes en redobles o ataques largos.",
+        "Conecta `trig` a envolventes y `vel` al filtro o VCA."
+      ],
+      "en": [
+        "Raise `thresh` if background noise causes false triggers.",
+        "Increase `min_time` to debounce double hits or long attacks.",
+        "Patch `trig` to envelopes and `vel` to filter or VCA modulation."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de DSP; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile and cannot export to Ksoloti hardware."
+    }
+  },
+  "multi_tap_delay": {
+    "summary": {
+      "es": "Linea de retardo unica con cuatro taps independientes de hasta dos segundos, realimentacion global y salida de mezcla.",
+      "en": "Single delay line with four independent taps up to two seconds, global feedback, and wet/dry mix output."
+    },
+    "signalFlow": {
+      "es": "Recibe audio en `in` y modulacion en `fb_cv` con `time_1`..`time_4` hacia `out_1`..`out_4` y `mix`.",
+      "en": "Processes `in` with `fb_cv` and `time_1`..`time_4` into `out_1`..`out_4` and `mix`."
+    },
+    "tips": {
+      "es": [
+        "Usa `out_1`..`out_4` por separado para procesar cada repeticion distinto.",
+        "Ajusta `feedback` con `fb_cv` para estelas ritmicas largas.",
+        "La salida `mix` suma los cuatro taps con la senal seca segun `mix`."
+      ],
+      "en": [
+        "Use `out_1`..`out_4` individually to process each repeat separately.",
+        "Modulate `feedback` via `fb_cv` for rhythmic echo tails.",
+        "The `mix` output blends all four taps with dry audio via `mix`."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Modulo `desktop_only` de DSP; no exportable a Ksoloti hardware.",
+      "en": "Module uses the `desktop_only` profile and cannot export to Ksoloti hardware."
+    }
+  },
+  "mi_beads": {
+    "summary": {
+      "es": "Texturizador granular MI Beads (desktop) con time/frequency/shape/size/quality/seed/mix.",
+      "en": "MI Beads granular texture (desktop) with time/frequency/shape/size/quality/seed/mix."
+    },
+    "signalFlow": {
+      "es": "Entrada L/R por `in_l`/`in_r`; salidas `out_l`/`out_r`. Controles de grano y reverb moldean la textura.",
+      "en": "L/R inputs `in_l`/`in_r`; outputs `out_l`/`out_r`. Grain and reverb controls shape the texture."
+    },
+    "tips": {
+      "es": [
+        "Usa freeze para capturar y granularizar.",
+        "Ajusta density/size para nubes mas densas."
+      ],
+      "en": [
+        "Use freeze to capture and granulate.",
+        "Adjust density/size for denser clouds."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Implementacion original MIT (desktop_only), sin codigo GPL de eurorack.",
+      "en": "Original MIT implementation (desktop_only), no GPL eurorack code."
+    }
+  },
+  "brds_csaw": {
+    "summary": {
+      "es": "Oscilador CSaw de Braids (osc/brds/csaw) con pitch, timbre y color.",
+      "en": "Braids CSaw oscillator (osc/brds/csaw) with pitch, timbre and color."
+    },
+    "signalFlow": {
+      "es": "Control por `pitch`, `timbre`, `color`. Salida de audio por `wave`.",
+      "en": "Control via `pitch`, `timbre`, `color`. Audio output at `wave`."
+    },
+    "tips": {
+      "es": [
+        "Modula timbre para movimiento armonico.",
+        "Usa color para variar el caracter."
+      ],
+      "en": [
+        "Modulate timbre for harmonic motion.",
+        "Use color to vary character."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `osc/brds/csaw` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `osc/brds/csaw`."
+    }
+  },
+  "brds_vowel": {
+    "summary": {
+      "es": "Oscilador vocal/formante Braids (osc/brds/vowel) con pitch, timbre y color.",
+      "en": "Braids vowel/formant oscillator (osc/brds/vowel) with pitch, timbre and color."
+    },
+    "signalFlow": {
+      "es": "Control por `pitch`, `timbre`, `color`. Salida de audio por `wave`.",
+      "en": "Control via `pitch`, `timbre`, `color`. Audio output at `wave`."
+    },
+    "tips": {
+      "es": [
+        "Barrido de timbre para cambiar vocal.",
+        "Mezcla con otra fuente para coros."
+      ],
+      "en": [
+        "Sweep timbre to change vowel.",
+        "Mix with another source for choirs."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `osc/brds/vowel` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `osc/brds/vowel`."
+    }
+  },
+  "brds_wavetables": {
+    "summary": {
+      "es": "Oscilador wavetable Braids (osc/brds/wavetables) con pitch, timbre y color.",
+      "en": "Braids wavetable oscillator (osc/brds/wavetables) with pitch, timbre and color."
+    },
+    "signalFlow": {
+      "es": "Control por `pitch`, `timbre`, `color`. Salida de audio por `wave`.",
+      "en": "Control via `pitch`, `timbre`, `color`. Audio output at `wave`."
+    },
+    "tips": {
+      "es": [
+        "Timbre recorre la tabla.",
+        "Modula color para variar la posicion."
+      ],
+      "en": [
+        "Timbre scans the table.",
+        "Modulate color to vary position."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `osc/brds/wavetables` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `osc/brds/wavetables`."
+    }
+  },
+  "brds_blown": {
+    "summary": {
+      "es": "Modelo de instrumento de viento Braids (osc/brds/blown) con pitch, timbre y color.",
+      "en": "Braids blown instrument model (osc/brds/blown) with pitch, timbre and color."
+    },
+    "signalFlow": {
+      "es": "Control por `pitch`, `timbre`, `color`. Salida de audio por `wave`.",
+      "en": "Control via `pitch`, `timbre`, `color`. Audio output at `wave`."
+    },
+    "tips": {
+      "es": [
+        "Timbre controla el soplo.",
+        "Color cambia el material."
+      ],
+      "en": [
+        "Timbre controls breath.",
+        "Color changes material."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `osc/brds/blown` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `osc/brds/blown`."
+    }
+  },
+  "brds_bowed": {
+    "summary": {
+      "es": "Modelo de instrumento de arco Braids (osc/brds/bowed) con pitch, timbre y color.",
+      "en": "Braids bowed instrument model (osc/brds/bowed) with pitch, timbre and color."
+    },
+    "signalFlow": {
+      "es": "Control por `pitch`, `timbre`, `color`. Salida de audio por `wave`.",
+      "en": "Control via `pitch`, `timbre`, `color`. Audio output at `wave`."
+    },
+    "tips": {
+      "es": [
+        "Timbre ajusta la presion del arco.",
+        "Color modifica el brillo."
+      ],
+      "en": [
+        "Timbre adjusts bow pressure.",
+        "Color changes brightness."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `osc/brds/bowed` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `osc/brds/bowed`."
+    }
+  },
+  "brds_fluted": {
+    "summary": {
+      "es": "Modelo de flauta Braids (osc/brds/fluted) con pitch, timbre y color.",
+      "en": "Braids flute model (osc/brds/fluted) with pitch, timbre and color."
+    },
+    "signalFlow": {
+      "es": "Control por `pitch`, `timbre`, `color`. Salida de audio por `wave`.",
+      "en": "Control via `pitch`, `timbre`, `color`. Audio output at `wave`."
+    },
+    "tips": {
+      "es": [
+        "Timbre ajusta el aire.",
+        "Funciona bien en rango medio-alto."
+      ],
+      "en": [
+        "Timbre adjusts air.",
+        "Works well in mid-high range."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `osc/brds/fluted` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `osc/brds/fluted`."
+    }
+  },
+  "clds": {
+    "summary": {
+      "es": "Procesador granular/texture (fx/clds/clds) con controles de position, size, pitch, density, texture y mezcla.",
+      "en": "Granular/texture processor (fx/clds/clds) with position, size, pitch, density, texture and mix controls."
+    },
+    "signalFlow": {
+      "es": "Entradas `l`/`r`; salidas `l`/`r`. `freeze` congela el buffer; parametros de color y reverb moldean la textura.",
+      "en": "Inputs `l`/`r`; outputs `l`/`r`. `freeze` holds the buffer; color and reverb parameters shape texture."
+    },
+    "tips": {
+      "es": [
+        "Empieza con mezcla baja y freeze para pads.",
+        "Ajusta density/size para nubes mas densas."
+      ],
+      "en": [
+        "Start with low mix and freeze for pads.",
+        "Adjust density/size for denser clouds."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `fx/clds/clds` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `fx/clds/clds`."
+    }
+  },
+  "rngs_chorus": {
+    "summary": {
+      "es": "Chorus stereo (Axoloti fx/rngs/chorus) con amount/depth para ensanchar la senal.",
+      "en": "Stereo chorus (Axoloti fx/rngs/chorus) with amount/depth to widen the signal."
+    },
+    "signalFlow": {
+      "es": "Entrada L/R por `l` y `r`; salidas procesadas por `l` y `r` (out). `amount` mezcla y `depth` ajusta la modulacion.",
+      "en": "Feed L/R into `l` and `r`; processed outputs on `l` and `r`. `amount` sets mix and `depth` sets modulation."
+    },
+    "tips": {
+      "es": [
+        "Usa depth moderado para ensanche sutil.",
+        "Sube amount para efecto mas evidente."
+      ],
+      "en": [
+        "Use moderate depth for subtle widening.",
+        "Raise amount for a stronger effect."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `fx/rngs/chorus` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `fx/rngs/chorus`."
+    }
+  },
+  "rngs_ensemble": {
+    "summary": {
+      "es": "Ensemble stereo (Axoloti fx/rngs/ensemble) con amount/depth para un efecto tipo cuerdas.",
+      "en": "Stereo ensemble (Axoloti fx/rngs/ensemble) with amount/depth for a string-ensemble effect."
+    },
+    "signalFlow": {
+      "es": "Entrada L/R por `l` y `r`; salidas por `l` y `r`. `amount` mezcla y `depth` ajusta la intensidad.",
+      "en": "Feed L/R into `l` and `r`; outputs on `l` and `r`. `amount` sets mix and `depth` sets intensity."
+    },
+    "tips": {
+      "es": [
+        "Combina con pads para mayor riqueza.",
+        "Evita depth alto en graves."
+      ],
+      "en": [
+        "Combine with pads for richness.",
+        "Avoid high depth on low material."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `fx/rngs/ensemble` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `fx/rngs/ensemble`."
+    }
+  },
+  "tiar_fold": {
+    "summary": {
+      "es": "Plegador de onda (tiar/dist/fold) que anade armonicos al incrementar la ganancia.",
+      "en": "Wavefolder (tiar/dist/fold) that adds harmonics as gain increases."
+    },
+    "signalFlow": {
+      "es": "Entrada por `in`, salida plegada por `out`. `gain` controla la cantidad de plegado.",
+      "en": "Input at `in`, folded output at `out`. `gain` controls folding amount."
+    },
+    "tips": {
+      "es": [
+        "Modula gain con un LFO para movimiento timbrico.",
+        "Atenua la entrada si satura en exceso."
+      ],
+      "en": [
+        "Modulate gain with an LFO for timbral motion.",
+        "Attenuate input if it overfolds."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `tiar/dist/fold` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `tiar/dist/fold`."
+    }
+  },
+  "tiar_lphp1": {
+    "summary": {
+      "es": "Filtro de 1 polo con salidas lowpass y highpass simultaneas (tiar/filter/lphp1).",
+      "en": "1-pole filter with simultaneous lowpass and highpass outputs (tiar/filter/lphp1)."
+    },
+    "signalFlow": {
+      "es": "Entrada por `in`; salidas `lp` y `hp`. `pitch` ajusta la frecuencia de corte.",
+      "en": "Input at `in`; outputs `lp` and `hp`. `pitch` sets cutoff frequency."
+    },
+    "tips": {
+      "es": [
+        "Usa LP para suavizar y HP para limpiar graves.",
+        "Combina ambas salidas para efectos de cruce."
+      ],
+      "en": [
+        "Use LP to smooth and HP to clean lows.",
+        "Blend both outputs for crossover effects."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `tiar/filter/lphp1` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `tiar/filter/lphp1`."
+    }
+  },
+  "drj_glide_fast": {
+    "summary": {
+      "es": "Slew/glide rapido (drj/math/glide_fast) para suavizar senales de control.",
+      "en": "Fast slew/glide (drj/math/glide_fast) to smooth control signals."
+    },
+    "signalFlow": {
+      "es": "Entrada por `in`, salida suavizada por `out`. `en` habilita el glide; `time` fija la constante.",
+      "en": "Input at `in`, smoothed output at `out`. `en` enables glide; `time` sets the time constant."
+    },
+    "tips": {
+      "es": [
+        "Usa sobre pitch CV para portamento.",
+        "Desactiva `en` para bypass inmediato."
+      ],
+      "en": [
+        "Use on pitch CV for portamento.",
+        "Disable `en` for immediate bypass."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `drj/math/glide_fast` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `drj/math/glide_fast`."
+    }
+  },
+  "drj_sin_ph_b": {
+    "summary": {
+      "es": "LFO seno con entrada de fase (drj/lfo/phase_sine) y reset para sincronizar el ciclo.",
+      "en": "Sine LFO with phase input (drj/lfo/phase_sine) and reset to synchronize the cycle."
+    },
+    "signalFlow": {
+      "es": "Controla frecuencia por `pitch`; `phase` y `reset` ajustan sincronizacion. Salida seno por `sine`.",
+      "en": "Set frequency via `pitch`; `phase` and `reset` control sync. Sine output at `sine`."
+    },
+    "tips": {
+      "es": [
+        "Usa reset para sincronizar con reloj.",
+        "Modula phase para variaciones de timbre."
+      ],
+      "en": [
+        "Use reset to sync to clock.",
+        "Modulate phase for timbre variation."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil portable: port 1:1 del objeto `drj/lfo/phase_sine` de Axoloti/Ksoloti.",
+      "en": "Profile portable: 1:1 port of the Axoloti/Ksoloti object `drj/lfo/phase_sine`."
     }
   }
 }

@@ -10,7 +10,11 @@
       "osc",
       "vco",
       "rampa",
-      "circuito"
+      "circuito",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone"
     ],
     "defaultSkin": "moog",
     "rack": {
@@ -117,17 +121,137 @@
     "layout": {
       "gridSnap": 5,
       "containers": [
-        { "id": "pitch_sec", "label": "PITCH", "pos": { "x": 10, "y": 40 }, "size": { "w": 130, "h": 115 }, "variant": "section" },
-        { "id": "shape_sec", "label": "CORE", "pos": { "x": 10, "y": 165 }, "size": { "w": 130, "h": 115 }, "variant": "section" }
+        {
+          "id": "pitch_sec",
+          "label": "PITCH",
+          "pos": {
+            "x": 10,
+            "y": 40
+          },
+          "size": {
+            "w": 130,
+            "h": 115
+          },
+          "variant": "section"
+        },
+        {
+          "id": "shape_sec",
+          "label": "CORE",
+          "pos": {
+            "x": 10,
+            "y": 165
+          },
+          "size": {
+            "w": 130,
+            "h": 115
+          },
+          "variant": "section"
+        }
       ]
     },
     "controls": [
-      { "id": "coarse", "bind": "coarse", "pos": { "x": 20, "y": 55 }, "presentation": { "container": "pitch_sec", "component": "knob", "variant": "lg_amber", "size": { "w": 45, "h": 45 } } },
-      { "id": "fine", "bind": "fine", "pos": { "x": 95, "y": 65 }, "presentation": { "container": "pitch_sec", "component": "knob", "variant": "sm_cyan", "size": { "w": 25, "h": 25 } } },
-      { "id": "pulse_width", "bind": "pulse_width", "pos": { "x": 20, "y": 180 }, "presentation": { "container": "shape_sec", "component": "knob", "variant": "B_cyan", "size": { "w": 35, "h": 35 } } },
-      { "id": "fm_amount", "bind": "fm_amount", "pos": { "x": 85, "y": 180 }, "presentation": { "container": "shape_sec", "component": "knob", "variant": "B_amber", "size": { "w": 35, "h": 35 } } },
-      { "id": "current", "bind": "current", "pos": { "x": 20, "y": 235 }, "presentation": { "container": "shape_sec", "component": "knob", "variant": "sm_amber", "size": { "w": 25, "h": 25 } } },
-      { "id": "sync_led", "bindPort": "sync", "pos": { "x": 115, "y": 240 }, "presentation": { "container": "shape_sec", "component": "led", "variant": "5mm_amber", "size": { "w": 10, "h": 10 } } }
+      {
+        "id": "coarse",
+        "bind": "coarse",
+        "pos": {
+          "x": 20,
+          "y": 55
+        },
+        "presentation": {
+          "container": "pitch_sec",
+          "component": "knob",
+          "variant": "lg_amber",
+          "size": {
+            "w": 45,
+            "h": 45
+          }
+        }
+      },
+      {
+        "id": "fine",
+        "bind": "fine",
+        "pos": {
+          "x": 95,
+          "y": 65
+        },
+        "presentation": {
+          "container": "pitch_sec",
+          "component": "knob",
+          "variant": "sm_cyan",
+          "size": {
+            "w": 25,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "pulse_width",
+        "bind": "pulse_width",
+        "pos": {
+          "x": 20,
+          "y": 180
+        },
+        "presentation": {
+          "container": "shape_sec",
+          "component": "knob",
+          "variant": "B_cyan",
+          "size": {
+            "w": 35,
+            "h": 35
+          }
+        }
+      },
+      {
+        "id": "fm_amount",
+        "bind": "fm_amount",
+        "pos": {
+          "x": 85,
+          "y": 180
+        },
+        "presentation": {
+          "container": "shape_sec",
+          "component": "knob",
+          "variant": "B_amber",
+          "size": {
+            "w": 35,
+            "h": 35
+          }
+        }
+      },
+      {
+        "id": "current",
+        "bind": "current",
+        "pos": {
+          "x": 20,
+          "y": 235
+        },
+        "presentation": {
+          "container": "shape_sec",
+          "component": "knob",
+          "variant": "sm_amber",
+          "size": {
+            "w": 25,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "sync_led",
+        "bindPort": "sync",
+        "pos": {
+          "x": 115,
+          "y": 240
+        },
+        "presentation": {
+          "container": "shape_sec",
+          "component": "led",
+          "variant": "5mm_amber",
+          "size": {
+            "w": 10,
+            "h": 10
+          }
+        }
+      }
     ]
   }
 }

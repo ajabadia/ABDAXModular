@@ -6,29 +6,117 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Modulador en anillo con puente de diodos y oscilador de tres formas. Frecuencia, LFO, drive y mezcla generan sumas y restas con carácter analógico.",
-    "tags": ["ringmod", "ring modulation", "diode", "fm", "stereo"],
+    "tags": [
+      "ringmod",
+      "ring modulation",
+      "diode",
+      "fm",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "freq_norm":   { "label": "Mod Freq", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "lfo_rate":    { "label": "LFO Rate", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "lfo_depth":   { "label": "LFO Depth", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "waveform":    { "label": "Waveform", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "drive":       { "label": "Drive", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "threshold":   { "label": "Threshold", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "mix":         { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+    "freq_norm": {
+      "label": "Mod Freq",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "lfo_rate": {
+      "label": "LFO Rate",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "lfo_depth": {
+      "label": "LFO Depth",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "waveform": {
+      "label": "Waveform",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "threshold": {
+      "label": "Threshold",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "mix_cv", "label": "MIX CV", "direction": "in", "type": "cv" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "mix_cv",
+      "label": "MIX CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "ringmod~" }
+    "puredata": {
+      "object": "ringmod~"
+    }
   }
 }

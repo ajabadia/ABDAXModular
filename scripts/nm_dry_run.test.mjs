@@ -27,13 +27,21 @@ const PARTIAL = [
   '[CableDump]', '1', '0 2 0 0 1 0 1', '[/CableDump]', '',
 ].join('\n');
 
-function makeFixture(context) {
+// NoteSeqA (#15) -> Mixer (#19) por su salida sync, un pin sin ruta de audio: el cable se informa
+// en el modal, asi que el dry-run no lo cuenta como perdida (el parche queda limpio).
+const INFO = [
+  '[Header]', 'Version=Nord Modular patch 3.0', '[/Header]',
+  '[ModuleDump]', '1', '1 19 0 0', '2 15 5 5', '[/ModuleDump]',
+  '[CableDump]', '1', '0 1 1 0 2 1 1', '[/CableDump]', '',
+].join('\n');
+
+function makeFixture(context, extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nm-dry-run-'));
   context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const archive = path.join(dir, 'archive');
   fs.mkdirSync(archive);
-  fs.writeFileSync(path.join(archive, 'ready.pch'), READY, 'utf8');
-  fs.writeFileSync(path.join(archive, 'partial.pch'), PARTIAL, 'utf8');
+  const files = { 'ready.pch': READY, 'partial.pch': PARTIAL, ...extra };
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(archive, name), text, 'utf8');
   const result = auditArchive({ dir: archive, modulesXml: path.join(dir, 'no.xml'), specsDir: SPECS });
   return importDryRun({ dir: archive, patches: result.patches, specsDir: SPECS });
 }
@@ -60,4 +68,13 @@ test('el parche con un bloque sin mapear no cuenta como limpio', (context) => {
   const dry = makeFixture(context);
   assert.deepEqual([dry.clean, dry.withLosses], [1, 1]);
   assert.equal(dry.totalLossPct, 50, 'un cable perdido de dos');
+});
+
+test('un cable de pin informativo no cuenta como perdida', (context) => {
+  const dry = makeFixture(context, { 'info.pch': INFO });
+  assert.deepEqual([dry.attempted, dry.imported], [3, 3]);
+  assert.equal(dry.omitted, 0, 'el pin sync se informa, no se pierde');
+  assert.equal(dry.lost, 1, 'solo el cable hacia el bloque sin mapear');
+  assert.ok(!dry.lostByTypeId.some((row) => row.typeId === 15), 'NoteSeqA no aparece como perdida');
+  assert.deepEqual([dry.clean, dry.withLosses], [2, 1]);
 });

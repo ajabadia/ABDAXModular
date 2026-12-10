@@ -83,7 +83,9 @@ export const createHelpers = (page) => {
   };
   const clickMenuAction = async (action, value) => {
     const sel = value === undefined ? `button.nav-item[data-action="${action}"]` : `button.nav-item[data-action="${action}"][data-value="${value}"]`;
-    await page.locator(sel).first().click();
+    const btn = page.locator(sel).first();
+    if (!(await btn.isVisible().catch(() => false))) await page.locator('.nav-has-sub', { has: btn }).first().hover().catch(() => {});
+    await btn.click();
   };
   const openSubmenu = async (label) => { await page.locator('.nav-has-sub', { hasText: label }).first().hover(); };
 

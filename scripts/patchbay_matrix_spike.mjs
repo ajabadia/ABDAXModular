@@ -128,17 +128,26 @@ function nextCableId(cables) {
 /**
  * Alterna una celda sin mutar el patch: si el cable from->to ya existe lo desconecta; si no,
  * lo crea sustituyendo cualquier cable previo en ese destino (manual o normalled).
+ * `catalog` es obligatorio: sin specs no se puede validar que los puertos existan ni su direccion,
+ * y un puerto inventado acabaria en un cable que el motor nunca resolveria.
  * Devuelve { action, cables, removed, cable } con el nuevo estado inmutable de cables.
  */
-export function toggleMatrixCell(patch, fromRef, toRef, { color = null } = {}) {
+export function toggleMatrixCell(patch, fromRef, toRef, { color = null, catalog = null } = {}) {
   const from = asEnd(fromRef);
   const to = asEnd(toRef);
-  const instances = new Set((patch?.rack?.modules ?? []).map((mod) => mod.instanceId));
+  if (!catalog) throw new Error('toggleMatrixCell necesita el catalogo para validar puertos');
+  const modulesById = new Map((patch?.rack?.modules ?? []).map((mod) => [mod.instanceId, mod.moduleId]));
   for (const end of [from, to]) {
     if (!end.instance || !end.port) throw new Error(`extremo invalido: ${portKey(end)}`);
-    if (!instances.has(end.instance)) throw new Error(`instancia desconocida: ${end.instance}`);
+    if (!modulesById.has(end.instance)) throw new Error(`instancia desconocida: ${end.instance}`);
   }
   if (portKey(from) === portKey(to)) throw new Error(`un puerto no se conecta consigo mismo: ${portKey(from)}`);
+  for (const [end, direction] of [[from, 'out'], [to, 'in']]) {
+    const ports = specOf(catalog, modulesById.get(end.instance))?.ports ?? [];
+    if (!ports.some((port) => port.direction === direction && port.id === end.port)) {
+      throw new Error(`puerto de ${direction === 'out' ? 'salida' : 'entrada'} desconocido: ${portKey(end)}`);
+    }
+  }
 
   const cables = patch?.cables ?? [];
   const isCell = (cable) => sameEnd(cable?.from, from) && sameEnd(cable?.to, to);

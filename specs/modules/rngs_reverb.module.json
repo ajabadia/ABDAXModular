@@ -11,7 +11,15 @@
       "reverb",
       "rings",
       "axoloti",
-      "portable"
+      "portable",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "mutable",
+      "delay",
+      "echo",
+      "reverberacion"
     ],
     "defaultSkin": "industrial",
     "rack": {

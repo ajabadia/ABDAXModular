@@ -294,10 +294,12 @@ void AdsrModule::applyTimes(std::size_t channel, float attackCv, float decayCv,
                             float sustainCv, float releaseCv) noexcept
 {
     auto& env = env_[channel];
-    env.setAttack(secToNorm(attackSec_ * timeModFactor(attackCv), kAttackMaxSec));
-    env.setDecay(secToNorm(decaySec_ * timeModFactor(decayCv), kDecayMaxSec));
-    env.setSustain(std::clamp(sustain_ + sustainCv, 0.0f, 1.0f));
-    env.setRelease(secToNorm(releaseSec_ * timeModFactor(releaseCv), kReleaseMaxSec));
+    // Los cuatro valores llegan en el mismo bloque: una sola actualizacion de pendientes.
+    env.setTimes(
+        secToNorm(attackSec_ * timeModFactor(attackCv), kAttackMaxSec),
+        secToNorm(decaySec_ * timeModFactor(decayCv), kDecayMaxSec),
+        std::clamp(sustain_ + sustainCv, 0.0f, 1.0f),
+        secToNorm(releaseSec_ * timeModFactor(releaseCv), kReleaseMaxSec));
 }
 
 void AdsrModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept

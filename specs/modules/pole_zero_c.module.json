@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pole_zero_c",
+  "metadata": {
+    "name": "Pole / Zero (Complex)",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Version compleja del filtro de un polo o un cero: dos senales de entrada y dos de salida con un coeficiente real y otro imaginario. Cubre cpole~, czero~ y czero_rev~ de Pure Data.",
+    "tags": [
+      "filter",
+      "pole",
+      "zero",
+      "complex",
+      "pd",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "choices": [
+        {
+          "label": "Pole",
+          "value": 0
+        },
+        {
+          "label": "Zero",
+          "value": 1
+        },
+        {
+          "label": "Zero Rev",
+          "value": 2
+        }
+      ]
+    },
+    "coef_re": {
+      "label": "Coef Re",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.001,
+      "units": ""
+    },
+    "coef_im": {
+      "label": "Coef Im",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.001,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_re",
+      "label": "IN RE",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_im",
+      "label": "IN IM",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "coef_re_cv",
+      "label": "COEF RE",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "coef_im_cv",
+      "label": "COEF IM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_re",
+      "label": "OUT RE",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_im",
+      "label": "OUT IM",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": {
+      "object": "cpole~",
+      "allowDesktop": true
+    }
+  }
+}

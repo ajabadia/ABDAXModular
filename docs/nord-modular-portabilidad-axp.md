@@ -1,6 +1,6 @@
 # Portabilidad de los bancos Nord Modular G1 (.axp / .pd)
 
-Generado por `scripts/audit_nm_export_portability.mjs` el 2026-12-05.
+Generado por `scripts/audit_nm_export_portability.mjs` el 2026-12-08.
 Cada preset se exporta en memoria con `exportPatchText`; no se escribe ningun fichero de audio ni de patch.
 
 ## Cifras por banco

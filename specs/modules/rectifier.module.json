@@ -6,9 +6,26 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Rectificador de media onda y onda completa, con bypass. Duplica la frecuencia percibida y añade octavas sucias al audio.",
-    "tags": ["rectifier", "half wave", "full wave", "octave", "waveform", "fx", "portable"],
+    "tags": [
+      "rectifier",
+      "half wave",
+      "full wave",
+      "octave",
+      "waveform",
+      "fx",
+      "portable",
+      "effect",
+      "efecto",
+      "audio",
+      "percussion",
+      "percusion",
+      "drum",
+      "wave"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
     "mode": {
@@ -17,15 +34,34 @@
       "max": 2,
       "default": 0,
       "choices": [
-        { "label": "Half wave", "value": 0 },
-        { "label": "Full wave", "value": 1 },
-        { "label": "Pass through", "value": 2 }
+        {
+          "label": "Half wave",
+          "value": 0
+        },
+        {
+          "label": "Full wave",
+          "value": 1
+        },
+        {
+          "label": "Pass through",
+          "value": 2
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in",  "label": "IN",  "direction": "in",  "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -37,6 +73,8 @@
         "out": "out"
       }
     },
-    "puredata": { "object": "abs~" }
+    "puredata": {
+      "object": "abs~"
+    }
   }
 }

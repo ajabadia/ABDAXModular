@@ -6,26 +6,76 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente AHD con un retardo inicial: tras la subida de la compuerta espera el tiempo de delay antes de atacar, sostiene mientras la compuerta está arriba y decae al soltarla. Útil para efectos que deben arrancar un poco después del disparo.",
-    "tags": ["envelope", "ahd", "delay", "portable"],
+    "tags": [
+      "envelope",
+      "ahd",
+      "delay",
+      "portable",
+      "env",
+      "envolvente",
+      "mod",
+      "contour",
+      "echo"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "delay": { "label": "Delay", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "s" },
-    "a": { "label": "Attack", "min": 0, "max": 1, "default": 0.1, "step": 0.01, "units": "s" },
-    "d": { "label": "Decay", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "s" }
+    "delay": {
+      "label": "Delay",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": "s"
+    },
+    "a": {
+      "label": "Attack",
+      "min": 0,
+      "max": 1,
+      "default": 0.1,
+      "step": 0.01,
+      "units": "s"
+    },
+    "d": {
+      "label": "Decay",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01,
+      "units": "s"
+    }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "env", "label": "ENV", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "env",
+      "label": "ENV",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "portable",
     "axoloti": {
       "object": "cpwitz/env/ahd-delayed",
-      "portMap": { "gate": "gate", "env": "env" },
-      "paramMap": { "delay": "delay", "a": "a", "d": "d" }
+      "portMap": {
+        "gate": "gate",
+        "env": "env"
+      },
+      "paramMap": {
+        "delay": "delay",
+        "a": "a",
+        "d": "d"
+      }
     }
   }
 }

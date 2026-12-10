@@ -6,28 +6,111 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente ADSR analógica con retrigger y salida invertida. Ataque, caída, sostenido y liberación independientes para esculpir notas, percusión y modulaciones lentas.",
-    "tags": ["envelope", "adsr", "modulation"],
+    "tags": [
+      "envelope",
+      "adsr",
+      "modulation",
+      "env",
+      "envolvente",
+      "mod",
+      "contour",
+      "percussion",
+      "percusion",
+      "drum"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "attack": { "label": "Attack", "min": 0.001, "max": 10, "default": 0.01, "exponent": 3, "units": "s" },
-    "decay": { "label": "Decay", "min": 0.001, "max": 10, "default": 0.3, "exponent": 3, "units": "s" },
-    "sustain": { "label": "Sustain", "min": 0, "max": 1, "default": 0.7, "units": "" },
-    "release": { "label": "Release", "min": 0.001, "max": 15, "default": 0.4, "exponent": 3, "units": "s" }
+    "attack": {
+      "label": "Attack",
+      "min": 0.001,
+      "max": 10,
+      "default": 0.01,
+      "exponent": 3,
+      "units": "s"
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0.001,
+      "max": 10,
+      "default": 0.3,
+      "exponent": 3,
+      "units": "s"
+    },
+    "sustain": {
+      "label": "Sustain",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "units": ""
+    },
+    "release": {
+      "label": "Release",
+      "min": 0.001,
+      "max": 15,
+      "default": 0.4,
+      "exponent": 3,
+      "units": "s"
+    }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "retrig", "label": "RETRIG", "direction": "in", "type": "trig" },
-    { "id": "attack_cv", "label": "ATTACK CV", "direction": "in", "type": "cv" },
-    { "id": "decay_cv", "label": "DECAY CV", "direction": "in", "type": "cv" },
-    { "id": "sustain_cv", "label": "SUSTAIN CV", "direction": "in", "type": "cv" },
-    { "id": "release_cv", "label": "RELEASE CV", "direction": "in", "type": "cv" },
-    { "id": "env_out", "label": "ENV", "direction": "out", "type": "cv" },
-    { "id": "inv_out", "label": "INV", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "retrig",
+      "label": "RETRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "attack_cv",
+      "label": "ATTACK CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "decay_cv",
+      "label": "DECAY CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sustain_cv",
+      "label": "SUSTAIN CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "release_cv",
+      "label": "RELEASE CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "env_out",
+      "label": "ENV",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "inv_out",
+      "label": "INV",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [
-    { "id": "env_led", "kind": "led" }
+    {
+      "id": "env_led",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "portable",

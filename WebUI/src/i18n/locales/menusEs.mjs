@@ -9,6 +9,7 @@ export const MENU_LABELS = {
       vox_formant_choir: 'Vox Formant Choir', acid_sync_gate: 'Acid Sync Gate', additive_organ_bell: 'Additive Organ Bell', sync_duet_lead: 'Sync Duet Lead',
       generative_lfsr_perc: 'Generative LFSR Perc', ambient_pink_notch: 'Ambient Pink Notch', polyrhythm_counter_seq: 'Polyrhythm Counter Seq',
     },
+    openGroup: 'Abrir / Cargar...', saveGroup: 'Guardar...', importGroup: 'Importar...', banksGroup: 'Bancos...', exportGroup: 'Exportar...',
     open: 'Abrir Patch (.abdmod)...', save: 'Guardar Patch (.abdmod)', savePatchPreset: 'Guardar preset de patch...', loadPatchPreset: 'Cargar preset de patch...', saveSelection: 'Guardar seleccion...', loadSelection: 'Importar seleccion...', importAxp: 'Importar Ksoloti (.axp)...', importPd: 'Importar Pure Data (.pd)...', importPch: 'Importar Nord Modular (.pch)...',
     banks: 'Bancos (.abdmodbank)...', portableBank: 'Banco Ksoloti Portable', mutableBank: 'Banco Mutable Showcase', factoryBank: 'Banco de fabrica',
     exportAxp: 'Exportar Ksoloti (.axp)...', profile: 'Perfil Export Ksoloti', stock: 'Stock (Axoloti/Ksoloti)', customPack: 'Pack ABD Custom (.axo)', exportPd: 'Exportar Pure Data (.pd)...',

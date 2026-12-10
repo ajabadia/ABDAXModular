@@ -6,9 +6,20 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Panel ciego separador de 8 HP para organizar secciones del rack.",
-    "tags": ["blank", "panel", "label", "utility"],
+    "tags": [
+      "blank",
+      "panel",
+      "label",
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {},
   "ports": [],

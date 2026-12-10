@@ -3,7 +3,7 @@
 // Portions of this file are adapted from eurorack-master by Emilie Gillet
 // (Mutable Instruments), distributed under the MIT licence. Copyright 2014-2018
 // Emilie Gillet. The implementation uses original fixed-state DSP where a
-// particular firmware variant is not vendored; no GPLv3 tables are copied.
+// particular firmware variant is not vendored; no GPL v3 tables are copied.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal

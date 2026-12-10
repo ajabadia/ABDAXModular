@@ -6,17 +6,53 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Cuadrada con sincronía dura: cada flanco de la entrada SYNC reinicia la fase y produce el barrido metálico típico de los leads de sync, desde tarareos hasta estallidos de ruido tonal.",
-    "tags": ["oscillator", "square", "sync", "hard-sync", "portable"],
+    "tags": [
+      "oscillator",
+      "square",
+      "sync",
+      "hard-sync",
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "clock",
+      "reloj"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" }
+    "pitch": {
+      "label": "Pitch",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "1V/OCT", "direction": "in", "type": "cv" },
-    { "id": "sync", "label": "SYNC", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "1V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sync",
+      "label": "SYNC",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

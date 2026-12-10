@@ -30,12 +30,20 @@
 #include "Modules/Wave26KsolotiModules.h"
 #include "Modules/Wave27Modules.h"
 #include "Modules/Wave27MutableModules.h"
+#include "Modules/BrdsPortModules.h"
+#include "Modules/CldsModule.h"
+#include "Modules/Wave39PortableModules.h"
 #include "Modules/Wave28MutableModules.h"
 #include "Modules/Wave29PolyModules.h"
 #include "Modules/Wave30UserSamplerModule.h"
 #include "Modules/Wave31AnalysisModules.h"
 #include "Modules/Wave32CreativeModules.h"
 #include "Modules/Wave33MutableModules.h"
+#include "Modules/Wave34MutableModules.h"
+#include "Modules/Wave35PoleZeroModules.h"
+#include "Modules/Wave36FftModules.h"
+#include "Modules/Wave37PdDspModules.h"
+#include "Modules/Wave38MutableModules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -305,6 +313,83 @@ void AudioOutModule::process(const ProcessContext& ctx, const PortBus* inputs, P
     }
 }
 
+void AudioIn8Module::prepare(double sampleRate, std::uint32_t) noexcept
+{
+    gainSmoother_.reset(sampleRate, 0.005);
+    gainSmoother_.setCurrentAndTargetValue(gain_);
+}
+
+void AudioIn8Module::reset() noexcept { gainSmoother_.setCurrentAndTargetValue(gain_); }
+
+void AudioIn8Module::setParam(spec::ParamId param, float value) noexcept
+{
+    if (param == spec::ParamId::audio_in_8_gain)
+    {
+        gain_ = std::clamp(value, 0.0f, 2.0f);
+        gainSmoother_.setTargetValue(gain_);
+    }
+}
+
+void AudioIn8Module::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
+{
+    if (!outputs) return;
+    const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
+    setOutputChannels(outputs, 8, 1);
+    for (std::uint32_t i = 0; i < n; ++i)
+    {
+        const float g = gainSmoother_.getNextValue();
+        for (std::uint32_t ch = 0; ch < 8; ++ch)
+        {
+            outputs[ch].data[0][i] = inputs ? PortBus::sanitizeSample(inputs[ch].data[0][i]) * g : 0.0f;
+        }
+    }
+}
+
+void AudioOut8Module::prepare(double sampleRate, std::uint32_t) noexcept
+{
+    levelSmoother_.reset(sampleRate, 0.005);
+    levelSmoother_.setCurrentAndTargetValue(level_);
+}
+
+void AudioOut8Module::reset() noexcept { levelSmoother_.setCurrentAndTargetValue(level_); }
+
+void AudioOut8Module::setParam(spec::ParamId param, float value) noexcept
+{
+    if (param == spec::ParamId::audio_out_8_level)
+    {
+        level_ = std::clamp(value, 0.0f, 1.0f);
+        levelSmoother_.setTargetValue(level_);
+    }
+    else if (param == spec::ParamId::audio_out_8_limiter)
+    {
+        limiter_ = value >= 0.5f;
+    }
+}
+
+void AudioOut8Module::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
+{
+    if (!outputs) return;
+    const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
+    const std::uint32_t channels = polyVoiceCount(inputs, 8);
+    const float mixScale = 1.0f / std::sqrt(static_cast<float>(channels));
+    setOutputChannels(outputs, 8, 1);
+
+    for (std::uint32_t i = 0; i < n; ++i)
+    {
+        const float lvl = levelSmoother_.getNextValue();
+        for (std::uint32_t port = 0; port < 8; ++port)
+        {
+            float sum = 0.0f;
+            for (std::uint32_t channel = 0; channel < channels; ++channel)
+            {
+                sum += inputs ? readVoiceSample(inputs[port], channel, i) : 0.0f;
+            }
+            const float scaled = sum * mixScale * lvl;
+            outputs[port].data[0][i] = limiter_ ? std::tanh(scaled) : scaled;
+        }
+    }
+}
+
 std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
 {
     switch (id)
@@ -320,7 +405,9 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::mixer: return std::make_shared<MixerModule>();
         case spec::ModuleId::vu_scope: return std::make_shared<VuScopeModule>();
         case spec::ModuleId::audio_in: return std::make_shared<AudioInModule>();
+        case spec::ModuleId::audio_in_8: return std::make_shared<AudioIn8Module>();
         case spec::ModuleId::audio_out: return std::make_shared<AudioOutModule>();
+        case spec::ModuleId::audio_out_8: return std::make_shared<AudioOut8Module>();
         case spec::ModuleId::clock_sync: return std::make_shared<ClockSyncModule>();
         case spec::ModuleId::noise_sh: return std::make_shared<NoiseShModule>();
         case spec::ModuleId::attenuverter: return std::make_shared<AttenuverterModule>();
@@ -479,12 +566,24 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::filter_bank: return std::make_shared<FilterBankModule>();
         case spec::ModuleId::note_detect: return std::make_shared<NoteDetectModule>();
         case spec::ModuleId::keyb_split: return std::make_shared<KeybSplitModule>();
-        case spec::ModuleId::brds_sawswarm: return std::make_shared<BrdsSawswarmModule>();
+        case spec::ModuleId::brds_csaw: return std::make_shared<BrdsCsawModule>();
+        case spec::ModuleId::brds_vowel: return std::make_shared<BrdsVowelModule>();
+        case spec::ModuleId::brds_wavetables: return std::make_shared<BrdsWavetablesModule>();
+        case spec::ModuleId::brds_blown: return std::make_shared<BrdsBlownModule>();
+        case spec::ModuleId::brds_bowed: return std::make_shared<BrdsBowedModule>();
+        case spec::ModuleId::brds_fluted: return std::make_shared<BrdsFlutedModule>();        case spec::ModuleId::brds_sawswarm: return std::make_shared<BrdsSawswarmModule>();
         case spec::ModuleId::brds_vosim: return std::make_shared<BrdsVosimModule>();
         case spec::ModuleId::brds_fm: return std::make_shared<BrdsFmModule>();
         case spec::ModuleId::brds_feedbackfm: return std::make_shared<BrdsFeedbackFmModule>();
         case spec::ModuleId::brds_plucked: return std::make_shared<BrdsPluckedModule>();
         case spec::ModuleId::brds_struckbell: return std::make_shared<BrdsStruckBellModule>();
+        case spec::ModuleId::rngs_chorus: return std::make_shared<RngsChorusModule>();
+        case spec::ModuleId::rngs_ensemble: return std::make_shared<RngsEnsembleModule>();
+        case spec::ModuleId::tiar_fold: return std::make_shared<TiarFoldModule>();
+        case spec::ModuleId::tiar_lphp1: return std::make_shared<TiarLphp1Module>();
+        case spec::ModuleId::drj_glide_fast: return std::make_shared<DrjGlideFastModule>();
+        case spec::ModuleId::drj_sin_ph_b: return std::make_shared<DrjSinPhBModule>();
+        case spec::ModuleId::clds: return std::make_shared<CldsModule>();
         case spec::ModuleId::rngs_reverb: return std::make_shared<RngsReverbModule>();
         case spec::ModuleId::mi_plaits: return std::make_shared<MiPlaitsModule>();
         case spec::ModuleId::mi_marbles: return std::make_shared<MiMarblesModule>();
@@ -507,9 +606,27 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::mi_stages: return std::make_shared<MiStagesModule>();
         case spec::ModuleId::mi_blades: return std::make_shared<MiBladesModule>();
         case spec::ModuleId::mi_streams: return std::make_shared<MiStreamsModule>();
+        case spec::ModuleId::mi_elements: return std::make_shared<MiElementsModule>();
+        case spec::ModuleId::mi_frames: return std::make_shared<MiFramesModule>();
+        case spec::ModuleId::mi_edges: return std::make_shared<MiEdgesModule>();
+        case spec::ModuleId::mi_peaks: return std::make_shared<MiPeaksModule>();
+        case spec::ModuleId::mi_beads: return std::make_shared<MiBeadsModule>();
         case spec::ModuleId::chord_gen: return std::make_shared<ChordGenModule>();
         case spec::ModuleId::xy_pad: return std::make_shared<XyPadModule>();
         case spec::ModuleId::blank_panel: return std::make_shared<BlankPanelModule>();
+        case spec::ModuleId::pole_zero: return std::make_shared<PoleZeroModule>();
+        case spec::ModuleId::pole_zero_c: return std::make_shared<PoleZeroCModule>();
+        case spec::ModuleId::rfft: return std::make_shared<RfftModule>();
+        case spec::ModuleId::rifft: return std::make_shared<RifftModule>();
+        case spec::ModuleId::fft_complex: return std::make_shared<FftComplexModule>();
+        case spec::ModuleId::ifft_complex: return std::make_shared<IfftComplexModule>();
+        case spec::ModuleId::fft_filter: return std::make_shared<FftFilterModule>();
+        case spec::ModuleId::hilbert: return std::make_shared<HilbertModule>();
+        case spec::ModuleId::complex_mod: return std::make_shared<ComplexModModule>();
+        case spec::ModuleId::bonk: return std::make_shared<BonkModule>();
+        case spec::ModuleId::multi_tap_delay: return std::make_shared<MultiTapDelayModule>();
+        case spec::ModuleId::buttercoef3: return std::make_shared<Buttercoef3Module>();
+        case spec::ModuleId::expr_audio: return std::make_shared<ExprAudioModule>();
         default: return std::make_shared<PassThruDspModule>(id);
     }
 }

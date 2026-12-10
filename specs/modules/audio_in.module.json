@@ -6,30 +6,66 @@
     "family": "io",
     "version": "1.0.0",
     "description": "Entrada de audio estéreo de línea con ganancia y monitorización de nivel. Adapta una fuente externa al rango interno del rack.",
-    "tags": ["input", "audio", "interface"],
+    "tags": [
+      "input",
+      "audio",
+      "interface",
+      "io",
+      "midi"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "gain": { "label": "Gain", "min": 0, "max": 2, "default": 1.0, "units": "" },
+    "gain": {
+      "label": "Gain",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "units": ""
+    },
     "monitor": {
       "label": "Monitor",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "On", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [
-    { "id": "clip_l", "kind": "led" },
-    { "id": "clip_r", "kind": "led" }
+    {
+      "id": "clip_l",
+      "kind": "led"
+    },
+    {
+      "id": "clip_r",
+      "kind": "led"
+    }
   ],
   "export": {
     "profile": "portable",

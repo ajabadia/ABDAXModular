@@ -6,16 +6,44 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Limita la velocidad con la que cambia la senal que lo atraviesa: los flancos de una onda cuadrada se convierten en rampas y los picos secos pierden filo. Con tiempos largos redondea graves y convierte disparos en golpes suaves; con tiempos cortos quita chasquidos y dureza sin cambiar el tono.",
-    "tags": ["slew", "rate", "smoothing", "transient", "portable"],
+    "tags": [
+      "slew",
+      "rate",
+      "smoothing",
+      "transient",
+      "portable",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "slew": { "label": "Slew", "min": 0, "max": 1, "default": 0.2, "step": 0.01 }
+    "slew": {
+      "label": "Slew",
+      "min": 0,
+      "max": 1,
+      "default": 0.2,
+      "step": 0.01
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

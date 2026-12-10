@@ -6,22 +6,55 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Micro-bucle de una muestra promediada por disparo: cada vez que el trigger sube por encima de cero, toma el promedio de la entrada desde el último disparo, lo guarda en el buffer circular y entrega por la salida la muestra más antigua con un suavizado de cuatro pasos. Es la pieza que permite construir delays de cinta y cambios de tono por disparo.",
-    "tags": ["delay", "buffer", "looper", "trigger", "portable"],
+    "tags": [
+      "delay",
+      "buffer",
+      "looper",
+      "trigger",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "echo"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {},
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "trigger", "label": "TRIG", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "trigger",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "portable",
     "axoloti": {
       "object": "cpwitz/delay/triggered buffer",
-      "portMap": { "in": "in", "trigger": "trigger", "out": "out" },
+      "portMap": {
+        "in": "in",
+        "trigger": "trigger",
+        "out": "out"
+      },
       "paramMap": {}
     }
   }

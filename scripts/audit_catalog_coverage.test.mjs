@@ -5,34 +5,34 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { auditCatalog, formatReport, DEFAULT_PATHS, HELP_FILES, HELP_FIELDS, LANGS } from './audit_catalog_coverage.mjs';
+import { auditCatalog, formatMarkdown, formatReport, DEFAULT_PATHS, HELP_FILES, HELP_FIELDS, LANGS } from './audit_catalog_coverage.mjs';
 
 const audit = auditCatalog();
 
-test('el catalogo activo tiene 201 modulos con parametros', () => {
-  assert.equal(audit.total, 201);
+test('el catalogo activo tiene 234 modulos con parametros', () => {
+  assert.equal(audit.total, 234);
   assert.ok(audit.totalParams > 0);
-  assert.equal(audit.modules.length, 201);
-  assert.equal(new Set(audit.modules.map((module) => module.id)).size, 201);
+  assert.equal(audit.modules.length, 234);
+  assert.equal(new Set(audit.modules.map((module) => module.id)).size, 234);
 });
 
 test('ModuleSpecs.gen.h cubre el 100% de modulos y ParamId', () => {
   assert.deepEqual(audit.missing.moduleSpecs.modules, []);
   assert.deepEqual(audit.missing.moduleSpecs.params, []);
   assert.equal(audit.coverage.moduleSpecs.params, audit.totalParams);
-  assert.equal(audit.coverage.moduleSpecs.modules, 201);
+  assert.equal(audit.coverage.moduleSpecs.modules, 234);
 });
 
 test('wasmSync.mjs cubre el 100% de MODULE_ID_TO_ENUM y PARAM_KEY_TO_ID', () => {
   assert.deepEqual(audit.missing.wasmSync.modules, []);
   assert.deepEqual(audit.missing.wasmSync.params, []);
   assert.equal(audit.coverage.wasmSync.params, audit.totalParams);
-  assert.equal(audit.coverage.wasmSync.modules, 201);
+  assert.equal(audit.coverage.wasmSync.modules, 234);
 });
 
-test('las fichas ES/EN cubren los 201 modulos con sus cuatro campos', () => {
+test('las fichas ES/EN cubren los 234 modulos con sus cuatro campos', () => {
   assert.deepEqual(audit.missing.help, []);
-  assert.equal(audit.coverage.help.modules, 201);
+  assert.equal(audit.coverage.help.modules, 234);
   for (const module of audit.modules) {
     assert.ok(module.help.file, `${module.id}: ficha ausente`);
     assert.deepEqual(module.help.missingLangs, [], `${module.id}: faltan textos en ${module.help.missingLangs}`);
@@ -58,7 +58,7 @@ test('las fichas tienen las claves y los idiomas esperados', () => {
 
 test('las miniaturas se reportan por modulo y cuadran con el recuento', () => {
   assert.equal(audit.missing.thumbs.length, audit.total - audit.coverage.thumbs.modules);
-  assert.equal(audit.coverage.thumbs.total, 201);
+  assert.equal(audit.coverage.thumbs.total, 234);
   for (const id of audit.missing.thumbs) {
     assert.equal(fs.existsSync(path.join(DEFAULT_PATHS.thumbsDir, `${id}.webp`)), false, `${id}: el webp si existe`);
   }
@@ -109,7 +109,16 @@ test('detecta huecos reales en un catalogo sintetico', () => {
   assert.deepEqual(result.missing.thumbs, ['fake_mod']);
   assert.equal(result.ok, false);
   assert.match(formatReport(result), /faltan en miniaturas webp \(1\): fake_mod/);
+  assert.match(formatMarkdown(result), /\| `fake_mod` \| utility \| 2 \| falta \|/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('docs/catalog-coverage-report.md coincide con el informe generado', () => {
+  const file = DEFAULT_PATHS.reportFile;
+  assert.equal(fs.existsSync(file), true, 'falta docs/catalog-coverage-report.md');
+  const current = fs.readFileSync(file, 'utf8');
+  assert.equal(current.includes('\r'), false, 'el informe tiene CR');
+  assert.equal(current, formatMarkdown(audit), 'informe desactualizado: ejecuta node scripts/audit_catalog_coverage.mjs');
 });
 
 test('el script es LF puro, sin BOM y por debajo de 200 lineas', () => {

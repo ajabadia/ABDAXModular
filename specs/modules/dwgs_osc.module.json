@@ -6,9 +6,22 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Banco de 64 ondas de ciclo unico del DW-8000 con seleccion por CV. Aporta pianos, metales, bajos y cuerdas digitales de los ochenta con interpolacion suave.",
-    "tags": ["oscillator", "wavetable", "dwgs", "ms2000", "vintage"],
+    "tags": [
+      "oscillator",
+      "wavetable",
+      "dwgs",
+      "ms2000",
+      "vintage",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "wave"
+    ],
     "defaultSkin": "ms2000",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "wave": {
@@ -18,51 +31,304 @@
       "default": 0,
       "step": 1,
       "choices": [
-        { "label": "SynSine1", "value": 0 }, { "label": "SynSine2", "value": 1 },
-        { "label": "SynSine3", "value": 2 }, { "label": "SynSine4", "value": 3 },
-        { "label": "SynSine5", "value": 4 }, { "label": "SynSine6", "value": 5 },
-        { "label": "SynSine7", "value": 6 }, { "label": "SynBass1", "value": 7 },
-        { "label": "SynBass2", "value": 8 }, { "label": "SynBass3", "value": 9 },
-        { "label": "SynBass4", "value": 10 }, { "label": "SynBass5", "value": 11 },
-        { "label": "SynBass6", "value": 12 }, { "label": "SynBass7", "value": 13 },
-        { "label": "SynWave1", "value": 14 }, { "label": "SynWave2", "value": 15 },
-        { "label": "SynWave3", "value": 16 }, { "label": "SynWave4", "value": 17 },
-        { "label": "SynWave5", "value": 18 }, { "label": "SynWave6", "value": 19 },
-        { "label": "SynWave7", "value": 20 }, { "label": "SynWave8", "value": 21 },
-        { "label": "SynWave9", "value": 22 }, { "label": "5thWave1", "value": 23 },
-        { "label": "5thWave2", "value": 24 }, { "label": "5thWave3", "value": 25 },
-        { "label": "Digi1", "value": 26 }, { "label": "Digi2", "value": 27 },
-        { "label": "Digi3", "value": 28 }, { "label": "Digi4", "value": 29 },
-        { "label": "Digi5", "value": 30 }, { "label": "Digi6", "value": 31 },
-        { "label": "Digi7", "value": 32 }, { "label": "Digi8", "value": 33 },
-        { "label": "Endless", "value": 34 }, { "label": "E.Piano1", "value": 35 },
-        { "label": "E.Piano2", "value": 36 }, { "label": "E.Piano3", "value": 37 },
-        { "label": "E.Piano4", "value": 38 }, { "label": "Organ1", "value": 39 },
-        { "label": "Organ2", "value": 40 }, { "label": "Organ3", "value": 41 },
-        { "label": "Organ4", "value": 42 }, { "label": "Organ5", "value": 43 },
-        { "label": "Organ6", "value": 44 }, { "label": "Organ7", "value": 45 },
-        { "label": "Clav1", "value": 46 }, { "label": "Clav2", "value": 47 },
-        { "label": "Guitar1", "value": 48 }, { "label": "Guitar2", "value": 49 },
-        { "label": "Guitar3", "value": 50 }, { "label": "Bass1", "value": 51 },
-        { "label": "Bass2", "value": 52 }, { "label": "Bass3", "value": 53 },
-        { "label": "Bass4", "value": 54 }, { "label": "Bass5", "value": 55 },
-        { "label": "Bell1", "value": 56 }, { "label": "Bell2", "value": 57 },
-        { "label": "Bell3", "value": 58 }, { "label": "Bell4", "value": 59 },
-        { "label": "Voice1", "value": 60 }, { "label": "Voice2", "value": 61 },
-        { "label": "Voice3", "value": 62 }, { "label": "Voice4", "value": 63 }
+        {
+          "label": "SynSine1",
+          "value": 0
+        },
+        {
+          "label": "SynSine2",
+          "value": 1
+        },
+        {
+          "label": "SynSine3",
+          "value": 2
+        },
+        {
+          "label": "SynSine4",
+          "value": 3
+        },
+        {
+          "label": "SynSine5",
+          "value": 4
+        },
+        {
+          "label": "SynSine6",
+          "value": 5
+        },
+        {
+          "label": "SynSine7",
+          "value": 6
+        },
+        {
+          "label": "SynBass1",
+          "value": 7
+        },
+        {
+          "label": "SynBass2",
+          "value": 8
+        },
+        {
+          "label": "SynBass3",
+          "value": 9
+        },
+        {
+          "label": "SynBass4",
+          "value": 10
+        },
+        {
+          "label": "SynBass5",
+          "value": 11
+        },
+        {
+          "label": "SynBass6",
+          "value": 12
+        },
+        {
+          "label": "SynBass7",
+          "value": 13
+        },
+        {
+          "label": "SynWave1",
+          "value": 14
+        },
+        {
+          "label": "SynWave2",
+          "value": 15
+        },
+        {
+          "label": "SynWave3",
+          "value": 16
+        },
+        {
+          "label": "SynWave4",
+          "value": 17
+        },
+        {
+          "label": "SynWave5",
+          "value": 18
+        },
+        {
+          "label": "SynWave6",
+          "value": 19
+        },
+        {
+          "label": "SynWave7",
+          "value": 20
+        },
+        {
+          "label": "SynWave8",
+          "value": 21
+        },
+        {
+          "label": "SynWave9",
+          "value": 22
+        },
+        {
+          "label": "5thWave1",
+          "value": 23
+        },
+        {
+          "label": "5thWave2",
+          "value": 24
+        },
+        {
+          "label": "5thWave3",
+          "value": 25
+        },
+        {
+          "label": "Digi1",
+          "value": 26
+        },
+        {
+          "label": "Digi2",
+          "value": 27
+        },
+        {
+          "label": "Digi3",
+          "value": 28
+        },
+        {
+          "label": "Digi4",
+          "value": 29
+        },
+        {
+          "label": "Digi5",
+          "value": 30
+        },
+        {
+          "label": "Digi6",
+          "value": 31
+        },
+        {
+          "label": "Digi7",
+          "value": 32
+        },
+        {
+          "label": "Digi8",
+          "value": 33
+        },
+        {
+          "label": "Endless",
+          "value": 34
+        },
+        {
+          "label": "E.Piano1",
+          "value": 35
+        },
+        {
+          "label": "E.Piano2",
+          "value": 36
+        },
+        {
+          "label": "E.Piano3",
+          "value": 37
+        },
+        {
+          "label": "E.Piano4",
+          "value": 38
+        },
+        {
+          "label": "Organ1",
+          "value": 39
+        },
+        {
+          "label": "Organ2",
+          "value": 40
+        },
+        {
+          "label": "Organ3",
+          "value": 41
+        },
+        {
+          "label": "Organ4",
+          "value": 42
+        },
+        {
+          "label": "Organ5",
+          "value": 43
+        },
+        {
+          "label": "Organ6",
+          "value": 44
+        },
+        {
+          "label": "Organ7",
+          "value": 45
+        },
+        {
+          "label": "Clav1",
+          "value": 46
+        },
+        {
+          "label": "Clav2",
+          "value": 47
+        },
+        {
+          "label": "Guitar1",
+          "value": 48
+        },
+        {
+          "label": "Guitar2",
+          "value": 49
+        },
+        {
+          "label": "Guitar3",
+          "value": 50
+        },
+        {
+          "label": "Bass1",
+          "value": 51
+        },
+        {
+          "label": "Bass2",
+          "value": 52
+        },
+        {
+          "label": "Bass3",
+          "value": 53
+        },
+        {
+          "label": "Bass4",
+          "value": 54
+        },
+        {
+          "label": "Bass5",
+          "value": 55
+        },
+        {
+          "label": "Bell1",
+          "value": 56
+        },
+        {
+          "label": "Bell2",
+          "value": 57
+        },
+        {
+          "label": "Bell3",
+          "value": 58
+        },
+        {
+          "label": "Bell4",
+          "value": 59
+        },
+        {
+          "label": "Voice1",
+          "value": 60
+        },
+        {
+          "label": "Voice2",
+          "value": 61
+        },
+        {
+          "label": "Voice3",
+          "value": 62
+        },
+        {
+          "label": "Voice4",
+          "value": 63
+        }
       ]
     },
-    "coarse": { "label": "Coarse", "min": -24, "max": 24, "default": 0, "units": "st" },
-    "fine": { "label": "Fine", "min": -100, "max": 100, "default": 0, "units": "ct" }
+    "coarse": {
+      "label": "Coarse",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "units": "st"
+    },
+    "fine": {
+      "label": "Fine",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "units": "ct"
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "wave_cv", "label": "WAVE CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "wave_cv",
+      "label": "WAVE CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "tabosc4~" }
+    "puredata": {
+      "object": "tabosc4~"
+    }
   }
 }

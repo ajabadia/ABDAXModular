@@ -3,14 +3,15 @@ import { t } from '../i18n/abdmI18n.mjs';
 import { customModuleThumbs, refreshWorkingDirModules } from './workingDirModules.mjs';
 
 const MUSICAL_FAMILIES = new Set(['osc', 'filter', 'env', 'lfo', 'vca', 'fx', 'sequencer']);
+const TAG_CHIPS = ['poly', 'mutable', 'aira', 'percussion', 'granular', 'delay', 'reverb'];
 
-export function filterModuleSpecs(specs, { query, family, group } = {}) {
+export function filterModuleSpecs(specs, { query, family, tag, group } = {}) {
   const q = String(query ?? '').trim().toLowerCase();
   return specs.filter((spec) => {
     if (group === 'musical' && !MUSICAL_FAMILIES.has(spec.metadata.family)) return false;
     if (group === 'plumbing' && MUSICAL_FAMILIES.has(spec.metadata.family)) return false;
-    if (!q && !family) return true;
     if (family && family !== 'all' && spec.metadata.family !== family) return false;
+    if (tag && !(spec.metadata.tags ?? []).includes(tag)) return false;
     if (!q) return true;
     const haystack = [spec.id, spec.metadata.name, ...(spec.metadata.tags ?? [])]
       .map((s) => String(s ?? ''))
@@ -113,6 +114,7 @@ export function renderModulePaletteModal(specs, { onClose, onSelect, getSpecs } 
 
   const FAMILIES = ['all', 'osc', 'filter', 'env', 'lfo', 'vca', 'fx', 'utility', 'io', 'sequencer', 'telemetry'];
   let activeFamily = 'all';
+  let activeTag = '';
   const chipBtns = FAMILIES.map((fam) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -127,6 +129,11 @@ export function renderModulePaletteModal(specs, { onClose, onSelect, getSpecs } 
     });
     chips.append(btn);
     return btn;
+  });
+  const tagBtns = TAG_CHIPS.map((tg) => {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mp-chip mp-chip--tag'; btn.dataset.tag = tg; btn.textContent = `#${tg}`;
+    btn.addEventListener('click', () => { activeTag = activeTag === tg ? '' : tg; for (const b of tagBtns) b.toggleAttribute('data-active', b.dataset.tag === activeTag); renderCards(); });
+    chips.append(btn); return btn;
   });
 
   const refreshBtn = document.createElement('button');
@@ -143,7 +150,7 @@ export function renderModulePaletteModal(specs, { onClose, onSelect, getSpecs } 
   groupBar.append(refreshBtn);
 
   function renderCards() {
-    const results = filterModuleSpecs(specList, { query: input.value, family: activeFamily, group: activeGroup });
+    const results = filterModuleSpecs(specList, { query: input.value, family: activeFamily, tag: activeTag, group: activeGroup });
     grid.replaceChildren();
     if (results.length === 0) {
       const empty = document.createElement('div');

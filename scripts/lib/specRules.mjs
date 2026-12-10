@@ -10,6 +10,8 @@ export const PORT_DIRECTIONS = Object.freeze(['in', 'out']);
 export const PORT_TYPES = Object.freeze(['audio', 'cv', 'gate', 'trig']);
 export const TELEMETRY_KINDS = Object.freeze(['scalar', 'led', 'scope_tap']);
 export const GRID_STEP_PX = 5;
+export const DEFAULT_TEXT_MAX_LENGTH = 128;
+export const MAX_TEXT_LENGTH = 1024;
 
 export const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 export const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -54,6 +56,22 @@ function checkChoices(param, where, rangeOk, fail) {
   if (isNumber(param.default) && !values.has(param.default)) fail(`${where}.default`, 'debe coincidir con el value de una opcion');
 }
 
+// Parametro de texto (tipo "text"): sin min/max ni opciones; solo label, default y maxLength.
+function checkTextParam(param, where, fail) {
+  for (const key of ['min', 'max', 'step', 'exponent', 'units', 'choices']) {
+    if (param[key] !== undefined) fail(`${where}.${key}`, 'no aplica a un parametro de texto');
+  }
+  if (typeof param.default !== 'string') fail(`${where}.default`, 'se esperaba texto');
+  if (param.maxLength !== undefined && (!Number.isInteger(param.maxLength) || param.maxLength < 1 || param.maxLength > MAX_TEXT_LENGTH)) {
+    fail(`${where}.maxLength`, `se esperaba un entero entre 1 y ${MAX_TEXT_LENGTH}`);
+  }
+  const maxLength = param.maxLength ?? DEFAULT_TEXT_MAX_LENGTH;
+  if (typeof param.default === 'string') {
+    if (param.default.includes('\0')) fail(`${where}.default`, 'no admite el caracter NUL');
+    else if (param.default.length > maxLength) fail(`${where}.default`, `no puede pasar de ${maxLength} caracteres (maxLength)`);
+  }
+}
+
 export function checkParams(params, fail) {
   const ids = new Set();
   if (!isObject(params)) {
@@ -66,6 +84,11 @@ export function checkParams(params, fail) {
     ids.add(name);
     if (!isObject(param)) { fail(where, 'se esperaba un objeto'); continue; }
     if (!isText(param.label)) fail(`${where}.label`, 'se esperaba texto no vacio');
+    if (param.type !== undefined && param.type !== 'text') fail(`${where}.type`, 'unico tipo admitido: "text"');
+    if (param.type === 'text') {
+      checkTextParam(param, where, fail);
+      continue;
+    }
     const rangeOk = isNumber(param.min) && isNumber(param.max);
     if (!rangeOk) fail(where, 'min y max deben ser numeros finitos');
     else if (!(param.min < param.max)) fail(where, `min (${param.min}) debe ser menor que max (${param.max})`);
@@ -75,6 +98,7 @@ export function checkParams(params, fail) {
     if (param.exponent !== undefined && (!isNumber(param.exponent) || param.exponent <= 0)) fail(`${where}.exponent`, 'debe ser un numero mayor que 0');
     if (param.units !== undefined && typeof param.units !== 'string') fail(`${where}.units`, 'se esperaba texto');
     if (param.choices !== undefined) checkChoices(param, where, rangeOk, fail);
+    if (param.maxLength !== undefined) fail(`${where}.maxLength`, 'solo aplica a un parametro de texto');
   }
   return ids;
 }

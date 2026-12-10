@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { importPdToAbdmod } from '../WebUI/src/io/pdImporter.mjs';
-import { exportPatchText, serializeAbdmod } from '../WebUI/src/io/patchSerializer.mjs';
+import { exportPatchText, parseAndValidateAbdmod, serializeAbdmod } from '../WebUI/src/io/patchSerializer.mjs';
 
 const loadCatalog = () => {
   const map = new Map();
@@ -17,7 +17,9 @@ const catalog = loadCatalog();
 const canvas = (...lines) => ['#N canvas 0 0 600 400 12;', ...lines].join('\n');
 const moduleIds = (patch) => patch.rack.modules.map((m) => m.moduleId);
 
-test('las parejas nativas de delay no se mapean a BBD', () => {
+test('una linea delwrite~/delread~ se importa como un unico delay mono', () => {
+  // El escritor aporta la entrada y el lector principal la salida; el tiempo del tap va al
+  // parametro `time` (250 ms -> 0.25) porque el delay lo mide de 0 a 1 s.
   const res = importPdToAbdmod(canvas(
     '#X obj 20 20 osc~ 440;',
     '#X obj 20 60 delwrite~ line 500;',
@@ -26,9 +28,12 @@ test('las parejas nativas de delay no se mapean a BBD', () => {
     '#X connect 0 0 1 0;',
     '#X connect 2 0 3 0;',
   ), catalog);
-  assert.deepEqual(moduleIds(res.patch), ['vco', 'audio_out']);
-  assert.deepEqual(res.unsupportedObjects.map((o) => o.type), ['delwrite~', 'delread~']);
-  assert.deepEqual(res.patch.cables, []);
+  assert.deepEqual(moduleIds(res.patch), ['vco', 'bbd_delay_mn3207', 'audio_out']);
+  assert.deepEqual(res.unsupportedObjects, []);
+  assert.deepEqual(res.patch.cables.map((c) => `${c.from.port}>${c.to.port}`), ['out>in', 'out>in_l']);
+  const delay = res.patch.rack.modules.find((m) => m.moduleId === 'bbd_delay_mn3207');
+  assert.equal(delay.params.time, 0.25);
+  assert.equal(parseAndValidateAbdmod(res.patch, catalog).ok, true);
 });
 
 test('delay~ sigue siendo el objeto canonico de bbd_delay', () => {

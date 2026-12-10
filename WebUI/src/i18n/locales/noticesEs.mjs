@@ -9,6 +9,7 @@ export const NOTICE_LABELS = {
     pchSummary: '{name}: {n} modulos y {c} cables importados', pchUnsupported: '; {n} sin equivalencia ({types})',
     pchWarnings: '; {n} avisos', pchNoModules: 'ningun modulo tiene equivalente en ABDModular ({n} objetos omitidos)',
     pchUnreadable: 'no se pudo leer el .pch',
+    snapshotCablesDropped: 'Snapshot restaurado sin {n} cables invalidos ({reason})', syncCableDropped: 'Cable descartado al sincronizar: {detail}',
     userModulesLoaded: 'Cargados {n} modulos de usuario', userModuleSkipped: 'Modulo de usuario descartado: {file} ({reason})',
     userModulesFailed: 'No se pudieron leer los modulos de usuario: {reason}', userModulesHttp: 'No se pudieron leer los modulos de usuario (HTTP {status})',
     userModuleNoId: 'el manifiesto no declara id',

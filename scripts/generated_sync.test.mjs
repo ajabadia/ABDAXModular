@@ -6,14 +6,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { REPO_ROOT, SPEC_DIR, loadSpecs, buildOutputs } from './generate_registry.mjs';
-import { MODULE_ID_TO_ENUM, PARAM_KEY_TO_ID } from '../WebUI/src/preview/wasmSync.mjs';
+import { MODULE_ID_TO_ENUM, PARAM_KEY_TO_ID, TEXT_PARAM_KEY_TO_ID } from '../WebUI/src/preview/wasmSync.mjs';
 import { GEN_MJS, PACK_DIR, buildPackFiles } from './lib/axoPackFiles.mjs';
 import { WRAPPERS } from './sync_ksoloti_lib.mjs';
 import { catalogIds, mappingGaps } from './nm_archive_audit.mjs';
 
 const HELP_FILE = 'specs/docs/modules_help.json';
-const WASM_FILE = 'WebUI/src/preview/wasmSync.mjs';
-const DEFAULT_MAPS = { modules: MODULE_ID_TO_ENUM, params: PARAM_KEY_TO_ID };
+const WASM_FILE = 'WebUI/src/preview/wasmSyncTables.mjs';
+const DEFAULT_MAPS = { modules: MODULE_ID_TO_ENUM, params: PARAM_KEY_TO_ID, text: TEXT_PARAM_KEY_TO_ID };
 
 const list = (keys) => (keys.length === 0 ? 'ninguno' : keys.join(', '));
 const posix = (file) => file.split(path.sep).join('/');
@@ -64,8 +64,11 @@ export function generatedProblems({ root = REPO_ROOT, maps = DEFAULT_MAPS } = {}
   const moduleIds = parseEnum(cpp.content, 'ModuleId');
   const paramIds = parseEnum(cpp.content, 'ParamId');
   paramIds.delete('none');
+  const textParamIds = parseEnum(cpp.content, 'TextParamId');
+  textParamIds.delete('none');
   problems.push(...compareMap('MODULE_ID_TO_ENUM', moduleIds, maps.modules));
   problems.push(...compareMap('PARAM_KEY_TO_ID', paramIds, maps.params));
+  problems.push(...compareMap('TEXT_PARAM_KEY_TO_ID', textParamIds, maps.text ?? {}));
 
   const helpFile = path.join(root, HELP_FILE);
   if (!fs.existsSync(helpFile)) {

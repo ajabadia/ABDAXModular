@@ -1,7 +1,7 @@
 /**
  * Escaner de candidatos externos: axoloti-contrib / ksoloti-contrib (.axo) y Pure Data (src, extra, doc).
  * Solo lectura sobre las fuentes; escribe docs/contrib-y-puredata-candidatos.md.
- * Uso: node scripts/scan_contrib_and_pd.mjs
+ * Uso: node scripts/scan_contrib_and_pd.mjs [--check] (--check compara sin escribir y sale 1 si difiere)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -84,12 +84,14 @@ const parsePdAbstraction = (file) => {
 };
 
 const normalize = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+// Solo el catalogo propio cuenta como implementado. El indice Ksoloti tambien lista los arboles
+// de contrib, asi que usarlo como filtro vaciaba el inventario.
 const knownIds = new Set();
 for (const file of fs.readdirSync(path.join(ROOT, 'specs', 'modules'))) {
   if (file.endsWith('.module.json')) knownIds.add(normalize(file.replace('.module.json', '')));
 }
 const ksolotiIndex = JSON.parse(read(path.join(ROOT, 'specs', 'ksoloti', 'ksoloti_index.json')));
-for (const entry of Object.values(ksolotiIndex)) knownIds.add(normalize(entry?.id ?? ''));
+const indexIds = new Set(Object.values(ksolotiIndex).map((entry) => normalize(entry?.id ?? '')).filter(Boolean));
 const isKnown = (id) => knownIds.has(normalize(id));
 
 const axoFiles = AXO_DIRS.flatMap((dir) => walk(dir, '.axo'));
@@ -112,6 +114,8 @@ const allObjects = [...axoObjects, ...pdObjects];
 // Inventario: todo lo que no esta ya implementado y tiene puertos o categoria, sin recortes.
 const pool = allObjects.filter((obj) => obj.id && !isKnown(obj.id) && categoryOf(obj) && hasIo(obj));
 const duplicates = allObjects.filter((obj) => isKnown(obj.id)).length;
+// Indexado no es portado: se informa aparte y el objeto sigue en el inventario.
+const indexed = allObjects.filter((obj) => !isKnown(obj.id) && indexIds.has(normalize(obj.id))).length;
 const filtered = allObjects.length - pool.length - duplicates;
 const byId = (a, b) => a.id.toLowerCase().localeCompare(b.id.toLowerCase());
 // Score solo con propiedades medibles: 2 por parametro (hasta 5), 2 por puerto DSP (hasta 6) y 3 si no
@@ -148,7 +152,8 @@ const lines = [
   '',
   `- Objetos .axo escaneados: ${axoObjects.length} (${AXO_DIRS.length} arboles de contrib).`,
   `- Externos Pure Data en src: ${pdObjects.length}; abstracciones .pd en extra: ${pdAbstractions.length}.`,
-  `- Descartados: ${duplicates} ya en specs/modules o ksoloti_index.json; ${filtered} sin puertos DSP o sin categoria.`,
+  `- Descartados: ${duplicates} ya en specs/modules; ${filtered} sin puertos DSP o sin categoria.`,
+  `- En ksoloti_index.json pero no en specs/modules: ${indexed} (siguen como candidatos: indexado no es portado).`,
   `- Inventario: ${pool.length} objetos, todos listados abajo sin recortes, en orden de score descendente.`,
   `- Score: 2 x parametro (max 5) + 2 x puerto DSP (max 6) + 3 si no reserva SDRAM; sin BOOST por nombre ni bonus de familia.`,
   `- Primer lote: ${first.length} objetos elegidos a mano por tema (${[...new Set(FIRST_PORTS.map((entry) => entry.theme))].join(', ')}) y ordenados por orden de porte.`,
@@ -164,8 +169,18 @@ lines.push('## Primer lote (orden de porte)', '', 'Elegidos a mano por tema; la 
 lines.push('## Seleccion curada', '', 'Sale de `CURATED` en `scripts/curated_candidates.mjs`: cada objeto esta por su motivo, no por puntuacion. El score no elige la seleccion, solo ordena la tabla de inventario, que no recorta nada.', '', table(['Objeto', 'Categoria', 'Fuente', 'Motivo'], curated.map((row) => [row.id, row.obj ? categoryOf(row.obj) : '-', sourceOf(row), row.motivo])), '');
 lines.push('## Revisados y descartados a mano', '', table(['Objeto', 'Motivo'], REJECTED.map((row) => [row.id, row.motivo])), '');
 lines.push('## Como leer la tabla', '', '- Los .axo son objetos de Ksoloti: se pueden portar reescribiendo su DSP en C++ del motor compartido.', '- Los externos y abstracciones de Pure Data marcan ideas de algoritmo (rev1-3, hilbert, bonk, sigmund), no codigo reutilizable directo.', '- Un `desktop_only` reserva memoria dinamica: en WebAssembly hay que acotar el buffer antes de portarlo.', '- Percusion: en las fuentes solo hay bombos, DR0/CY3 y calculadores de kick; no existen snare ni clap dedicados.', '');
+const markdown = lines.join('\n');
+if (process.argv.includes('--check')) {
+  const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  if (current !== markdown) {
+    console.error('informe desactualizado: ejecuta node scripts/scan_contrib_and_pd.mjs');
+    process.exit(1);
+  }
+  console.log('docs/contrib-y-puredata-candidatos.md al dia');
+  process.exit(0);
+}
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, lines.join('\n'));
+fs.writeFileSync(OUT, markdown);
 
 console.log(`axo ${axoObjects.length} | pd externos ${pdObjects.length} | pd abstracciones ${pdAbstractions.length}`);
 console.log(`duplicados descartados: ${duplicates} | inventario: ${pool.length} | curados: ${curated.length}`);

@@ -4,8 +4,9 @@ Generado por `scripts/scan_contrib_and_pd.mjs` (solo lectura sobre las fuentes e
 
 - Objetos .axo escaneados: 2490 (2 arboles de contrib).
 - Externos Pure Data en src: 256; abstracciones .pd en extra: 26.
-- Descartados: 214 ya en specs/modules o ksoloti_index.json; 2230 sin puertos DSP o sin categoria.
-- Inventario: 302 objetos, todos listados abajo sin recortes, en orden de score descendente.
+- Descartados: 34 ya en specs/modules; 2409 sin puertos DSP o sin categoria.
+- En ksoloti_index.json pero no en specs/modules: 2490 (siguen como candidatos: indexado no es portado).
+- Inventario: 303 objetos, todos listados abajo sin recortes, en orden de score descendente.
 - Score: 2 x parametro (max 5) + 2 x puerto DSP (max 6) + 3 si no reserva SDRAM; sin BOOST por nombre ni bonus de familia.
 - Primer lote: 16 objetos elegidos a mano por tema (braids, fisico, cuerda, turing, euclid, percusion, reverb, chorus, phaser) y ordenados por orden de porte.
 - Seleccion curada: 39 objetos de CURATED, cada uno con su fichero y motivo; CURATED sustituye a las garantias por minimos y el score solo ordena la tabla. Sin encontrar en las fuentes: ninguno.
@@ -86,11 +87,10 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | string1 | 9 | - | axoloti-contrib: objects/tiar/filter/string1.axo | 1 in / 1 out | Preset:int32 | 1.0 KB / - | portable |
 | wavetable load fn | 6 | - | axoloti-contrib: objects/tb/wave/wavetable load fn.axo | 2 in / 1 out | - | - / 4.0 KB | desktop_only |
 
-## Inventario: Percusion (17, por score)
+## Inventario: Percusion (16, por score)
 
 | Objeto | Score | Motivo | Fuente | Puertos | Parametros | SRAM / SDRAM | Perfil |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| anaKick | 25 | bombo analogico: la fuente de kick mas directa del contrib | axoloti-contrib: objects/sss/edrum/anaKick.axo | 5 in / 1 out | gain:frac32.u.map.gain, pitch:frac32.s.map.pitch, tail:frac32.u.map, hit:frac32.u.map.gain, polynomial:int32 (+1) | - / - | portable |
 | BD1 | 25 | - | axoloti-contrib: objects/sss/edrum/BD1.axo | 7 in / 2 out | Pitch:frac32.s.map.pitch, EnvPos:frac32.s.map.pitch, Hit:frac32.u.map, d1:frac32.s.map.kdecaytime.exp, d2:frac32.s.map.kdecaytime.exp (+8) | - / - | portable |
 | BD3 | 25 | bombo 808 de tres parametros; base del banco de percusion | axoloti-contrib: objects/sss/edrum/BD3.axo | 5 in / 3 out | control:frac32.u.map, next:bool32.tgl, hold:int32, Vdec:frac32.u.map.kdecaytime, Pdec:frac32.u.map.kdecaytime (+17) | 84 B / - | portable |
 | DR0 | 25 | bombo corto de caja de ritmos | axoloti-contrib: objects/sss/edrum/DR0.axo | 17 in / 3 out | hold:int32, Vdec:frac32.u.map.kdecaytime, Pdec:frac32.u.map.kdecaytime, Ndec:frac32.u.map.kdecaytime, pitch:frac32.s.map.pitch (+11) | 64 B / - | portable |
@@ -108,7 +108,7 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | CY1 | 17 | - | axoloti-contrib: objects/sss/edrum/CY1.axo | 1 in / 1 out | root:frac32.s.map.pitch, ofs:frac32.s.map.pitch, spread:frac32.s.map, rotate:frac32.s.map, hit:frac32.u.map (+2) | - / - | portable |
 | kickCalc | 15 | - | axoloti-contrib: objects/sss/math/kickCalc.axo | 5 in / 1 out | - | - / - | portable |
 
-## Inventario: Filtros (46, por score)
+## Inventario: Filtros (47, por score)
 
 | Objeto | Score | Motivo | Fuente | Puertos | Parametros | SRAM / SDRAM | Perfil |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -118,7 +118,6 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | filterMix | 25 | - | axoloti-contrib: objects/sss/filter/filterMix.axo | 9 in / 4 out | HiCut:frac32.u.map.freq, LoCut:frac32.u.map.freq, ResHP:frac32.s.map, ResBP:frac32.s.map, ResLP:frac32.s.map (+1) | - / - | portable |
 | mostFilter2 | 25 | - | axoloti-contrib: objects/sss/filter/mostFilter2.axo | 8 in / 1 out | freq:frac32.s.map, resonance:frac32.u.map, mode:frac32.u.map, Mod:frac32.u.map, env:frac32.s.map | - / - | portable |
 | mostSVFOS | 25 | - | axoloti-contrib: objects/sss/filter/mostSVFOS.axo | 5 in / 4 out | freq:frac32.s.map.pitch, BW:frac32.s.map, resM:frac32.u.map, resBP:frac32.u.map, resHP:frac32.u.map (+3) | - / - | portable |
-| multiladder | 25 | ladder de varias etapas; caracter que el SVF no da | axoloti-contrib: objects/sss/filter/multiladder.axo | 5 in / 1 out | freq:frac32.u.map, spread:frac32.s.map, BW:frac32.u.map, res:frac32.u.map, LP:int32 (+4) | 528 B / - | portable |
 | trippleComb | 25 | triple comb; color de resonancia que el comb simple no da | axoloti-contrib: objects/sss/filter/trippleComb.axo | 7 in / 1 out | pitch1:frac32.s.map.pitch, pitch2:frac32.s.map.pitch, pitch3:frac32.s.map.pitch, resonance:frac32.s.map, wet:frac32.s.map | 8.0 KB / - | portable |
 | twinMorphSVF | 25 | - | axoloti-contrib: objects/sss/filter/twinMorphSVF.axo | 11 in / 1 out | pitch1:frac32.s.map.pitch, pitch2:frac32.s.map.pitch, reso1:frac32.u.map.filterq, reso2:frac32.u.map.filterq, mode1:frac32.u.map (+4) | 56 B / - | portable |
 | chamSVF | 23 | - | axoloti-contrib: objects/sss/filter/chamSVF.axo | 5 in / 6 out | pitch:frac32.s.map.pitch, reso:frac32.u.map.filterq, drop:frac32.u.map, spread:frac32.s.map | - / - | portable |
@@ -147,19 +146,21 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | formantshaper | 15 | - | axoloti-contrib: objects/sss/shape/formantshaper.axo | 17 in / 1 out | - | 100 B / - | portable |
 | ladder1 | 15 | - | axoloti-contrib: objects/jaffa/filt/ladder1.axo | 3 in / 1 out | Cut:frac32.u.map, Res:frac32.u.map | - / - | portable |
 | notefilter | 15 | - | axoloti-contrib: objects/rbrt/poly/notefilter.axo | 4 in / 2 out | - | - / - | portable |
+| vcf x2 | 15 | - | axoloti-contrib: objects/jho/filter/vcf x2.axo | 4 in / 2 out | - | - / - | portable |
 | vcf4pole | 15 | - | axoloti-contrib: objects/jt/filter/vcf4pole.axo | 3 in / 1 out | pitch:frac32.s.map.pitch, reso:frac32.u.map | 296 B / - | portable |
 | vcf4pole2x | 15 | - | axoloti-contrib: objects/jt/filter/vcf4pole2x.axo | 3 in / 1 out | pitch:frac32.s.map.pitch, reso:frac32.u.map | 296 B / - | portable |
 | filter f | 13 | - | axoloti-contrib: objects/rbrt/control/filter f.axo | 2 in / 2 out | filter:frac32.s.map | - / - | portable |
 | filter i | 13 | - | axoloti-contrib: objects/rbrt/control/filter i.axo | 2 in / 2 out | filter:int32 | - / - | portable |
 | comb | 11 | - | axoloti-contrib: objects/tiar/filter/comb.axo | 3 in / 1 out | - | 1.0 KB / - | portable |
 | lpfbcomb filter | 11 | - | axoloti-contrib: objects/janifr/lpfbcomb filter.axo | 3 in / 1 out | - | - / - | portable |
+| notch | 11 | - | axoloti-contrib: objects/jho/filter/notch.axo | 1 in / 1 out | pitch:frac32.s.map.pitch, reso:frac32.u.map.filterq | - / - | portable |
 | filter i | 9 | - | axoloti-contrib: objects/rbrt/old/filter i.axo | 1 in / 1 out | c:int32 | - / - | portable |
 | inverseFilter | 9 | - | axoloti-contrib: objects/sss/filter/inverseFilter.axo | 1 in / 1 out | rate:frac32.u.map | - / - | portable |
 | lpfbcomb filter sdram | 8 | - | axoloti-contrib: objects/janifr/lpfbcomb filter sdram.axo | 3 in / 1 out | - | - / 4.0 KB | desktop_only |
 | 0 filteri | 7 | - | axoloti-contrib: objects/phi/logic/0 filteri.axo | 1 in / 1 out | - | - / - | portable |
 | tablecombo2 | 4 | - | axoloti-contrib: objects/jaffa/table/tablecombo2.axo | 1 in / 1 out | - | 256 B / 4.0 KB | desktop_only |
 
-## Inventario: FX / Reverb / Delay (88, por score)
+## Inventario: FX / Reverb / Delay (87, por score)
 
 | Objeto | Score | Motivo | Fuente | Puertos | Parametros | SRAM / SDRAM | Perfil |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -231,14 +232,13 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | rev2~ | 12 | reverb de Pure Data; segunda topologia de cola para comparar | pure-data: extra/rev2~.pd | 6 senal | - | - / 640.0 KB | puredata |
 | rev3~ | 12 | - | pure-data: extra/rev3~.pd | 18 senal | - | - / 1280.0 KB | puredata |
 | taildelay | 12 | - | axoloti-contrib: objects/sss/delay/taildelay.axo | 3 in / 1 out | time:frac32.u.map, tailtime:frac32.u.map | - / 4.0 KB | desktop_only |
+| sat | 11 | - | axoloti-contrib: objects/rbrt/fx/sat.axo | 2 in / 1 out | drive:frac32.u.map | - / - | portable |
 | RanDelay | 10 | - | axoloti-contrib: objects/tiar/fx/RanDelay.axo | 1 in / 2 out | minRate:frac32.u.map, maxRate:frac32.u.map | - / 4.0 KB | desktop_only |
-| complex-mod~ | 9 | - | pure-data: extra/complex-mod~.pd | 3 senal | - | - / - | puredata |
 | fold | 9 | - | axoloti-contrib: objects/tiar/dist/fold.axo | 1 in / 1 out | gain:frac32.u.map | - / - | portable |
 | freq2pitch | 9 | - | axoloti-contrib: objects/sss/conv/freq2pitch.axo | 1 in / 1 out | lfo:bool32.tgl | - / - | portable |
 | pulse delay | 9 | - | axoloti-contrib: objects/rbrt/control/pulse delay.axo | 2 in / 1 out | - | - / - | portable |
 | rev1~ | 9 | - | pure-data: extra/rev1~.pd | 3 senal | - | - / - | puredata |
 | sine dist window | 9 | - | axoloti-contrib: objects/sptnk/math/sine dist window.axo | 1 in / 1 out | size:frac32.u.map | - / - | portable |
-| hilbert~ | 7 | - | pure-data: extra/hilbert~.pd | 2 senal | - | - / - | puredata |
 | kdelay | 7 | - | axoloti-contrib: objects/rbrt/control/kdelay.axo | 1 in / 1 out | - | - / - | portable |
 | pitch2khz | 7 | - | axoloti-contrib: objects/sss/conv/pitch2khz.axo | 1 in / 1 out | - | - / - | portable |
 | SRfold | 7 | - | axoloti-contrib: objects/sss/dist/SRfold.axo | 1 in / 1 out | - | - / - | portable |
@@ -252,7 +252,7 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | pitchoct | 4 | - | axoloti-contrib: objects/tiar/fx/PitchOct.axo | 1 in / 1 out | - | - / 4.0 KB | desktop_only |
 | pitchX3 | 4 | - | axoloti-contrib: objects/tiar/fx/PitchX3.axo | 1 in / 1 out | - | - / 4.0 KB | desktop_only |
 
-## Inventario: Secuenciadores / Euclideos / Logica (82, por score)
+## Inventario: Secuenciadores / Euclideos / Logica (84, por score)
 
 | Objeto | Score | Motivo | Fuente | Puertos | Parametros | SRAM / SDRAM | Perfil |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -282,6 +282,7 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | sRndEuclidPatt | 19 | euclideo con semilla; variacion reproducible | axoloti-contrib: objects/sss/patt/sRndEuclidPatt.axo | 3 in / 1 out | rand:bool32.mom, width1:frac32.s.map, repeat:frac32.u.map, width2:frac32.s.map | 512 B / - | portable |
 | TESeq | 19 | - | axoloti-contrib: objects/gao/seq/TESeq.axo | 1 in / 3 out | random:frac32.u.map, rotation:int32, length:int32, hits:int32 | - / - | portable |
 | clock out dual | 17 | - | axoloti-contrib: objects/sptnk/sequencer/clock out dual.axo | 2 in / 3 out | bpm:frac32.u.map, secondary:bool32.tgl | - / - | portable |
+| counter2_init_start | 17 | - | axoloti-contrib: objects/djrm/logic/counter2_init_start.axo | 3 in / 2 out | maximum:int32, init:int32 | - / - | portable |
 | euclid length out | 17 | - | axoloti-contrib: objects/sptnk/sequencer/euclid length out.axo | 2 in / 3 out | notes:int32, length:int32 | 248 B / - | portable |
 | GateRndPattern | 17 | - | axoloti-contrib: objects/sss/patt/GateRndPattern.axo | 3 in / 1 out | rand:bool32.mom, chance:frac32.u.map, repeat:frac32.u.map | 512 B / - | portable |
 | stepseq_4_b | 17 | - | axoloti-contrib: objects/drj/seq/stepseq_16_b.axo | 1 in / 2 out | v1:frac32.s.map, v2:frac32.s.map, v3:frac32.s.map, v4:frac32.s.map | - / - | portable |
@@ -310,6 +311,7 @@ RAM: SRAM = arrays declarados en `code.declaration` (4 bytes por celda); SDRAM =
 | wolfram_seq | 15 | - | axoloti-contrib: objects/jls/seq/wolfram_seq.axo | 3 in / 9 out | - | 32 B / - | portable |
 | clockswing | 13 | - | axoloti-contrib: objects/sss/seq/clockswing.axo | 3 in / 1 out | swing:int32 | 256 B / - | portable |
 | counter i | 13 | - | axoloti-contrib: objects/phi/logic/counter i.axo | 3 in / 2 out | - | - / - | portable |
+| counter2 | 13 | - | axoloti-contrib: objects/sss/logic/counter2.axo | 2 in / 2 out | maximum:int32 | - / - | portable |
 | counter3 | 13 | - | axoloti-contrib: objects/sss/logic/counter3.axo | 3 in / 2 out | - | - / - | portable |
 | euclidSeq | 13 | - | axoloti-contrib: objects/gao/seq/euclidSeq.axo | 1 in / 1 out | rotation:int32, length:int32, hits:int32 | - / - | portable |
 | euclidToggle | 13 | - | axoloti-contrib: objects/sss/patt/euclidToggle.axo | 1 in / 1 out | denom1:int32, denom2:int32, denom3:int32 | - / - | portable |

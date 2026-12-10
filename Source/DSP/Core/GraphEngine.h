@@ -61,6 +61,11 @@ public:
     [[nodiscard]] float totalCpuPct() const noexcept { return totalCpuPct_.load(std::memory_order_relaxed); }
     std::size_t readNodeCpu(std::uint32_t* dstKeys, float* dstPct, std::size_t maxCount) const noexcept;
 
+    void setSignalProbeTarget(std::uint32_t instanceKey, std::uint16_t portIndex, bool input) noexcept;
+    void clearTarget() noexcept;
+    [[nodiscard]] bool signalProbeActive() const noexcept;
+    [[nodiscard]] SignalProbeSnapshot readSignalProbe() const noexcept;
+
     // Audio thread entrypoint: strict 0 heap allocations, 0 locks.
     // Los arrays contienen canales logicos (main 0-1, aux 2-3/4-5/6-7); nullptr = bus ausente.
     void processBlock(const float* const* inputs,

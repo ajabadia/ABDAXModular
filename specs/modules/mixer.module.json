@@ -6,33 +6,104 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Mezclador de cuatro entradas con ganancia por canal y master. Suma audio o CV respetando la regla de un cable por entrada.",
-    "tags": ["mixer", "sum", "utility"],
+    "tags": [
+      "mixer",
+      "sum",
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "gain_1": { "label": "Gain 1", "min": 0, "max": 1, "default": 0.5, "units": "" },
-    "gain_2": { "label": "Gain 2", "min": 0, "max": 1, "default": 0.5, "units": "" },
-    "gain_3": { "label": "Gain 3", "min": 0, "max": 1, "default": 0.5, "units": "" },
-    "gain_4": { "label": "Gain 4", "min": 0, "max": 1, "default": 0.5, "units": "" },
-    "master": { "label": "Master", "min": 0, "max": 1, "default": 0.8, "units": "" },
+    "gain_1": {
+      "label": "Gain 1",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "gain_2": {
+      "label": "Gain 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "gain_3": {
+      "label": "Gain 3",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "gain_4": {
+      "label": "Gain 4",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "units": ""
+    },
+    "master": {
+      "label": "Master",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "units": ""
+    },
     "dc_coupling": {
       "label": "Coupling",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Audio", "value": 0 },
-        { "label": "CV", "value": 1 }
+        {
+          "label": "Audio",
+          "value": 0
+        },
+        {
+          "label": "CV",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_1", "label": "IN 1", "direction": "in", "type": "audio" },
-    { "id": "in_2", "label": "IN 2", "direction": "in", "type": "audio" },
-    { "id": "in_3", "label": "IN 3", "direction": "in", "type": "audio" },
-    { "id": "in_4", "label": "IN 4", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_3",
+      "label": "IN 3",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_4",
+      "label": "IN 4",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

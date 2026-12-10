@@ -56,27 +56,28 @@ Consumido = valores que el mapeo aplica por posicion (los que exceden sus reglas
 
 ## Dry-run de importacion
 
-- Importan y validan: **28931** de **28931** parches con modulos (**28931** listos + **0** parciales) · fallan al importar **0** · no validan **0**
+- Importan y validan: **28805** de **28931** parches con modulos (**28931** listos + **0** parciales) · fallan al importar **0** · no validan **126** (p. ej. `011_patches/CategoriesArchive/Effect/Sound02/SunsOfaMIDI.pch`)
 - La validacion relee el .abdmod serializado con `parseAndValidateAbdmod` y su catalogo; un parcial se valida con los modulos que si llegan.
-- Cables: conservados **1207073** · perdidos **2045** entre modulos mapeados y **10** por modulos sin mapear · perdida total **2055** de **1209128** (**0.17 %**; cada cable omitido entre mapeados deja una advertencia)
-- Sin perder ningun cable: **27887** (96.4 % de los 28931 importados) · con perdidas: **1044**
+- Errores de validacion mas repetidos: 5x Cable pch_c_76 puerto de entrada inexistente en edrum_kick_2: amp · 5x Cable pch_c_98 puerto de entrada inexistente en edrum_kick_3: amp · 4x Cable pch_c_94 puerto de entrada inexistente en edrum_kick_3: amp · 3x Cable pch_c_50 puerto de entrada inexistente en edrum_kick_1: amp · 3x Cable pch_c_72 puerto de entrada inexistente en edrum_kick_1: amp
+- Cables: conservados **1203583** · perdidos **2146** entre modulos mapeados y **10** por modulos sin mapear · perdida total **2156** de **1205739** (**0.18 %**; cada cable omitido entre mapeados deja una advertencia)
+- Sin perder ningun cable: **27738** (95.9 % de los 28931 importados) · con perdidas: **1193**
 
 ### Cables perdidos por bloque
 
 | # | typeId | Nombre | Motivo | Cables | Parches |
 | - | - | - | - | - | - |
-| 1 | 84 | AD-Env | puerto | 317 | 167 |
-| 2 | 15 | NoteSeqA | puerto | 224 | 119 |
-| 3 | 20 | ADSR | puerto | 173 | 127 |
-| 4 | 17 | EventSeq | puerto | 168 | 122 |
-| 5 | 95 | PercOsc | puerto | 143 | 73 |
+| 1 | 107 | SpectralOsc | puerto | 279 | 220 |
+| 2 | 84 | AD-Env | puerto | 267 | 136 |
+| 3 | 17 | EventSeq | puerto | 220 | 158 |
+| 4 | 95 | PercOsc | puerto | 137 | 68 |
+| 5 | 20 | ADSR | puerto | 105 | 74 |
 | 6 | 14 | OscSlvA | puerto | 67 | 56 |
-| 7 | 91 | CtrlSeq | puerto | 61 | 41 |
-| 8 | 46 | AHD | puerto | 60 | 47 |
-| 9 | 66 | ControlMixer | puerto | 56 | 39 |
-| 10 | 85 | OscSlvFM | puerto | 54 | 35 |
+| 7 | 66 | ControlMixer | puerto | 62 | 46 |
+| 8 | 85 | OscSlvFM | puerto | 61 | 40 |
+| 9 | 15 | NoteSeqA | puerto | 57 | 39 |
+| 10 | 46 | AHD | puerto | 54 | 42 |
 
-Los 10 bloques de la tabla suman **1323** de **2055** cables perdidos en los 28931 parches que importan
+Los 10 bloques de la tabla suman **1309** de **2156** cables perdidos en los 28931 parches que importan
 `sin mapear`: el bloque no esta en `NM_MODULES` y se caen todos sus cables. `puerto`: el bloque esta mapeado pero un conector de su tabla no tiene equivalente, asi que el cable se descarta.
 
 ## Bloques G1 sin mapear

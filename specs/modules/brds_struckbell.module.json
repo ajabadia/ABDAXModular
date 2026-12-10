@@ -11,7 +11,15 @@
       "struckbell",
       "braids",
       "axoloti",
-      "portable"
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "mutable",
+      "percussion",
+      "percusion",
+      "drum"
     ],
     "defaultSkin": "moog",
     "rack": {

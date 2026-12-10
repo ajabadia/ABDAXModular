@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace abd::axmod::dsp {
 
@@ -137,6 +138,8 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
                         quant->setTuningTable(tit->second.data());
                 }
             }
+            // Al reconstruir el grafo el texto se reaplica a la instancia nueva.
+            applyTextParamsTo(mid, key, *mod);
         }
 
         nextMap[key] = mod;
@@ -176,6 +179,12 @@ bool ModularSession::applyGraph(const std::vector<std::pair<std::uint32_t, spec:
     primaryFft_.store(nextFft, std::memory_order_release);
     audioOutKey_.store(audioOutKey, std::memory_order_relaxed);
     liveInstances_ = std::move(nextMap);
+
+    for (auto& slot : textSlots_)
+    {
+        if (slot.instanceKey != 0 && liveInstances_.find(slot.instanceKey) == liveInstances_.end())
+            slot = TextParamSlot{};
+    }
 
     engine_.publishGraph(std::move(compiled));
 
@@ -527,6 +536,78 @@ std::size_t ModularSession::readFftSamples(float* dst, std::size_t maxSamples, f
     if (auto* fft = primaryFft_.load(std::memory_order_acquire))
         return fft->readFftSamples(dst, maxSamples, outGain);
     return 0;
+}
+
+void ModularSession::copyTextParam(char* dst, std::size_t capacity, const char* src) noexcept
+{
+    if (dst == nullptr || capacity == 0) return;
+    std::size_t n = 0;
+    if (src != nullptr)
+    {
+        while (n + 1 < capacity && src[n] != '\0') ++n;
+        if (n > 0) std::memcpy(dst, src, n);
+    }
+    dst[n] = '\0';
+}
+
+ModularSession::TextParamSlot* ModularSession::findTextSlot(std::uint32_t instanceKey, spec::TextParamId param) noexcept
+{
+    for (auto& slot : textSlots_)
+    {
+        if (slot.instanceKey == instanceKey && slot.param == param) return &slot;
+    }
+    return nullptr;
+}
+
+const ModularSession::TextParamSlot* ModularSession::findTextSlot(std::uint32_t instanceKey, spec::TextParamId param) const noexcept
+{
+    for (const auto& slot : textSlots_)
+    {
+        if (slot.instanceKey == instanceKey && slot.param == param) return &slot;
+    }
+    return nullptr;
+}
+
+bool ModularSession::setTextParam(std::uint32_t instanceKey, spec::TextParamId param, const char* text) noexcept
+{
+    if (instanceKey == 0 || text == nullptr) return false;
+    const auto index = static_cast<std::size_t>(param);
+    if (index == 0 || index > spec::kTextParams.size()) return false;
+    const auto& textSpec = spec::kTextParams[index - 1];
+    const auto it = liveInstances_.find(instanceKey);
+    if (it == liveInstances_.end() || !it->second || it->second->id() != textSpec.module) return false;
+
+    auto* slot = findTextSlot(instanceKey, param);
+    if (slot == nullptr)
+    {
+        for (auto& candidate : textSlots_)
+        {
+            if (candidate.instanceKey == 0) { slot = &candidate; break; }
+        }
+    }
+    if (slot == nullptr) return false;
+
+    slot->instanceKey = instanceKey;
+    slot->param = param;
+    copyTextParam(slot->text.data(), slot->text.size(), text);
+    it->second->setTextParam(param, slot->text.data());
+    return true;
+}
+
+const char* ModularSession::textParam(std::uint32_t instanceKey, spec::TextParamId param) const noexcept
+{
+    const auto* slot = findTextSlot(instanceKey, param);
+    return slot != nullptr ? slot->text.data() : "";
+}
+
+void ModularSession::applyTextParamsTo(spec::ModuleId module, std::uint32_t instanceKey, IModuleDsp& mod) noexcept
+{
+    for (const auto& textSpec : spec::kTextParams)
+    {
+        if (textSpec.module != module) continue;
+        if (const auto* slot = findTextSlot(instanceKey, textSpec.id))
+            mod.setTextParam(textSpec.id, slot->text.data());
+    }
 }
 
 } // namespace abd::axmod::dsp

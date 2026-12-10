@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_beads",
+  "metadata": {
+    "name": "MI Beads",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Buffer granular estereo con modos delay, grain y wavetable, freeze y control de pitch/size/density.",
+    "tags": ["mutable", "beads", "granular", "delay", "wavetable", "desktop_only", "fx", "effect"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 14 }
+  },
+  "params": {
+    "mode": { "label": "Mode", "min": 0, "max": 2, "default": 0, "step": 1, "units": "", "choices": [{ "label": "Delay", "value": 0 }, { "label": "Grain", "value": 1 }, { "label": "Wave", "value": 2 }] },
+    "time": { "label": "Time", "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
+    "size": { "label": "Size", "min": 0, "max": 1, "default": 0.4, "step": 0.01, "units": "" },
+    "pitch": { "label": "Pitch", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
+    "density": { "label": "Density", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "texture": { "label": "Texture", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "feedback": { "label": "Feedback", "min": 0, "max": 0.98, "default": 0.35, "step": 0.01, "units": "" },
+    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
+    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
+    { "id": "trig", "label": "TRIG", "direction": "in", "type": "trig" },
+    { "id": "freeze", "label": "FREEZE", "direction": "in", "type": "gate" },
+    { "id": "time_cv", "label": "TIME", "direction": "in", "type": "cv" },
+    { "id": "pitch_cv", "label": "PITCH", "direction": "in", "type": "cv" },
+    { "id": "density_cv", "label": "DENSITY", "direction": "in", "type": "cv" },
+    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
+    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

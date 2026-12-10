@@ -6,21 +6,73 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Detector de nota concreta: compara la entrada de tono y gate contra una nota MIDI objetivo y dispara gate, velocidad y velocidad de soltado cuando coinciden.",
-    "tags": ["note", "detect", "midi", "gate", "g1"],
+    "tags": [
+      "note",
+      "detect",
+      "midi",
+      "gate",
+      "g1",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "note": { "label": "Note", "min": 0, "max": 127, "default": 60, "step": 1, "units": "" }
+    "note": {
+      "label": "Note",
+      "min": 0,
+      "max": 127,
+      "default": 60,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "pitch_in", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "gate_in", "label": "GATE", "direction": "in", "type": "gate" },
-    { "id": "vel_in", "label": "VEL", "direction": "in", "type": "cv" },
-    { "id": "gate", "label": "GATE", "direction": "out", "type": "gate" },
-    { "id": "vel", "label": "VEL", "direction": "out", "type": "cv" },
-    { "id": "rel_vel", "label": "REL", "direction": "out", "type": "cv" }
+    {
+      "id": "pitch_in",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "gate_in",
+      "label": "GATE",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "vel_in",
+      "label": "VEL",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "out",
+      "type": "gate"
+    },
+    {
+      "id": "vel",
+      "label": "VEL",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "rel_vel",
+      "label": "REL",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

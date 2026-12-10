@@ -6,20 +6,76 @@
     "family": "env",
     "version": "1.0.0",
     "description": "Envolvente ADSR con bucle: con la entrada LOOP activa vuelve a atacar cada vez que termina la caída, así que respira sola mientras la puerta esté arriba. Con LOOP apagada es una ADSR normal de percusión, plucks y pads.",
-    "tags": ["envelope", "adsr", "loop", "modulation", "portable"],
+    "tags": [
+      "envelope",
+      "adsr",
+      "loop",
+      "modulation",
+      "portable",
+      "env",
+      "envolvente",
+      "mod",
+      "contour",
+      "percussion",
+      "percusion",
+      "drum"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "attack": { "label": "Attack", "min": 0.001, "max": 10, "default": 0.01, "exponent": 3, "units": "s" },
-    "decay": { "label": "Decay", "min": 0.001, "max": 10, "default": 0.3, "exponent": 3, "units": "s" },
-    "sustain": { "label": "Sustain", "min": 0, "max": 1, "default": 0.7 },
-    "release": { "label": "Release", "min": 0.001, "max": 15, "default": 0.4, "exponent": 3, "units": "s" }
+    "attack": {
+      "label": "Attack",
+      "min": 0.001,
+      "max": 10,
+      "default": 0.01,
+      "exponent": 3,
+      "units": "s"
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0.001,
+      "max": 10,
+      "default": 0.3,
+      "exponent": 3,
+      "units": "s"
+    },
+    "sustain": {
+      "label": "Sustain",
+      "min": 0,
+      "max": 1,
+      "default": 0.7
+    },
+    "release": {
+      "label": "Release",
+      "min": 0.001,
+      "max": 15,
+      "default": 0.4,
+      "exponent": 3,
+      "units": "s"
+    }
   },
   "ports": [
-    { "id": "gate", "label": "GATE", "direction": "in", "type": "trig" },
-    { "id": "loop", "label": "LOOP", "direction": "in", "type": "gate" },
-    { "id": "out", "label": "ENV", "direction": "out", "type": "cv" }
+    {
+      "id": "gate",
+      "label": "GATE",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "loop",
+      "label": "LOOP",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "out",
+      "label": "ENV",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

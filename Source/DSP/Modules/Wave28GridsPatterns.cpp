@@ -6,7 +6,7 @@
 // copying the tables of the Grids firmware, so this file carries the licence of
 // the rest of the project (MIT). The firmware data
 // (grids/resources/lookup_tables.py, emitted into grids/resources.cc and
-// indexed by drum_map in grids/pattern_generator.cc) is GPLv3-or-later, so
+// indexed by drum_map in grids/pattern_generator.cc) is GPL v3 or later, so
 // copying it would relicense the whole binary; that is why the nodes are
 // rule-generated instead. Each node is 3 tracks x 32 steps of 8-bit step
 // levels:

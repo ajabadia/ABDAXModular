@@ -1,24 +1,25 @@
 import { BridgeWasm } from '../bridge/BridgeWasm.mjs';
 import { BridgeNative, isNativeHostAvailable } from '../bridge/BridgeNative.mjs';
 import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
-import { buildSyncGraphPayload, createInstanceKeyRegistry, getParamEnumId, getParamNameFromEnum } from './wasmSync.mjs';
+import { buildSyncGraphPayload, createInstanceKeyRegistry, getParamEnumId, getParamNameFromEnum, getPortLocalIndex, getTextParamEnumId } from './wasmSync.mjs';
+import { syncWarningText } from './syncWarnings.mjs';
 import { toNorm } from './autoFaceplate.mjs';
 import { getAbdmRoutingState } from '../ui/routingStore.mjs';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, getRackState }) {
+export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, getRackState, onNotice, onStateChange }) {
   const nativeMode = isNativeHostAvailable();
   const bridge = nativeMode ? new BridgeNative() : new BridgeWasm();
   const keyRegistry = createInstanceKeyRegistry();
   let state = 'idle';
   let midiCount = 0;
-  let unsubscribeTelemetry = null;
-  let unsubscribeMidiOut = null;
+  let unsubscribeTelemetry = null; let unsubscribeMidiOut = null; let startPromise = null;
   const midiActivityTimers = new Map();
   const loadedSamples = new Map();
 
   const updateStatus = (textOverride = null) => {
+    onStateChange?.(state, nativeMode);
     if (toggleBtn) {
       const on = state === 'running';
       toggleBtn.setAttribute('aria-pressed', String(on));
@@ -66,14 +67,15 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     }
   };
 
+  let lastSyncWarn = '';
   const syncRack = () => {
     if (state !== 'running' || !bridge.ready) return;
     const rack = getRackState();
-    bridge.syncGraph(buildSyncGraphPayload({
-      modules: rack.modules, cables: rack.cables, specsById: rack.specsById,
-      keyRegistry, includeNormalled: true, macroMap: rack.macroMap, getNorm01: toNorm,
-      routing: getAbdmRoutingState(),
-    }));
+    const payload = buildSyncGraphPayload({ modules: rack.modules, cables: rack.cables, specsById: rack.specsById, keyRegistry, includeNormalled: true, macroMap: rack.macroMap, getNorm01: toNorm, routing: getAbdmRoutingState() });
+    bridge.syncGraph(payload);
+    // Aviso con el primer cable descartado, sin repetirlo en cada sync.
+    const detail = payload.warnings[0] ? syncWarningText(payload.warnings[0]) : '';
+    if (detail && detail !== lastSyncWarn) { lastSyncWarn = detail; onNotice?.(t('notice.syncCableDropped', { detail }), 'warning'); }
     for (const [iid, samp] of loadedSamples) { const k = keyRegistry.get(iid); if (k) bridge.setModuleSample?.(k, samp); }
     for (const m of rack.modules || []) if (m.moduleId === 'quantizer') bridge.setModuleTuning?.(keyRegistry.get(m.instanceId), m.tuningTable || null);
   };
@@ -123,8 +125,9 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     const enumId = getParamEnumId(moduleId, paramId);
     if (instanceKey > 0 && enumId > 0) bridge.setParam(instanceKey, enumId, Number(value));
   };
-
-  const noteOn = (note, vel01 = 0.85) => { if (state === 'running' && bridge.ready) bridge.noteOn(note, vel01); };
+  const setTextParam = (iid, mid, pid, text) => { if (state !== 'running' || !bridge.ready) return; const key = keyRegistry.getOrAssign(iid), id = getTextParamEnumId(mid, pid); if (key > 0 && id > 0) bridge.setTextParam?.(key, id, String(text ?? '')); };
+  const ensureRunning = () => (!nativeMode && state !== 'running') ? (startPromise ||= startOrResume().finally(() => { startPromise = null; })) : Promise.resolve();
+  const noteOn = (note, vel01 = 0.85) => { if (state === 'running' && bridge.ready) bridge.noteOn(note, vel01); else if (!nativeMode) ensureRunning().then(() => { if (state === 'running' && bridge.ready) bridge.noteOn(note, vel01); }); };
   const noteOff = (note) => { if (state === 'running' && bridge.ready) bridge.noteOff(note); };
   const pitchBend = (v) => { if (state === 'running' && bridge.ready) bridge.pitchBend?.(v); };
   const modWheel = (v) => { if (state === 'running' && bridge.ready) bridge.modWheel?.(v); };
@@ -134,18 +137,9 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
     try {
       if (nativeMode && state === 'running') { syncRack(); updateStatus(); return; }
       if (!nativeMode && bridge.ctx && bridge.ready) {
-        if (bridge.ctx.state === 'running') {
-          await bridge.ctx.suspend();
-          panic();
-          state = 'idle';
-          updateStatus(t('status.audioPaused'));
-          return;
-        }
-        await bridge.resume();
-        state = 'running';
-        updateStatus();
-        syncRack();
-      if (cpuMeterRequested) bridge.setCpuMeterEnabled?.(true);
+        if (bridge.ctx.state === 'running') { await bridge.ctx.suspend(); panic(); bridge.clearTarget?.(); state = 'idle'; updateStatus(t('status.audioPaused')); return; }
+        await bridge.resume(); state = 'running'; updateStatus(); syncRack();
+        if (cpuMeterRequested) bridge.setCpuMeterEnabled?.(true);
         return;
       }
 
@@ -172,26 +166,27 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
   };
 
   toggleBtn?.addEventListener('click', startOrResume);
-  panicBtn?.addEventListener('click', panic);
-  window.addEventListener('blur', panic);
-  onLocaleChange(() => updateStatus());
-  document.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape') panic();
-  });
+  panicBtn?.addEventListener('click', panic); window.addEventListener('blur', panic); onLocaleChange(() => updateStatus());
+  document.addEventListener('keydown', (e) => { if (e.code === 'Escape') panic(); });
 
-  updateStatus();
-  if (nativeMode) {
-    bridge.onHostInfo(() => { syncRack(); updateStatus(); });
-    queueMicrotask(() => { startOrResume(); });
-  }
+  updateStatus(); if (nativeMode) { bridge.onHostInfo(() => { syncRack(); updateStatus(); }); queueMicrotask(() => { startOrResume(); }); }
 
-  let cpuMeterRequested = false;
-  const setModuleSample = (iid, samp) => { if (!iid || !samp?.left?.length) return; loadedSamples.set(iid, samp); if (state === 'running' && bridge.ready) bridge.setModuleSample?.(keyRegistry.getOrAssign(iid), samp); };
+  let cpuMeterRequested = false; const setModuleSample = (iid, samp) => { if (!iid || !samp?.left?.length) return; loadedSamples.set(iid, samp); if (state === 'running' && bridge.ready) bridge.setModuleSample?.(keyRegistry.getOrAssign(iid), samp); };
   const setCpuMeterEnabled = (en) => { cpuMeterRequested = Boolean(en); bridge.setCpuMeterEnabled?.(cpuMeterRequested); };
   const setDiagnostic440 = (enabled) => { if (nativeMode && typeof bridge.setDiagnostic440 === 'function') { bridge.setDiagnostic440(Boolean(enabled)); return true; } return false; };
   const setTransport = (bpm, playing) => bridge.setTransport?.(bpm, playing);
+  const clearTarget = () => bridge.clearTarget?.();
+  const readSignalProbe = () => bridge.readSignalProbe?.() ?? null;
+  const setSignalProbeTarget = (instanceId, portId, direction = 'in') => {
+    if (!instanceId || !portId) { clearTarget(); return; }
+    const instanceKey = keyRegistry.get(instanceId); const rack = getRackState(); const dir = direction === 'out' ? 'out' : 'in';
+    const inst = (rack.modules ?? []).find((m) => m.instanceId === instanceId); const spec = rack.specsById?.get(inst?.moduleId);
+    const portIndex = getPortLocalIndex(spec, portId, dir); if (!instanceKey || portIndex < 0) { clearTarget(); return; }
+    bridge.setSignalProbeTarget?.(instanceKey, portIndex, dir);
+  };
   return {
-    bridge, keyRegistry, syncRack, setParam, assignMacro, setMacroValue, onMacroValues, setTransport, noteOn, noteOff, pitchBend, modWheel, panic, setDiagnostic440, setCpuMeterEnabled, setModuleSample, onTelemetry: (cb) => bridge.onTelemetry(cb),
+    bridge, keyRegistry, syncRack, setParam, setTextParam, assignMacro, setMacroValue, onMacroValues, setTransport, noteOn, noteOff, pitchBend, modWheel, panic, setDiagnostic440, setCpuMeterEnabled, setModuleSample, onTelemetry: (cb) => bridge.onTelemetry(cb),
+    setSignalProbeTarget, clearTarget, readSignalProbe, ensureRunning,
     isRunning: () => state === 'running', isNative: () => nativeMode,
     getSampleRate: () => (nativeMode ? (bridge.hostInfo?.sampleRate || 48000) : (bridge.ctx?.sampleRate || 48000)),
   };

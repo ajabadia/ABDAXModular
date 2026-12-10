@@ -6,9 +6,21 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Multiplexor de cuatro entradas CV o audio con selección manual y CV. Cambia de fuente al instante sin asignaciones dinámicas.",
-    "tags": ["mux", "multiplexer", "switch", "cv", "utility", "portable"],
+    "tags": [
+      "mux",
+      "multiplexer",
+      "switch",
+      "cv",
+      "utility",
+      "portable",
+      "util",
+      "utilidad",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
     "select": {
@@ -21,12 +33,42 @@
     }
   },
   "ports": [
-    { "id": "in_1", "label": "IN 1", "direction": "in", "type": "cv" },
-    { "id": "in_2", "label": "IN 2", "direction": "in", "type": "cv" },
-    { "id": "in_3", "label": "IN 3", "direction": "in", "type": "cv" },
-    { "id": "in_4", "label": "IN 4", "direction": "in", "type": "cv" },
-    { "id": "sel_cv", "label": "SEL CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_3",
+      "label": "IN 3",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_4",
+      "label": "IN 4",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sel_cv",
+      "label": "SEL CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

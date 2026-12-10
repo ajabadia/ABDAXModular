@@ -8,7 +8,7 @@
 //
 // Licence: the firmware pattern data (grids/resources/lookup_tables.py, emitted
 // into grids/resources.cc and indexed by the drum_map table of
-// grids/pattern_generator.cc) is GPLv3-or-later, while this project is MIT, so
+// grids/pattern_generator.cc) is GPL v3 or later, while this project is MIT, so
 // it cannot be copied here: only the topology of the module is reproduced
 // (3 tracks x 32 steps per node, 5x5 map read bilinearly).
 //

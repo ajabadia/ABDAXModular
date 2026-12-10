@@ -11,7 +11,14 @@
       "sawswarm",
       "braids",
       "axoloti",
-      "portable"
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "mutable",
+      "pitch",
+      "afinacion"
     ],
     "defaultSkin": "moog",
     "rack": {

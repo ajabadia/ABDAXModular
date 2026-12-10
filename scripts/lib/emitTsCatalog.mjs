@@ -1,7 +1,7 @@
 // Emisor TypeScript de WebUI/src/generated/moduleCatalog.gen.ts.
 // Tipos estrictos y array MODULE_CATALOG congelado en orden alfabetico por id.
 
-import { FAMILIES, PORT_DIRECTIONS, PORT_TYPES, PROFILES, SKINS, TELEMETRY_KINDS, byParamName, bySpecId } from './specRules.mjs';
+import { DEFAULT_TEXT_MAX_LENGTH, FAMILIES, PORT_DIRECTIONS, PORT_TYPES, PROFILES, SKINS, TELEMETRY_KINDS, byParamName, bySpecId } from './specRules.mjs';
 
 const tsString = (value) => JSON.stringify(String(value));
 const union = (values) => values.map((value) => `'${value}'`).join(' | ');
@@ -25,6 +25,10 @@ function paramEntry(name, param) {
   return `            Object.freeze({ ${fields.join(', ')} }),`;
 }
 
+function textParamEntry(name, param) {
+  return `            Object.freeze({ id: ${tsString(name)}, label: ${tsString(param.label)}, default: ${tsString(param.default)}, maxLength: ${num(param.maxLength ?? DEFAULT_TEXT_MAX_LENGTH)} }),`;
+}
+
 function portEntry(port) {
   return `            Object.freeze({ id: ${tsString(port.id)}, label: ${tsString(port.label)}, direction: '${port.direction}', type: '${port.type}' }),`;
 }
@@ -40,6 +44,7 @@ function mapEntries(map) {
 function moduleEntries(module) {
   const metadata = module.metadata;
   const bridge = module.export.bypassBridge;
+  const textParams = Object.entries(module.params ?? {}).filter(([, param]) => param.type === 'text').sort(byParamName);
   return [
     '    Object.freeze({',
     `        id: ${tsString(module.id)},`,
@@ -51,8 +56,13 @@ function moduleEntries(module) {
     `        defaultSkin: '${metadata.defaultSkin ?? 'inherit'}',`,
     `        hp: ${num(metadata.rack.hp)},`,
     '        params: Object.freeze([',
-    ...Object.entries(module.params ?? {}).sort(byParamName).map(([name, param]) => paramEntry(name, param)),
+    ...Object.entries(module.params ?? {}).filter(([, param]) => param.type !== 'text').sort(byParamName).map(([name, param]) => paramEntry(name, param)),
     '        ]),',
+    ...(textParams.length > 0 ? [
+      '        textParams: Object.freeze([',
+      ...textParams.map(([name, param]) => textParamEntry(name, param)),
+      '        ]),',
+    ] : []),
     '        ports: Object.freeze([',
     ...(module.ports ?? []).map((port) => portEntry(port)),
     '        ]),',
@@ -100,6 +110,14 @@ const INTERFACE_LINES = [
   '    readonly choices: readonly ParamChoiceSpec[];',
   '}',
   '',
+  'export interface TextParamSpec',
+  '{',
+  '    readonly id: string;',
+  '    readonly label: string;',
+  '    readonly default: string;',
+  '    readonly maxLength: number;',
+  '}',
+  '',
   'export interface PortSpec',
   '{',
   '    readonly id: string;',
@@ -141,6 +159,7 @@ const INTERFACE_LINES = [
   '    readonly defaultSkin: ModuleSkin;',
   '    readonly hp: number;',
   '    readonly params: readonly ParamSpec[];',
+  '    readonly textParams?: readonly TextParamSpec[];',
   '    readonly ports: readonly PortSpec[];',
   '    readonly telemetry: readonly TelemetrySpec[];',
   '    readonly export: ExportSpec;',

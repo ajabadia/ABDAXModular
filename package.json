@@ -17,6 +17,7 @@
     "test:e2e": "node --test scripts/e2e/*.e2e.mjs"
   },
   "dependencies": {
+    "@abdsynths/bank-manager-workspace": "workspace:*",
     "@abdsynths/midi-keyb": "workspace:*",
     "@abdsynths/shared": "workspace:*",
     "monaco-editor": "^0.58.0"

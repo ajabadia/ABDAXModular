@@ -6,12 +6,15 @@ import { fileURLToPath } from 'node:url';
 import { loadCatalog, resolveExport } from './export/resolveExportGraph.mjs';
 import { emitAxp } from './export/emitAxp.mjs';
 import { emitPd } from './export/emitPd.mjs';
+import { formatMarkdown, formatReport } from './lib/exportMatrixReport.mjs';
+import { syncReport } from './lib/reportWrite.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_PATHS = {
   modulesDir: path.join(root, 'specs', 'modules'),
   indexFile: path.join(root, 'specs', 'ksoloti', 'ksoloti_index.json'),
 };
+export const REPORT_FILE = path.join(root, 'docs', 'export-matrix.md');
 
 const BACKSLASH = String.fromCharCode(92);
 const SOURCE_ID = 'midi_cv';
@@ -170,27 +173,14 @@ export function auditExports({ modulesDir = DEFAULT_PATHS.modulesDir, indexFile 
   return { ok: rows.every((row) => row.ok) && problems.length === 0, rows, profiles, problems, total: rows.length };
 }
 
-export function formatReport(matrix) {
-  const desktop = matrix.rows.filter((row) => row.profile === 'desktop_only');
-  const lines = [
-    `Exportacion: ${matrix.total} modulos (${Object.entries(matrix.profiles).map(([k, v]) => `${k} ${v}`).join(', ')})`,
-    `  .axp emitido: ${matrix.rows.filter((row) => row.axpObject).length}/${matrix.total}`,
-    `  .pd emitido: ${matrix.rows.filter((row) => row.profile === 'portable' && row.puredata).length}/${matrix.total}`,
-    `  avisos desktop_only: ${desktop.filter((row) => row.desktopAviso).length}/${desktop.length}`,
-    `  excepciones: ${matrix.rows.filter((row) => row.error).length}`,
-  ];
-  if (matrix.problems.length === 0) lines.push('  indice Ksoloti: ok');
-  else {
-    lines.push(`  problemas de indice (${matrix.problems.length}):`);
-    for (const problem of matrix.problems) lines.push(`    ${problem.moduleId}: ${problem.kind} ${problem.detail}`);
-  }
-  lines.push(matrix.ok ? 'matriz: ok' : 'matriz: revisar');
-  return lines.join('\n');
-}
+export { formatMarkdown, formatReport };
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const matrix = auditExports();
   console.log(formatReport(matrix));
-  process.exit(matrix.ok ? 0 : 1);
+  const fresh = syncReport(REPORT_FILE, formatMarkdown(matrix), {
+    check: process.argv.includes('--check'), command: 'node scripts/export_matrix_audit.mjs',
+  });
+  process.exit(matrix.ok && fresh ? 0 : 1);
 }

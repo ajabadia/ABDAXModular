@@ -175,6 +175,16 @@ void AbdmAudioProcessorEditor::timerCallback()
         obj->setProperty("cpuTotal", cpuTotal);
         obj->setProperty("cpuNodes", cpuNodes);
     }
+    if (processor_.isSignalProbeActive())
+    {
+        const auto probe = processor_.readSignalProbe();
+        juce::DynamicObject::Ptr signal = new juce::DynamicObject();
+        signal->setProperty("value", probe.value);
+        signal->setProperty("peak", probe.peak);
+        signal->setProperty("activeChannels", static_cast<int>(probe.activeChannels));
+        signal->setProperty("valid", probe.valid);
+        obj->setProperty("signalProbe", juce::var(signal.get()));
+    }
     webComponent_->emitEventIfBrowserIsVisible("onNativeTelemetry", juce::var(obj.get()));
 
     std::array<AbdmAudioProcessor::MidiCcEvent, 32> midiCcEvents{};
@@ -313,6 +323,22 @@ void AbdmAudioProcessorEditor::handleJsEvent(const juce::var& msg)
     if (type == "setCpuMeter")
     {
         processor_.setCpuMeterEnabled(static_cast<bool>(obj->getProperty("enabled")));
+        return;
+    }
+
+    if (type == "setSignalProbeTarget")
+    {
+        const auto key = static_cast<std::uint32_t>(static_cast<int>(obj->getProperty("instanceKey")));
+        const int rawPort = static_cast<int>(obj->getProperty("portIndex"));
+        const auto port = static_cast<std::uint16_t>(rawPort > 0 ? rawPort : 0);
+        const bool input = obj->getProperty("direction").toString() != "out";
+        processor_.setSignalProbeTarget(key, port, input);
+        return;
+    }
+
+    if (type == "clearTarget")
+    {
+        processor_.clearTarget();
         return;
     }
 

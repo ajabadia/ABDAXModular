@@ -36,7 +36,7 @@ test('round-trip serializeAbdmod -> stringifyAbdmod -> parseAndValidateAbdmod so
   assert.equal(res.patch.cables[2].normalled, true);
 });
 
-test('parseAndValidateAbdmod rechaza JSON invalido, format erroneo, moduleId desconocido, duplicados y puertos inexistentes', () => {
+test('parseAndValidateAbdmod rechaza JSON invalido, format erroneo, moduleId desconocido, duplicados, puertos inexistentes y macros con instancia o paramId inexistentes', () => {
   const badJson = parseAndValidateAbdmod('{no-es-json', catalog);
   assert.equal(badJson.ok, false);
   assert.ok(badJson.errors.length > 0);
@@ -68,23 +68,28 @@ test('parseAndValidateAbdmod rechaza JSON invalido, format erroneo, moduleId des
   assert.equal(dupInst.ok, false);
   assert.ok(dupInst.errors.some((e) => e.includes('duplicado')));
 
-  const badPorts = parseAndValidateAbdmod({
-    format: 'abdmod',
-    schemaVersion: 1,
-    rack: { modules: [{ instanceId: 'v1', moduleId: 'vco' }, { instanceId: 'o1', moduleId: 'audio_out' }] },
-    cables: [
-      { id: 'c1', from: { instance: 'v1', port: 'nope' }, to: { instance: 'o1', port: 'in_l' } },
-      { id: 'c2', from: { instance: 'v1', port: 'out' }, to: { instance: 'o1', port: 'nope' } },
-    ],
-  }, catalog);
+  // El mismo grafo con el cable correcto sigue validando: lo que falla son los puertos.
+  const portPatch = (cables) => ({ format: 'abdmod', schemaVersion: 1,
+    rack: { modules: [{ instanceId: 'v1', moduleId: 'vco' }, { instanceId: 'o1', moduleId: 'audio_out' }] }, cables });
+  const goodPorts = parseAndValidateAbdmod(portPatch([{ id: 'c1', from: { instance: 'v1', port: 'out' }, to: { instance: 'o1', port: 'in_l' } }]), catalog);
+  assert.equal(goodPorts.ok, true, `el grafo valido debe pasar: ${goodPorts.errors?.join('; ')}`);
+  const badPorts = parseAndValidateAbdmod(portPatch([
+    { id: 'c1', from: { instance: 'v1', port: 'cutoff_cv' }, to: { instance: 'o1', port: 'in_l' } },
+    { id: 'c2', from: { instance: 'v1', port: 'out' }, to: { instance: 'o1', port: 'nope' } },
+  ]), catalog);
   assert.equal(badPorts.ok, false);
-  assert.equal(badPorts.errors.filter((e) => e.includes('puerto')).length, 2);
+  assert.ok(badPorts.errors.some((e) => e.includes('puerto de salida') && e.includes('cutoff_cv')));
+  assert.ok(badPorts.errors.some((e) => e.includes('puerto de entrada') && e.includes('nope')));
 
-  const badMacro = parseAndValidateAbdmod({ format: 'abdmod', schemaVersion: 1,
-    rack: { modules: [{ instanceId: 'v1', moduleId: 'vcf' }] }, cables: [],
-    macros: { macro_1: { instanceId: 'v1', paramId: 'no_existe' } } }, catalog);
+  const macroPatch = (macros) => ({ format: 'abdmod', schemaVersion: 1,
+    rack: { modules: [{ instanceId: 'v1', moduleId: 'vcf' }] }, cables: [], macros });
+  const badMacro = parseAndValidateAbdmod(macroPatch({ macro_1: { instanceId: 'v1', paramId: 'no_existe' } }), catalog);
   assert.equal(badMacro.ok, false);
   assert.ok(badMacro.errors.some((e) => e.includes('parametro') && e.includes('no_existe')));
+
+  const badMacroInst = parseAndValidateAbdmod(macroPatch({ macro_1: { instanceId: 'fantasma', paramId: 'mode' } }), catalog);
+  assert.equal(badMacroInst.ok, false);
+  assert.ok(badMacroInst.errors.some((e) => e.includes('instancia inexistente') && e.includes('fantasma')));
 });
 
 test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync', () => {
@@ -98,14 +103,8 @@ test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync
   assert.equal(pd.filename, 'classic-mono-bass.pd');
   assert.match(pd.text, /^#N canvas 0 0 800 500 12;/m);
 
-  const desktopPatch = serializeAbdmod({
-    metadata: { name: 'Clock Test' },
-    modules: [
-      { instanceId: 'clk1', moduleId: 'clock_sync' },
-      { instanceId: 'vco1', moduleId: 'vco' },
-    ],
-    cables: [],
-  });
+  const desktopPatch = serializeAbdmod({ metadata: { name: 'Clock Test' }, cables: [],
+    modules: [{ instanceId: 'clk1', moduleId: 'clock_sync' }, { instanceId: 'vco1', moduleId: 'vco' }] });
   const blocked = exportPatchText({ patch: desktopPatch, catalog, format: 'axp' });
   assert.equal(blocked.ok, false);
   assert.equal(blocked.status, 'desktop_only');
@@ -130,31 +129,23 @@ test('exportPatchText genera .axp XML, .pd y detecta desktop_only con clock_sync
 test('WebUI/src/io/* cumple <200 lineas, LF, sin BOM, 0 emojis y 0 imports node:*', () => {
   const dir = path.join(root, 'WebUI', 'src', 'io');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort();
-  assert.deepEqual(files, [    'abdCustomPack.gen.mjs',
-    'axolotiLoadEstimator.mjs',
-    'axpImporter.mjs',
-    'bankFormat.mjs',
-    'emitAxp.mjs',
-    'emitAxpTables.mjs',
-    'emitPd.mjs',
-    'liveRecorder.mjs',
-    'noticeService.mjs',
-    'offlineBounce.mjs',
-    'patchSerializer.mjs',
-    'pchCables.mjs',
-    'pchControls.mjs',
-    'pchImporter.mjs',
-    'pchLosses.mjs',
-    'pchTables.mjs',
-    'pdImporter.mjs',
-    'pdParse.mjs',
-    'pdRouting.mjs',
-    'pdTables.mjs',
-    'presetFiles.mjs',
-    'presetStore.mjs',
-    'resolveExport.mjs',
-    'scalaParser.mjs',
-    'wavCodec.mjs']);
+  assert.deepEqual(files, [    'abdCustomPack.gen.mjs', 'axolotiLoadEstimator.mjs',
+    'axpImporter.mjs', 'bankFormat.mjs',
+    'cableValidate.mjs', 'emitAxp.mjs',
+    'emitAxpTables.mjs', 'emitPd.mjs',
+    'liveRecorder.mjs', 'noticeService.mjs',
+    'offlineBounce.mjs', 'patchSerializer.mjs',
+    'pchCables.mjs', 'pchControls.mjs',
+    'pchImporter.mjs', 'pchInfoPins.mjs',
+    'pchLosses.mjs', 'pchTables.mjs',
+    'pdDelayLines.mjs', 'pdFlatten.mjs',
+    'pdImportParams.mjs', 'pdImporter.mjs',
+    'pdMathFormulas.mjs', 'pdParse.mjs',
+    'pdPortGaps.mjs', 'pdRouting.mjs',
+    'pdTables.mjs', 'pdVerify.mjs',
+    'presetFiles.mjs', 'presetStore.mjs',
+    'resolveExport.mjs', 'scalaParser.mjs',
+    'textParams.mjs', 'wavCodec.mjs']);
 
   const emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
   const nodeRe = /\bnode:(fs|path|process|os|child_process)\b|\bprocess\.|\bwindow\.__JUCE__/u;

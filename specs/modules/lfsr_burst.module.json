@@ -6,14 +6,42 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Generador de rafagas pseudoaleatorias de 8 bits: cada disparo lanza 255 muestras de puertas irregulares a velocidad de audio. Suena a granizo digital, chispas y ruido ritmico; util para percusion, texturas rotas y para excitar filtros con energia controlada.",
-    "tags": ["noise", "burst", "lfsr", "trigger", "texture", "portable"],
+    "tags": [
+      "noise",
+      "burst",
+      "lfsr",
+      "trigger",
+      "texture",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "percussion",
+      "percusion",
+      "drum",
+      "ruido"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {},
   "ports": [
-    { "id": "trig", "label": "Trig", "direction": "in", "type": "trig" },
-    { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
+    {
+      "id": "trig",
+      "label": "Trig",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out",
+      "label": "Out",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

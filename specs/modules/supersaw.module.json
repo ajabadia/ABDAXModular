@@ -6,18 +6,63 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Oscilador de siete sierras desafinadas alrededor de un centro afinado. Del unísono limpio al muro de cuerdas y leads anchos con el mando Detune.",
-    "tags": ["oscillator", "saw", "supersaw", "hypersaw", "detune", "pad", "portable"],
+    "tags": [
+      "oscillator",
+      "saw",
+      "supersaw",
+      "hypersaw",
+      "detune",
+      "pad",
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "pitch":  { "label": "Pitch",  "min": -24, "max": 24, "default": 0,    "step": 1,    "units": "st" },
-    "detune": { "label": "Detune", "min": 0,   "max": 1,  "default": 0.25, "step": 0.01, "units": "" }
+    "pitch": {
+      "label": "Pitch",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "detune": {
+      "label": "Detune",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "pitch",     "label": "1V/OCT",    "direction": "in",  "type": "cv" },
-    { "id": "detune_cv", "label": "DETUNE CV", "direction": "in",  "type": "cv" },
-    { "id": "out",       "label": "OUT",       "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "1V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "detune_cv",
+      "label": "DETUNE CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

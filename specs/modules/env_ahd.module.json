@@ -11,7 +11,11 @@
       "ahd",
       "hold",
       "gated",
-      "portable"
+      "portable",
+      "env",
+      "envolvente",
+      "mod",
+      "contour"
     ],
     "defaultSkin": "moog",
     "rack": {

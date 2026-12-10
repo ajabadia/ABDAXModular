@@ -26,8 +26,8 @@ const reachesAudioOut = (patch, startId) => {
   return false;
 };
 
-test('banco schema + sha256 + higiene + catalogo actual de 201 modulos', () => {
-  assert.equal(catalog.size, 201); assert.equal(bank.patches.length >= 6 && bank.patches.length <= 8, true); assert.equal(bank.patches.length, 6);
+test('banco schema + sha256 + higiene + catalogo actual de 234 modulos', () => {
+  assert.equal(catalog.size, 234); assert.equal(bank.patches.length >= 6 && bank.patches.length <= 8, true); assert.equal(bank.patches.length, 6);
   assert.deepEqual(validateBank(rawBank, bankSchema), []); assert.equal(rawText.includes('\r'), false); assert.equal(rawText.charCodeAt(0) === 0xfeff, false);
   assert.equal(rawBank.format, 'abdmodbank'); assert.equal(rawBank.schemaVersion, 1); assert.ok(rawBank.metadata.name); assert.ok(rawBank.metadata.author);
   for (const entry of rawBank.patches) {

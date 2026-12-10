@@ -1,6 +1,16 @@
 // Presets persistidos en el directorio de trabajo: nombres, rutas y validacion de patch presets.
 // Sin DOM ni sistema de ficheros: la escritura la hacen el host nativo o el dev preview server.
+import { parseAndValidateAbdmod } from './patchSerializer.mjs';
 export const PRESET_ROOT = 'Presets';
+export const MODULAR_SUBDIR = 'ABDSynths/ABDModular';
+
+export const modularWorkDir = (workingDirectory) => {
+  const base = String(workingDirectory ?? '').trim().replace(/[\\/]+$/, '');
+  if (!base) return '';
+  const norm = base.replace(/\\/g, '/');
+  if (/\/abdsynths\/abdmodular$/i.test(norm)) return norm;
+  return `${norm}/${MODULAR_SUBDIR}`;
+};
 
 export const PRESET_KINDS = {
   module: { subdir: 'Modules', suffix: '.modulepreset.json', format: 'abdm-module-preset' },
@@ -17,9 +27,9 @@ export const sanitizePresetName = (name) => {
   return clean || 'preset';
 };
 
-/** `<workingDirectory>/Presets/<Modules|Patches>`; cadena vacia si no hay directorio configurado. */
+/** `<workingDirectory>/ABDSynths/ABDModular/Presets/<Modules|Patches>`; cadena vacia si no hay directorio configurado. */
 export const presetDir = (kind, workingDirectory) => {
-  const base = String(workingDirectory ?? '').trim().replace(/[\\/]+$/, '');
+  const base = modularWorkDir(workingDirectory);
   if (!base || !PRESET_KINDS[kind]) return '';
   return `${base}/${PRESET_ROOT}/${PRESET_KINDS[kind].subdir}`;
 };
@@ -35,7 +45,7 @@ export const buildPatchPreset = ({ name, patch, createdAt = new Date().toISOStri
   patch,
 }, null, 2)}\n`;
 
-export const validatePatchPreset = (jsonText) => {
+export const validatePatchPreset = (jsonText, specsById) => {
   let parsed;
   try {
     parsed = JSON.parse(jsonText);
@@ -53,6 +63,12 @@ export const validatePatchPreset = (jsonText) => {
   }
   if (!Array.isArray(parsed.patch?.rack?.modules)) {
     return { ok: false, reason: 'invalid', detail: 'patch.rack.modules' };
+  }
+  // Sin specs solo se comprueba la forma; con specs se delega en el validador del patch,
+  // que ya revisa existencia y direccion de cada puerto del cable.
+  if (specsById) {
+    const checked = parseAndValidateAbdmod(parsed.patch, specsById);
+    if (!checked.ok) return { ok: false, reason: 'invalid', detail: checked.errors[0] };
   }
   return { ok: true, preset: parsed };
 };

@@ -15,6 +15,7 @@ import {
   floatLiteral,
 } from './cppSpecModel.mjs';
 import { CPP_HELPERS, CPP_STRUCTS } from './cppSpecText.mjs';
+import { DEFAULT_TEXT_MAX_LENGTH } from './specRules.mjs';
 
 function paramRow(entry) {
   const { param } = entry;
@@ -74,7 +75,7 @@ function portRow(entry) {
 }
 
 export function emitCppSpecs(specs) {
-  const { modules, params, ports, telemetry, choices, moduleRows } = collect(specs);
+  const { modules, params, textParams, ports, telemetry, choices, moduleRows } = collect(specs);
   const ceilings = [...specs]
     .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))
     .flatMap((module) => (module.polyphonyCeilings ?? []).map((voices, model) => ({ id: module.id, model, voices })));
@@ -94,12 +95,18 @@ export function emitCppSpecs(specs) {
     ...enumBlock('ModuleId', 'std::uint8_t', modules.map((module, index) => `${module.id} = ${index}`)),
     ...CPP_TYPE_DECLARATIONS,
     ...enumBlock('ParamId', 'std::uint16_t', ['none = 0', ...params.map((param, index) => `${param.enumName} = ${index + 1}`)]),
+    ...enumBlock('TextParamId', 'std::uint16_t', ['none = 0', ...textParams.map((entry, index) => `${entry.enumName} = ${index + 1}`)]),
     ...enumBlock('PortId', 'std::uint16_t', ['none = 0', ...ports.map((port, index) => `${port.enumName} = ${index + 1}`)]),
     ...enumBlock('TelemetryId', 'std::uint16_t', ['none = 0', ...telemetry.map((entry, index) => `${entry.enumName} = ${index + 1}`)]),
     ...CPP_STRUCTS,
     '// Columnas: id, module, name, label, min, max, default, step, exponent, units, firstChoice, choiceCount, hasStep, hasExponent',
     `inline constexpr std::array<ParamSpec, ${params.length}> kParams { {`,
     ...params.map((entry) => paramRow(entry)),
+    '} };',
+    '',
+    '// Columnas: id, module, name, label, defaultValue, maxLength',
+    `inline constexpr std::array<TextParamSpec, ${textParams.length}> kTextParams { {`,
+    ...textParams.map((entry) => `    { TextParamId::${entry.enumName}, ModuleId::${entry.module}, ${cppString(entry.name)}, ${cppString(entry.param.label)}, ${cppString(entry.param.default)}, ${entry.param.maxLength ?? DEFAULT_TEXT_MAX_LENGTH} },`),
     '} };',
     '',
     '// Columnas: param, label, value',
@@ -124,6 +131,7 @@ export function emitCppSpecs(specs) {
     '',
     `static_assert(kModules.size() == ${modules.length});`,
     `static_assert(kParams.size() == ${params.length});`,
+    `static_assert(kTextParams.size() == ${textParams.length});`,
     `static_assert(kPorts.size() == ${ports.length});`,
     `static_assert(kTelemetry.size() == ${telemetry.length});`,
     'static_assert(static_cast<std::uint16_t>(kModules[0].id) == 0);',

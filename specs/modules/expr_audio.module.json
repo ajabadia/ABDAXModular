@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "id": "expr_audio",
+  "metadata": {
+    "name": "Expr~",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Módulo de audio con fórmula de texto. El motor compila la expresión fuera del hilo de audio y la aplica a cada muestra de las entradas; si el texto no es válido o cambia muchas veces por segundo, la salida puede copiar la entrada.",
+    "tags": [
+      "expr",
+      "formula",
+      "math",
+      "script",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "formula": {
+      "type": "text",
+      "label": "Formula",
+      "default": "$v1",
+      "maxLength": 1024
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": {
+      "object": "expr~",
+      "allowDesktop": true
+    }
+  }
+}

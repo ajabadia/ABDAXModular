@@ -6,19 +6,88 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Delay lo-fi con decimación, reducción de bits y filtro multimodo. Tiempo, degradación, feedback y factores rítmicos L/R para repeticiones de sampler primitivo.",
-    "tags": ["delay", "lofi", "bitcrush", "decimator", "stereo", "fx"],
+    "tags": [
+      "delay",
+      "lofi",
+      "bitcrush",
+      "decimator",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "echo"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "mix": { "label": "Mix", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "time": { "label": "Time", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "downsample": { "label": "Downsample", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "bit_reduce": { "label": "Bit Reduce", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "cutoff": { "label": "Cutoff", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.2, "step": 0.01, "units": "" },
-    "feed_l": { "label": "Feedback L", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "feed_r": { "label": "Feedback R", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "time": {
+      "label": "Time",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "downsample": {
+      "label": "Downsample",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "bit_reduce": {
+      "label": "Bit Reduce",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "resonance": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 1,
+      "default": 0.2,
+      "step": 0.01,
+      "units": ""
+    },
+    "feed_l": {
+      "label": "Feedback L",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "feed_r": {
+      "label": "Feedback R",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
     "filter_type": {
       "label": "Filter",
       "min": 0,
@@ -27,10 +96,22 @@
       "step": 1,
       "units": "",
       "choices": [
-        { "label": "Lowpass", "value": 0 },
-        { "label": "Highpass", "value": 1 },
-        { "label": "Bandpass", "value": 2 },
-        { "label": "Notch", "value": 3 }
+        {
+          "label": "Lowpass",
+          "value": 0
+        },
+        {
+          "label": "Highpass",
+          "value": 1
+        },
+        {
+          "label": "Bandpass",
+          "value": 2
+        },
+        {
+          "label": "Notch",
+          "value": 3
+        }
       ]
     },
     "factor_l": {
@@ -41,15 +122,42 @@
       "step": 1,
       "units": "",
       "choices": [
-        { "label": "1/4", "value": 0 },
-        { "label": "3/8", "value": 1 },
-        { "label": "1/2", "value": 2 },
-        { "label": "2/3", "value": 3 },
-        { "label": "1x", "value": 4 },
-        { "label": "4/3", "value": 5 },
-        { "label": "3/2", "value": 6 },
-        { "label": "2x", "value": 7 },
-        { "label": "3x", "value": 8 }
+        {
+          "label": "1/4",
+          "value": 0
+        },
+        {
+          "label": "3/8",
+          "value": 1
+        },
+        {
+          "label": "1/2",
+          "value": 2
+        },
+        {
+          "label": "2/3",
+          "value": 3
+        },
+        {
+          "label": "1x",
+          "value": 4
+        },
+        {
+          "label": "4/3",
+          "value": 5
+        },
+        {
+          "label": "3/2",
+          "value": 6
+        },
+        {
+          "label": "2x",
+          "value": 7
+        },
+        {
+          "label": "3x",
+          "value": 8
+        }
       ]
     },
     "factor_r": {
@@ -60,15 +168,42 @@
       "step": 1,
       "units": "",
       "choices": [
-        { "label": "1/4", "value": 0 },
-        { "label": "3/8", "value": 1 },
-        { "label": "1/2", "value": 2 },
-        { "label": "2/3", "value": 3 },
-        { "label": "1x", "value": 4 },
-        { "label": "4/3", "value": 5 },
-        { "label": "3/2", "value": 6 },
-        { "label": "2x", "value": 7 },
-        { "label": "3x", "value": 8 }
+        {
+          "label": "1/4",
+          "value": 0
+        },
+        {
+          "label": "3/8",
+          "value": 1
+        },
+        {
+          "label": "1/2",
+          "value": 2
+        },
+        {
+          "label": "2/3",
+          "value": 3
+        },
+        {
+          "label": "1x",
+          "value": 4
+        },
+        {
+          "label": "4/3",
+          "value": 5
+        },
+        {
+          "label": "3/2",
+          "value": 6
+        },
+        {
+          "label": "2x",
+          "value": 7
+        },
+        {
+          "label": "3x",
+          "value": 8
+        }
       ]
     },
     "decimate_pre": {
@@ -79,16 +214,42 @@
       "step": 1,
       "units": "",
       "choices": [
-        { "label": "Pre", "value": 0 },
-        { "label": "Post", "value": 1 }
+        {
+          "label": "Pre",
+          "value": 0
+        },
+        {
+          "label": "Post",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -116,6 +277,8 @@
         "out_r": "out_r"
       }
     },
-    "puredata": { "object": "decimdelay~" }
+    "puredata": {
+      "object": "decimdelay~"
+    }
   }
 }

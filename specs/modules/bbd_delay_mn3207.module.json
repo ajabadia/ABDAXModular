@@ -13,7 +13,12 @@
       "delay",
       "analog",
       "chorus/flanger base",
-      "stereo"
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "echo"
     ],
     "defaultSkin": "industrial",
     "rack": {

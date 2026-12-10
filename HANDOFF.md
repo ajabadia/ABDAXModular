@@ -13,6 +13,7 @@
   - **190 módulos** compilando en MSVC (Standalone + VST3), `ctest` headless (`2/2`, incluyendo `ABDAXModular_Core_Tests` `66/66` y `ZeroAlloc_Benchmark` con `allocs=0`) y **WASM** (`Wasm/build_wasm.bat`).
   - **Oleada 28 Mutable Instruments MIT-limpia:** `mi_plaits` vendorizado (`plaits::Voice`, 24 motores), `mi_warps`, `mi_marbles`, `mi_tides`, `mi_ripples` y `mi_grids` (patrones propios `constexpr` MIT en `Wave28GridsPatterns.{h,cpp}`, `0` restos GPLv3 en `Source/`).
   - **Oleada 29 `Wave33MutableModules`:** `mi_stages`, `mi_blades`, `mi_streams`; `desktop_only`, MIT, `float`-only, `0` allocs en `process()`, `201` módulos / `693` parámetros, `WAVE33_ZERO_ALLOC probe=ok modules=3 allocs=0`.
+  - **Oleada 30 `Wave34MutableModules`:** `mi_elements`, `mi_frames`, `mi_edges`, `mi_peaks`; `desktop_only`, MIT sin GPL v3, `float`-only, `0` allocs en `process()`, `205` módulos / `721` parámetros, `WAVE34_ZERO_ALLOC probe=ok modules=4 allocs=0`.
   - **Ruteo multipuerto, `midi_out` real y paquetes dinámicos:** buses Main + Aux, cola SPSC CC, drain MIDI Out en WASM y JUCE, y handler nativo `loadWorkingDirModules` conectado en `BridgeNative.mjs` + `PluginEditor.cpp`.
 - [x] **Shell `ABDShared`, Pipeline de Drop, Nord Modular `.pch`, i18n y Carátulas `"ui"` (`WebUI/`):**
   - Pipeline único `fileDropPipeline.mjs` (`.abdmod`, `.abdmodbank`, `.axp`, `.axs`, `.pd`, `.pch`) + `Alt+drop` append + `HistoryManager` (`Deshacer`) + `noticeService.mjs` + `loadErrorsPanel.mjs` en el Audit Drawer.

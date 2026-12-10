@@ -108,6 +108,7 @@ export function resolveExport({ catalog, patch }) {
       row: inst.row ?? 0,
       hpPos: inst.hpPos ?? 0,
       params: inst.params ?? {},
+      ...(inst.textParams && typeof inst.textParams === 'object' ? { textParams: { ...inst.textParams } } : {}),
       ports: manifest.ports ?? [],
       axoloti: manifest.export?.axoloti ?? null,
       puredata: manifest.export?.puredata ?? null,

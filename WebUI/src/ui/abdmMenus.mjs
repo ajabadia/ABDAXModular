@@ -1,6 +1,6 @@
 import { t } from '../i18n/abdmI18n.mjs';
 
-export function buildAbdmMenus(compact = false, state = {}) {
+export function buildAbdmMenus(state = {}) {
   const fileItems = [
     { id: 100, label: t('menu.file.init'), action: 'initPatch', shortcut: 'Ctrl+N' },
     {
@@ -14,21 +14,39 @@ export function buildAbdmMenus(compact = false, state = {}) {
       ].map(([value, id]) => ({ id, label: t(`menu.file.ex.${value}`), action: 'loadExample', value })),
     },
     { separator: true },
-    { id: 101, label: t('menu.file.open'), action: 'openPatch', shortcut: 'Ctrl+O' },
-    { id: 102, label: t('menu.file.save'), action: 'savePatch', shortcut: 'Ctrl+S' },
-    { id: 1021, label: t('menu.file.savePatchPreset'), action: 'savePatchPreset' },
-    { id: 1022, label: t('menu.file.loadPatchPreset'), action: 'loadPatchPreset' },
-    { id: 1023, label: t('menu.file.saveSelection'), action: 'saveSelection', disabled: !state.selectionCount },
-    { id: 1024, label: t('menu.file.loadSelection'), action: 'loadSelection' },
-    { id: 1050, label: t('menu.file.importAxp'), action: 'importAxp' },
-    { id: 1051, label: t('menu.file.importPd'), action: 'importPd' },
-    { id: 1052, label: t('menu.file.importPch'), action: 'importPch' },
-    { id: 110, label: t('menu.file.banks'), action: 'openBankManager' },
-    { id: 1110, label: t('menu.file.portableBank'), action: 'openShowcaseBank' },
-    { id: 1111, label: t('menu.file.mutableBank'), action: 'openMutableBank' },
-    { id: 1109, label: t('menu.file.factoryBank'), action: 'openFactoryBank' },
+    {
+      id: 1010, label: t('menu.file.openGroup'),
+      submenu: [
+        { id: 101, label: t('menu.file.open'), action: 'openPatch', shortcut: 'Ctrl+O' },
+        { id: 1022, label: t('menu.file.loadPatchPreset'), action: 'loadPatchPreset' },
+        { id: 1024, label: t('menu.file.loadSelection'), action: 'loadSelection' },
+      ],
+    },
+    {
+      id: 1020, label: t('menu.file.saveGroup'),
+      submenu: [
+        { id: 102, label: t('menu.file.save'), action: 'savePatch', shortcut: 'Ctrl+S' },
+        { id: 1021, label: t('menu.file.savePatchPreset'), action: 'savePatchPreset' },
+        { id: 1023, label: t('menu.file.saveSelection'), action: 'saveSelection', disabled: !state.selectionCount },
+      ],
+    },
+    {
+      id: 1055, label: t('menu.file.importGroup'),
+      submenu: [
+        { id: 1050, label: t('menu.file.importAxp'), action: 'importAxp' },
+        { id: 1051, label: t('menu.file.importPd'), action: 'importPd' },
+        { id: 1052, label: t('menu.file.importPch'), action: 'importPch' },
+      ],
+    },
     { separator: true },
-    { id: 103, label: t('menu.file.exportAxp'), action: 'exportAxp', shortcut: 'Ctrl+E' },
+    {
+      id: 1030, label: t('menu.file.exportGroup'),
+      submenu: [
+        { id: 103, label: t('menu.file.exportAxp'), action: 'exportAxp', shortcut: 'Ctrl+E' },
+        { id: 104, label: t('menu.file.exportPd'), action: 'exportPd' },
+        { id: 106, label: t('menu.file.exportWav'), action: 'exportWav' },
+      ],
+    },
     {
       id: 1031, label: t('menu.file.profile'),
       submenu: [
@@ -36,8 +54,6 @@ export function buildAbdmMenus(compact = false, state = {}) {
         { id: 1033, label: t('menu.file.customPack'), action: 'axpProfile', value: 'abd_custom', checked: state.axpProfile === 'abd_custom' },
       ],
     },
-    { id: 104, label: t('menu.file.exportPd'), action: 'exportPd' },
-    { id: 106, label: t('menu.file.exportWav'), action: 'exportWav' },
   ];
 
   const editItems = [
@@ -119,19 +135,6 @@ export function buildAbdmMenus(compact = false, state = {}) {
     { id: 902, label: t('menu.help.noticeLog'), action: 'noticeLog' },
     { id: 901, label: t('menu.help.about'), action: 'about', shortcut: 'F1' },
   ];
-
-  if (compact) {
-    return [{
-      name: '≡',
-      items: [
-        { label: t('menu.top.file'), submenu: fileItems },
-        { label: t('menu.top.edit'), submenu: editItems },
-        { label: t('menu.top.rack'), submenu: rackItems },
-        { separator: true },
-        { label: t('menu.top.help'), submenu: helpItems },
-      ],
-    }];
-  }
 
   return [
     { name: t('menu.top.file'), items: fileItems },

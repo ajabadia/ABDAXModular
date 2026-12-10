@@ -6,29 +6,93 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Oscilador vocal que recorre las vocales A-E-I-O-U y desplaza el formante. Ideal para coros sinteticos, pads hablados y leads con caracter humano.",
-    "tags": ["oscillator", "vocal", "formant", "ms2000", "portable"],
+    "tags": [
+      "oscillator",
+      "vocal",
+      "formant",
+      "ms2000",
+      "portable",
+      "osc",
+      "oscilador",
+      "synth",
+      "tone",
+      "wave"
+    ],
     "defaultSkin": "ms2000",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "vowel": { "label": "Vowel", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "formant": { "label": "Formant", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" },
-    "fine": { "label": "Fine", "min": -100, "max": 100, "default": 0, "units": "ct" }
+    "vowel": {
+      "label": "Vowel",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "formant": {
+      "label": "Formant",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "fine": {
+      "label": "Fine",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "units": "ct"
+    }
   },
   "ports": [
-    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
-    { "id": "vowel_cv", "label": "VOWEL CV", "direction": "in", "type": "cv" },
-    { "id": "formant_cv", "label": "FORMANT CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "pitch",
+      "label": "PITCH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "vowel_cv",
+      "label": "VOWEL CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "formant_cv",
+      "label": "FORMANT CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
     "axoloti": {
       "object": "abdsynths/vox_osc",
-      "paramMap": { "vowel": "vowel", "formant": "formant", "fine": "fine" },
-      "portMap": { "pitch": "pitch", "vowel_cv": "vowel_cv", "formant_cv": "formant_cv", "out": "out" }
+      "paramMap": {
+        "vowel": "vowel",
+        "formant": "formant",
+        "fine": "fine"
+      },
+      "portMap": {
+        "pitch": "pitch",
+        "vowel_cv": "vowel_cv",
+        "formant_cv": "formant_cv",
+        "out": "out"
+      }
     },
-    "puredata": { "object": "tabosc4~" }
+    "puredata": {
+      "object": "tabosc4~"
+    }
   }
 }

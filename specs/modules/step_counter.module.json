@@ -6,19 +6,65 @@
     "family": "sequencer",
     "version": "1.0.0",
     "description": "Cuenta pulsos hacia arriba o hacia abajo y entrega la cuenta como voltaje, con un pulso de acarreo cada vez que da la vuelta. Sirve para encadenar divisiones de reloj, para alternar dos compases arriba y abajo y para disparar algo distinto cada cierto numero de golpes.",
-    "tags": ["counter", "clock", "division", "carry", "portable"],
+    "tags": [
+      "counter",
+      "clock",
+      "division",
+      "carry",
+      "portable",
+      "seq",
+      "sequencer",
+      "secuenciador",
+      "rhythm",
+      "ritmo",
+      "pattern",
+      "reloj"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "maximum": { "label": "Steps", "min": 1, "max": 64, "default": 8, "step": 1 }
+    "maximum": {
+      "label": "Steps",
+      "min": 1,
+      "max": 64,
+      "default": 8,
+      "step": 1
+    }
   },
   "ports": [
-    { "id": "inc", "label": "Up", "direction": "in", "type": "trig" },
-    { "id": "dec", "label": "Down", "direction": "in", "type": "trig" },
-    { "id": "reset", "label": "Reset", "direction": "in", "type": "trig" },
-    { "id": "out", "label": "Count", "direction": "out", "type": "cv" },
-    { "id": "carry", "label": "Carry", "direction": "out", "type": "trig" }
+    {
+      "id": "inc",
+      "label": "Up",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "dec",
+      "label": "Down",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "reset",
+      "label": "Reset",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "out",
+      "label": "Count",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "carry",
+      "label": "Carry",
+      "direction": "out",
+      "type": "trig"
+    }
   ],
   "telemetry": [],
   "export": {

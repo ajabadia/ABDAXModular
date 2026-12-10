@@ -6,17 +6,52 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Filtro de muesca que hunde una banda estrecha y deja intacto el resto del espectro. La frecuencia del hueco se elige con el control de tono y su estrechez con la resonancia: sirve para quitar un zumbido, adelgazar una caja o abrir huecos fijos que el oyente nota como movimiento.",
-    "tags": ["filter", "notch", "band-reject", "biquad", "portable"],
+    "tags": [
+      "filter",
+      "notch",
+      "band-reject",
+      "biquad",
+      "portable",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "pitch": { "label": "Frequency", "min": -24, "max": 24, "default": 0, "step": 1, "units": "st" },
-    "reso": { "label": "Width", "min": 0, "max": 1, "default": 0.25, "step": 0.01 }
+    "pitch": {
+      "label": "Frequency",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "reso": {
+      "label": "Width",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01
+    }
   },
   "ports": [
-    { "id": "in", "label": "In", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "In",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "Out",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

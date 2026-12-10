@@ -6,20 +6,51 @@
     "family": "telemetry",
     "version": "1.0.0",
     "description": "Afinador cromático de audio con referencia A4 ajustable y salida Thru.",
-    "tags": ["tuner", "pitch", "telemetry"],
+    "tags": [
+      "tuner",
+      "pitch",
+      "telemetry",
+      "meter",
+      "scope",
+      "analysis",
+      "analisis",
+      "monitor",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "ref_a4": { "label": "A4 Ref", "min": 415.0, "max": 465.0, "default": 440.0, "units": "Hz" }
+    "ref_a4": {
+      "label": "A4 Ref",
+      "min": 415,
+      "max": 465,
+      "default": 440,
+      "units": "Hz"
+    }
   },
   "ports": [
-    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "out", "label": "THRU", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "THRU",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "export": {
     "profile": "visual_thru",
-    "bypassBridge": { "fromIn": "in", "toOut": "out" },
+    "bypassBridge": {
+      "fromIn": "in",
+      "toOut": "out"
+    },
     "puredata": {
       "object": "sigmund~"
     }

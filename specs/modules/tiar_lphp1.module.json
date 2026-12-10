@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tiar_lphp1",
+  "metadata": {
+    "name": "Tiar LP/HP 1",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro tiar/filter/lphp1 de 1 polo con salidas low-pass y high-pass.",
+    "tags": ["filter","lpf","hpf","tiar","axoloti","portable"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 6 }
+  },
+  "params": {
+    "pitch": { "label": "Pitch", "min": -64, "max": 64, "default": 0, "step": 1, "units": "st" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "pitch", "label": "PITCH", "direction": "in", "type": "cv" },
+    { "id": "lp", "label": "LP", "direction": "out", "type": "audio" },
+    { "id": "hp", "label": "HP", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "portable",
+    "axoloti": {
+      "object": "tiar/filter/lphp1",
+      "paramMap": { "pitch": "pitch" },
+      "portMap": { "in": "in", "pitch": "pitch", "lp": "lp", "hp": "hp" }
+    }
+  }
+}

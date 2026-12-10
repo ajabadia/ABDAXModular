@@ -2,21 +2,21 @@ import { openAxpImportConfirmModal } from '../ui/axpImportModal.mjs';
 import { detectDropFormat } from './rackDropHandler.mjs'; // unico sitio con el sniffing de formatos
 
 export const MODULE_IDS = [
-  'adsr', 'allpass_cv', 'allpass_section', 'ana_kick', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_out', 'auto_pan', 'bandpass',
-  'bbd_delay_mn3207', 'bernoulli_gate', 'blank_panel', 'bitcrusher', 'bitrazer_vcf', 'braids_macro', 'brds_feedbackfm', 'brds_fm', 'brds_plucked', 'brds_saw', 'brds_sawswarm', 'brds_struckbell', 'brds_vosim', 'burst_gate', 'cabinet_dist', 'chaos_lfo', 'chord_gen', 'chorus',
-  'chorus_d', 'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'const_cv', 'convolution', 'crossfader', 'cv_accumulator',
-  'cv_meter', 'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_multi_lfo', 'drum_synth', 'dual_scope', 'ducking_delay',
-  'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower', 'env_line2', 'euclidean_seq',
-  'fair_comp', 'fft_analyzer', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay', 'gate_or', 'gate_xor', 'graphic_eq', 'hd_env',
-  'highpass', 'impulse', 'juno_vcf', 'karplus_string', 'leaky_integrator', 'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq',
-  'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops', 'matrix_mixer_4x4', 'midas_eq', 'midi_cv',     'midi_monitor', 'midi_out', 'mi_grids', 'mi_marbles', 'mi_plaits', 'mi_ripples', 'mi_tides', 'mi_warps',
-    'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'mseg', 'multiladder', 'multimode_svf', 'mux8',
-  'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss', 'noise_sh', 'notch_filter', 'note_to_hz', 'octave_switch', 'pan_cv', 'para_eq',
-  'pattern_freeze', 'peak_hold', 'phaser4', 'phasor', 'physical_bar', 'ping_pong_delay', 'pink_noise', 'pitch_shifter', 'pm_sine', 'polarizer',
-  'precision_adder', 'pulse_stretch', 'pulse_timer', 'quad_sine', 'quad_vca', 'quantizer', 'rand_cv', 'rectifier', 'resonator', 'reverb_fdn', 'rngs_reverb', 'ring_mod', 'rotary_speaker', 'sample_and_hold', 'sample_player', 'schmitt_trigger', 'seq_switch_1_4', 'shimmer_delay', 'signal_conv', 'sine_harmonics', 'slew_glide', 'slew_limiter',
-  'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stereo_width', 'stomp_drive', 'sub_octave', 'supersaw', 'supersquare',
-  'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_selfpm', 'toggle_ff', 'tri_vco', 'tuner', 'turing_seq', 'user_sampler', 'vca',
-  'vcf', 'vco', 'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc', 'window_shape', 'xy_pad',
+  'adsr', 'ahd_delayed', 'allpass_cv', 'allpass_section', 'ana_kick', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_in_8', 'audio_out', 'audio_out_8', 'auto_pan', 'bandpass', 'bbd_delay_mn3207', 'bernoulli_gate', 'bitcrusher',
+  'bitrazer_vcf', 'blank_panel', 'bonk', 'braids_macro', 'brds_blown', 'brds_bowed', 'brds_csaw', 'brds_feedbackfm', 'brds_fluted', 'brds_fm', 'brds_plucked', 'brds_saw', 'brds_sawswarm', 'brds_struckbell', 'brds_vosim', 'brds_vowel',
+  'brds_wavetables', 'burst_gate', 'buttercoef3', 'cabinet_dist', 'chaos_lfo', 'chord_gen', 'chorus', 'chorus_d', 'clds', 'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'complex_mod', 'const_cv',
+  'convolution', 'crossfader', 'cv_accumulator', 'cv_meter', 'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_glide_fast', 'drj_multi_lfo', 'drj_sin_ph_b', 'drum_synth', 'dual_multi_wave',
+  'dual_scope', 'ducking_delay', 'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower', 'env_line2', 'euclidean_seq', 'expr_audio', 'fair_comp', 'fft_analyzer', 'fft_complex',
+  'fft_filter', 'filter_bank', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay', 'gate_or', 'gate_xor', 'graphic_eq', 'hd_env', 'highpass', 'hilbert', 'ifft_complex', 'impulse', 'juno_vcf',
+  'karplus_string', 'keyb_split', 'leaky_integrator', 'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq', 'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops', 'matrix_mixer_4x4', 'mi_beads', 'mi_blades',
+  'mi_edges', 'mi_elements', 'mi_frames', 'mi_grids', 'mi_marbles', 'mi_peaks', 'mi_plaits', 'mi_ripples', 'mi_stages', 'mi_streams', 'mi_tides', 'mi_warps', 'midas_eq', 'midi_cv', 'midi_monitor', 'midi_out',
+  'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'mseg', 'multi_tap_delay', 'multiladder', 'multimode_svf', 'mux8', 'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss',
+  'noise_sh', 'notch_filter', 'note_detect', 'note_to_hz', 'octave_switch', 'pan_cv', 'para_eq', 'partial_gen', 'pattern_freeze', 'pattern_gen', 'peak_hold', 'phaser4', 'phasor', 'physical_bar', 'ping_pong_delay', 'pink_noise',
+  'pitch_shifter', 'pm_sine', 'polarizer', 'pole_zero', 'pole_zero_c', 'poly_merge', 'poly_split', 'poly_spread', 'poly_sum', 'ppq2resolution', 'precision_adder', 'pulse_stretch', 'pulse_timer', 'quad_sine', 'quad_vca', 'quantizer',
+  'rand_cv', 'rectifier', 'resonator', 'reverb_fdn', 'rfft', 'rifft', 'ring_mod', 'rngs_chorus', 'rngs_ensemble', 'rngs_reverb', 'rotary_speaker', 'sample_and_hold', 'sample_player', 'schmitt_trigger', 'seq_switch_1_4', 'seq_switch_4_1',
+  'shimmer_delay', 'signal_conv', 'sine_harmonics', 'slew_glide', 'slew_limiter', 'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stereo_vol', 'stereo_width', 'stomp_drive', 'sub_octave', 'supersaw', 'supersquare',
+  'svf_moffatt_12db', 'sync_saw', 'sync_square', 'tape_delay', 'tb303_vcf', 'tiar_fold', 'tiar_lphp1', 'tiar_selfpm', 'toggle_ff', 'tri_vco', 'triggered_buffer', 'tuner', 'turing_seq', 'user_sampler', 'vca', 'vcf',
+  'vco', 'vocal_filter', 'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc', 'window_shape', 'xy_pad',
 ];
 
 export const DEMO_EXTRAS = ['lfo', 'vco', 'vcf'].map((mid, i) => ({
@@ -133,6 +133,7 @@ export const createModuleItemHandlers = ({ inst, spec, macroMap, toNorm, allModu
     history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `param ${pid}`, { coalesceKey: meta?.phase === 'change' ? key : undefined, nowMs: Date.now() });
     syncUi();
   },
+  onTextParamChange: (pid, text) => { const value = String(text ?? '').slice(0, spec?.params?.[pid]?.maxLength ?? 1024); inst.textParams = { ...(inst.textParams ?? {}), [pid]: value }; audioCtrl.setTextParam(inst.instanceId, inst.moduleId, pid, value); history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `texto ${pid}`, { nowMs: Date.now() }); },
   onParamContextMenu: (pid, _val, ev) => onOpenMacroMenu?.({ inst, spec, paramId: pid, ev }),
   onRemove: () => {
     const idx = allModules.findIndex((m) => m.instanceId === inst.instanceId);

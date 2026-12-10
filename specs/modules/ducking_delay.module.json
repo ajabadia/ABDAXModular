@@ -6,22 +6,90 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Delay estéreo dinámico que se atenúa cuando la fuente supera el umbral. Tiempo, feedback, umbral y ratio para ecos que dejan espacio a la señal principal.",
-    "tags": ["delay", "ducking", "dynamic", "sidechain", "stereo", "fx"],
+    "tags": [
+      "delay",
+      "ducking",
+      "dynamic",
+      "sidechain",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "echo"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "mix":       { "label": "Mix",       "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
-    "time":      { "label": "Time",      "min": 0, "max": 1, "default": 0.35, "step": 0.01, "units": "" },
-    "feedback":  { "label": "Feedback",  "min": 0, "max": 1, "default": 0.45, "step": 0.01, "units": "" },
-    "threshold": { "label": "Threshold", "min": 0, "max": 1, "default": 0.5,  "step": 0.01, "units": "" },
-    "ratio":     { "label": "Duck",      "min": 0, "max": 1, "default": 0.6,  "step": 0.01, "units": "" }
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "time": {
+      "label": "Time",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "feedback": {
+      "label": "Feedback",
+      "min": 0,
+      "max": 1,
+      "default": 0.45,
+      "step": 0.01,
+      "units": ""
+    },
+    "threshold": {
+      "label": "Threshold",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "ratio": {
+      "label": "Duck",
+      "min": 0,
+      "max": 1,
+      "default": 0.6,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -42,6 +110,8 @@
         "out_r": "out_r"
       }
     },
-    "puredata": { "object": "duckingdelay~" }
+    "puredata": {
+      "object": "duckingdelay~"
+    }
   }
 }

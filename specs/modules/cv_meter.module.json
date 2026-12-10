@@ -6,9 +6,19 @@
     "family": "telemetry",
     "version": "1.0.0",
     "description": "Voltímetro de CV en tiempo real con lectura instantánea y pico a pico.",
-    "tags": ["cv", "meter", "telemetry"],
+    "tags": [
+      "cv",
+      "meter",
+      "telemetry",
+      "scope",
+      "analysis",
+      "analisis",
+      "monitor"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
     "mode": {
@@ -17,18 +27,37 @@
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Volts", "value": 0 },
-        { "label": "Peak-Peak", "value": 1 }
+        {
+          "label": "Volts",
+          "value": 0
+        },
+        {
+          "label": "Peak-Peak",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in", "label": "CV IN", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "THRU", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "CV IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "THRU",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "export": {
     "profile": "visual_thru",
-    "bypassBridge": { "fromIn": "in", "toOut": "out" },
+    "bypassBridge": {
+      "fromIn": "in",
+      "toOut": "out"
+    },
     "puredata": {
       "object": "snapshot~"
     }

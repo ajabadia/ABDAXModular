@@ -6,31 +6,134 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Empaqueta hasta 16 cables mono en un único cable polifónico para procesarlos juntos por un mismo filtro, VCA o módulo de efectos.",
-    "tags": ["poly", "polyphonic", "merge", "utility"],
+    "tags": [
+      "poly",
+      "polyphonic",
+      "merge",
+      "utility",
+      "util",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "inherit",
-    "rack": { "hp": 10 }
+    "rack": {
+      "hp": 10
+    }
   },
   "params": {
-    "channels": { "label": "Channels", "min": 1, "max": 16, "default": 4, "step": 1, "units": "" }
+    "channels": {
+      "label": "Channels",
+      "min": 1,
+      "max": 16,
+      "default": 4,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_1", "label": "CH 1", "direction": "in", "type": "cv" },
-    { "id": "in_2", "label": "CH 2", "direction": "in", "type": "cv" },
-    { "id": "in_3", "label": "CH 3", "direction": "in", "type": "cv" },
-    { "id": "in_4", "label": "CH 4", "direction": "in", "type": "cv" },
-    { "id": "in_5", "label": "CH 5", "direction": "in", "type": "cv" },
-    { "id": "in_6", "label": "CH 6", "direction": "in", "type": "cv" },
-    { "id": "in_7", "label": "CH 7", "direction": "in", "type": "cv" },
-    { "id": "in_8", "label": "CH 8", "direction": "in", "type": "cv" },
-    { "id": "in_9", "label": "CH 9", "direction": "in", "type": "cv" },
-    { "id": "in_10", "label": "CH 10", "direction": "in", "type": "cv" },
-    { "id": "in_11", "label": "CH 11", "direction": "in", "type": "cv" },
-    { "id": "in_12", "label": "CH 12", "direction": "in", "type": "cv" },
-    { "id": "in_13", "label": "CH 13", "direction": "in", "type": "cv" },
-    { "id": "in_14", "label": "CH 14", "direction": "in", "type": "cv" },
-    { "id": "in_15", "label": "CH 15", "direction": "in", "type": "cv" },
-    { "id": "in_16", "label": "CH 16", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "POLY", "direction": "out", "type": "cv" }
+    {
+      "id": "in_1",
+      "label": "CH 1",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_2",
+      "label": "CH 2",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_3",
+      "label": "CH 3",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_4",
+      "label": "CH 4",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_5",
+      "label": "CH 5",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_6",
+      "label": "CH 6",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_7",
+      "label": "CH 7",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_8",
+      "label": "CH 8",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_9",
+      "label": "CH 9",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_10",
+      "label": "CH 10",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_11",
+      "label": "CH 11",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_12",
+      "label": "CH 12",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_13",
+      "label": "CH 13",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_14",
+      "label": "CH 14",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_15",
+      "label": "CH 15",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "in_16",
+      "label": "CH 16",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "POLY",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

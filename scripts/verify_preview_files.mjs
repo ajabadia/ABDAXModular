@@ -20,6 +20,8 @@ const mjs = [
   'rackDropHandler.mjs',
   'rackReflow.mjs',
   'wasmSync.mjs',
+  'wasmSyncTables.mjs',
+  'syncWarnings.mjs',
   'audioController.mjs',
   'rackState.mjs',
   'fileDropPipeline.mjs',

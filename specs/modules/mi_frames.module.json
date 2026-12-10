@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_frames",
+  "metadata": {
+    "name": "MI Frames",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Morph mixer y generador keyframes de 4 canales con keyframes internos, frame CV, modulation y shift.",
+    "tags": [
+      "mutable",
+      "frames",
+      "keyframes",
+      "mixer",
+      "morph",
+      "desktop_only",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "frame": {
+      "label": "Frame",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "modulation": {
+      "label": "Modulation",
+      "min": 0,
+      "max": 1,
+      "default": 0.15,
+      "step": 0.01,
+      "units": ""
+    },
+    "shift": {
+      "label": "Shift",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "ch_1": {
+      "label": "Ch 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "ch_2": {
+      "label": "Ch 2",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "ch_3": {
+      "label": "Ch 3",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "ch_4": {
+      "label": "Ch 4",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_3",
+      "label": "IN 3",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_4",
+      "label": "IN 4",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "frame_cv",
+      "label": "FRAME CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_3",
+      "label": "OUT 3",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_4",
+      "label": "OUT 4",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "mix",
+      "label": "MIX",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

@@ -6,24 +6,89 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Plegador de onda tripolar estilo Buchla y ELSE con drive, simetría, tono y tune. Convierte un seno en un espectro denso y metálico sin perder afinación.",
-    "tags": ["wavefolder", "buchla", "else", "fold", "fold~", "west coast", "make noise", "stereo"],
+    "tags": [
+      "wavefolder",
+      "buchla",
+      "else",
+      "fold",
+      "fold~",
+      "west coast",
+      "make noise",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio",
+      "wave",
+      "pitch",
+      "afinacion",
+      "noise",
+      "ruido"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "drive":     { "label": "Drive", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "symmetry":  { "label": "Symmetry", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "tone":      { "label": "Tone", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "tune":      { "label": "Tune", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "symmetry": {
+      "label": "Symmetry",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "tone": {
+      "label": "Tone",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "tune": {
+      "label": "Tune",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in",  "label": "IN", "direction": "in", "type": "audio" },
-    { "id": "cv",  "label": "CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cv",
+      "label": "CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "fold~" }
+    "puredata": {
+      "object": "fold~"
+    }
   }
 }

@@ -73,7 +73,8 @@ test('soltar un .pch lo importa y resume modulos omitidos y avisos', async () =>
   const patch = JSON.parse(patchText);
   assert.ok(patch.rack.modules.length > 0 && patch.cables.length > 0, 'debe traer modulos y cables');
   assert.equal(calls.notice.length, 1);
-  assert.match(calls.notice[0], /^CommonFBlues: 58 modulos y 91 cables importados; \d+ avisos$/); // +mixer +cables automaticos
+  // +mixer +cables automaticos; los pines sync/link/spectral shape mod ya no inventan cable
+  assert.match(calls.notice[0], /^CommonFBlues: 58 modulos y 88 cables importados; \d+ avisos$/);
   assert.deepEqual(calls.loaded, ['CommonFBlues.pch']);
   assert.deepEqual(calls.errors, []);
 });

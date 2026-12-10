@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mi_edges",
+  "metadata": {
+    "name": "MI Edges",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Cuatro voces chiptune 8-bit originales MIT: pulso variable, triangulo cuantizado, LFSR periodico corto y niveles por voz.",
+    "tags": [
+      "mutable",
+      "edges",
+      "chiptune",
+      "8-bit",
+      "lfsr",
+      "desktop_only",
+      "osc",
+      "oscillator",
+      "oscilador",
+      "synth",
+      "tone",
+      "pitch",
+      "afinacion"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "pw_1": {
+      "label": "PW 1",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "pw_2": {
+      "label": "PW 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "tri_bits": {
+      "label": "Tri Bits",
+      "min": 1,
+      "max": 4,
+      "default": 4,
+      "step": 1,
+      "units": "bit"
+    },
+    "lfsr_mode": {
+      "label": "LFSR Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_1": {
+      "label": "Level 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_2": {
+      "label": "Level 2",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_3": {
+      "label": "Level 3",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_4": {
+      "label": "Level 4",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "v_oct_1",
+      "label": "V/OCT 1",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "v_oct_2",
+      "label": "V/OCT 2",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "v_oct_3",
+      "label": "V/OCT 3",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "v_oct_4",
+      "label": "V/OCT 4",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "aux",
+      "label": "AUX",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

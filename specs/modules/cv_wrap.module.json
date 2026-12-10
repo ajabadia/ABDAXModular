@@ -6,16 +6,48 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Enrolla el voltaje que entra en dientes de sierra: lo multiplica por potencias de dos y lo recorta, de modo que un CV que sube sin parar vuelve a empezar una y otra vez con escalones cada vez mas finos. Con un LFO lento produce secuencias de notas o barridos de filtro repetidos y con un valor pequeno funciona como cuantizador escalonado.",
-    "tags": ["wrap", "cv", "quantize", "sequence", "fold", "portable"],
+    "tags": [
+      "wrap",
+      "cv",
+      "quantize",
+      "sequence",
+      "fold",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "routing",
+      "pitch",
+      "afinacion"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "bits": { "label": "Bits", "min": 0, "max": 27, "default": 7, "step": 1, "units": "" }
+    "bits": {
+      "label": "Bits",
+      "min": 0,
+      "max": 27,
+      "default": 7,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in",  "label": "IN",  "direction": "in",  "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

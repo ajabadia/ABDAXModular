@@ -11,7 +11,12 @@
       "random",
       "sequencer",
       "mutable",
-      "desktop_only"
+      "desktop_only",
+      "seq",
+      "secuenciador",
+      "rhythm",
+      "ritmo",
+      "pattern"
     ],
     "defaultSkin": "moog",
     "rack": {

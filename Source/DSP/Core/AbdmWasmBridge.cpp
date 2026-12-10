@@ -194,6 +194,12 @@ int abdm_set_param(std::uint32_t instanceKey, std::uint32_t paramIdEnum, float v
     return state().session.setParam(instanceKey, static_cast<spec::ParamId>(paramIdEnum), value) ? 1 : 0;
 }
 
+int abdm_set_text_param(std::uint32_t instanceKey, std::uint32_t textParamIdEnum, const char* text) noexcept
+{
+    if (textParamIdEnum == 0 || textParamIdEnum > spec::kTextParams.size() || text == nullptr) return 0;
+    return state().session.setTextParam(instanceKey, static_cast<spec::TextParamId>(textParamIdEnum), text) ? 1 : 0;
+}
+
 void abdm_set_transport(double bpm, int playing) noexcept
 {
     state().session.setTransport(bpm, playing != 0);
@@ -237,6 +243,26 @@ int abdm_read_node_cpu(std::uint32_t* dstKeys, float* dstPct, int maxNodes) noex
 {
     if (dstKeys == nullptr || dstPct == nullptr || maxNodes <= 0) return 0;
     return static_cast<int>(state().session.readNodeCpu(dstKeys, dstPct, static_cast<std::size_t>(maxNodes)));
+}
+
+void abdm_set_signal_probe_target(std::uint32_t instanceKey, std::uint16_t portIndex, int input) noexcept
+{
+    state().session.setSignalProbeTarget(instanceKey, portIndex, input != 0);
+}
+
+void abdm_clear_target() noexcept
+{
+    state().session.clearTarget();
+}
+
+int abdm_read_signal_probe(float* value, float* peak, int* activeChannels) noexcept
+{
+    if (value == nullptr || peak == nullptr || activeChannels == nullptr) return 0;
+    const auto snapshot = state().session.readSignalProbe();
+    *value = snapshot.value;
+    *peak = snapshot.peak;
+    *activeChannels = std::clamp(static_cast<int>(snapshot.activeChannels), 1, static_cast<int>(kMaxPolyVoices));
+    return snapshot.valid ? 1 : 0;
 }
 
 int abdm_read_tuner(float* outFreqHz, float* outCents, int* outMidiNote) noexcept

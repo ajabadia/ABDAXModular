@@ -6,14 +6,37 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Acumula lo que entra y se descarga despacio: un pulso breve se convierte en una rampa larga y un voltaje que sube se queda donde deja de subir. Al volver la entrada a cero la salida regresa sola al centro, asi que sirve para lanzar glissandos, subidas de filtro o envolventes inventadas con compuertas y voltajes.",
-    "tags": ["integrator", "cv", "ramp", "lag", "glide", "portable"],
+    "tags": [
+      "integrator",
+      "cv",
+      "ramp",
+      "lag",
+      "glide",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {},
   "ports": [
-    { "id": "in",  "label": "IN",  "direction": "in",  "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {

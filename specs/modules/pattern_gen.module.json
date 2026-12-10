@@ -6,32 +6,101 @@
     "family": "sequencer",
     "version": "1.0.0",
     "description": "Generador de patrones escalonados por reloj con selección de banco, patrón, probabilidad de paso y salida unipolar o bipolar.",
-    "tags": ["pattern", "sequencer", "cv", "clock", "g1"],
+    "tags": [
+      "pattern",
+      "sequencer",
+      "cv",
+      "clock",
+      "g1",
+      "seq",
+      "secuenciador",
+      "rhythm",
+      "ritmo",
+      "reloj"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {
-    "pattern": { "label": "Pattern", "min": 0, "max": 127, "default": 16, "step": 1, "units": "" },
-    "bank": { "label": "Bank", "min": 0, "max": 3, "default": 0, "step": 1, "units": "" },
-    "low_delta": { "label": "Low Delta", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "step": { "label": "Step", "min": 0, "max": 1, "default": 1, "step": 0.01, "units": "" },
+    "pattern": {
+      "label": "Pattern",
+      "min": 0,
+      "max": 127,
+      "default": 16,
+      "step": 1,
+      "units": ""
+    },
+    "bank": {
+      "label": "Bank",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "low_delta": {
+      "label": "Low Delta",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "step": {
+      "label": "Step",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
     "mono": {
       "label": "Mode",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Bipolar", "value": 0 },
-        { "label": "Unipolar", "value": 1 }
+        {
+          "label": "Bipolar",
+          "value": 0
+        },
+        {
+          "label": "Unipolar",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "clock", "label": "CLK", "direction": "in", "type": "gate" },
-    { "id": "reset", "label": "RST", "direction": "in", "type": "trig" },
-    { "id": "bank_cv", "label": "BNK CV", "direction": "in", "type": "cv" },
-    { "id": "out", "label": "OUT", "direction": "out", "type": "cv" }
+    {
+      "id": "clock",
+      "label": "CLK",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "reset",
+      "label": "RST",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "bank_cv",
+      "label": "BNK CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

@@ -6,26 +6,96 @@
     "family": "fx",
     "version": "1.0.0",
     "description": "Banco de ocho resonadores en paralelo afinados en serie armónica o inarmónica. Convierte ruido y transitorios en tono.",
-    "tags": ["resonator", "filter bank", "bell", "harmonic", "modal", "stereo"],
+    "tags": [
+      "resonator",
+      "filter bank",
+      "bell",
+      "harmonic",
+      "modal",
+      "stereo",
+      "fx",
+      "effect",
+      "efecto",
+      "audio"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "mix":          { "label": "Mix", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "frequency":    { "label": "Frequency", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "resonance":    { "label": "Resonance", "min": 0, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
-    "damping":      { "label": "Damping", "min": 0, "max": 1, "default": 0.3, "step": 0.01, "units": "" },
-    "mode":         { "label": "Mode", "min": 0, "max": 1, "default": 0, "step": 0.01, "units": "" }
+    "mix": {
+      "label": "Mix",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "frequency": {
+      "label": "Frequency",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "resonance": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "damping": {
+      "label": "Damping",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "units": ""
+    },
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
     "profile": "desktop_only",
-    "puredata": { "object": "resonator~" }
+    "puredata": {
+      "object": "resonator~"
+    }
   }
 }

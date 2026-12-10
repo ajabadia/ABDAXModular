@@ -14,14 +14,12 @@ const loadCatalog = () => {
   return map;
 };
 const catalog = loadCatalog();
-
 const canvas = (...lines) => ['#N canvas 0 0 600 400 12;', ...lines].join('\n');
 const body = (patch) => [patch.rack.modules, patch.cables];
 const endpoints = (patch) => patch.cables
   .map((c) => `${c.from.instance}.${c.from.port}>${c.to.instance}.${c.to.port}`).sort();
 const moduleIds = (patch) => patch.rack.modules.map((m) => m.moduleId);
 const assertValid = (res) => assert.equal(parseAndValidateAbdmod(res.patch, catalog).ok, true, 'el .abdmod debe validar');
-
 test('GUI y directivas de Pd se silencian sin contarse como huecos', () => {
   const pd = canvas(
     '#X obj 20 20 cnv 15 100 60 empty empty empty 20 12 0 12 #e0e0e0 #404040 0;',
@@ -39,13 +37,17 @@ test('GUI y directivas de Pd se silencian sin contarse como huecos', () => {
   assert.deepEqual(moduleIds(res.patch), ['audio_out']);
   assertValid(res);
 });
-
-test('un comentario delante de los objetos no desplaza los indices de #X connect', () => {
+test('comentarios, msg, atomos y subpatches no desplazan los indices de #X connect', () => {
   const pd = canvas(
     '#X text 20 10 un comentario;',
-    '#X obj 20 40 osc~ 440;',
-    '#X obj 120 40 dac~;',
-    '#X connect 1 0 2 0;',
+    '#X msg 20 30 bang;',
+    '#X floatatom 20 50 5 0 0 0 - - - 0;',
+    '#X symbolatom 20 70 10 0 0 0 - - - 0;',
+    '#X obj 20 90 osc~ 440;',
+    '#N canvas 100 100 200 100 sub 0;',
+    '#X restore 100 100 pd sub;',
+    '#X obj 200 90 dac~;',
+    '#X connect 4 0 6 0;',
   );
   const res = importPdToAbdmod(pd, catalog);
   assert.deepEqual(res.unsupportedObjects, []);

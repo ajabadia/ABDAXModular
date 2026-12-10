@@ -5,6 +5,8 @@
 
 export const LABELS = {
   morph: 'Morph', crossfade: 'Crossfade', segments: 'Segmentos', mod: 'Mod',
+  exciter: 'Excitador', damp: 'Amortiguacion', position: 'Posicion', space: 'Space', frame: 'Frame',
+  tri_bits: 'Tri Bits', lfsr_mode: 'LFSR', p1_a: 'P1 A', p1_b: 'P1 B', p2_a: 'P2 A', p2_b: 'P2 B',
   // Envolventes y tiempos
   attack: 'Ataque', decay: 'Decaim.', sustain: 'Sost.', release: 'Liber.',
   hold: 'Retencion', time: 'Tiempo', delay: 'Retardo', predelay: 'Pre-retardo',

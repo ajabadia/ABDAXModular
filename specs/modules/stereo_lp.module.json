@@ -6,29 +6,80 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Dos filtros paso bajo de doce decibelios que comparten controles y corren en paralelo sobre el par estereo, con la misma resonancia en los dos canales. El interruptor X2 activa el sobremuestreo interno para que la resonancia no se vuelva agresiva al subir el corte; es el filtro para pegar una mezcla sin abrirla en dos.",
-    "tags": ["filter", "lowpass", "stereo", "resonance", "portable"],
+    "tags": [
+      "filter",
+      "lowpass",
+      "stereo",
+      "resonance",
+      "portable",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
+    ],
     "defaultSkin": "juno",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "cutoff": { "label": "Cutoff", "min": -24, "max": 24, "default": 0, "step": 0.01, "units": "st" },
-    "resonance": { "label": "Reso", "min": 0, "max": 1, "default": 0.3, "step": 0.001 },
+    "cutoff": {
+      "label": "Cutoff",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 0.01,
+      "units": "st"
+    },
+    "resonance": {
+      "label": "Reso",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.001
+    },
     "fx2": {
       "label": "Oversample",
       "min": 0,
       "max": 1,
       "default": 0,
       "choices": [
-        { "label": "Off", "value": 0 },
-        { "label": "X2", "value": 1 }
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "X2",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_l", "label": "IN L", "direction": "in", "type": "audio" },
-    { "id": "in_r", "label": "IN R", "direction": "in", "type": "audio" },
-    { "id": "out_l", "label": "OUT L", "direction": "out", "type": "audio" },
-    { "id": "out_r", "label": "OUT R", "direction": "out", "type": "audio" }
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

@@ -6,23 +6,92 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Aritmética de CV bipolar con producto, división protegida, suma, resta e inversión. La calculadora que falta en casi todos los patches.",
-    "tags": ["math", "multiply", "divide", "sum", "invert", "cv", "utilities", "portable"],
+    "tags": [
+      "math",
+      "multiply",
+      "divide",
+      "sum",
+      "invert",
+      "cv",
+      "utilities",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "routing"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "div_floor": { "label": "Div Floor", "min": 0.001, "max": 0.5, "default": 0.01, "step": 0.001, "units": "" },
-    "invert_b":  { "label": "Invert B", "min": 0, "max": 1, "default": 0, "step": 1, "units": "" }
+    "div_floor": {
+      "label": "Div Floor",
+      "min": 0.001,
+      "max": 0.5,
+      "default": 0.01,
+      "step": 0.001,
+      "units": ""
+    },
+    "invert_b": {
+      "label": "Invert B",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    }
   },
   "ports": [
-    { "id": "a",      "label": "A",      "direction": "in",  "type": "cv" },
-    { "id": "b",      "label": "B",      "direction": "in",  "type": "cv" },
-    { "id": "mul",    "label": "A*B",    "direction": "out", "type": "cv" },
-    { "id": "div",    "label": "A/B",    "direction": "out", "type": "cv" },
-    { "id": "sum",    "label": "A+B",    "direction": "out", "type": "cv" },
-    { "id": "diff",   "label": "A-B",    "direction": "out", "type": "cv" },
-    { "id": "inv_a",  "label": "-A",     "direction": "out", "type": "cv" },
-    { "id": "inv_b",  "label": "-B",     "direction": "out", "type": "cv" }
+    {
+      "id": "a",
+      "label": "A",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "mul",
+      "label": "A*B",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "div",
+      "label": "A/B",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "sum",
+      "label": "A+B",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "diff",
+      "label": "A-B",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "inv_a",
+      "label": "-A",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "inv_b",
+      "label": "-B",
+      "direction": "out",
+      "type": "cv"
+    }
   ],
   "telemetry": [],
   "export": {
@@ -35,6 +104,8 @@
         "mul": "result"
       }
     },
-    "puredata": { "object": "*~" }
+    "puredata": {
+      "object": "*~"
+    }
   }
 }

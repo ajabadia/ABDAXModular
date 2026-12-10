@@ -1,6 +1,7 @@
 /* ABDAXModular AudioWorkletProcessor: ejecuta abdm_dsp.wasm en tiempo real. */
 const MIDI_OUT_RECORD_BYTES = 32;
 const MIDI_OUT_SLOTS = 64;
+const TEXT_PARAM_BYTES = 1025; // 1024 caracteres UTF-8 + NUL, igual que kMaxTextParamBytes del C++
 
 const hashPortId = (id) => {
   const text = String(id || '');
@@ -24,25 +25,22 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     super();
     this.isReady = false;
     this.wasm = null;
-    this.HEAPU8 = null;
-    this.HEAPF32 = null;
+    this.HEAPU8 = null; this.HEAPU32 = null; this.HEAPF32 = null;
     this.inLPtr = 0;
     this.inRPtr = 0;
     this.outLPtr = 0;
     this.outRPtr = 0;
     this.scopePtr = 0;
-    this.midiOutPtr = 0;
-    this.cpuKeysPtr = 0;
-    this.cpuPctsPtr = 0;
-    this.cpuMeterEnabled = false;
-    this.telemetryCounter = 0;
+    this.midiOutPtr = 0; this.cpuKeysPtr = 0; this.cpuPctsPtr = 0;
+    this.textParamPtr = 0; this.textEncoder = null;
+    this.probeValuePtr = 0; this.probePeakPtr = 0; this.probeChannelsPtr = 0; this.signalProbeTarget = null;
+    this.cpuMeterEnabled = false; this.telemetryCounter = 0;
     this.port.onmessage = (event) => this.handleMessage(event.data);
   }
 
   _updateMemoryViews() {
     const buf = this.wasm.memory.buffer;
-    this.HEAPU8 = new Uint8Array(buf);
-    this.HEAPF32 = new Float32Array(buf);
+    this.HEAPU8 = new Uint8Array(buf); this.HEAPU32 = new Uint32Array(buf); this.HEAPF32 = new Float32Array(buf);
   }
 
   handleMessage(data) {
@@ -63,7 +61,14 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       w.abdm_set_cpu_meter_enabled?.(this.cpuMeterEnabled ? 1 : 0);
     }
     else if (data.type === 'SET_MODULE_SAMPLE') this._setModuleSample(w, data);
+    else if (data.type === 'SET_TEXT_PARAM') this._setTextParam(w, data);
     else if (data.type === 'SET_MODULE_TUNING') this._setModuleTuning(w, data);
+    else if (data.type === 'SET_SIGNAL_PROBE_TARGET') {
+      const portIndex = Math.max(0, Number(data.portIndex) | 0); const instanceKey = Number(data.instanceKey) >>> 0;
+      this.signalProbeTarget = instanceKey ? { instanceKey, portIndex, direction: data.direction === 'out' ? 'out' : 'in' } : null;
+      if (this.signalProbeTarget) w.abdm_set_signal_probe_target?.(instanceKey, portIndex, data.direction === 'out' ? 0 : 1); else w.abdm_clear_target?.();
+    }
+    else if (data.type === 'CLEAR_TARGET' || data.type === 'CLEAR_SIGNAL_PROBE_TARGET') { this.signalProbeTarget = null; w.abdm_clear_target?.(); }
     else if (data.type === 'SYNC_GRAPH') this._syncGraph(w, data);
   }
 
@@ -85,7 +90,9 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     applyRoutes(d.routing?.midiInputs, (key, hash, channel) => w.abdm_builder_set_midi_route?.(key, hash, channel));
     applyRoutes(d.routing?.midiOutputs, (key, hash, channel) => w.abdm_builder_set_midi_out_route?.(key, hash, channel));
     w.abdm_builder_commit?.((d.audioInKey || 0) >>> 0, (d.audioOutKey || 0) >>> 0);
+    if (this.signalProbeTarget) { const p = this.signalProbeTarget; w.abdm_set_signal_probe_target?.(p.instanceKey, p.portIndex, p.direction === 'out' ? 0 : 1); }
     for (const p of (d.params || [])) w.abdm_set_param?.(p.instanceKey >>> 0, p.paramId >>> 0, Number(p.value ?? 0));
+    for (const p of (d.textParams || [])) this._setTextParam(w, p);
   }
 
   _setModuleSample(w, d) {
@@ -110,6 +117,30 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
     this.HEAPF32.set(d.table.subarray(0, 128), ptr >> 2);
     w.abdm_set_module_tuning(d.instanceKey >>> 0, ptr, 128);
     w.free(ptr);
+  }
+
+  _setTextParam(w, d) {
+    if (!w.abdm_set_text_param || !this.textParamPtr) return;
+    // El AudioWorklet no tiene TextEncoder: se codifica UTF-8 a mano en el heap y solo
+    // se copian bytes, ninguna formula se compila aqui.
+    const text = String(d.text ?? '');
+    if (this.HEAPU8.buffer !== w.memory.buffer) this._updateMemoryViews();
+    const heap = this.HEAPU8;
+    const stop = this.textParamPtr + TEXT_PARAM_BYTES - 1;
+    let out = this.textParamPtr;
+    for (let i = 0; i < text.length && out < stop; i += 1) {
+      let cp = text.charCodeAt(i);
+      if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < text.length) {
+        const lo = text.charCodeAt(i + 1);
+        if (lo >= 0xdc00 && lo <= 0xdfff) { cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00); i += 1; }
+      }
+      if (cp < 0x80) heap[out++] = cp;
+      else if (cp < 0x800) { heap[out++] = 0xc0 | (cp >> 6); if (out < stop) heap[out++] = 0x80 | (cp & 0x3f); }
+      else if (cp < 0x10000) { heap[out++] = 0xe0 | (cp >> 12); if (out < stop) heap[out++] = 0x80 | ((cp >> 6) & 0x3f); if (out < stop) heap[out++] = 0x80 | (cp & 0x3f); }
+      else { heap[out++] = 0xf0 | (cp >> 18); if (out < stop) heap[out++] = 0x80 | ((cp >> 12) & 0x3f); if (out < stop) heap[out++] = 0x80 | ((cp >> 6) & 0x3f); if (out < stop) heap[out++] = 0x80 | (cp & 0x3f); }
+    }
+    heap[out] = 0;
+    w.abdm_set_text_param(d.instanceKey >>> 0, d.textParamId >>> 0, this.textParamPtr);
   }
 
   async initWasm(wasmBinary, sr) {
@@ -148,8 +179,9 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       this.outRPtr = this.wasm.malloc(2048);
       this.scopePtr = this.wasm.malloc(512);
       this.midiOutPtr = this.wasm.malloc(MIDI_OUT_RECORD_BYTES * MIDI_OUT_SLOTS);
-      this.cpuKeysPtr = this.wasm.malloc(1024);
-      this.cpuPctsPtr = this.wasm.malloc(1024);
+      this.cpuKeysPtr = this.wasm.malloc(1024); this.cpuPctsPtr = this.wasm.malloc(1024);
+      this.probeValuePtr = this.wasm.malloc(4); this.probePeakPtr = this.wasm.malloc(4); this.probeChannelsPtr = this.wasm.malloc(4);
+      this.textParamPtr = this.wasm.malloc(TEXT_PARAM_BYTES);
       if (this.HEAPF32.buffer !== this.wasm.memory.buffer) this._updateMemoryViews();
       this.isReady = true;
       this.port.postMessage({ type: 'WASM_READY', sampleRate: sr || 48000 });
@@ -192,6 +224,7 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       if (scCount > 0) scope.set(this.HEAPF32.subarray(this.scopePtr >> 2, (this.scopePtr >> 2) + scCount));
       else scope.set(outL);
       const msg = { type: 'TELEMETRY', rms, scope };
+      if (this.signalProbeTarget) msg.signalProbe = this._readSignalProbe(this.wasm);
       if (this.cpuMeterEnabled && this.wasm.abdm_read_node_cpu) {
         if (this.HEAPU8.buffer !== this.wasm.memory.buffer) this._updateMemoryViews();
         msg.cpuTotal = this.wasm.abdm_get_total_cpu_pct ? this.wasm.abdm_get_total_cpu_pct() : 0;
@@ -205,6 +238,14 @@ class AbdmWorkletProcessor extends AudioWorkletProcessor {
       this.port.postMessage(msg, [scope.buffer]);
     }
     return true;
+  }
+
+  _readSignalProbe(w) {
+    if (!w.abdm_read_signal_probe || !this.probeValuePtr || !this.probePeakPtr || !this.probeChannelsPtr) return { value: 0, peak: 0, activeChannels: 1, valid: false };
+    const ok = w.abdm_read_signal_probe(this.probeValuePtr, this.probePeakPtr, this.probeChannelsPtr);
+    if (this.HEAPF32.buffer !== w.memory.buffer) this._updateMemoryViews();
+    const value = this.HEAPF32[this.probeValuePtr >> 2]; const peak = this.HEAPF32[this.probePeakPtr >> 2]; const channels = this.HEAPU32[this.probeChannelsPtr >> 2] | 0;
+    return { value: Number.isFinite(value) ? value : 0, peak: Number.isFinite(peak) ? peak : 0, activeChannels: Math.max(1, Math.min(16, channels || 1)), valid: Boolean(ok) };
   }
 
   _drainMidiOut() {

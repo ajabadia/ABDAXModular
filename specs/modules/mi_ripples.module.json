@@ -12,7 +12,11 @@
       "ladder",
       "ota",
       "mutable",
-      "desktop_only"
+      "desktop_only",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone"
     ],
     "defaultSkin": "moog",
     "rack": {

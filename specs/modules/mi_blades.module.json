@@ -6,36 +6,149 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Doble SVF morphable LP, BP, HP con drive, wavefolding, crossfade y routing dual.",
-    "tags": ["mutable", "blades", "dual", "svf", "morph", "desktop_only"],
+    "tags": [
+      "mutable",
+      "blades",
+      "dual",
+      "svf",
+      "morph",
+      "desktop_only",
+      "filter",
+      "filtro",
+      "vcf",
+      "eq",
+      "tone",
+      "wave"
+    ],
     "defaultSkin": "moog",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "freq": { "label": "Freq", "min": 0, "max": 127, "default": 64, "step": 1, "units": "" },
-    "res": { "label": "Resonance", "min": 0, "max": 127, "default": 32, "step": 1, "units": "" },
-    "morph": { "label": "Morph", "min": 0, "max": 127, "default": 64, "step": 1, "units": "" },
-    "drive": { "label": "Drive", "min": 0, "max": 127, "default": 32, "step": 1, "units": "" },
-    "fold": { "label": "Fold", "min": 0, "max": 127, "default": 0, "step": 1, "units": "" },
-    "crossfade": { "label": "Crossfade", "min": 0, "max": 127, "default": 0, "step": 1, "units": "" },
+    "freq": {
+      "label": "Freq",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "res": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 127,
+      "default": 32,
+      "step": 1,
+      "units": ""
+    },
+    "morph": {
+      "label": "Morph",
+      "min": 0,
+      "max": 127,
+      "default": 64,
+      "step": 1,
+      "units": ""
+    },
+    "drive": {
+      "label": "Drive",
+      "min": 0,
+      "max": 127,
+      "default": 32,
+      "step": 1,
+      "units": ""
+    },
+    "fold": {
+      "label": "Fold",
+      "min": 0,
+      "max": 127,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "crossfade": {
+      "label": "Crossfade",
+      "min": 0,
+      "max": 127,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
     "mode": {
-      "label": "Routing", "min": 0, "max": 2, "default": 0, "step": 1, "units": "",
+      "label": "Routing",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "units": "",
       "choices": [
-        { "label": "Dual", "value": 0 },
-        { "label": "Series", "value": 1 },
-        { "label": "Parallel", "value": 2 }
+        {
+          "label": "Dual",
+          "value": 0
+        },
+        {
+          "label": "Series",
+          "value": 1
+        },
+        {
+          "label": "Parallel",
+          "value": 2
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_1", "label": "IN 1", "direction": "in", "type": "audio" },
-    { "id": "in_2", "label": "IN 2", "direction": "in", "type": "audio" },
-    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
-    { "id": "freq_cv", "label": "FREQ", "direction": "in", "type": "cv" },
-    { "id": "res_cv", "label": "RES", "direction": "in", "type": "cv" },
-    { "id": "morph_cv", "label": "MORPH", "direction": "in", "type": "cv" },
-    { "id": "out_1", "label": "OUT 1", "direction": "out", "type": "audio" },
-    { "id": "out_2", "label": "OUT 2", "direction": "out", "type": "audio" }
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "freq_cv",
+      "label": "FREQ",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "res_cv",
+      "label": "RES",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "morph_cv",
+      "label": "MORPH",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
-  "export": { "profile": "desktop_only" }
+  "export": {
+    "profile": "desktop_only"
+  }
 }

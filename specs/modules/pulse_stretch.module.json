@@ -6,16 +6,48 @@
     "family": "sequencer",
     "version": "1.0.0",
     "description": "Cada disparo que recibe abre una compuerta del largo que marques y, si llega otro disparo antes de cerrarse, la alarga en vez de cortarla. Convierte chispas de un secuenciador o de un detector de flancos en notas con cuerpo, y con tiempos largos crea una manta que se sostiene sola hasta el siguiente golpe.",
-    "tags": ["gate", "pulse", "length", "trigger", "legato", "portable"],
+    "tags": [
+      "gate",
+      "pulse",
+      "length",
+      "trigger",
+      "legato",
+      "portable",
+      "seq",
+      "sequencer",
+      "secuenciador",
+      "rhythm",
+      "ritmo",
+      "pattern"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 4 }
+    "rack": {
+      "hp": 4
+    }
   },
   "params": {
-    "length": { "label": "Length", "min": 0.001, "max": 4, "default": 0.1, "step": 0.001, "units": "s" }
+    "length": {
+      "label": "Length",
+      "min": 0.001,
+      "max": 4,
+      "default": 0.1,
+      "step": 0.001,
+      "units": "s"
+    }
   },
   "ports": [
-    { "id": "trig",  "label": "TRIG",  "direction": "in",  "type": "trig" },
-    { "id": "pulse", "label": "PULSE", "direction": "out", "type": "gate" }
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "direction": "in",
+      "type": "trig"
+    },
+    {
+      "id": "pulse",
+      "label": "PULSE",
+      "direction": "out",
+      "type": "gate"
+    }
   ],
   "telemetry": [],
   "export": {

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rifft",
+  "metadata": {
+    "name": "Real IFFT",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Transformada inversa real de Fourier por bloques. Reconstruye la señal temporal a partir de las corrientes real (re) e imaginaria (im).",
+    "tags": [
+      "ifft",
+      "fft",
+      "spectral",
+      "pd",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "inherit",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "size": {
+      "label": "Size",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        {
+          "label": "64",
+          "value": 0
+        },
+        {
+          "label": "128",
+          "value": 1
+        },
+        {
+          "label": "256",
+          "value": 2
+        },
+        {
+          "label": "512",
+          "value": 3
+        }
+      ]
+    },
+    "normalize": {
+      "label": "Normalize",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "re",
+      "label": "RE",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "im",
+      "label": "IM",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "id": "buttercoef3",
+  "metadata": {
+    "name": "Buttercoef 3",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Calculadora de coeficientes Butterworth de 3 polos y 3 ceros. Toma la frecuencia característica y la normalización por CV y entrega seis coeficientes listos para las celdas de polo y cero.",
+    "tags": [
+      "butterworth",
+      "coeficientes",
+      "filtro",
+      "math",
+      "desktop",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 4
+    }
+  },
+  "params": {},
+  "ports": [
+    {
+      "id": "freq",
+      "label": "FREQ",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "norm",
+      "label": "NORM",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "norm_1",
+      "label": "N1",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "norm_2",
+      "label": "N2",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "real_1",
+      "label": "R1",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "real_2",
+      "label": "R2",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "imag_2a",
+      "label": "I2A",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "imag_2b",
+      "label": "I2B",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only",
+    "puredata": {
+      "object": "buttercoef3"
+    }
+  }
+}

@@ -7,6 +7,7 @@ import {
   DEFAULT_PATHS,
   auditExports,
   buildPatch,
+  formatMarkdown,
   makeIndexResolver,
   parseAxp,
   verifyAxp,
@@ -20,11 +21,11 @@ const index = JSON.parse(fs.readFileSync(DEFAULT_PATHS.indexFile, 'utf8'));
 const resolve = makeIndexResolver(index);
 const row = (id) => matrix.rows.find((entry) => entry.moduleId === id);
 
-test('la matriz cubre los 201 manifiestos y sus tres perfiles', () => {
-  assert.equal(matrix.total, 201);
-  assert.equal(matrix.rows.length, 201);
+test('la matriz cubre los 234 manifiestos y sus tres perfiles', () => {
+  assert.equal(matrix.total, 234);
+  assert.equal(matrix.rows.length, 234);
   assert.deepEqual([...matrix.rows.map((entry) => entry.moduleId)].sort(), [...catalog.keys()].sort());
-  assert.deepEqual(matrix.profiles, { desktop_only: 93, portable: 102, visual_thru: 6 });
+  assert.deepEqual(matrix.profiles, { desktop_only: 113, portable: 115, visual_thru: 6 });
 });
 
 test('ningun modulo lanza excepcion al resolver y emitir', () => {
@@ -33,18 +34,18 @@ test('ningun modulo lanza excepcion al resolver y emitir', () => {
   assert.equal(matrix.rows.every((entry) => entry.axpObjects > 0), true, 'todo patch debe emitir al menos midi_cv/audio_out');
 });
 
-test('los 93 desktop_only avisan de forma explicita y no emiten su objeto', () => {
+test('los 113 desktop_only avisan de forma explicita y no emiten su objeto', () => {
   const desktop = matrix.rows.filter((entry) => entry.profile === 'desktop_only');
-  assert.equal(desktop.length, 93);
+  assert.equal(desktop.length, 113);
   for (const entry of desktop) {
     assert.equal(entry.desktopAviso, true, `${entry.moduleId}: sin aviso`);
     assert.equal(entry.axpObject, null, `${entry.moduleId}: no debe emitir objeto .axp`);
   }
 });
 
-test('los 102 portable emiten su objeto .axp a partir del mini-patch', () => {
+test('los 115 portable emiten su objeto .axp a partir del mini-patch', () => {
   const portable = matrix.rows.filter((entry) => entry.profile === 'portable');
-  assert.equal(portable.length, 102);
+  assert.equal(portable.length, 115);
   for (const entry of portable) {
     assert.equal(entry.axpObject, entry.axoloti, `${entry.moduleId}: objeto .axp inesperado`);
     assert.ok(entry.axpObjects >= 2, `${entry.moduleId}: faltan objetos`);
@@ -96,18 +97,27 @@ test('el mini-patch conecta midi_cv, el modulo y audio_out', () => {
   assert.deepEqual(midi.rack.modules.map((entry) => entry.instanceId), ['m', 'dst']);
 });
 
-test('el .pd cubre los modulos con objeto y omite los 74 sin puredata', () => {
+test('el .pd cubre los modulos con objeto y omite los 88 sin puredata', () => {
   const conPd = matrix.rows.filter((entry) => entry.profile === 'portable' && entry.puredata);
   assert.equal(conPd.length, 27);
   for (const entry of conPd) assert.ok(entry.pdObjects >= 2, `${entry.moduleId}: .pd vacio`);
-  assert.equal(matrix.rows.filter((entry) => entry.profile === 'portable' && !entry.puredata).length, 75);
+  assert.equal(matrix.rows.filter((entry) => entry.profile === 'portable' && !entry.puredata).length, 88);
   assert.equal(row('clock_divider').puredata, null);
   // Sin export.puredata, pero con alias Pd (bangdiv): el .pd lo emite para el round-trip.
   assert.equal(row('clock_divider').pdObjects, 3);
 });
 
-test('los tres ficheros de la auditoria cumplen <200 lineas, LF y sin BOM', () => {
-  const files = ['scripts/export_matrix_audit.mjs', 'scripts/export_matrix_audit.test.mjs', 'docs/export-matrix-55.md'];
+test('docs/export-matrix.md coincide con la matriz generada', () => {
+  const file = path.join(root, 'docs', 'export-matrix.md');
+  assert.equal(fs.existsSync(file), true, 'falta docs/export-matrix.md');
+  const current = fs.readFileSync(file, 'utf8');
+  assert.equal(current, formatMarkdown(matrix), 'informe desactualizado: ejecuta node scripts/export_matrix_audit.mjs');
+  const lines = current.split('\n').length - (current.endsWith('\n') ? 1 : 0);
+  assert.ok(lines < 200, `docs/export-matrix.md: ${lines} lineas`);
+});
+
+test('los ficheros de la auditoria cumplen <200 lineas, LF y sin BOM', () => {
+  const files = ['scripts/export_matrix_audit.mjs', 'scripts/export_matrix_audit.test.mjs', 'scripts/lib/exportMatrixReport.mjs', 'scripts/lib/reportWrite.mjs', 'docs/export-matrix.md'];
   for (const relative of files) {
     const buffer = fs.readFileSync(path.join(root, relative));
     assert.equal(buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf, false, `${relative}: BOM`);

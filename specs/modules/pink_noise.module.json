@@ -6,13 +6,37 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Fuente de ruido rosa de siete octavas: la misma energia por octava, sin el silbido agudo del ruido blanco. Es la base clasica para aire, lavados de reverb, texturas de percusion y para excitar filtros o resonadores con un material equilibrado.",
-    "tags": ["noise", "pink", "source", "texture", "portable"],
+    "tags": [
+      "noise",
+      "pink",
+      "source",
+      "texture",
+      "portable",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing",
+      "percussion",
+      "percusion",
+      "drum",
+      "reverb",
+      "reverberacion",
+      "ruido"
+    ],
     "defaultSkin": "industrial",
-    "rack": { "hp": 6 }
+    "rack": {
+      "hp": 6
+    }
   },
   "params": {},
   "ports": [
-    { "id": "out", "label": "Out", "direction": "out", "type": "audio" }
+    {
+      "id": "out",
+      "label": "Out",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {

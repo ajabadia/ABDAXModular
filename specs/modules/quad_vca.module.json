@@ -6,40 +6,153 @@
     "family": "utility",
     "version": "1.0.0",
     "description": "Cuatro amplificadores controlados por voltaje independientes que ademas se suman en una salida comun. Cada canal tiene su nivel y su respuesta lineal o exponencial, asi que puedes usarlos como cuatro puertas de audio, como mezclador de cuatro voces o como control de dinamica con una envolvente por voz. La salida de mezcla ahorra cables cuando no necesitas los canales por separado.",
-    "tags": ["vca", "quad", "mixer", "envelope", "level", "doepfer"],
+    "tags": [
+      "vca",
+      "quad",
+      "mixer",
+      "envelope",
+      "level",
+      "doepfer",
+      "util",
+      "utility",
+      "utilidad",
+      "cv",
+      "routing"
+    ],
     "defaultSkin": "doepfer",
-    "rack": { "hp": 8 }
+    "rack": {
+      "hp": 8
+    }
   },
   "params": {
-    "level_1": { "label": "Level 1", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "level_2": { "label": "Level 2", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "level_3": { "label": "Level 3", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
-    "level_4": { "label": "Level 4", "min": 0, "max": 1, "default": 0.8, "step": 0.01, "units": "" },
+    "level_1": {
+      "label": "Level 1",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_2": {
+      "label": "Level 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_3": {
+      "label": "Level 3",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
+    "level_4": {
+      "label": "Level 4",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "step": 0.01,
+      "units": ""
+    },
     "response": {
       "label": "Response",
       "min": 0,
       "max": 1,
       "default": 1,
       "choices": [
-        { "label": "Linear", "value": 0 },
-        { "label": "Exponential", "value": 1 }
+        {
+          "label": "Linear",
+          "value": 0
+        },
+        {
+          "label": "Exponential",
+          "value": 1
+        }
       ]
     }
   },
   "ports": [
-    { "id": "in_1",   "label": "IN 1",   "direction": "in",  "type": "audio" },
-    { "id": "in_2",   "label": "IN 2",   "direction": "in",  "type": "audio" },
-    { "id": "in_3",   "label": "IN 3",   "direction": "in",  "type": "audio" },
-    { "id": "in_4",   "label": "IN 4",   "direction": "in",  "type": "audio" },
-    { "id": "cv_1",   "label": "CV 1",   "direction": "in",  "type": "cv" },
-    { "id": "cv_2",   "label": "CV 2",   "direction": "in",  "type": "cv" },
-    { "id": "cv_3",   "label": "CV 3",   "direction": "in",  "type": "cv" },
-    { "id": "cv_4",   "label": "CV 4",   "direction": "in",  "type": "cv" },
-    { "id": "out_1",  "label": "OUT 1",  "direction": "out", "type": "audio" },
-    { "id": "out_2",  "label": "OUT 2",  "direction": "out", "type": "audio" },
-    { "id": "out_3",  "label": "OUT 3",  "direction": "out", "type": "audio" },
-    { "id": "out_4",  "label": "OUT 4",  "direction": "out", "type": "audio" },
-    { "id": "mix_out", "label": "MIX",   "direction": "out", "type": "audio" }
+    {
+      "id": "in_1",
+      "label": "IN 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "IN 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_3",
+      "label": "IN 3",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_4",
+      "label": "IN 4",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cv_1",
+      "label": "CV 1",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "cv_2",
+      "label": "CV 2",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "cv_3",
+      "label": "CV 3",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "cv_4",
+      "label": "CV 4",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out_1",
+      "label": "OUT 1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_2",
+      "label": "OUT 2",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_3",
+      "label": "OUT 3",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_4",
+      "label": "OUT 4",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "mix_out",
+      "label": "MIX",
+      "direction": "out",
+      "type": "audio"
+    }
   ],
   "telemetry": [],
   "export": {
