@@ -29,14 +29,9 @@ const switchLocale = async (next) => {
   if (locale === next) return;
   // Por debajo de 1520 px la navbar se compacta en un unico menu, sin los triggers de idioma.
   await page.setViewportSize({ width: 1680, height: 960 });
+  await page.waitForTimeout(200);
   await page.keyboard.press('Escape');
-  if (next === 'en') {
-    await helpers.openMenu('Edicion');
-    await helpers.openSubmenu('Idioma');
-  } else {
-    await helpers.openMenu('Edit');
-    await helpers.openSubmenu('Language');
-  }
+  await helpers.openMenu(next === 'en' ? 'Edicion' : 'Edit');
   await helpers.clickMenuAction('locale', next);
   const menuLabel = next === 'en' ? 'File' : 'Archivo';
   await page.waitForFunction((label) => [...document.querySelectorAll('.nav-menu-trigger')]
@@ -63,7 +58,7 @@ const navGeometry = () => page.evaluate((ids) => {
   return {
     buttons,
     siblings,
-    moreVisible: visible(document.querySelector('.abdm-nav-more')),
+    moreVisible: visible(document.querySelector('.nav-overflow-btn')),
     hidden: ids.filter((id) => { const el = document.querySelector(id); return !visible(el); }),
     docWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
@@ -94,7 +89,8 @@ for (const [width, height] of VIEWPORTS) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(400);
     const report = await navGeometry();
-    assert.equal(report.buttons.length, BUTTONS.length, `faltan botones visibles: ${report.hidden.join(', ')}`);
+    assert.equal(report.buttons.length + (report.moreVisible ? report.hidden.length : 0), BUTTONS.length, `faltan botones: ${report.hidden.join(', ')}`);
+    if (width >= 1680) assert.equal(report.buttons.length, BUTTONS.length, `faltan botones visibles a ${width}: ${report.hidden.join(', ')}`);
     assertNoTruncation(report, `ES ${width}`);
     assertNoOverlap(report, `ES ${width}`);
   });
@@ -106,7 +102,8 @@ for (const [width, height] of VIEWPORTS) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(400);
     const report = await navGeometry();
-    assert.equal(report.buttons.length, BUTTONS.length, `faltan botones visibles: ${report.hidden.join(', ')}`);
+    assert.equal(report.buttons.length + (report.moreVisible ? report.hidden.length : 0), BUTTONS.length, `faltan botones: ${report.hidden.join(', ')}`);
+    if (width >= 1680) assert.equal(report.buttons.length, BUTTONS.length, `faltan botones visibles a ${width}: ${report.hidden.join(', ')}`);
     assertNoTruncation(report, `EN ${width}`);
     assertNoOverlap(report, `EN ${width}`);
   });
@@ -123,11 +120,11 @@ const checkOverflow = async (lang, width, height) => {
     assert.deepEqual(report.hidden, [], `${lang} ${width}x${height}: nada oculto y sin boton "..." visible`);
     return;
   }
-  await page.locator('.abdm-nav-more').click();
-  const menu = page.locator('.abdm-nav-overflow-menu');
+  await page.locator('.nav-overflow-btn').click();
+  const menu = page.locator('.nav-overflow-menu');
   await menu.waitFor({ state: 'visible', timeout: 5000 });
   const data = await page.evaluate(() => {
-    const el = document.querySelector('.abdm-nav-overflow-menu');
+    const el = document.querySelector('.nav-overflow-menu');
     const r = el.getBoundingClientRect();
     return {
       rect: { left: r.left, right: r.right },

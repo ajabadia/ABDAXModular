@@ -64,16 +64,17 @@ after(async () => {
 test('importar un .selectionpreset.json real anade los modulos al rack sin reemplazarlo, los deja seleccionados y un Ctrl+Z lo revierte', async () => {
   // Sin seleccion, "Guardar seleccion" esta deshabilitado.
   await helpers.openMenu('Archivo');
-  assert.equal(await page.locator('button.nav-item[data-action="saveSelection"]').first().isDisabled(), true, 'sin seleccion el item esta deshabilitado');
+  await helpers.openSubmenu('Guardar...');
+  const saveBtn = page.locator('button.nav-item[data-action="saveSelection"]').first();
+  assert.equal(await saveBtn.isDisabled(), true, 'sin seleccion el item esta deshabilitado');
   await page.keyboard.press('Escape');
 
   // Guardar una seleccion real (los dos ultimos de la primera fila) descarga el sub-patch con su sufijo.
   await marqueeLastTwo();
   await helpers.openMenu('Archivo');
-  await page.waitForFunction(() => Boolean(document.querySelector('button.nav-item[data-action="saveSelection"]')), null, { timeout: 5000 });
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 15000 }),
-    page.locator('button.nav-item[data-action="saveSelection"]').first().click(),
+    helpers.clickMenuAction('saveSelection'),
   ]);
   assert.match(download.suggestedFilename(), /^.+\.selectionpreset\.json$/, 'el sub-patch se descarga con su sufijo');
   await page.waitForFunction(() => document.querySelector('.brand-subtitle')?.textContent?.includes('descargado'), null, { timeout: 10000 });
@@ -85,7 +86,7 @@ test('importar un .selectionpreset.json real anade los modulos al rack sin reemp
   const beforeCount = await helpers.countModules();
   await helpers.openMenu('Archivo');
   const chooserPromise = page.waitForEvent('filechooser', { timeout: 20000 });
-  await page.locator('button.nav-item[data-action="loadSelection"]').first().click();
+  await helpers.clickMenuAction('loadSelection');
   // Con directorio de trabajo el host lista Presets/Selections y abre el selector de presets;
   // su boton "Examinar" es el que lanza el dialogo de fichero. Sin host, el dialogo sale directo.
   const browse = page.locator('#abdm-preset-browse');

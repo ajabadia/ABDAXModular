@@ -140,7 +140,7 @@ test('importar seleccion via Archivo -> Importar seleccion... fusiona sin colisi
   const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
   assert.equal(fixture.format, 'abdm-selection');
   await helpers.openMenu('Archivo');
-  const [fileChooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), page.locator('button.nav-item[data-action="loadSelection"]').first().click()]);
+  const [fileChooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), helpers.clickMenuAction('loadSelection')]);
   await fileChooser.setFiles(fixturePath);
   await helpers.waitForModuleCount(beforeCount + fixture.modules.length);
   const idsList = await page.$$eval('.module-chassis', els => els.map(el => el.dataset.instanceId));

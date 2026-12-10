@@ -84,10 +84,10 @@ export const createHelpers = (page) => {
   const clickMenuAction = async (action, value) => {
     const sel = value === undefined ? `button.nav-item[data-action="${action}"]` : `button.nav-item[data-action="${action}"][data-value="${value}"]`;
     const btn = page.locator(sel).first();
-    if (!(await btn.isVisible().catch(() => false))) await page.locator('.nav-has-sub', { has: btn }).first().hover().catch(() => {});
+    if (!(await btn.isVisible().catch(() => false))) await page.locator('.nav-has-sub:visible', { has: btn }).first().hover().catch(() => {});
     await btn.click();
   };
-  const openSubmenu = async (label) => { await page.locator('.nav-has-sub', { hasText: label }).first().hover(); };
+  const openSubmenu = async (label) => { await page.locator('.nav-has-sub:visible', { hasText: label }).first().hover(); };
 
   return { countModules, instanceIds, waitForModuleCount, waitForModuleCountChange, dropFile, openMenu, clickMenuAction, openSubmenu };
 };

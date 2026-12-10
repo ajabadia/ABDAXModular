@@ -38,6 +38,7 @@ export function buildAbdmMenus(state = {}) {
         { id: 1052, label: t('menu.file.importPch'), action: 'importPch' },
       ],
     },
+    { id: 1040, label: t('menu.file.banks'), action: 'openBankManager' },
     { separator: true },
     {
       id: 1030, label: t('menu.file.exportGroup'),

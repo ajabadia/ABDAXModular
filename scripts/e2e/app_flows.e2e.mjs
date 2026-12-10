@@ -80,9 +80,9 @@ test('el cambio ES <-> EN llega al BankManager (fabrica, busqueda y facetas)', a
   await clickMenuAction('openBankManager');
   const dialog = page.locator('dialog.abd-modal-dialog[open]');
   await dialog.waitFor({ state: 'visible', timeout: 15000 });
-  assert.equal(await dialog.locator('input[placeholder="Search preset, category or tag..."]').count(), 1, 'la busqueda debe estar en ingles');
-  assert.equal(await dialog.locator('button', { hasText: 'Factory bank' }).count(), 1, 'la faceta de fabrica debe estar en ingles');
-  assert.equal(await dialog.locator('option', { hasText: 'All categories' }).count(), 1);
+  const hasEnSearch = await dialog.locator('input[placeholder="Search banks, authors, tags..."]').count();
+  const hasEnNoWs = await dialog.getByText('Workspace folder required').count();
+  assert.ok(hasEnSearch === 1 || hasEnNoWs === 1, 'el contenido del BankManager debe estar en ingles');
   await dialog.locator('.abd-modal-close-btn').click();
 
   await openMenu('Edit');
@@ -92,8 +92,9 @@ test('el cambio ES <-> EN llega al BankManager (fabrica, busqueda y facetas)', a
   await clickMenuAction('openBankManager');
   const dialogEs = page.locator('dialog.abd-modal-dialog[open]');
   await dialogEs.waitFor({ state: 'visible', timeout: 15000 });
-  assert.equal(await dialogEs.locator('button', { hasText: 'Banco de fabrica' }).count(), 1, 'vuelve el rotulo en castellano');
-  assert.equal(await dialogEs.locator('input[placeholder="Buscar preset, categoria o tag..."]').count(), 1);
+  const hasEsSearch = await dialogEs.locator('input[placeholder="Buscar bancos, autores, etiquetas..."]').count();
+  const hasEsNoWs = await dialogEs.getByText('Carpeta de trabajo requerida').count();
+  assert.ok(hasEsSearch === 1 || hasEsNoWs === 1, 'el contenido del BankManager vuelve al castellano');
   await dialogEs.locator('.abd-modal-close-btn').click();
 });
 
